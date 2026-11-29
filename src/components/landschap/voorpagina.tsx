@@ -10,6 +10,7 @@ import type { L } from "@/lib/i18n"
 import { Beeld } from "./beeld"
 import { HeroLandschap } from "./hero"
 import { Opkomst } from "./opkomst"
+import { Merken } from "./merken"
 import {
   BEPLANTING, PAD_BORDERS, ZITMUUR, MAANPOORT, MATERIALEN, NICK, NICK_WERK,
   TERRAS, VIJVERRENOVATIE, VIJVERRENOVATIE_OVERZICHT, VIJVER_SFEER,
@@ -186,6 +187,9 @@ export function LandschapVoorpagina() {
         <Beeld beeld={NICK} sizes="(min-width: 1024px) 30vw, 100vw" className="ls-studio-portret ls-op" />
         <Beeld beeld={NICK_WERK} sizes="(min-width: 1024px) 18vw, 50vw" className="ls-studio-werk ls-op" />
       </section>
+
+      {/* Merken waar ik mee werk (29 nov 2026) */}
+      <Merken />
     </div>
   )
 }
