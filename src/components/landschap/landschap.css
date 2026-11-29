@@ -660,3 +660,23 @@ html:has(.ls-hero) .ls-logo-donker { display: block; }
 .ls-twee-inhoud > .ls-body + .ls-body { margin-top: 16px; }
 .vd-vraag { display: grid; gap: 10px; }
 .vd-vraag + .vd-vraag { margin-top: 32px; }
+
+/* ── merken: een rustige band met de merken waar Nick mee werkt (29 nov
+   2026). Typografie, geen logo's; stil bij minder beweging. ───────── */
+.ls-merken { display: grid; gap: 24px; }
+.ls-merken-band { overflow: hidden; border-block: 1px solid var(--lijn, rgb(32 32 32 / .14)); padding-block: clamp(20px, 3vw, 32px); }
+.ls-merken-loop { display: flex; width: max-content; animation: ls-merken 40s linear infinite; }
+.ls-merken-band:hover .ls-merken-loop { animation-play-state: paused; }
+.ls-merken-rij { display: flex; flex-shrink: 0; margin: 0; padding: 0; list-style: none; }
+.ls-merken-rij li { display: inline-flex; align-items: center; gap: clamp(32px, 4vw, 64px); padding-right: clamp(32px, 4vw, 64px); font: 700 clamp(28px, 20px + 2vw, 48px)/1 var(--font-syne), sans-serif; letter-spacing: -.02em; white-space: nowrap; }
+.ls-merken-rij li::after { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--oranje); }
+.ls-merken-noot { margin-top: -8px; }
+@keyframes ls-merken { to { translate: -50% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ls-merken-loop { animation: none; width: auto; }
+  .ls-merken-rij { flex-wrap: wrap; justify-content: center; row-gap: 16px; padding-inline: var(--g); }
+  .ls-merken-rij[aria-hidden] { display: none; }
+}
+html.stil .ls-merken-loop { animation: none; width: auto; }
+html.stil .ls-merken-rij { flex-wrap: wrap; justify-content: center; row-gap: 16px; padding-inline: var(--g); }
+html.stil .ls-merken-rij[aria-hidden] { display: none; }
