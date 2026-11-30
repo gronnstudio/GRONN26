@@ -1,171 +1,345 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import qrcode from "qrcode-generator"
+import * as THREE from "three"
 import { T } from "@/components/taal"
 import { useTaal } from "@/components/taal-klant"
 import { Pijl } from "@/components/pijl"
 import type { L } from "@/lib/i18n"
-import "./qr-boom.css"
 
-// QR-boom (eigenaar, 30 nov 2026, naar een reel: "Can we build this?"): een
-// link wordt een QR-code van bladeren en aarde. Tik erop en dezelfde blokjes
-// vouwen zich tot een boom; tik nog eens en het is weer een scanbare code.
-// Eigen versie in 2D: geen 3D-bibliotheek, geen geluid, geen kleurkiezer
-// (gouden regel); de seizoenen geven de kleur. De code staat altijd op een
-// vaste lichte grond, los van het thema, anders scant hij niet.
+// QR-boom (eigenaar, 30 nov 2026, naar een reel: "Can we build this?", daarna
+// "dat is never nooit hetzelfde"). Een link wordt een tuintje van blokjes: de
+// grond is de QR-code, met gras op de donkere modules, en in het midden staat
+// een boom waarvan de bladeren alleen boven donkere modules hangen. Recht van
+// boven is het dus een scanbare code; tik en de camera kantelt en de boom
+// vouwt zich open. Tik nog eens en hij vouwt terug. three.js (ADR 0013).
 
-const GROND = "#F8F9FA"
-const RAND = 4 // stille zone rond de code, in modules
+const RAND = 2 // grond rond de code, in modules; de lichte achtergrond doet de rest van de stille zone
+const LICHT = "#EFEBE1" // lichte modules en achtergrond
 
 type Seizoen = "lente" | "zomer" | "herfst"
-const SEIZOENEN: { id: Seizoen; naam: L; blad: string[] }[] = [
-  { id: "lente", naam: { nl: "Lente", en: "Spring" }, blad: ["#2F6B3A", "#3B7A35", "#245A33", "#9C3D5E"] },
-  { id: "zomer", naam: { nl: "Zomer", en: "Summer" }, blad: ["#23483A", "#1F5A3A", "#2E6B45", "#174030"] },
-  { id: "herfst", naam: { nl: "Herfst", en: "Autumn" }, blad: ["#A14312", "#B84000", "#7A4A14", "#8C2F14"] },
+const SEIZOENEN: { id: Seizoen; naam: L; gras: string[]; blad: string }[] = [
+  { id: "lente", naam: { nl: "Lente", en: "Spring" }, gras: ["#4F8F3A", "#5A9A41", "#47833A", "#3F7A35"], blad: "#B04A72" },
+  { id: "zomer", naam: { nl: "Zomer", en: "Summer" }, gras: ["#3E7A35", "#4A8A3B", "#356B30", "#2F6230"], blad: "#2F6B3A" },
+  { id: "herfst", naam: { nl: "Herfst", en: "Autumn" }, gras: ["#6A6A2A", "#5E5A26", "#73622A", "#525C28"], blad: "#C2401F" },
 ]
-const SCHORS = ["#5A3E2B", "#4A3222"]
+const BLADKLEUREN: { hex: string; naam: L }[] = [
+  { hex: "#B04A72", naam: { nl: "Bloesem", en: "Blossom" } },
+  { hex: "#7A4A9A", naam: { nl: "Paars", en: "Purple" } },
+  { hex: "#C2401F", naam: { nl: "Rood", en: "Red" } },
+  { hex: "#D9761E", naam: { nl: "Oranje", en: "Orange" } },
+  { hex: "#2F6B3A", naam: { nl: "Groen", en: "Green" } },
+  { hex: "#2F5D8A", naam: { nl: "Blauw", en: "Blue" } },
+]
+const SCHORS = ["#5A3E2B", "#4A3222", "#634532"]
 
-// Een vaste "willekeur" per cel, zodat de kleuren niet verspringen bij elke render.
-function ruis(a: number, b: number) {
-  const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453
+function ruis(a: number, b: number, c = 0) {
+  const x = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453
   return x - Math.floor(x)
 }
 
 function maakCode(tekst: string) {
   const q = qrcode(0, "M")
-  const bytes = new TextEncoder().encode(tekst)
-  q.addData(String.fromCharCode(...bytes))
+  q.addData(String.fromCharCode(...new TextEncoder().encode(tekst)))
   q.make()
   const n = q.getModuleCount()
-  const cellen: { r: number; c: number }[] = []
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) cellen.push({ r, c })
-  return { n, cellen }
+  const donker = (r: number, c: number) => r >= 0 && c >= 0 && r < n && c < n && q.isDark(r, c)
+  return { n, donker }
 }
 
-/** Evenveel plekken in een boom als er donkere modules zijn: eerst de stam, dan de kruin van binnen naar buiten. */
-function boomPlekken(aantal: number, n: number) {
-  const breedte = Math.max(2, Math.round(n * 0.09))
-  const hoogte = Math.round(n * 0.32)
-  const stam: { x: number; y: number }[] = []
-  for (let y = 0; y < hoogte; y++) for (let x = 0; x < breedte; x++) stam.push({ x: x - Math.floor(breedte / 2), y })
-  const kruinAantal = Math.max(0, aantal - stam.length)
-  const straal = Math.sqrt(kruinAantal / Math.PI)
-  const midden = hoogte + straal * 0.75
-  const kandidaten: { x: number; y: number; d: number }[] = []
-  const bereik = Math.ceil(straal * 1.6) + 2
-  for (let y = hoogte - 1; y <= midden + bereik; y++)
-    for (let x = -bereik; x <= bereik; x++) {
-      const d = Math.hypot(x / 1.15, y - midden) + ruis(x, y) * 1.4
-      kandidaten.push({ x, y, d })
+type Blok = {
+  x: number
+  z: number
+  /** onderkant en hoogte in de boomstand */
+  y: number
+  h: number
+  /** in de QR-stand: plat op de grond, het hoogste blok bovenop */
+  qy: number
+  boom: boolean
+  /** volgorde van het uitvouwen, 0..1 */
+  vouw: number
+  kleur: THREE.Color
+}
+
+function bouwTuin(tekst: string, gras: string[], blad: string) {
+  const { n, donker } = maakCode(tekst)
+  const blokken: Blok[] = []
+  const zijde = n + 2 * RAND
+  const half = zijde / 2
+  const grasKleuren = gras.map((g) => new THREE.Color(g))
+  const licht = new THREE.Color(LICHT)
+  const basis = new THREE.Color(blad)
+  const hsl = { h: 0, s: 0, l: 0 }
+  basis.getHSL(hsl)
+
+  // De grond: elke module een blokje, gras iets hoger dan de lichte modules.
+  for (let r = -RAND; r < n + RAND; r++)
+    for (let c = -RAND; c < n + RAND; c++) {
+      const d = donker(r, c)
+      const h = d ? 1 : 0.55
+      blokken.push({
+        x: c + RAND - half + 0.5,
+        z: r + RAND - half + 0.5,
+        y: 0,
+        h,
+        qy: 0,
+        boom: false,
+        vouw: 0,
+        kleur: d ? grasKleuren[Math.floor(ruis(r, c) * grasKleuren.length)] : licht,
+      })
     }
-  kandidaten.sort((a, b) => a.d - b.d)
-  const bezet = new Set(stam.map((p) => `${p.x},${p.y}`))
-  const kruin: { x: number; y: number }[] = []
-  for (const k of kandidaten) {
-    if (kruin.length >= kruinAantal) break
-    if (bezet.has(`${k.x},${k.y}`)) continue
-    kruin.push(k)
+
+  // De boom: een stam op de donkere modules in het midden, een kruin alleen boven donkere modules.
+  const mid = (n - 1) / 2
+  const stamHoogte = Math.max(4, Math.round(n * 0.3))
+  const R = n * 0.3
+  const Ry = R * 0.72
+  const kruinY = 1 + stamHoogte + Ry * 0.55
+  const top = kruinY + Ry
+  const toren: Blok[] = []
+  for (let r = Math.floor(mid - 1); r <= Math.ceil(mid + 1); r++)
+    for (let c = Math.floor(mid - 1); c <= Math.ceil(mid + 1); c++) {
+      if (!donker(r, c) || Math.hypot(r - mid, c - mid) > 1.2) continue
+      for (let y = 1; y < 1 + stamHoogte + 2; y++)
+        toren.push({ x: c + RAND - half + 0.5, z: r + RAND - half + 0.5, y, h: 1, qy: 0, boom: true, vouw: 0, kleur: new THREE.Color(SCHORS[Math.floor(ruis(r, c, y) * SCHORS.length)]) })
+    }
+  for (let r = 0; r < n; r++)
+    for (let c = 0; c < n; c++) {
+      if (!donker(r, c)) continue
+      const dx = (c - mid) / R
+      const dz = (r - mid) / R
+      const rest = 1 - dx * dx - dz * dz + (ruis(r, c, 9) - 0.5) * 0.25
+      if (rest <= 0) continue
+      const span = Ry * Math.sqrt(rest)
+      const onder = Math.round(kruinY - span * (0.6 + ruis(c, r) * 0.4))
+      const boven = Math.round(kruinY + span)
+      for (let y = Math.max(2, onder); y <= boven; y++) {
+        const kleur = new THREE.Color().setHSL(hsl.h + (ruis(r, c, y) - 0.5) * 0.04, hsl.s, Math.min(0.62, Math.max(0.16, hsl.l + (ruis(c, y, r) - 0.5) * 0.14)))
+        toren.push({ x: c + RAND - half + 0.5, z: r + RAND - half + 0.5, y, h: 1, qy: 0, boom: true, vouw: 0, kleur })
+      }
+    }
+  // Plat gevouwen ligt elk boomblok op het gras; het hoogste blok van een kolom komt bovenop, zodat van boven de bladkleur te zien is.
+  for (const b of toren) {
+    b.qy = 1 + b.y * 0.002
+    b.vouw = (b.y - 1) / (top - 1)
   }
-  return { stam: stam.slice(0, aantal), kruin }
+  blokken.push(...toren)
+  return { n, zijde, blokken, top }
+}
+
+/** Zacht windgeruis met af en toe een vogeltje, alleen gemaakt in de browser. */
+function maakGeluid() {
+  const ctx = new AudioContext()
+  const buf = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate)
+  const d = buf.getChannelData(0)
+  let laatste = 0
+  for (let i = 0; i < d.length; i++) {
+    laatste = (laatste + 0.02 * (Math.random() * 2 - 1)) / 1.02
+    d[i] = laatste * 3.5
+  }
+  const bron = ctx.createBufferSource()
+  bron.buffer = buf
+  bron.loop = true
+  const filter = ctx.createBiquadFilter()
+  filter.type = "lowpass"
+  filter.frequency.value = 500
+  const volume = ctx.createGain()
+  volume.gain.value = 0.25
+  bron.connect(filter).connect(volume).connect(ctx.destination)
+  bron.start()
+  const fluit = setInterval(() => {
+    if (Math.random() < 0.5) return
+    const o = ctx.createOscillator()
+    const g = ctx.createGain()
+    const t = ctx.currentTime
+    o.frequency.setValueAtTime(2600 + Math.random() * 1200, t)
+    o.frequency.exponentialRampToValueAtTime(3800 + Math.random() * 800, t + 0.08)
+    g.gain.setValueAtTime(0, t)
+    g.gain.linearRampToValueAtTime(0.03, t + 0.02)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15)
+    o.connect(g).connect(ctx.destination)
+    o.start(t)
+    o.stop(t + 0.16)
+  }, 1800)
+  return () => {
+    clearInterval(fluit)
+    void ctx.close()
+  }
 }
 
 export function QrBoom() {
   const en = useTaal() === "en"
   const [link, setLink] = useState("https://gronn.studio")
   const [seizoen, setSeizoen] = useState<Seizoen>("zomer")
+  const [bladkleur, setBladkleur] = useState<string | null>(null)
   const [boom, setBoom] = useState(false)
+  const [geluid, setGeluid] = useState(false)
+  const houder = useRef<HTMLDivElement>(null)
+  const scene = useRef<{ zet: (tuin: ReturnType<typeof bouwTuin>) => void; naar: (boom: boolean) => void; png: () => string } | null>(null)
 
+  const z = SEIZOENEN.find((s) => s.id === seizoen)!
+  const blad = bladkleur ?? z.blad
   const tekst = link.trim() || "https://gronn.studio"
-  const { n, blokken } = useMemo(() => {
-    const { n, cellen } = maakCode(tekst)
-    const { stam, kruin } = boomPlekken(cellen.length, n)
-    // Onderste rijen van de code worden de stam, de rest de kruin: zo groeit de boom uit de grond.
-    const code = [...cellen].sort((a, b) => b.r - a.r || a.c - b.c)
-    const plekken = [...stam, ...kruin].sort((a, b) => a.y - b.y || a.x - b.x)
-    const xs = plekken.map((p) => p.x)
-    const ys = plekken.map((p) => p.y)
-    const minX = Math.min(...xs)
-    const w = Math.max(...xs) - minX + 1
-    const h = Math.max(...ys) + 1
-    const vak = n + 2 * RAND - 2
-    const s = Math.min(1, vak / w, vak / h)
-    const ox = (n + 2 * RAND - w * s) / 2
-    const vloer = n + 2 * RAND - 1
-    const stamSet = new Set(stam.map((p) => `${p.x},${p.y}`))
-    const blokken = code.map((cel, i) => {
-      const p = plekken[i]
-      return {
-        sleutel: `${cel.r}-${cel.c}`,
-        qx: cel.c + RAND,
-        qy: cel.r + RAND,
-        bx: +(ox + (p.x - minX) * s).toFixed(3),
-        by: +(vloer - (p.y + 1) * s).toFixed(3),
-        s: +s.toFixed(4),
-        schors: stamSet.has(`${p.x},${p.y}`),
-        kleur: ruis(cel.r + 0.5, cel.c + 0.5),
-        vertraging: Math.round((i / code.length) * 500),
-      }
-    })
-    return { n, blokken }
-  }, [tekst])
+  const tuin = useMemo(() => bouwTuin(tekst, z.gras, blad), [tekst, z.gras, blad])
 
-  const blad = SEIZOENEN.find((z) => z.id === seizoen)!.blad
-  const kleurVan = (b: (typeof blokken)[number]) =>
-    b.schors ? SCHORS[Math.floor(b.kleur * SCHORS.length)] : blad[Math.floor(b.kleur * blad.length)]
-  const zijde = n + 2 * RAND
+  // De scène: één keer opgezet, daarna alleen nieuwe blokjes of een nieuwe stand.
+  useEffect(() => {
+    const el = houder.current
+    if (!el) return
+    const stil = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("stil")
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+    renderer.setClearColor(LICHT)
+    el.appendChild(renderer.domElement)
+    renderer.domElement.style.display = "block"
+    renderer.domElement.style.width = "100%"
+    renderer.domElement.style.height = "100%"
+
+    const wereld = new THREE.Scene()
+    // Licht zo afgesteld dat een bovenvlak precies zijn eigen kleur krijgt: het bovenaanzicht is de QR-code.
+    wereld.add(new THREE.AmbientLight(0xffffff, Math.PI * 0.55))
+    const zon = new THREE.DirectionalLight(0xffffff, Math.PI * 0.5)
+    zon.position.set(0.5, 1, 0.35).normalize()
+    wereld.add(zon)
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 500)
+    const geo = new THREE.BoxGeometry(1, 1, 1)
+    const mat = new THREE.MeshLambertMaterial()
+    let mesh: THREE.InstancedMesh | null = null
+    let huidig: ReturnType<typeof bouwTuin> | null = null
+
+    let stand = 0 // 0 = QR, 1 = boom
+    let doel = 0
+    let draai = 0
+    let frame = 0
+    const m = new THREE.Matrix4()
+    const pos = new THREE.Vector3()
+    const schaal = new THREE.Vector3()
+    const rust = new THREE.Quaternion()
+    const zacht = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+    const klem = (t: number) => Math.min(1, Math.max(0, t))
+
+    function maat() {
+      const w = el!.clientWidth
+      renderer.setSize(w, w, false)
+    }
+
+    function teken() {
+      if (!huidig || !mesh) return
+      const { zijde, blokken, top } = huidig
+      const t = zacht(stand)
+      blokken.forEach((b, i) => {
+        if (b.boom) {
+          const lok = zacht(klem((stand - b.vouw * 0.45) / 0.55))
+          const y = b.qy + (b.y - b.qy) * lok
+          const h = 0.002 + (b.h - 0.002) * lok
+          pos.set(b.x, y + h / 2, b.z)
+          schaal.set(1, h, 1)
+        } else {
+          pos.set(b.x, b.h / 2, b.z)
+          schaal.set(1, b.h, 1)
+        }
+        m.compose(pos, rust, schaal)
+        mesh!.setMatrixAt(i, m)
+      })
+      mesh.instanceMatrix.needsUpdate = true
+      // Camera: recht van boven in de QR-stand, schuin (isometrisch) in de boomstand.
+      const kanteling = t * 0.95
+      const hoek = t * (Math.PI / 4) + draai
+      const afstand = 200
+      const midY = t * top * 0.4
+      camera.position.set(Math.sin(kanteling) * Math.sin(hoek) * afstand, midY + Math.cos(kanteling) * afstand, Math.sin(kanteling) * Math.cos(hoek) * afstand)
+      // De bovenkant van het beeld: recht van boven is dat de bovenrand van de code, schuin is het de lucht.
+      camera.up.set(-Math.sin(hoek) * Math.cos(kanteling), Math.sin(kanteling), -Math.cos(hoek) * Math.cos(kanteling)).normalize()
+      camera.lookAt(0, midY, 0)
+      const blik = (zijde / 2 + 2) * (1 + t * 0.25) // +2: samen met RAND vier modules stille zone
+      camera.left = -blik
+      camera.right = blik
+      camera.top = blik
+      camera.bottom = -blik
+      camera.updateProjectionMatrix()
+      renderer.render(wereld, camera)
+    }
+
+    function lus() {
+      const stap = stil ? 1 : 1 / 60 / 1.1
+      if (stand !== doel) stand = doel > stand ? Math.min(doel, stand + stap) : Math.max(doel, stand - stap)
+      if (doel === 1 && stand === 1 && !stil) draai += 0.0025
+      teken()
+      if (stand !== doel || (doel === 1 && !stil)) frame = requestAnimationFrame(lus)
+      else frame = 0
+    }
+    function start() {
+      if (!frame) frame = requestAnimationFrame(lus)
+    }
+
+    scene.current = {
+      zet(tuin) {
+        huidig = tuin
+        if (mesh) {
+          wereld.remove(mesh)
+          mesh.dispose()
+        }
+        mesh = new THREE.InstancedMesh(geo, mat, tuin.blokken.length)
+        tuin.blokken.forEach((b, i) => mesh!.setColorAt(i, b.kleur))
+        wereld.add(mesh)
+        teken()
+      },
+      naar(b) {
+        doel = b ? 1 : 0
+        if (!b) draai = 0
+        start()
+      },
+      png: () => renderer.domElement.toDataURL("image/png"),
+    }
+    maat()
+    const ro = new ResizeObserver(() => {
+      maat()
+      teken()
+    })
+    ro.observe(el)
+    return () => {
+      cancelAnimationFrame(frame)
+      ro.disconnect()
+      mesh?.dispose()
+      geo.dispose()
+      mat.dispose()
+      renderer.dispose()
+      renderer.domElement.remove()
+      scene.current = null
+    }
+  }, [])
+
+  useEffect(() => scene.current?.zet(tuin), [tuin])
+  useEffect(() => scene.current?.naar(boom), [boom])
+  useEffect(() => (geluid ? maakGeluid() : undefined), [geluid])
 
   function download() {
-    const px = 16
-    const doek = document.createElement("canvas")
-    doek.width = doek.height = zijde * px
-    const ctx = doek.getContext("2d")
-    if (!ctx) return
-    ctx.fillStyle = GROND
-    ctx.fillRect(0, 0, doek.width, doek.height)
-    for (const b of blokken) {
-      ctx.fillStyle = kleurVan(b)
-      ctx.fillRect(b.qx * px, b.qy * px, px, px)
-    }
+    const url = scene.current?.png()
+    if (!url) return
     const a = document.createElement("a")
-    a.href = doek.toDataURL("image/png")
-    a.download = `gronn-qr-${seizoen}.png`
+    a.href = url
+    a.download = `gronn-qr-${boom ? "boom" : "code"}-${seizoen}.png`
     a.click()
   }
 
   return (
-    <section className="w-sectie grid gap-8 md:grid-cols-[minmax(0,1fr)_320px] md:items-start" aria-label={en ? "QR tree" : "QR-boom"}>
-      <div>
-        <button
-          type="button"
-          onClick={() => setBoom((b) => !b)}
-          aria-pressed={boom}
-          className="block w-full max-w-[560px] cursor-pointer rounded-[16px] border border-lijn p-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-inkt"
-          style={{ background: GROND }}
-        >
-          <svg data-qr-boom viewBox={`0 0 ${zijde} ${zijde}`} className="block h-auto w-full" shapeRendering="crispEdges" aria-hidden>
-            {blokken.map((b) => (
-              <rect
-                key={b.sleutel}
-                width={1}
-                height={1}
-                fill={kleurVan(b)}
-                className="qr-blok"
-                style={{
-                  transform: boom ? `translate(${b.bx}px, ${b.by}px) scale(${b.s})` : `translate(${b.qx}px, ${b.qy}px)`,
-                  transitionDelay: `${boom ? b.vertraging : 500 - b.vertraging}ms`,
-                }}
-              />
-            ))}
-          </svg>
-          <span className="lbl block border-t border-lijn py-3 text-center text-[#212529]">
-            {boom ? <T t={{ nl: "Tik voor de QR-code", en: "Tap for the QR code" }} /> : <T t={{ nl: "Tik en hij groeit uit tot een boom", en: "Tap and it grows into a tree" }} />}
-          </span>
-        </button>
-      </div>
+    <section className="w-sectie mx-auto flex max-w-[640px] flex-col gap-5" aria-label={en ? "QR tree" : "QR-boom"}>
+      <button
+        type="button"
+        onClick={() => setBoom((b) => !b)}
+        aria-pressed={boom}
+        className="block w-full cursor-pointer overflow-hidden rounded-[16px] border border-lijn p-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-inkt"
+        style={{ background: LICHT }}
+      >
+        <div ref={houder} data-qr-boom className="aspect-square w-full" aria-hidden />
+        <span className="lbl block pb-4 text-center text-[#212529]">
+          {boom ? <T t={{ nl: "Tik en hij wordt weer een QR-code", en: "Tap to fold it back into a QR code" }} /> : <T t={{ nl: "Tik en zie de boom", en: "Tap to see the tree" }} />}
+        </span>
+      </button>
 
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-2">
+      <div className="flex items-end gap-2">
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
           <label htmlFor="qr-link" className="lbl">
             <T t={{ nl: "Link", en: "Link" }} />
           </label>
@@ -179,39 +353,49 @@ export function QrBoom() {
             className="block w-full min-w-0 rounded-[12px] border border-gedempt bg-veld px-4 py-3 text-[18px] text-inkt outline-none focus:border-inkt"
           />
         </div>
-
-        <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-          <legend className="lbl mb-2 p-0">
-            <T t={{ nl: "Seizoen", en: "Season" }} />
-          </legend>
-          <div className="flex flex-wrap gap-2">
-            {SEIZOENEN.map((z) => (
-              <button
-                key={z.id}
-                type="button"
-                aria-pressed={seizoen === z.id}
-                onClick={() => setSeizoen(z.id)}
-                className={`knop-klein border ${seizoen === z.id ? "border-inkt bg-inkt text-grond" : "border-lijn text-inkt"}`}
-              >
-                <T t={z.naam} />
-              </button>
-            ))}
-          </div>
-        </fieldset>
-
-        <button type="button" onClick={download} className="knop self-start bg-oranje text-antraciet">
-          <T t={{ nl: "Download als PNG", en: "Download as PNG" }} />
+        <button type="button" onClick={download} className="knop bg-oranje text-antraciet">
+          PNG
           <Pijl richting="s" />
         </button>
-        <p className="m-0 text-[14px] leading-relaxed text-gedempt">
-          <T
-            t={{
-              nl: "De download is altijd de QR-code, scherp genoeg voor een bord of kaartje. Test hem even met je telefoon voor je drukt.",
-              en: "The download is always the QR code, sharp enough for a sign or a card. Give it a quick scan with your phone before printing.",
-            }}
-          />
-        </p>
       </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        {SEIZOENEN.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            aria-pressed={seizoen === s.id}
+            onClick={() => {
+              setSeizoen(s.id)
+              setBladkleur(null)
+            }}
+            className={`knop-klein flex-1 border ${seizoen === s.id ? "border-inkt bg-inkt text-grond" : "border-lijn text-inkt"}`}
+          >
+            <T t={s.naam} />
+          </button>
+        ))}
+        <button type="button" aria-pressed={geluid} onClick={() => setGeluid((g) => !g)} className={`knop-klein border ${geluid ? "border-inkt bg-inkt text-grond" : "border-lijn text-inkt"}`}>
+          <T t={geluid ? { nl: "Geluid aan", en: "Sound on" } : { nl: "Geluid uit", en: "Sound off" }} />
+        </button>
+      </div>
+
+      <fieldset className="m-0 flex flex-wrap items-center gap-3 border-0 p-0">
+        <legend className="lbl mb-2 p-0">
+          <T t={{ nl: "Bladkleur", en: "Leaf colour" }} />
+        </legend>
+        {BLADKLEUREN.map((k) => (
+          <button
+            key={k.hex}
+            type="button"
+            aria-pressed={blad === k.hex}
+            aria-label={en ? k.naam.en : k.naam.nl}
+            title={en ? k.naam.en : k.naam.nl}
+            onClick={() => setBladkleur(k.hex)}
+            className={`size-[32px] cursor-pointer rounded-full border-2 p-0 ${blad === k.hex ? "border-inkt" : "border-transparent"}`}
+            style={{ background: k.hex, boxShadow: `inset 0 0 0 3px ${blad === k.hex ? "var(--grond)" : "transparent"}` }}
+          />
+        ))}
+      </fieldset>
     </section>
   )
 }

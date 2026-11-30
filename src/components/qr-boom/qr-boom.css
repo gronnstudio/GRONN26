@@ -1,9 +1,0 @@
-/* De blokjes van de QR-boom: één transform per blokje, in SVG-eenheden. */
-.qr-blok {
-  transform-box: view-box;
-  transform-origin: 0 0;
-  transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1);
-}
-@media (prefers-reduced-motion: reduce) {
-  .qr-blok { transition: none; }
-}

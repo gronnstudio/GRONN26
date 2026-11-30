@@ -16,3 +16,6 @@ Een nieuw ADR krijgt het volgende vrije nummer; een nummer wordt nooit hergebrui
 | [0008](0008-gpt-als-reviewer.md) | GPT/Codex reviewt, Claude Code schrijft (was 0005) | Besloten |
 | [0009](0009-archief-van-de-vorige-site.md) | Het archief van de vorige site staat in deze repo | Besloten |
 | [0010](0010-versies-en-releases.md) | Versies en releases | Besloten |
+| [0011](0011-pdf-in-de-browser.md) | PDF in de browser | Besloten |
+| [0012](0012-qr-op-de-factuur.md) | QR-code op de factuur | Aangenomen |
+| [0013](0013-three-voor-de-qr-boom.md) | three.js voor de QR-boom | Besloten |
