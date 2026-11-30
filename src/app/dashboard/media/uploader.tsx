@@ -47,7 +47,6 @@ export function Uploader() {
     loopt.current = true
     let slot: WakeLockSentinel | null = null
     try {
-      slot = (await navigator.wakeLock?.request("screen").catch(() => null)) ?? null
       for (let item = rij.current.find((x) => x.status === "wacht"); item; item = rij.current.find((x) => x.status === "wacht")) {
         const f = item.bestand
         const veilig = f.name.normalize("NFKD").replace(/[^\w.-]+/g, "-").toLowerCase()
@@ -55,6 +54,8 @@ export function Uploader() {
         for (let poging = 1; ; poging++) {
           try {
             await zichtbaar() // op de achtergrond stopt de telefoon het netwerk; wacht tot je terug bent
+            // de browser laat het schermslot los zodra de pagina uit beeld gaat: dan opnieuw vragen
+            if (!slot || slot.released) slot = (await navigator.wakeLock?.request("screen").catch(() => null)) ?? null
             await upload(`media/${veilig}`, f, {
               access: "private",
               handleUploadUrl: "/api/media",
@@ -101,7 +102,8 @@ export function Uploader() {
     verwerk()
   }
 
-  // weggaan tijdens het uploaden breekt het af: eerst vragen
+  // sluiten of herladen tijdens het uploaden breekt het af: eerst vragen (een link binnen het dashboard
+  // vangt beforeunload niet; daarom zegt de regel boven de lijst "houd deze pagina open")
   const bezig = items.some((x) => x.status === "wacht" || x.status === "bezig")
   useEffect(() => {
     if (!bezig) return
