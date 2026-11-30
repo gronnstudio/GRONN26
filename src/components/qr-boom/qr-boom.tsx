@@ -51,6 +51,8 @@ function maakCode(tekst: string) {
 type Blok = {
   x: number
   z: number
+  /** breedte en diepte: 1 voor de grond, kleiner voor de boom */
+  w: number
   /** onderkant en hoogte in de boomstand */
   y: number
   h: number
@@ -82,6 +84,7 @@ function bouwTuin(tekst: string, gras: string[], blad: string) {
         x: c + RAND - half + 0.5,
         z: r + RAND - half + 0.5,
         y: 0,
+        w: 1,
         h,
         qy: 0,
         boom: false,
@@ -90,39 +93,62 @@ function bouwTuin(tekst: string, gras: string[], blad: string) {
       })
     }
 
-  // De boom: een stam op de donkere modules in het midden, een kruin alleen boven donkere modules.
-  const mid = (n - 1) / 2
+  // De boom, in blokjes van een derde module (eigenaar, 30 nov 2026: "subtieler met meer pixels").
+  // Stam en kruin staan alleen boven donkere modules, dus recht van boven blijft het een code.
+  const K = 3
+  const s = 1 / K
+  const mid = n / 2
   const stamHoogte = Math.max(4, Math.round(n * 0.3))
   const R = n * 0.3
   const Ry = R * 0.72
   const kruinY = 1 + stamHoogte + Ry * 0.55
   const top = kruinY + Ry
-  const toren: Blok[] = []
-  for (let r = Math.floor(mid - 1); r <= Math.ceil(mid + 1); r++)
-    for (let c = Math.floor(mid - 1); c <= Math.ceil(mid + 1); c++) {
-      if (!donker(r, c) || Math.hypot(r - mid, c - mid) > 1.2) continue
-      for (let y = 1; y < 1 + stamHoogte + 2; y++)
-        toren.push({ x: c + RAND - half + 0.5, z: r + RAND - half + 0.5, y, h: 1, qy: 0, boom: true, vouw: 0, kleur: new THREE.Color(SCHORS[Math.floor(ruis(r, c, y) * SCHORS.length)]) })
-    }
-  for (let r = 0; r < n; r++)
-    for (let c = 0; c < n; c++) {
+  const lagen = Math.ceil((top - 1) / s) + 1
+  const vol = new Set<string>()
+  const soort = new Map<string, boolean>() // true = schors
+  const sleutel = (i: number, j: number, k: number) => `${i},${j},${k}`
+  for (let i = 0; i < n * K; i++)
+    for (let k = 0; k < n * K; k++) {
+      const c = Math.floor(i / K)
+      const r = Math.floor(k / K)
       if (!donker(r, c)) continue
-      const dx = (c - mid) / R
-      const dz = (r - mid) / R
-      const rest = 1 - dx * dx - dz * dz + (ruis(r, c, 9) - 0.5) * 0.25
-      if (rest <= 0) continue
-      const span = Ry * Math.sqrt(rest)
-      const onder = Math.round(kruinY - span * (0.6 + ruis(c, r) * 0.4))
-      const boven = Math.round(kruinY + span)
-      for (let y = Math.max(2, onder); y <= boven; y++) {
-        const kleur = new THREE.Color().setHSL(hsl.h + (ruis(r, c, y) - 0.5) * 0.04, hsl.s, Math.min(0.62, Math.max(0.16, hsl.l + (ruis(c, y, r) - 0.5) * 0.14)))
-        toren.push({ x: c + RAND - half + 0.5, z: r + RAND - half + 0.5, y, h: 1, qy: 0, boom: true, vouw: 0, kleur })
+      const x = (i + 0.5) * s
+      const z = (k + 0.5) * s
+      // stam: een dunne ronde kolom in het midden
+      const stam = Math.hypot(x - mid, z - mid) < 0.75
+      const dx = (x - mid) / R
+      const dz = (z - mid) / R
+      const rest = 1 - dx * dx - dz * dz + (ruis(i, k, 9) - 0.5) * 0.12
+      const span = rest > 0 ? Ry * Math.sqrt(rest) : -1
+      const onder = kruinY - span * (0.65 + ruis(k, i) * 0.25)
+      const boven = kruinY + span * (0.96 + ruis(i, k, 3) * 0.08)
+      for (let j = 0; j < lagen; j++) {
+        const y = 1 + (j + 0.5) * s
+        if (span > 0 && y >= onder && y <= boven) {
+          vol.add(sleutel(i, j, k))
+          soort.set(sleutel(i, j, k), false)
+        } else if (stam && y < kruinY) {
+          vol.add(sleutel(i, j, k))
+          soort.set(sleutel(i, j, k), true)
+        }
       }
     }
-  // Plat gevouwen ligt elk boomblok op het gras; het hoogste blok van een kolom komt bovenop, zodat van boven de bladkleur te zien is.
-  for (const b of toren) {
-    b.qy = 1 + b.y * 0.002
-    b.vouw = (b.y - 1) / (top - 1)
+  const toren: Blok[] = []
+  for (const key of vol) {
+    const [i, j, k] = key.split(",").map(Number)
+    // Alleen de buitenkant: een blokje dat aan alle kanten ingesloten zit, zie je nooit.
+    if (vol.has(sleutel(i + 1, j, k)) && vol.has(sleutel(i - 1, j, k)) && vol.has(sleutel(i, j + 1, k)) && vol.has(sleutel(i, j - 1, k)) && vol.has(sleutel(i, j, k + 1)) && vol.has(sleutel(i, j, k - 1))) continue
+    const y = 1 + j * s
+    const hoogte = (y - 1) / (top - 1)
+    const schors = soort.get(key)
+    const kleur = schors
+      ? new THREE.Color(SCHORS[Math.floor(ruis(i, k, j) * SCHORS.length)])
+      : new THREE.Color().setHSL(
+          hsl.h + (ruis(i, k, j) - 0.5) * 0.02,
+          hsl.s * 0.9,
+          Math.min(0.5, Math.max(0.16, hsl.l + (hoogte - 0.6) * 0.1 + (ruis(k, j, i) - 0.5) * 0.06)),
+        )
+    toren.push({ x: (i + 0.5) * s - half + RAND, z: (k + 0.5) * s - half + RAND, w: s, y, h: s, qy: 1 + j * 0.0004, boom: true, vouw: hoogte, kleur })
   }
   blokken.push(...toren)
   return { n, zijde, blokken, top }
@@ -234,7 +260,7 @@ export function QrBoom() {
           const y = b.qy + (b.y - b.qy) * lok
           const h = 0.002 + (b.h - 0.002) * lok
           pos.set(b.x, y + h / 2, b.z)
-          schaal.set(1, h, 1)
+          schaal.set(b.w, h, b.w)
         } else {
           pos.set(b.x, b.h / 2, b.z)
           schaal.set(1, b.h, 1)
@@ -261,13 +287,20 @@ export function QrBoom() {
       renderer.render(wereld, camera)
     }
 
-    function lus() {
-      const stap = stil ? 1 : 1 / 60 / 1.1
+    let vorige = 0
+    function lus(nu: number) {
+      // Op de klok, niet per beeld: een trage telefoon is net zo snel klaar.
+      const dt = vorige ? Math.min(0.1, (nu - vorige) / 1000) : 1 / 60
+      vorige = nu
+      const stap = stil ? 1 : dt / 1.1
       if (stand !== doel) stand = doel > stand ? Math.min(doel, stand + stap) : Math.max(doel, stand - stap)
-      if (doel === 1 && stand === 1 && !stil) draai += 0.0025
+      if (doel === 1 && stand === 1 && !stil) draai += dt * 0.15
       teken()
       if (stand !== doel || (doel === 1 && !stil)) frame = requestAnimationFrame(lus)
-      else frame = 0
+      else {
+        frame = 0
+        vorige = 0
+      }
     }
     function start() {
       if (!frame) frame = requestAnimationFrame(lus)
