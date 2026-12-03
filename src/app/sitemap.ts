@@ -11,6 +11,7 @@ const ROUTES = [
   ...VIJVER_PAGINAS.map((p) => `/vijvers/${p.slug}`),
   "/tuinen",
   "/tuinen/borderpakketten",
+  "/tuinen/plantenkiezer",
   "/tuinen/cadeaubon",
   "/shop",
   "/tuinen/materialen",
