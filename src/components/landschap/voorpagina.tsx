@@ -4,6 +4,7 @@ import { CirkelLink } from "./cirkel-link"
 import { ViewTransition } from "react"
 import { T } from "@/components/taal"
 import { Pijl } from "@/components/pijl"
+import { Beschikbaar } from "@/components/beschikbaar"
 import { TelLink } from "@/components/handoff/klant"
 import { WERK } from "@/components/werk/projecten"
 import type { L } from "@/lib/i18n"
@@ -50,6 +51,7 @@ export function LandschapVoorpagina() {
       <HeroLandschap>
         <div className="ls-raster ls-hero-tekst">
           <div className="ls-hero-links">
+            <Beschikbaar plek="opening" />
             <p className="ls-label"><T t={{ nl: "Hovenier in Stein", en: "Gardener in Stein" }} /></p>
             <h1 id="ls-titel" className="ls-display"><T t={{ nl: "Een tuin die met je meegroeit.", en: "A garden that grows with you." }} /></h1>
           </div>
