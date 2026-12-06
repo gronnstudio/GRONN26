@@ -680,3 +680,18 @@ html:has(.ls-hero) .ls-logo-donker { display: block; }
 html.stil .ls-merken-loop { animation: none; width: auto; }
 html.stil .ls-merken-rij { flex-wrap: wrap; justify-content: center; row-gap: 16px; padding-inline: var(--g); }
 html.stil .ls-merken-rij[aria-hidden] { display: none; }
+
+/* ── beschikbaarheid (6 dec 2026): pil met een groen lampje ────────────
+   Groen alleen voor dit lampje (Nicks keuze), nooit als vlak of tekst. */
+.beschikbaar { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 14px; border: 1px solid var(--lijn); border-radius: 9999px; font: 500 13px/18px var(--font-montserrat), sans-serif; color: var(--inkt); text-decoration: none; transition: border-color 250ms; }
+.beschikbaar:hover { border-color: var(--inkt); }
+.beschikbaar:focus-visible { outline: 2px solid var(--inkt); outline-offset: 3px; }
+.beschikbaar-planning { color: var(--gedempt); }
+.beschikbaar-lampje { position: relative; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+.beschikbaar-lampje::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #22c55e; animation: beschikbaar-klop 2.4s ease-out infinite; }
+@keyframes beschikbaar-klop { 0% { transform: scale(1); opacity: .6; } 70%, 100% { transform: scale(2.8); opacity: 0; } }
+html.stil .beschikbaar-lampje::after { animation: none; opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .beschikbaar-lampje::after { animation: none; opacity: 0; } }
+@media (max-width: 479px) { .beschikbaar-nu { display: none; } }
+.beschikbaar { white-space: nowrap; }
+.ls-hero-links .beschikbaar { justify-self: start; }
