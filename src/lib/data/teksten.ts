@@ -132,8 +132,11 @@ export const KENNISMAKING_VRIJBLIJVEND: L = {
  * zonder "weet ik niet" (Nick, 23 sep 2026: "absoluut geen weet ik
  * niet"). De checklist vooraf noemt dezelfde drie.
  */
+// Afgestemd op de vanafprijzen (vijver en tuin vanaf € 2.500, renovatie vanaf
+// € 4.500; Nick, 6 dec 2026, na Dan Hoye's "silence on price").
 export const CONTACT_BUDGETTEN: { id: string; label: L }[] = [
-  { id: "tot-5000", label: { nl: "Tot € 5.000", en: "Up to €5,000" } },
+  { id: "tot-2500", label: { nl: "Tot € 2.500", en: "Up to €2,500" } },
+  { id: "2500-5000", label: { nl: "€ 2.500–5.000", en: "€2,500–5,000" } },
   { id: "5000-15000", label: { nl: "€ 5.000–15.000", en: "€5,000–15,000" } },
   { id: "meer-dan-15000", label: { nl: "Meer dan € 15.000", en: "More than €15,000" } },
 ]

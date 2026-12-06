@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react"
 import type { Metadata } from "next"
-import { T } from "@/components/taal"
+import { T, type Tekst } from "@/components/taal"
 import { Opening } from "@/components/wereld/opening"
 import { Oplichten } from "@/components/wereld/oplichten"
 import { Alineas, Citaat, Fiche, Figuur, Kopregel, Lees, Paar, Slot, Volgende } from "@/components/werk/delen"
@@ -20,6 +20,9 @@ const REUSTITEL = {
 }
 const EN = TERRAS.en
 const nlEn = (nl: string, en: string) => ({ nl, en })
+
+// Grootte en prijs bij het werk (Nick, 6 dec 2026). Leeg = de regel staat er niet.
+const INVESTERING: string | null = null // bijv. "6.500", als "rond € 6.500"
 
 export const metadata: Metadata = {
   title: TITEL,
@@ -59,6 +62,7 @@ export default function TerrasGeulle() {
             [nlEn("Tegels", "Tiles"), "60 × 60 × 4 cm"],
             [nlEn("Leggen", "Laying"), nlEn("circa 8 uur", "about 8 hours")],
             [nlEn("Alles samen", "All in all"), nlEn("2 dagen", "2 days")],
+            ...(INVESTERING ? [[nlEn("Investering", "Investment"), nlEn(`rond € ${INVESTERING}`, `around €${INVESTERING.replace(/\./g, ",")}`)] as [Tekst, Tekst]] : []),
           ]}
         />
 

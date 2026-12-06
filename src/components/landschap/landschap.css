@@ -683,7 +683,7 @@ html.stil .ls-merken-rij[aria-hidden] { display: none; }
 
 /* ── beschikbaarheid (6 dec 2026): pil met een groen lampje ────────────
    Groen alleen voor dit lampje (Nicks keuze), nooit als vlak of tekst. */
-.beschikbaar { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 14px; border: 1px solid var(--lijn); border-radius: 9999px; font: 500 13px/18px var(--font-montserrat), sans-serif; color: var(--inkt); text-decoration: none; transition: border-color 250ms; }
+.beschikbaar { display: inline-flex; align-items: center; gap: 10px; height: var(--knop); padding: 0 16px 0 14px; border: 1px solid var(--lijn); border-radius: 9999px; font: 500 13px/18px var(--font-montserrat), sans-serif; color: var(--inkt); text-decoration: none; transition: border-color 250ms; }
 .beschikbaar:hover { border-color: var(--inkt); }
 .beschikbaar:focus-visible { outline: 2px solid var(--inkt); outline-offset: 3px; }
 .beschikbaar-planning { color: var(--gedempt); }

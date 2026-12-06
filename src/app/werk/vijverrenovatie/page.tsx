@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react"
 import type { Metadata } from "next"
 import { GeenFoto } from "@/components/foto"
-import { T } from "@/components/taal"
+import { T, type Tekst } from "@/components/taal"
 import { Opening } from "@/components/wereld/opening"
 import { Oplichten } from "@/components/wereld/oplichten"
 import { Alineas, Citaat, Clip, Fiche, Figuur, FotoReeks, Kopregel, Lees, Meer, Paar, Slot, Volgende } from "@/components/werk/delen"
@@ -9,6 +9,7 @@ import { Waterroute } from "@/components/werk/waterroute"
 import "@/components/werk/werk.css"
 import { Pijl } from "@/components/pijl"
 import {
+
   CIJFERS,
   CIJFERS_NOOT,
   CITAAT,
@@ -39,6 +40,10 @@ const SLOTBEELD = FOTOS.F01 as FotoData
 // twee beelden naast elkaar, zoals op de terraspagina
 const PAAR = [...fotosVoor("F08"), ...fotosVoor("F09")].slice(0, 2)
 
+// Grootte en prijs bij het werk (Nick, 6 dec 2026). Leeg = de regel staat er niet.
+const OPPERVLAK: string | null = null // bijv. "40"
+const INVESTERING: string | null = null // bijv. "6.500", als "rond € 6.500"
+
 export const metadata: Metadata = {
   title: TITEL,
   description: VIJVER.omschrijving,
@@ -51,7 +56,6 @@ export const metadata: Metadata = {
     images: [{ url: HELD.src, width: HELD.width, height: HELD.height, alt: HELD.alt }],
   },
 }
-
 
 // De titel uit de data, in regels voor de reuzenkop; de zachte koppeltekens
 // laten de twee lange woorden op de telefoon netjes afbreken.
@@ -85,6 +89,8 @@ export default function Vijverrenovatie() {
             [nlEn("Status", "Status"), nlEn(VIJVER.status, EN.status)],
             [nlEn("Tijd", "Time"), nlEn("circa 120 uur", "about 120 hours")],
             [nlEn("Water", "Water"), nlEn("circa 5.000 l", "about 5,000 l")],
+            ...(OPPERVLAK ? [[nlEn("Oppervlak", "Area"), `${OPPERVLAK} m²`] as [Tekst, Tekst]] : []),
+            ...(INVESTERING ? [[nlEn("Investering", "Investment"), nlEn(`rond € ${INVESTERING}`, `around €${INVESTERING.replace(/\./g, ",")}`)] as [Tekst, Tekst]] : []),
           ]}
         />
 
