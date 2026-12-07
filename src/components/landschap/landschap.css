@@ -274,26 +274,28 @@ html.donker .ls-voet { border-top: 1px solid var(--lijn); }
 .ls-uitnodiging-tekst { display: grid; gap: 20px; justify-items: start; }
 .ls-uitnodiging-tekst .ls-label { color: var(--gedempt); }
 .ls-uitnodiging-tekst .ls-body { color: var(--gedempt); }
-.ls-uitnodiging-contact { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; align-content: end; font: 500 clamp(18px, 1.6vw, 22px)/1.5 var(--font-montserrat), sans-serif; }
+.ls-uitnodiging-contact { display: grid; gap: 12px; align-content: start; }
+.ls-uitnodiging-contact .ls-label { color: var(--gedempt); }
+.ls-uitnodiging-contact ul { list-style: none; margin: 0; padding: 0; display: grid; font: 500 clamp(18px, 1.6vw, 22px)/1.4 var(--font-montserrat), sans-serif; }
 .ls-uitnodiging-contact a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; }
-.ls-uitnodiging-tijden { font-size: 15px; }
 .ls-uitnodiging-contact a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.ls-uitnodiging-tijden { margin: 4px 0 0; color: var(--gedempt); font: 500 15px/1.6 var(--font-montserrat), sans-serif; }
 @media (min-width: 1024px) { .ls-uitnodiging { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 64px; } }
-.ls-voet-links { display: grid; gap: 8px; padding-block: 24px; border-top: 1px solid var(--lijn); }
-.ls-voet-links ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 20px; }
-.ls-voet-links a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font: 500 15px/1 var(--font-montserrat), sans-serif; text-decoration: none; }
+.ls-voet-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; padding-block: 40px; border-top: 1px solid var(--lijn); }
+.ls-voet-links .ls-label { margin-bottom: 8px; color: var(--gedempt); }
+.ls-voet-links ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.ls-voet-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: inherit; font: 500 15px/1 var(--font-montserrat), sans-serif; text-decoration: none; }
 .ls-voet-links a:hover { text-decoration: underline; text-underline-offset: 5px; }
-@media (min-width: 1024px) { .ls-voet-links { grid-template-columns: auto auto auto; justify-content: space-between; } }
+@media (min-width: 1024px) { .ls-voet-links { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-block: 48px; } .ls-voet-links a { min-height: 36px; } }
 .ls-voet .ls-raster { max-width: calc(1280px + 2 * var(--g)); }
 .ls-voet-onder { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; padding-block: 16px calc(88px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--lijn); }
-.ls-voet-kopie { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font: 500 13px/1 var(--font-montserrat), sans-serif; }
+.ls-voet-kopie { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; font: 500 13px/1 var(--font-montserrat), sans-serif; }
+.ls-voet-kopie > button { min-height: 44px; }
 .ls-voet-kopie > a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
 .ls-voet-sociaal { display: grid !important; place-items: center; width: var(--knop-klein, 36px); height: var(--knop-klein, 36px); min-height: 0 !important; border-radius: 999px; color: #fff !important; transition: filter 200ms; }
 .ls-voet-sociaal:hover { filter: brightness(1.12); }
 .ls-voet-insta { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
 .ls-voet-linkedin { background: #0a66c2; }
-.ls-voet-earth { gap: 6px; height: var(--knop-klein, 36px); min-height: 0 !important; padding: 0 14px; border: 1px solid currentColor; border-radius: 999px; font-weight: 600; white-space: nowrap; text-decoration: none; transition: background-color 200ms, color 200ms; }
-.ls-voet-earth:hover { background: var(--inkt); color: var(--grond) !important; }
 .ls-voet-login { white-space: nowrap; height: var(--knop-klein, 36px); min-height: 0 !important; padding: 0 14px; border: 1px dashed currentColor; border-radius: 999px; color: var(--gedempt) !important; text-decoration: none; transition: color 200ms; }
 .ls-voet-login:hover { color: var(--inkt) !important; }
 @media (min-width: 1024px) { .ls-voet-onder { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); } }
@@ -584,11 +586,10 @@ a.ls-werkpagina:hover .ls-werknaam { text-decoration: underline; text-decoration
   .ls-stappen li, .ls-stappen li:last-child { min-height: 200px; }
 }
 
-/* Voet op de telefoon: KVK en BTW onder elkaar, daarna Instagram, LinkedIn en Earth op één regel, Inloggen eronder */
+/* Voet op de telefoon: de onderbalk onder elkaar, het © als laatste */
 @media (max-width: 767px) {
-  .ls-voet-kopie { display: grid; grid-template-columns: repeat(2, max-content) 1fr; justify-content: start; gap: 8px 20px; width: 100%; }
-  .ls-voet-kopie > :not(a), .ls-voet-kopie > .ls-voet-login, .ls-voet-kopie > .ls-voet-earth { grid-column: 1 / -1; justify-self: start; }
-  .ls-voet-kopie { gap: 12px; }
+  .ls-voet-onder { flex-direction: column; align-items: flex-start; }
+  .ls-voet-onder .ls-annotatie { order: 2; }
 }
 
 /* Telefoon: tikvlakken van minstens 44px, tekst nooit kleiner dan 16px */
