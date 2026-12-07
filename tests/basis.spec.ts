@@ -439,3 +439,11 @@ test("trekken om te vernieuwen in de app-weergave @390", async ({ page, browserN
   await raak("touchEnd", 420)
   await herladen
 })
+
+test("openingstijden staan in het contactblok, gelijk aan WhatsApp en Google", async ({ page }) => {
+  await zonderIntro(page)
+  await page.goto("/vijvers", { waitUntil: "domcontentloaded" })
+  await expect(page.locator(".ls-uitnodiging-contact")).toContainText("Di t/m vr op afspraak · za t/m ma gesloten")
+  await page.goto("/kennismaken", { waitUntil: "domcontentloaded" })
+  await expect(page.getByRole("complementary")).toContainText("Di t/m vr op afspraak")
+})
