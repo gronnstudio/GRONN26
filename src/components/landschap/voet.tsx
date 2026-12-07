@@ -49,6 +49,7 @@ export function SiteVoet() {
             <li><a href={BUSINESS.phoneHref} className="tabular-nums">{BUSINESS.phone}</a></li>
             <li><a href={BUSINESS.whatsapp}>WhatsApp</a></li>
             <li><T t={{ nl: "Stein en omgeving", en: "Stein and surroundings" }} /></li>
+            <li className="ls-uitnodiging-tijden"><T t={BUSINESS.openingstijden} /></li>
           </ul>
         </section>
       ) : null}

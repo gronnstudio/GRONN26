@@ -432,6 +432,8 @@ export function KennismakenFormulier() {
         <p className="lbl mt-4 mb-0 text-gedempt">
           {BUSINESS.address.area}
           <br />
+          <T t={BUSINESS.openingstijden} />
+          <br />
           KVK {BUSINESS.kvk}
         </p>
       </aside>

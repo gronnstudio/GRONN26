@@ -31,5 +31,10 @@ export const BUSINESS = {
   legalForm: "eenmanszaak",
   instagram: "https://instagram.com/gronn.studio",
   whatsapp: "https://wa.me/31618118014",
+  /** Gelijk aan WhatsApp Business en het Google Bedrijfsprofiel (eigenaar, 7 dec 2026). */
+  openingstijden: {
+    nl: "Di t/m vr op afspraak · za t/m ma gesloten",
+    en: "Tue to Fri by appointment · Sat to Mon closed",
+  },
   linkedin: "https://www.linkedin.com/in/nick-peters-58678a431",
 } as const
