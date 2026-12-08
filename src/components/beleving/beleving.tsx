@@ -1,0 +1,127 @@
+"use client"
+
+import { useEffect, useRef } from "react"
+import "./beleving.css"
+
+// De 3D-laag en de koppen die regel voor regel omhoog schuiven, alleen op de
+// voorpagina (Nick, 8 dec 2026, naar het voorbeeld van desteinsemeent.nl).
+// three.js komt pas binnen als de pagina er staat, en niet bij: de Tuinplan-
+// weergave, een zuinige verbinding of een toestel zonder WebGL2. Bij minder
+// beweging staat alles stil op zijn plek en schuiven de koppen niet.
+export function Beleving() {
+  const houder = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const html = document.documentElement
+    const stil = () => html.classList.contains("stil") || matchMedia("(prefers-reduced-motion: reduce)").matches
+    const zuinig = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+    const kanGl = (() => {
+      try { return !!document.createElement("canvas").getContext("webgl2") } catch { return false }
+    })()
+    if (html.classList.contains("plan") || zuinig || !kanGl || !houder.current) return
+
+    const bed = { stand: "top", stil: stil(), pointer: [0, 0] as [number, number] }
+    let stop: (() => void) | undefined
+    let weg = false
+
+    // welke sectie het midden van het scherm vult
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => {
+        if (!e.isIntersecting) return
+        const el = e.target as HTMLElement
+        bed.stand = el.dataset.blStand!
+      }),
+      { rootMargin: "-48% 0px -48% 0px" },
+    )
+
+    const muis = (e: PointerEvent) => { bed.pointer = [(e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1] }
+    const beweging = new MutationObserver(() => (bed.stil = stil()))
+    beweging.observe(html, { attributes: true, attributeFilter: ["class"] })
+
+    const begin = async () => {
+      const { start, SECTIES } = await import("./scene")
+      if (weg || !houder.current) return
+      SECTIES.forEach(([sel, stand]) => {
+        const el = document.querySelector<HTMLElement>(`.ls ${sel}`)
+        if (el) { el.dataset.blStand = stand; io.observe(el) }
+      })
+      html.classList.add("beleving")
+      addEventListener("pointermove", muis, { passive: true })
+      try {
+        stop = await start(houder.current, bed, document.querySelector<HTMLElement>(".bl-rand"))
+      } catch {
+        html.classList.remove("beleving")
+      }
+      if (weg) stop?.()
+    }
+    const wacht = window.setTimeout(() => void begin(), 400)
+
+    return () => {
+      weg = true
+      clearTimeout(wacht)
+      io.disconnect()
+      beweging.disconnect()
+      removeEventListener("pointermove", muis)
+      html.classList.remove("beleving")
+      stop?.()
+    }
+  }, [])
+
+  return <div ref={houder} className="bl-podium" aria-hidden />
+}
+
+/** De grote koppen schuiven regel voor regel van onder een rand omhoog. */
+export function Regels() {
+  useEffect(() => {
+    const html = document.documentElement
+    if (html.classList.contains("stil") || matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const koppen = [...document.querySelectorAll<HTMLElement>(".ls :is(h1.ls-display, h2.ls-display, h2.ls-h1)")]
+    // elk woord in twee spans: de buitenste knipt af, de binnenste schuift
+    koppen.forEach((kop) => {
+      const walker = document.createTreeWalker(kop, NodeFilter.SHOW_TEXT)
+      const teksten: Text[] = []
+      while (walker.nextNode()) teksten.push(walker.currentNode as Text)
+      teksten.forEach((tn) => {
+        const delen = (tn.textContent ?? "").split(/(\s+)/)
+        if (delen.every((d) => !d.trim())) return
+        const frag = document.createDocumentFragment()
+        delen.forEach((d) => {
+          if (!d) return
+          if (!d.trim()) { frag.append(d); return }
+          const buiten = document.createElement("span")
+          buiten.className = "bl-w"
+          const binnen = document.createElement("span")
+          binnen.textContent = d
+          buiten.append(binnen)
+          frag.append(buiten)
+        })
+        tn.replaceWith(frag)
+      })
+      kop.classList.add("bl-regels")
+    })
+    // regelnummer per woord, uit de echte regelval op dit scherm
+    const nummer = (kop: HTMLElement) => {
+      let vorige = -1
+      let regel = -1
+      kop.querySelectorAll<HTMLElement>(".bl-w").forEach((w) => {
+        if (!w.offsetParent) return
+        const top = Math.round(w.offsetTop)
+        if (Math.abs(top - vorige) > 4) { regel++; vorige = top }
+        w.style.setProperty("--i", String(Math.max(0, regel)))
+      })
+    }
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => {
+        if (!e.isIntersecting) return
+        const kop = e.target as HTMLElement
+        nummer(kop)
+        requestAnimationFrame(() => kop.classList.add("bl-in"))
+        io.unobserve(kop)
+      }),
+      { rootMargin: "0px 0px -10% 0px" },
+    )
+    koppen.forEach((k) => io.observe(k))
+    return () => io.disconnect()
+  }, [])
+  return null
+}

@@ -12,6 +12,7 @@ import { Beeld } from "./beeld"
 import { HeroLandschap } from "./hero"
 import { Opkomst } from "./opkomst"
 import { Merken } from "./merken"
+import { Beleving, Regels } from "@/components/beleving/beleving"
 import {
   BEPLANTING, PAD_BORDERS, ZITMUUR, MAANPOORT, MATERIALEN, NICK, NICK_WERK,
   TERRAS, VIJVERRENOVATIE, VIJVERRENOVATIE_OVERZICHT, VIJVER_SFEER,
@@ -46,6 +47,9 @@ export function LandschapVoorpagina() {
   return (
     <div className="ls">
       <Opkomst />
+      {/* De 3D-laag: een steen met waterdruppels die meereist (8 dec 2026). */}
+      <Beleving />
+      <Regels />
 
       {/* 01 · Opening */}
       <HeroLandschap>
@@ -192,6 +196,9 @@ export function LandschapVoorpagina() {
 
       {/* Merken waar ik mee werk (29 nov 2026) */}
       <Merken />
+
+      {/* Hier groeit de rand van gras en bloemen uit, vlak boven de voet. */}
+      <div className="bl-rand" aria-hidden />
     </div>
   )
 }
