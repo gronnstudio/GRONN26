@@ -45,7 +45,7 @@ const [VIJ, TER] = WERK
 
 export function LandschapVoorpagina() {
   return (
-    <div className="ls">
+    <div className="ls ls-thuis">
       <Opkomst />
       {/* De 3D-laag: een steen met waterdruppels die meereist (8 dec 2026). */}
       <Beleving />

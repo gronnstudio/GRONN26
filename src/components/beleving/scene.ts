@@ -2,7 +2,7 @@
 // en zie of we zoiets ook voor gronn.studio kunnen doen"). Eén echte steen met
 // mos, zoals de stenen in de vijvers en borders die Nick legt, glijdt met je mee
 // over de pagina en draait mee met het scrollen. Om hem heen hangen
-// waterdruppels van glas. Onderaan, vlak boven de voet, staat een rand van gras
+// waterdruppels van glas (zie objecten.ts: lelie, druppel, blad of steen). Onderaan, vlak boven de voet, staat een rand van gras
 // en bloemen die opzij buigt voor de muis.
 //
 // Gewone three.js (ADR 0013, 0014), alleen op de voorpagina en pas na de eerste
@@ -11,7 +11,7 @@
 import * as THREE from "three"
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js"
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js"
+import { maak, druppelVorm, glas as glasMat, type Soort } from "./objecten"
 
 const { damp } = THREE.MathUtils
 
@@ -46,16 +46,6 @@ export const SECTIES: [string, string][] = [
 
 export type Bediening = { stand: string; stil: boolean; pointer: [number, number] }
 
-// Een waterdruppel: een gedraaid profiel, rond onder en spits boven.
-function druppelVorm() {
-  const p: THREE.Vector2[] = []
-  for (let i = 0; i <= 32; i++) {
-    const t = Math.PI - (i / 32) * Math.PI
-    p.push(new THREE.Vector2(Math.sin(t) * Math.pow(Math.sin(t / 2), 1.3), Math.cos(t) * 1.25))
-  }
-  return new THREE.LatheGeometry(p, 48)
-}
-
 // Zet een model op zijn midden (of met de voet op de grond) en op een vaste maat.
 function opMaat(obj: THREE.Object3D, maat: number, opGrond = false) {
   obj.position.set(0, 0, 0)
@@ -70,7 +60,30 @@ function opMaat(obj: THREE.Object3D, maat: number, opGrond = false) {
   return g
 }
 
-export async function start(houder: HTMLElement, bed: Bediening, rand: HTMLElement | null) {
+// Hoe open de lelie staat per sectie: dicht als knop bovenaan, open vanaf het werk.
+const OPEN: Record<string, number> = { top: 0.12, standpunt: 0.4, schaal: 0.7 }
+
+// Een eigen omgeving voor de weerspiegelingen: een zachte lichtbak boven, een
+// warm oranje vlak links en een koel vlak rechts, dezelfde kleuren als de
+// gloed achter de pagina. Zo glanst het glas in de kleuren van de site.
+function omgeving() {
+  const s = new THREE.Scene()
+  s.background = new THREE.Color("#15181b")
+  const vlak = (kleur: string, sterkte: number, w: number, h: number, x: number, y: number, z: number) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(kleur).multiplyScalar(sterkte), side: THREE.DoubleSide }))
+    m.position.set(x, y, z)
+    m.lookAt(0, 0, 0)
+    s.add(m)
+  }
+  vlak("#ffffff", 3, 6, 6, 0, 8, 2)
+  vlak("#ffffff", 1.4, 3, 8, 6, 2, 6)
+  vlak("#ff5b04", 2.2, 5, 6, -7, 0, 1)
+  vlak("#4f8fa3", 1.8, 5, 6, 7, -1, -3)
+  vlak("#f8f9fa", 0.6, 10, 3, 0, -6, 4)
+  return s
+}
+
+export async function start(houder: HTMLElement, bed: Bediening, rand: HTMLElement | null, soort: Soort) {
   const telefoon = () => innerWidth < 760
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" })
   renderer.setPixelRatio(Math.min(devicePixelRatio, telefoon() ? 1.5 : 1.75))
@@ -82,8 +95,8 @@ export async function start(houder: HTMLElement, bed: Bediening, rand: HTMLEleme
 
   const scene = new THREE.Scene()
   const pmrem = new THREE.PMREMGenerator(renderer)
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
-  scene.environmentIntensity = 0.9
+  scene.environment = pmrem.fromScene(omgeving(), 0.02).texture
+  scene.environmentIntensity = 1
   pmrem.dispose()
 
   const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 50)
@@ -98,20 +111,20 @@ export async function start(houder: HTMLElement, bed: Bediening, rand: HTMLEleme
 
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   const laad = (n: string) => loader.loadAsync(`/beleving/${n}.glb`).then((g) => g.scene)
-  const [steenM, grasM, palmM, kruidM] = await Promise.all(["steen", "gras", "maagdenpalm", "speenkruid"].map(laad))
+  const [grasM, palmM, kruidM, steenM] = await Promise.all(["gras", "maagdenpalm", "speenkruid", ...(soort === "steen" ? ["steen"] : [])].map(laad))
 
-  // ── de steen en zijn druppels ──────────────────────────────────────────
+  // ── het object en zijn druppels ────────────────────────────────────────
+  const obj = maak(soort, steenM ? opMaat(steenM, 2.2) : undefined)
   const steen = new THREE.Group()
   const draai = new THREE.Group()
-  draai.add(opMaat(steenM, 2.2))
+  const maat = new THREE.Group()
+  maat.scale.setScalar({ lelie: 1.05, druppel: 1.5, blad: 1.15, steen: 1 }[soort])
+  maat.add(obj.groep)
+  draai.add(maat)
   steen.add(draai)
   scene.add(steen)
 
-  const glas = new THREE.MeshPhysicalMaterial({
-    color: "#f4feff", transmission: 1, roughness: 0.02, thickness: 0.9, ior: 1.33,
-    clearcoat: 1, clearcoatRoughness: 0.02, attenuationColor: new THREE.Color("#5fb8c2"), attenuationDistance: 0.55,
-    envMapIntensity: 2, specularIntensity: 1,
-  })
+  const glas = glasMat()
   const vorm = druppelVorm()
   const DRUPPELS = [
     { r: 1.55, h: 0.55, v: 0.32, f: 0, s: 0.2 }, { r: 1.25, h: -0.45, v: -0.24, f: 1.7, s: 0.13 },
@@ -121,6 +134,7 @@ export async function start(houder: HTMLElement, bed: Bediening, rand: HTMLEleme
   const druppels = DRUPPELS.map((d) => {
     const m = new THREE.Mesh(vorm, glas)
     m.userData = d
+    m.visible = obj.druppels
     scene.add(m)
     return m
   })
@@ -151,6 +165,14 @@ export async function start(houder: HTMLElement, bed: Bediening, rand: HTMLEleme
     randGroep.add(p)
     planten.push(p)
   }
+
+  // ── kringen in het water als de druppel bij de voet landt ────────────────
+  const kringen = soort === "druppel" ? [0, 1, 2, 3].map(() => {
+    const m = new THREE.Mesh(new THREE.RingGeometry(0.96, 1, 96), new THREE.MeshBasicMaterial({ color: "#f8f9fa", transparent: true, opacity: 0, depthWrite: false }))
+    m.rotation.x = -Math.PI / 2 + 0.28
+    scene.add(m)
+    return m
+  }) : []
 
   // ── beweging ──────────────────────────────────────────────────────────
   let scrollV = 0
@@ -206,9 +228,11 @@ export async function start(houder: HTMLElement, bed: Bediening, rand: HTMLEleme
     steen.position.y = damp(steen.position.y, ty, k, dt)
     steen.position.z = damp(steen.position.z, doel.z, k, dt)
     steen.scale.setScalar(damp(steen.scale.x, doel.s, k, dt))
-    steen.rotation.x = damp(steen.rotation.x, doel.r[0] + py * 0.25, k, dt)
-    steen.rotation.y = damp(steen.rotation.y, doel.r[1] + px * 0.4, k, dt)
-    steen.rotation.z = damp(steen.rotation.z, doel.r[2], k, dt)
+    steen.rotation.x = damp(steen.rotation.x, obj.basis[0] + obj.kantel * doel.r[0] + py * 0.25, k, dt)
+    steen.rotation.y = damp(steen.rotation.y, obj.basis[1] + doel.r[1] + px * 0.4, k, dt)
+    steen.rotation.z = damp(steen.rotation.z, obj.basis[2] + obj.kantel * doel.r[2], k, dt)
+    const voortgang = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)
+    obj.stap(t, voortgang, voet ? 1 : OPEN[bed.stand] ?? 1, stil ? 1000 : dt)
     // meedraaien met het scrollen, en heel langzaam uit zichzelf
     if (!stil) {
       spin += scrollV * 0.0016 + dt * 0.08
@@ -230,7 +254,16 @@ export async function start(houder: HTMLElement, bed: Bediening, rand: HTMLEleme
       )
       m.scale.setScalar(d.s * steen.scale.x * Math.min(1, spreid * 1.4) * (tel ? 1.1 : 1))
       m.rotation.set(Math.sin(t + d.f) * 0.2, a, Math.cos(t * 0.8 + d.f) * 0.2)
-      m.visible = spreid > 0.02
+      m.visible = obj.druppels && spreid > 0.02
+    })
+
+    // de kringen: alleen als de druppel boven het water hangt
+    kringen.forEach((m, i) => {
+      const fase = stil ? 0.5 + i * 0.12 : (t * 0.35 + i / kringen.length) % 1
+      m.position.set(steen.position.x, randY + 0.02, 0.3)
+      m.scale.setScalar(0.2 + fase * 2.6 * steen.scale.x)
+      ;(m.material as THREE.MeshBasicMaterial).opacity = voet ? (1 - fase) * 0.5 : 0
+      m.visible = voet
     })
 
     // de rand: groeit omhoog als hij in beeld komt, buigt weg van de muis
