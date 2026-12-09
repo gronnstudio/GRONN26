@@ -197,7 +197,7 @@ export function LandschapVoorpagina() {
       {/* Merken waar ik mee werk (29 nov 2026) */}
       <Merken />
 
-      {/* Hier groeit de rand van gras en bloemen uit, vlak boven de voet. */}
+      {/* Hier landt het 3D-object, vlak boven de voet. */}
       <div className="bl-rand" aria-hidden />
     </div>
   )

@@ -10,7 +10,7 @@ html.ls-menu-open .bl-podium { opacity: 0; }
    of AI-visualisatie mag hij wel zweven. */
 html.beleving .ls-beeld:is([data-soort="project"], [data-soort="studio"]) { z-index: 41; }
 
-/* Het lege vlak boven de voet waar de rand van gras en bloemen op staat;
+/* Het lege vlak boven de voet waar het object landt;
    alleen als de 3D-laag er is, anders geen gat. */
 .bl-rand { height: 0; }
 html.beleving .bl-rand { height: clamp(150px, 14vw, 230px); }

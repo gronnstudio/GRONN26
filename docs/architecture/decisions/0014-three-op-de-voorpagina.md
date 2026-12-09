@@ -5,7 +5,8 @@
 **Vraag.** Nick: "kijk naar desteinsemeent.nl en zie of we zoiets ook voor
 gronn.studio kunnen doen?" Daar reist één echt 3D-object (een appel) met je mee
 over de pagina, met glas, koppen die regel voor regel omhoog schuiven en een
-bloemenrand die opzij buigt voor de muis.
+bloemenrand die opzij buigt voor de muis. Die rand doen we hier niet: Nick
+haalde planten bij de voet in okt 2026 weg.
 
 **Besluit.** Geen nieuwe afhankelijkheid: dezelfde `three` 0.187.0 als de
 QR-boom (ADR 0013), met de loaders uit `three/examples`. Geen React Three

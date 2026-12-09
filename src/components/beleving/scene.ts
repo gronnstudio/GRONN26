@@ -2,8 +2,9 @@
 // en zie of we zoiets ook voor gronn.studio kunnen doen"). Eén echte steen met
 // mos, zoals de stenen in de vijvers en borders die Nick legt, glijdt met je mee
 // over de pagina en draait mee met het scrollen. Om hem heen hangen
-// waterdruppels van glas (zie objecten.ts: lelie, druppel, blad of steen). Onderaan, vlak boven de voet, staat een rand van gras
-// en bloemen die opzij buigt voor de muis.
+// waterdruppels van glas (zie objecten.ts: lelie, druppel, blad of steen). Vlak
+// boven de voet landt het object. Geen planten bij de voet: die haalde Nick in
+// okt 2026 weg.
 //
 // Gewone three.js (ADR 0013, 0014), alleen op de voorpagina en pas na de eerste
 // verf geladen. Modellen: Poly Haven (CC0), verkleind en gecomprimeerd
@@ -34,7 +35,7 @@ const STANDEN: Record<string, Stand> = {
   studio: { x: 0.02, y: -0.45, z: -0.8, s: 0.5, r: [0.2, 13.8, -0.2], d: 0.6, m: { x: 0.8, y: -0.7, s: 0.3 } },
   merken: { x: 0.74, y: 0.55, z: -0.8, s: 0.5, r: [0.3, 15.2, 0.1], d: 0.9, m: { x: 0.8, y: 0.5, s: 0.3 } },
 }
-// In de voet ligt de steen tussen de planten (y volgt de rand, zie hieronder).
+// Boven de voet landt het object (y volgt het lege vlak .bl-rand, zie hieronder).
 const VOET: Stand = { x: 0.5, y: 0, z: 0.2, s: 0.62, r: [0.15, 16.6, 0], d: 0.5, m: { x: 0.42, s: 0.42 } }
 
 // Welke sectie (klasse) bij welke stand hoort.
@@ -111,7 +112,7 @@ export async function start(houder: HTMLElement, bed: Bediening, rand: HTMLEleme
 
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   const laad = (n: string) => loader.loadAsync(`/beleving/${n}.glb`).then((g) => g.scene)
-  const [grasM, palmM, kruidM, steenM] = await Promise.all(["gras", "maagdenpalm", "speenkruid", ...(soort === "steen" ? ["steen"] : [])].map(laad))
+  const steenM = soort === "steen" ? await laad("steen") : undefined
 
   // ── het object en zijn druppels ────────────────────────────────────────
   const obj = maak(soort, steenM ? opMaat(steenM, 2.2) : undefined)
@@ -138,33 +139,6 @@ export async function start(houder: HTMLElement, bed: Bediening, rand: HTMLEleme
     scene.add(m)
     return m
   })
-
-  // ── de rand onderaan: gras, maagdenpalm en speenkruid ──────────────────
-  const stukken = (m: THREE.Object3D) => {
-    const uit: THREE.Object3D[] = []
-    m.traverse((o) => { if (o instanceof THREE.Mesh) uit.push(o) })
-    return uit
-  }
-  const soorten = [stukken(grasM), stukken(palmM), stukken(kruidM)]
-  const randGroep = new THREE.Group()
-  scene.add(randGroep)
-  const N = 21
-  const planten: THREE.Group[] = []
-  for (let i = 0; i < N; i++) {
-    const soort = soorten[[0, 1, 0, 2, 0, 1, 0, 0, 2, 0, 1, 0, 2, 0, 0, 1, 0, 2, 0, 1, 0][i]]
-    const bron = soort[(i * 5) % soort.length]
-    const kloon = bron.clone()
-    kloon.position.set(0, 0, 0)
-    kloon.rotation.set(0, 0, 0)
-    kloon.scale.set(1, 1, 1)
-    const p = new THREE.Group()
-    const binnen = opMaat(kloon, soort === soorten[0] ? 0.85 : 0.6, true)
-    binnen.rotation.y = i * 1.7
-    p.add(binnen)
-    p.rotation.x = 0.08
-    randGroep.add(p)
-    planten.push(p)
-  }
 
   // ── kringen in het water als de druppel bij de voet landt ────────────────
   const kringen = soort === "druppel" ? [0, 1, 2, 3].map(() => {
@@ -207,13 +181,11 @@ export async function start(houder: HTMLElement, bed: Bediening, rand: HTMLEleme
 
     // waar de rand staat: de onderkant van het lege vlak boven de voet
     let randY = -h / 2 - 3
-    let randZichtbaar = false
     let voet = false
     if (rand) {
       const b = rand.getBoundingClientRect()
       if (b.bottom > -200 && b.top < innerHeight + 200) {
         randY = (0.5 - b.bottom / innerHeight) * h
-        randZichtbaar = true
       }
       // de steen landt in de rand zodra die helemaal in beeld is
       voet = b.bottom < innerHeight * 0.98 && b.bottom > innerHeight * 0.2
@@ -265,26 +237,6 @@ export async function start(houder: HTMLElement, bed: Bediening, rand: HTMLEleme
       ;(m.material as THREE.MeshBasicMaterial).opacity = voet ? (1 - fase) * 0.5 : 0
       m.visible = voet
     })
-
-    // de rand: groeit omhoog als hij in beeld komt, buigt weg van de muis
-    randGroep.visible = randZichtbaar
-    if (randZichtbaar) {
-      randGroep.position.y = randY
-      const groei = (randGroep.userData.g = damp((randGroep.userData.g as number) ?? 0, voet ? 1 : 0.2, stil ? 1000 : 2, dt))
-      const muisX = (px * w) / 2
-      const muisY = (-py * h) / 2
-      planten.forEach((p, i) => {
-        const x = (i / (N - 1) - 0.5) * w * 1.06 + Math.sin(i * 12.9) * 0.08
-        p.position.set(x, 0, 0.4 + ((i * 3) % 4) * 0.12)
-        const maat = (tel ? 0.7 : 1) * (0.8 + (0.4 * ((i * 7) % 5)) / 4)
-        p.scale.set(maat, maat * groei, maat)
-        const dx = x - muisX
-        const dy = randY + 0.4 - muisY
-        const nabij = Math.max(0, 1 - Math.hypot(dx, dy * 1.4) / 1.3)
-        const buig = (stil ? 0 : Math.sin(t * 1.3 + i) * 0.05) + Math.sign(dx || 1) * -nabij * 0.75
-        p.rotation.z = damp(p.rotation.z, buig, stil ? 1000 : 6, dt)
-      })
-    }
 
     renderer.render(scene, camera)
     eerste = false
