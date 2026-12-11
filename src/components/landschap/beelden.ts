@@ -30,6 +30,10 @@ export const TUIN: Beeld = {
   en: { alt: "A natural garden in evening light: a pond with water lilies, wide natural stepping stones and a dark house with large windows on the right." },
 }
 
+/** Dezelfde tuin als staande uitsnede voor telefoon en tablet rechtop: rechts uit
+ *  Nicks wallpaper van 2880 × 1800 (zonder het logo in het midden). */
+export const TUIN_STAAND = { src: "/landschap/tuin-telefoon.jpg", width: 1100, height: 1800 }
+
 export const BEPLANTING: Beeld = {
   soort: "ai",
   src: "/landschap/sfeer-beplanting.jpg",
