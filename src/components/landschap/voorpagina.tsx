@@ -52,24 +52,23 @@ export function LandschapVoorpagina() {
       <Regels />
 
       {/* 01 · Opening */}
-      <HeroLandschap>
-        <div className="ls-raster ls-hero-tekst">
-          <div className="ls-hero-links">
-            <Beschikbaar plek="opening" />
-            <p className="ls-label"><T t={{ nl: "Hovenier in Stein", en: "Gardener in Stein" }} /></p>
+      <HeroLandschap
+        over={
+          <>
+            <p className="ls-hero-merk" lang="en">Designing Living Ecosystems</p>
             <h1 id="ls-titel" className="ls-display"><T t={{ nl: "Een tuin die met je meegroeit.", en: "A garden that grows with you." }} /></h1>
-          </div>
-          <div className="ls-hero-rechts">
-            <p className="ls-body ls-hero-zin">
-              <T t={{ nl: "Ik ontwerp, maak en onderhoud vijvers en natuurlijke tuinen voor huiseigenaren in Stein, Elsloo, Urmond en omgeving, met een vaste prijs vooraf.", en: "I design, build and maintain ponds and natural gardens for homeowners in Stein, Elsloo, Urmond and around, with a fixed price up front." }} />
-            </p>
-            <div className="ls-knoppen">
-              <TelLink href="/kennismaken" gebeurtenis="cta_kennismaken" plek="opening" className="ls-knop ls-knop-actie">
-                <T t={{ nl: "Kennismaken", en: "Get in touch" }} /> <Pijl richting="ne" />
-              </TelLink>
-              <CirkelLink href="/werk" voor={{ nl: "Bekijk het", en: "See the" }} woord={{ nl: "werk", en: "work" }} />
-            </div>
-          </div>
+            <TelLink href="/kennismaken" gebeurtenis="cta_kennismaken" plek="opening" className="ls-knop ls-knop-actie">
+              <T t={{ nl: "Kennismaken", en: "Get in touch" }} /> <Pijl richting="ne" />
+            </TelLink>
+          </>
+        }
+      >
+        <div className="ls-raster ls-hero-tekst">
+          <Beschikbaar plek="opening" />
+          <p className="ls-body ls-hero-zin">
+            <T t={{ nl: "Ik ontwerp, maak en onderhoud vijvers en natuurlijke tuinen voor huiseigenaren in Stein en omgeving, met een vaste prijs vooraf.", en: "I design, build and maintain ponds and natural gardens for homeowners in Stein and around, with a fixed price up front." }} />
+          </p>
+          <CirkelLink href="/werk" voor={{ nl: "Bekijk het", en: "See the" }} woord={{ nl: "werk", en: "work" }} />
         </div>
       </HeroLandschap>
 
