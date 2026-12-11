@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Image from "next/image"
+import Link from "next/link"
 import { Pijl } from "@/components/pijl"
 import { BUSINESS } from "@/lib/business"
 import { VCARD_PAD } from "@/lib/vcard"
@@ -42,7 +43,7 @@ export default function Visitekaartje() {
           <ul className="m-0 mt-10 list-none border-t border-lijn p-0">
             <li><a href={BUSINESS.whatsapp} className={rij}><span className="text-gedempt">WhatsApp</span><span className="inline-flex items-center gap-2">{BUSINESS.phone} <Pijl /></span></a></li>
             <li><a href={BUSINESS.emailHref} className={rij}><span className="text-gedempt">Mail</span><span className="inline-flex items-center gap-2">{BUSINESS.email} <Pijl /></span></a></li>
-            <li><a href="/" className={rij}><span className="text-gedempt">Website</span><span className="inline-flex items-center gap-2">{site} <Pijl /></span></a></li>
+            <li><Link href="/" className={rij}><span className="text-gedempt">Website</span><span className="inline-flex items-center gap-2">{site} <Pijl /></span></Link></li>
             <li><a href={BUSINESS.instagram} className={rij}><span className="text-gedempt">Instagram</span><span className="inline-flex items-center gap-2">@gronn.studio <Pijl /></span></a></li>
           </ul>
         </div>
