@@ -14,7 +14,7 @@ const STAPPEN: L[] = [
   { nl: "Uitzetten", en: "Marking out" },
   { nl: "Graven", en: "Digging" },
   { nl: "Folie", en: "Liner" },
-  { nl: "Stenen", en: "Stones" },
+  { nl: "Stenen en waterval", en: "Stones and waterfall" },
   { nl: "Water", en: "Water" },
   { nl: "Leven", en: "Life" },
 ]
