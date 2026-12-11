@@ -24,42 +24,19 @@ html.beleving .bl-rand { height: clamp(150px, 14vw, 230px); }
 html.stil .bl-regels .bl-w > span { translate: none; rotate: none; transition: none; }
 @media (prefers-reduced-motion: reduce) { .bl-regels .bl-w > span { translate: none; rotate: none; transition: none; } }
 
-/* ── één doorlopende achtergrond op de voorpagina (Nick, 8 dec 2026: "begin
-   met eenzelfde achtergrond zoals steinsemeent") ─────────────────────────
-   De hele voorpagina in antraciet #212529, ook in Licht, zonder blokken die
-   wisselen; de voet loopt erin door zonder naad. Daarachter zachte gloed in
-   het oranje van de site en een koel waterblauw. Kaarten zijn mat glas. */
-html:root:root:has(.ls-thuis):not(:has([data-links])) {
-  --grond: #212529; --inkt: #f8f9fa; --oranje-tekst: var(--oranje);
-  --gedempt: rgb(248 249 250 / .7); --lijn: rgb(248 249 250 / .14); --veld: #2b3035;
-  background: #212529; color-scheme: dark;
-}
-html:has(.ls-thuis) body { background: transparent; }
-html:has(.ls-thuis) .ls-voet { background: transparent; border-top: 0; }
-html:has(.ls-thuis) .ls-logo-licht, html:has(.ls-thuis) .ar-logo-licht { display: none; }
-html:has(.ls-thuis) .ls-logo-donker, html:has(.ls-thuis) .ar-logo-donker { display: block; }
-
-.bl-gloed { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.bl-gloed i { position: absolute; border-radius: 50%; will-change: transform; animation: bl-drijf 28s ease-in-out infinite alternate; }
-.bl-gloed i:nth-child(1) { width: 70vmax; height: 70vmax; left: -28vmax; top: 30vh; background: radial-gradient(closest-side, rgb(255 91 4 / .3), rgb(255 91 4 / 0)); }
-.bl-gloed i:nth-child(2) { width: 60vmax; height: 60vmax; right: -22vmax; top: -24vmax; background: radial-gradient(closest-side, rgb(79 143 163 / .45), rgb(79 143 163 / 0)); animation-duration: 34s; animation-direction: alternate-reverse; }
-.bl-gloed i:nth-child(3) { width: 44vmax; height: 44vmax; right: 6vw; bottom: -26vmax; background: radial-gradient(closest-side, rgb(255 140 60 / .16), rgb(255 140 60 / 0)); animation-duration: 40s; }
-@keyframes bl-drijf { to { transform: translate(6vw, -5vh) scale(1.08); } }
-html.stil .bl-gloed i { animation: none; }
-@media (prefers-reduced-motion: reduce) { .bl-gloed i { animation: none; } }
+/* De doorlopende antraciet voorpagina met gloed (8 dec) is weg: Nick koos op
+   11 dec voor licht en donker afwisselen (blokken met .ls-blok-donker). */
 
 /* mat glas: de diensten en de werkwijze */
 .ls-thuis .ls-routes-lijst { border-top: 0; display: grid; gap: 12px; }
-.ls-thuis .ls-stappen { display: grid; gap: 12px; }
-.ls-thuis .ls-routes-lijst li, .ls-thuis .ls-stappen li, .ls-thuis .ls-stappen li:last-child {
+.ls-thuis .ls-routes-lijst li {
   border: 1px solid rgb(248 249 250 / .1); border-radius: 16px;
   background: rgb(248 249 250 / .045); color: inherit;
   -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .06);
 }
 .ls-thuis .ls-route { border-bottom: 0; padding-inline: 24px; }
-.ls-thuis .ls-stappen li { padding: 24px; }
-.ls-thuis .ls-routes-lijst li:is(:nth-child(1), :nth-child(4)), .ls-thuis .ls-stappen li:nth-child(odd) { background: rgb(248 249 250 / .045); color: inherit; border-color: rgb(248 249 250 / .1); }
+.ls-thuis .ls-routes-lijst li:is(:nth-child(1), :nth-child(4)) { background: rgb(248 249 250 / .045); color: inherit; border-color: rgb(248 249 250 / .1); }
 .ls-thuis .ls-routes-lijst li:hover { background: rgb(248 249 250 / .08); }
 
 /* de keuzeknoppen voor het object, alleen op de preview */
@@ -68,3 +45,13 @@ html.stil .bl-gloed i { animation: none; }
 .bl-kiezer a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 999px; color: inherit; text-decoration: none; }
 .bl-kiezer a[aria-current] { background: #ff5b04; color: #212529; }
 @media (max-width: 479px) { .bl-kiezer span { display: none; } .bl-kiezer a { padding: 0 9px; font-size: 12px; } }
+
+/* koppen die vollopen als water (11 dec 2026) */
+.bl-vul { color: transparent; -webkit-text-stroke: 1px var(--inkt); background: linear-gradient(to top, var(--inkt) 50%, transparent 50%) no-repeat 0 0 / 100% 200%; -webkit-background-clip: text; background-clip: text; transition: background-position 1.6s cubic-bezier(.45, 0, .2, 1); }
+.bl-vul.bl-in { background-position: 0 100%; }
+html.stil .bl-vul { color: var(--inkt); -webkit-text-stroke: 0; background: none; transition: none; }
+@media (prefers-reduced-motion: reduce) { .bl-vul { color: var(--inkt); -webkit-text-stroke: 0; background: none; transition: none; } }
+
+/* zinnen die woord voor woord inkleuren (11 dec 2026) */
+.bl-inkleur .bl-k { opacity: .3; transition: opacity .35s ease; }
+.bl-inkleur .bl-k.bl-aan { opacity: 1; }

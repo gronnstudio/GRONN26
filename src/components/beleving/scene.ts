@@ -40,7 +40,7 @@ const VOET: Stand = { x: 0.5, y: 0, z: 0.2, s: 0.62, r: [0.15, 16.6, 0], d: 0.5,
 
 // Welke sectie (klasse) bij welke stand hoort.
 export const SECTIES: [string, string][] = [
-  [".ls-hero", "top"], [".ls-standpunt", "standpunt"], [".ls-schaal", "schaal"], [".ls-werk", "werk"],
+  [".ls-hero", "top"], [".ls-standpunt", "standpunt"], [".ls-film", "schaal"], [".ls-werk", "werk"],
   [".ls-routes", "routes"], [".ls-water", "water"], [".ls-zelf", "zelf"], [".ls-werkwijze", "werkwijze"],
   [".ls-studio", "studio"], [".ls-merken", "merken"],
 ]

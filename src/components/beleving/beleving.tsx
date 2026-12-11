@@ -82,7 +82,6 @@ export function Beleving() {
   return (
     <>
       {/* één doorlopende achtergrond: een paar zachte gloedvlekken die blijven staan */}
-      <div className="bl-gloed" aria-hidden><i /><i /><i /></div>
       <div ref={houder} className="bl-podium" aria-hidden />
       {kiezer && (
         <nav className="bl-kiezer" aria-label="Object kiezen (alleen op de preview)">
@@ -101,7 +100,12 @@ export function Regels() {
   useEffect(() => {
     const html = document.documentElement
     if (html.classList.contains("stil") || matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    const koppen = [...document.querySelectorAll<HTMLElement>(".ls :is(h1.ls-display, h2.ls-display, h2.ls-h1)")]
+    // Koppen H2 lopen vol als water: eerst een dunne omlijning, dan vult de kop
+    // zich van onder naar boven (Nick, 11 dec 2026, keuze 1). De H1 van de
+    // opening houdt de regels die omhoog schuiven.
+    const vullers = [...document.querySelectorAll<HTMLElement>(".ls :is(h2.ls-display, h2.ls-h1)")]
+    vullers.forEach((k) => k.classList.add("bl-vul"))
+    const koppen = [...document.querySelectorAll<HTMLElement>(".ls h1.ls-display")]
     // elk woord in twee spans: de buitenste knipt af, de binnenste schuift
     koppen.forEach((kop) => {
       const walker = document.createTreeWalker(kop, NodeFilter.SHOW_TEXT)
@@ -147,7 +151,59 @@ export function Regels() {
       { rootMargin: "0px 0px -10% 0px" },
     )
     koppen.forEach((k) => io.observe(k))
+    vullers.forEach((k) => io.observe(k))
     return () => io.disconnect()
+  }, [])
+  return null
+}
+
+// Grote zinnen kleuren woord voor woord in terwijl je scrolt: half grijs tot
+// vol (Nick, 11 dec 2026, keuze A). Alleen op .ls-inkleur; gewone lopende
+// tekst blijft gewoon leesbaar. Bij minder beweging gebeurt er niets.
+export function Inkleur() {
+  useEffect(() => {
+    const html = document.documentElement
+    if (html.classList.contains("stil") || matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const zinnen = [...document.querySelectorAll<HTMLElement>(".ls .ls-inkleur")]
+    const woorden = zinnen.map((z) => {
+      const walker = document.createTreeWalker(z, NodeFilter.SHOW_TEXT)
+      const teksten: Text[] = []
+      while (walker.nextNode()) teksten.push(walker.currentNode as Text)
+      teksten.forEach((tn) => {
+        const frag = document.createDocumentFragment()
+        ;(tn.textContent ?? "").split(/(\s+)/).forEach((d) => {
+          if (!d) return
+          if (!d.trim()) { frag.append(d); return }
+          const w = document.createElement("span")
+          w.className = "bl-k"
+          w.textContent = d
+          frag.append(w)
+        })
+        tn.replaceWith(frag)
+      })
+      z.classList.add("bl-inkleur")
+      return [...z.querySelectorAll<HTMLElement>(".bl-k")]
+    })
+    let frame = 0
+    const zet = () => {
+      frame = 0
+      zinnen.forEach((z, i) => {
+        const r = z.getBoundingClientRect()
+        if (r.bottom < -200 || r.top > innerHeight + 200) return
+        const v = Math.min(1, Math.max(0, (innerHeight * 0.88 - r.top) / (r.height + innerHeight * 0.4)))
+        const n = Math.round(v * woorden[i].length)
+        woorden[i].forEach((w, j) => w.classList.toggle("bl-aan", j < n))
+      })
+    }
+    const vraag = () => { if (!frame) frame = requestAnimationFrame(zet) }
+    zet()
+    addEventListener("scroll", vraag, { passive: true })
+    addEventListener("resize", vraag)
+    return () => {
+      cancelAnimationFrame(frame)
+      removeEventListener("scroll", vraag)
+      removeEventListener("resize", vraag)
+    }
   }, [])
   return null
 }
