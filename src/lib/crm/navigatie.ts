@@ -59,6 +59,7 @@ export const NIEUW: { naam: string; href: string; uitleg: string }[] = [
   { naam: "Aanvraag", href: "/dashboard/aanvragen?nieuw=1", uitleg: "WhatsApp of telefoontje" },
   { naam: "Calculatie", href: "/dashboard/prijs", uitleg: "Rekenblad, bewaren bij een klant" },
   { naam: "Afspraak", href: "/dashboard/planning?nieuw=1", uitleg: "In de planning" },
+  { naam: "Kennismaking delen", href: "/dashboard/uitnodiging", uitleg: "Agenda-uitnodiging voor WhatsApp" },
   { naam: "Uren", href: "/dashboard/uren", uitleg: "Een werkdag invullen" },
   { naam: "Inkoopfactuur", href: "/dashboard/inkoop", uitleg: "Factuur van een leverancier" },
   { naam: "Catalogusitem", href: "/dashboard/catalogus#nieuw", uitleg: "Inkoopprijs onthouden" },
