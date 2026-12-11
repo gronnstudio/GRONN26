@@ -769,3 +769,6 @@ html.stil .ls-werkwijze .ls-stappen li { position: static; }
   html.stil .ls-water-band .ls-water-beeld img { animation: none; scale: 1; }
   @media (prefers-reduced-motion: reduce) { .ls-water-band .ls-water-beeld img { animation: none; scale: 1; } }
 }
+
+/* Staande uitsnede van de hero: eigen brandpunt, stapstenen en keien in beeld */
+@media (orientation: portrait) { .ls-hero-beeld img { object-position: 35% 50% !important; } }

@@ -1,8 +1,9 @@
 "use client"
 
 import { useEffect, useRef, type ReactNode } from "react"
-import { Beeld } from "./beeld"
-import { TUIN } from "./beelden"
+import { getImageProps } from "next/image"
+import { useTaal } from "@/components/taal-klant"
+import { TUIN, TUIN_STAAND } from "./beelden"
 
 // HeroLandscape (brief §06, beelden 01-03 en 19): dezelfde tuin trekt zich bij
 // gewone scroll terug van schermrand naar het redactionele kader, hoeken van 0
@@ -11,6 +12,13 @@ import { TUIN } from "./beelden"
 // meteen in zijn eindstand (beeld 03). De tekst eronder beweegt niet.
 export function HeroLandschap({ over, children }: { over: ReactNode; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null)
+  const taal = useTaal()
+  const alt = taal === "en" && TUIN.en ? TUIN.en.alt : TUIN.alt
+  // Staand scherm krijgt een eigen, staande uitsnede (Nick, 11 dec 2026: "hero op
+  // mobiel slechte kwaliteit"): het brede beeld was daar ruim drie keer opgerekt.
+  const gemeen = { alt, fill: true, sizes: "100vw", priority: true }
+  const { props: { srcSet: staand } } = getImageProps({ ...gemeen, src: TUIN_STAAND.src, quality: 75 })
+  const { props: breed } = getImageProps({ ...gemeen, src: TUIN.src, quality: 75 })
 
   useEffect(() => {
     const el = ref.current
@@ -47,7 +55,12 @@ export function HeroLandschap({ over, children }: { over: ReactNode; children: R
   return (
     <section ref={ref} className="ls-hero" aria-labelledby="ls-titel">
       <div className="ls-hero-kader">
-        <Beeld beeld={TUIN} sizes="100vw" priority className="ls-hero-beeld" />
+        <div className="ls-beeld ls-hero-beeld" data-soort="ai">
+          <picture>
+            <source media="(orientation: portrait)" srcSet={staand} sizes="100vw" />
+            <img {...breed} alt={alt} style={{ ...breed.style, objectPosition: TUIN.brandpunt }} />
+          </picture>
+        </div>
         {/* Schermvullend beeld met de tekst erover (Nick, 11 dec 2026: "hero vol
             afbeelding met tekst eroverheen, minder tekst"). Mag hier: TUIN is een
             AI-beeld; over Nicks eigen werk komt nooit tekst. */}
