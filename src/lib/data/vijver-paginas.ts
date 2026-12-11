@@ -6,7 +6,7 @@ import { SFEER } from "@/lib/data/sfeer"
 // "vijver aanleggen", "vijver renoveren" of "waterval vijver" vond tot nu toe
 // alleen /vijvers, met als titel "Vijvers". Drie pagina's onder /vijvers, uit
 // één sjabloon (src/app/vijvers/[dienst]/page.tsx). Alleen wat al op de site
-// staat: prijzen uit pricing.ts en het menu, werkwijze uit de journaalstukken.
+// staat: werkwijze uit de journaalstukken. Prijzen alleen op /prijzen (11 dec 2026).
 
 export type VijverPagina = {
   slug: string
@@ -35,7 +35,7 @@ export const VIJVER_PAGINAS: VijverPagina[] = [
     slug: "aanleggen",
     seoTitel: "Vijver aanleggen in Stein en omgeving",
     beschrijving:
-      "Een vijver laten aanleggen in Stein en omgeving: natuurvijver, vijver met vissen of zwemvijver. Eén plan, een vaste prijs vooraf. Vanaf € 2.500.",
+      "Een vijver laten aanleggen in Stein en omgeving: natuurvijver, vijver met vissen of zwemvijver. Eén plan, een vaste prijs vooraf.",
     label: { nl: "Vijver aanleggen", en: "Building a pond" },
     titel: { nl: "Een vijver laten aanleggen.", en: "Having a pond built." },
     zin: {
@@ -62,7 +62,6 @@ export const VIJVER_PAGINAS: VijverPagina[] = [
       { nl: "KLIC-melding vooraf, bij elke klus", en: "A KLIC cable check beforehand, on every job" },
     ],
     feiten: [
-      { term: { nl: "Prijs", en: "Price" }, waarde: { nl: "Vanaf € 2.500, incl. btw", en: "From € 2,500, incl. VAT" } },
       WERKGEBIED,
       WIE,
       { term: { nl: "Eerste stap", en: "First step" }, waarde: { nl: "Stuur een foto van de plek", en: "Send a photo of the spot" } },
@@ -71,8 +70,8 @@ export const VIJVER_PAGINAS: VijverPagina[] = [
       {
         vraag: { nl: "Wat kost een vijver laten aanleggen?", en: "What does having a pond built cost?" },
         antwoord: {
-          nl: "Een nieuwe vijver begint bij € 2.500 inclusief btw. De prijs hangt af van de grootte, de diepte en of er een filter en een waterval bij komen. Na een foto of een bezoek krijg je een vaste prijs, voordat er iets gebeurt.",
-          en: "A new pond starts at € 2,500 including VAT. The price depends on size, depth and whether a filter and a waterfall are added. After a photo or a visit you get a fixed price, before anything happens.",
+          nl: "De prijs hangt af van de grootte, de diepte en of er een filter en een waterval bij komen. Na een foto of een bezoek krijg je een vaste prijs, voordat er iets gebeurt. De vanaf-prijs staat op de prijspagina.",
+          en: "The price depends on size, depth and whether a filter and a waterfall are added. After a photo or a visit you get a fixed price, before anything happens. The starting price is on the prices page.",
         },
       },
       {
@@ -102,13 +101,14 @@ export const VIJVER_PAGINAS: VijverPagina[] = [
       { href: "/journaal/inheemse-waterplanten", naam: { nl: "Inheemse waterplanten", en: "Native water plants" } },
       { href: "/vijvers/waterval-en-beekloop", naam: { nl: "Een waterval of beekloop erbij", en: "Adding a waterfall or stream" } },
       { href: "/werk/vijverrenovatie", naam: { nl: "Project: vijverrenovatie in Elsloo", en: "Project: pond renovation in Elsloo" } },
+      { href: "/prijzen#vijvers", naam: { nl: "Wat het kost: de prijspagina", en: "What it costs: the prices page" } },
     ],
   },
   {
     slug: "renoveren-en-onderhoud",
     seoTitel: "Vijver renoveren en onderhouden in Stein",
     beschrijving:
-      "Groen water, lek of een filter dat niet werkt? Vijverrenovatie en vijveronderhoud in Stein en omgeving. Doorlichting € 195, onderhoud vanaf € 45 p/m.",
+      "Groen water, lek of een filter dat niet werkt? Vijverrenovatie en vijveronderhoud in Stein en omgeving, met een vaste prijs vooraf.",
     label: { nl: "Renoveren en onderhoud", en: "Renovation and care" },
     titel: { nl: "Je vijver renoveren of onderhouden.", en: "Renovating or caring for your pond." },
     zin: {
@@ -127,16 +127,14 @@ export const VIJVER_PAGINAS: VijverPagina[] = [
       },
     ],
     lijst: [
-      { nl: "Vijverdoorlichting: water gemeten, verslag met drie scenario's (€ 195)", en: "Pond survey: water measured, report with three scenarios (€ 195)" },
-      { nl: "Vijverrenovatie: folie, filter, rand en beplanting opnieuw (vanaf € 4.500)", en: "Pond renovation: liner, filter, edge and planting redone (from € 4,500)" },
-      { nl: "Najaarsbeurt: slib eruit, filter gespoeld in vijverwater (vanaf € 250)", en: "Autumn service: silt out, filter rinsed in pond water (from € 250)" },
-      { nl: "Bladnet over de vijver, in december weer eraf (vanaf € 125)", en: "Leaf net over the pond, off again in December (from € 125)" },
-      { nl: "Winterklaar maken: techniek eruit, ijsvrijhouder erin (vanaf € 95)", en: "Winterising: technology out, ice-free keeper in (from € 95)" },
-      { nl: "Onderhoudsabonnement: twee bezoeken per jaar (vanaf € 45 per maand)", en: "Maintenance plan: two visits a year (from € 45 a month)" },
+      { nl: "Vijverdoorlichting: water gemeten, verslag met drie scenario's", en: "Pond survey: water measured, report with three scenarios" },
+      { nl: "Vijverrenovatie: folie, filter, rand en beplanting opnieuw", en: "Pond renovation: liner, filter, edge and planting redone" },
+      { nl: "Najaarsbeurt: slib eruit, filter gespoeld in vijverwater", en: "Autumn service: silt out, filter rinsed in pond water" },
+      { nl: "Bladnet over de vijver, in december weer eraf", en: "Leaf net over the pond, off again in December" },
+      { nl: "Winterklaar maken: techniek eruit, ijsvrijhouder erin", en: "Winterising: technology out, ice-free keeper in" },
+      { nl: "Onderhoudsabonnement: twee bezoeken per jaar", en: "Maintenance plan: two visits a year" },
     ],
     feiten: [
-      { term: { nl: "Renovatie", en: "Renovation" }, waarde: { nl: "Vanaf € 4.500, incl. btw", en: "From € 4,500, incl. VAT" } },
-      { term: { nl: "Onderhoud", en: "Care" }, waarde: { nl: "Vanaf € 45 per maand", en: "From € 45 a month" } },
       WERKGEBIED,
       WIE,
     ],
@@ -168,7 +166,8 @@ export const VIJVER_PAGINAS: VijverPagina[] = [
       { href: "/journaal/groen-water-in-het-voorjaar", naam: { nl: "Groen water in het voorjaar", en: "Green water in spring" } },
       { href: "/journaal/vijver-winterklaar-maken", naam: { nl: "Je vijver winterklaar maken", en: "Winterising your pond" } },
       { href: "/journaal/bladnet-vijver", naam: { nl: "Een bladnet op je vijver", en: "A leaf net on your pond" } },
-      { href: "/vijvers#vijver-diensten", naam: { nl: "Alle vijverdiensten en prijzen", en: "All pond services and prices" } },
+      { href: "/vijvers#vijver-diensten", naam: { nl: "Alle vijverdiensten", en: "All pond services" } },
+      { href: "/prijzen#vijvers", naam: { nl: "Wat het kost: de prijspagina", en: "What it costs: the prices page" } },
     ],
   },
   {
@@ -227,6 +226,7 @@ export const VIJVER_PAGINAS: VijverPagina[] = [
       { href: "/journaal/beekloop-of-waterval", naam: { nl: "Een beekloop of waterval: wat komt erbij kijken", en: "A stream or waterfall: what is involved" } },
       { href: "/werk/vijverrenovatie", naam: { nl: "Project: vijverrenovatie in Elsloo, met waterval en beekloop", en: "Project: pond renovation in Elsloo, with waterfall and stream" } },
       { href: "/vijvers/aanleggen", naam: { nl: "Een nieuwe vijver aanleggen", en: "Building a new pond" } },
+      { href: "/prijzen#vijvers", naam: { nl: "Wat het kost: de prijspagina", en: "What it costs: the prices page" } },
     ],
   },
 ]

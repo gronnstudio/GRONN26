@@ -107,13 +107,14 @@ for (const b of [390, 1440]) {
     if (b < 1024) {
       await expect(nav.locator(".ar-dock-rij").getByRole("link", { name: "Studio", exact: true })).toBeHidden()
       await nav.getByRole("button", { name: "Menu" }).click()
-      for (const naam of ["Home", "Studio", "Journaal", "Shop", "Vragen"]) await expect(menu.getByRole("link", { name: naam, exact: true })).toBeVisible()
+      for (const naam of ["Home", "Studio", "Journaal", "Shop", "Prijzen", "Vragen"]) await expect(menu.getByRole("link", { name: naam, exact: true })).toBeVisible()
       await page.keyboard.press("Escape")
       await expect(nav.getByRole("button", { name: "Menu" })).toBeFocused()
       await expect(menu).toHaveAttribute("inert", "")
     } else {
       await expect(nav.getByRole("button", { name: "Menu" })).toBeHidden()
-      for (const naam of ["Home", "Studio", "Journaal", "Vragen"]) await expect(nav.getByRole("link", { name: naam, exact: true })).toBeVisible()
+      // Prijzen kwam erbij en Vragen ging uit de rij (11 dec 2026): de rij was vol
+      for (const naam of ["Home", "Studio", "Journaal", "Prijzen"]) await expect(nav.getByRole("link", { name: naam, exact: true })).toBeVisible()
       // een klik opent het megamenu (aanwijzen niet meer, 11 dec 2026); open wisselt aanwijzen van sectie
       const rij = nav.locator(".ar-dock-rij")
       await rij.getByRole("link", { name: "Shop", exact: true }).hover()

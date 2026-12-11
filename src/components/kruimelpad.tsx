@@ -30,6 +30,7 @@ const PAGINAS: Record<string, { naam: Tekst; ouder?: string }> = {
   "/techniek": { naam: { nl: "Techniek", en: "Tech" }, ouder: "/over" },
   "/kennismaken": { naam: { nl: "Kennismaken", en: "Get in touch" } },
   "/faq": { naam: { nl: "Vragen", en: "Questions" } },
+  "/prijzen": { naam: { nl: "Prijzen", en: "Prices" } },
   "/journaal": { naam: "Journaal" },
   "/privacy": { naam: { nl: "Privacy", en: "Privacy" } },
   "/voorwaarden": { naam: { nl: "Voorwaarden", en: "Terms" } },

@@ -1,4 +1,3 @@
-import { kortePrijs } from "@/components/diensten/prijs"
 import { faqVragen } from "@/components/faq/vragen"
 import { STUKKEN } from "@/lib/data/blog"
 import { BODEMPAKKETTEN, BORDER_MATEN, BORDER_PRIJS, BORDERPAKKETTEN } from "@/lib/data/borderpakketten"
@@ -33,7 +32,8 @@ const PAGINAS: Treffer[] = [
   { soort: "pagina", href: "/werk", titel: { nl: "Werk", en: "Work" }, sub: { nl: "Projecten die ik maakte", en: "Projects I made" } },
   { soort: "pagina", href: "/over", titel: { nl: "Studio", en: "Studio" }, sub: { nl: "Over Nick en GRØNN Studio", en: "About Nick and GRØNN Studio" } },
   { soort: "pagina", href: "/kennismaken", titel: { nl: "Kennismaken", en: "Get in touch" }, sub: { nl: "Contact, WhatsApp of een afspraak", en: "Contact, WhatsApp or an appointment" } },
-  { soort: "pagina", href: "/faq", titel: { nl: "Veelgestelde vragen", en: "FAQ" }, sub: { nl: "Prijzen, werkgebied en werkwijze", en: "Prices, area and how I work" } },
+  { soort: "pagina", href: "/prijzen", titel: { nl: "Prijzen", en: "Prices" }, sub: { nl: "Wat vijver- en tuinwerk kost", en: "What pond and garden work costs" } },
+  { soort: "pagina", href: "/faq", titel: { nl: "Veelgestelde vragen", en: "FAQ" }, sub: { nl: "Werkgebied en werkwijze", en: "Area and how I work" } },
   { soort: "pagina", href: "/journaal", titel: { nl: "Journaal", en: "Journal" }, sub: { nl: "Praktische stukken over vijver en tuin", en: "Practical pieces on ponds and gardens (Dutch)" } },
   { soort: "pagina", href: "/techniek", titel: { nl: "Techniek", en: "Technology" }, sub: { nl: "Het gereedschap achter de studio", en: "The tools behind the studio" } },
 ]
@@ -49,7 +49,6 @@ export function zoekIndex(): Treffer[] {
       href: `${VIJVER.has(s.slug) ? "/vijvers" : "/tuinen"}#${s.slug}`,
       titel: s.title,
       sub: s.tagline ?? s.summary,
-      prijs: kortePrijs(s),
     })),
     ...BORDERPAKKETTEN.map((p): Treffer => ({
       soort: "shop",

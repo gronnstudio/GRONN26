@@ -51,11 +51,12 @@ export function studioSchema() {
  * Zo kan een zoekmachine of AI-antwoord "wat kost een vijver in Stein"
  * beantwoorden met dezelfde bedragen als de dienstrijen.
  */
-export function dienstenSchema(lijst: Service[], pad: string) {
+export function dienstenSchema(lijst: Service[], pad: string, metPrijs = false) {
   return {
     "@context": "https://schema.org",
     "@graph": lijst.map((s) => {
-      const p = pricingFor(s.slug)
+      // Prijzen alleen in de markup van /prijzen, waar ze ook zichtbaar staan.
+      const p = metPrijs ? pricingFor(s.slug) : undefined
       const laagste = p ? Math.min(...p.tiers.map((t) => t.amount)) : undefined
       return {
         "@type": "Service",
