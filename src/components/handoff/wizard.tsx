@@ -7,6 +7,11 @@ import { Logo } from "@/components/logo"
 import { BUSINESS } from "@/lib/business"
 import { Pijl } from "@/components/pijl"
 
+// 11 dec 2026 (Nick: "bouw dat gevoel in het formulier", naar Typeform): één
+// vraag per scherm, grote vraag, een keuze aantikken gaat meteen door, Enter
+// gaat verder, en elke vraag schuift zacht binnen. Zelfde gegevens, zelfde
+// verzending; alleen de verdeling over schermen is anders.
+//
 // "Start een project": de aanvraag uit de handoff "Website 2027" (pagina 12
 // en 23; eigenaar koos "Handoff precies volgen", 12 nov 2026), op 13 nov
 // teruggebracht van zes naar vier stappen: wat, hoe het er nu uitziet (met
@@ -77,11 +82,16 @@ const LEEG: Stand = { type: "", situatie: "", postcode: "", oppervlakte: "", vij
 type Foto = { sleutel: string; voorbeeld: string; id: string | null; stand: "bezig" | "klaar" | "fout" }
 type Fouten = Partial<Record<keyof Stand, string>>
 
-const STAPPEN = [
-  { lbl: "Jouw project", kop: "Wat wil je laten doen?", uitleg: "Kies wat het beste past. Twijfel je? Dan denk ik met je mee." },
-  { lbl: "Bestaande situatie", kop: "Hoe ziet het er nu uit?", uitleg: "Een korte toelichting en je postcode zijn genoeg. Foto's helpen veel, maar zijn niet verplicht." },
-  { lbl: "Budget en planning", kop: "Wat heb je in gedachten?", uitleg: "Een bandbreedte en een moment helpen mij de juiste vervolgstap voor te stellen. Het is geen toezegging." },
-  { lbl: "Contact", kop: "Hoe bereik ik je?", uitleg: "Ik gebruik je gegevens alleen om op deze aanvraag te reageren." },
+type Vraag = { id: "type" | "situatie" | "waar" | "fotos" | "budget" | "planning" | "naam" | "contact"; lbl: string; kop: string; uitleg: string }
+const STAPPEN: Vraag[] = [
+  { id: "type", lbl: "Jouw project", kop: "Wat wil je laten doen?", uitleg: "Kies wat het beste past. Twijfel je? Dan denk ik met je mee." },
+  { id: "situatie", lbl: "Bestaande situatie", kop: "Hoe ziet het er nu uit?", uitleg: "Een paar zinnen zijn genoeg." },
+  { id: "waar", lbl: "Locatie", kop: "Waar ligt je tuin?", uitleg: "Je postcode is genoeg. Ik werk in Stein en omgeving." },
+  { id: "fotos", lbl: "Foto's", kop: "Heb je een foto?", uitleg: "Foto's helpen veel, maar zijn niet verplicht. Je kunt deze vraag overslaan." },
+  { id: "budget", lbl: "Budget", kop: "Aan welk budget denk je?", uitleg: "Een bandbreedte helpt mij de juiste vervolgstap voor te stellen. Het is geen toezegging." },
+  { id: "planning", lbl: "Planning", kop: "Wanneer wil je beginnen?", uitleg: "Een moment is genoeg, het hoeft niet precies." },
+  { id: "naam", lbl: "Contact", kop: "Hoe heet je?", uitleg: "Dan weet ik wie ik terugbel of mail." },
+  { id: "contact", lbl: "Contact", kop: "Hoe bereik ik je?", uitleg: "Ik gebruik je gegevens alleen om op deze aanvraag te reageren." },
 ]
 const LAATSTE = STAPPEN.length - 1
 
@@ -89,17 +99,14 @@ const label = (lijst: Keuze[], id: string) => lijst.find((k) => k.id === id)?.la
 
 function controleer(stap: number, s: Stand): Fouten {
   const f: Fouten = {}
-  if (stap === 0 && !s.type) f.type = "Kies wat je wilt laten doen."
-  if (stap === 1) {
-    if (s.situatie.trim().length < 10) f.situatie = "Vertel in een paar woorden hoe het er nu uitziet."
-    if (!/^\d{4}\s?[a-zA-Z]{2}$/.test(s.postcode.trim())) f.postcode = "Vul een postcode in zoals 6171 AB."
-  }
-  if (stap === 2) {
-    if (!s.budget) f.budget = "Kies een budget, of Nog onzeker."
-    if (!s.planning) f.planning = "Kies wanneer je wilt beginnen."
-  }
-  if (stap === 3) {
-    if (!s.naam.trim()) f.naam = "Vul je naam in."
+  const id = STAPPEN[stap].id
+  if (id === "type" && !s.type) f.type = "Kies wat je wilt laten doen."
+  if (id === "situatie" && s.situatie.trim().length < 10) f.situatie = "Vertel in een paar woorden hoe het er nu uitziet."
+  if (id === "waar" && !/^\d{4}\s?[a-zA-Z]{2}$/.test(s.postcode.trim())) f.postcode = "Vul een postcode in zoals 6171 AB."
+  if (id === "budget" && !s.budget) f.budget = "Kies een budget, of Nog onzeker."
+  if (id === "planning" && !s.planning) f.planning = "Kies wanneer je wilt beginnen."
+  if (id === "naam" && !s.naam.trim()) f.naam = "Vul je naam in."
+  if (id === "contact") {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email.trim())) f.email = "Vul een geldig e-mailadres in, zoals in je mailprogramma."
     if ((s.kanaal === "telefoon" || s.kanaal === "whatsapp") && s.telefoon.replace(/\D/g, "").length < 9) f.telefoon = "Vul je telefoonnummer in, zodat ik je zo kan bereiken."
     if (!s.akkoord) f.akkoord = "Geef akkoord op de privacyverklaring om te versturen."
@@ -158,6 +165,7 @@ export function ProjectWizard() {
   const kopRef = useRef<HTMLHeadingElement>(null)
   const samenvattingRef = useRef<HTMLDivElement>(null)
   const verzonden = useRef(false)
+  const verder = useRef<number | undefined>(undefined)
   const geladen = useRef(false)
   const fotoId = useId()
 
@@ -185,6 +193,13 @@ export function ProjectWizard() {
   const zet = <K extends keyof Stand>(k: K, w: Stand[K]) => {
     setS((o) => ({ ...o, [k]: w }))
     if (fouten[k]) setFouten((f) => ({ ...f, [k]: undefined }))
+  }
+
+  // Een keuze aantikken gaat meteen door, zoals bij Typeform; even wachten zodat je ziet wat je koos.
+  function kies<K extends "type" | "budget" | "planning">(k: K, id: string) {
+    zet(k, id)
+    window.clearTimeout(verder.current)
+    if (stap < LAATSTE) verder.current = window.setTimeout(() => naar(stap + 1), 320)
   }
 
   function naar(n: number) {
@@ -317,7 +332,7 @@ export function ProjectWizard() {
       <Link href="/" aria-label="GRØNN Studio, naar de voorpagina">
         <Logo className="h-[22px] w-auto" />
       </Link>
-      {status === "invullen" || status === "bezig" ? <p className="hw-stapnr" aria-live="polite">Stap {stap + 1} van {STAPPEN.length}</p> : null}
+      {status === "invullen" || status === "bezig" ? <p className="hw-stapnr" aria-live="polite">Vraag {stap + 1} van {STAPPEN.length}</p> : null}
     </div>
   )
 
@@ -364,7 +379,7 @@ export function ProjectWizard() {
       <div className="hw-balk" role="progressbar" aria-label="Voortgang" aria-valuemin={1} aria-valuemax={STAPPEN.length} aria-valuenow={stap + 1}>
         <span style={{ width: `${((stap + 1) / STAPPEN.length) * 100}%` }} />
       </div>
-      <form className="hw-inhoud" onSubmit={volgende} noValidate>
+      <form key={stap} className="hw-inhoud hw-vraag" onSubmit={volgende} noValidate>
         <p className="ho-lbl">{st.lbl}</p>
         <h1 ref={kopRef} tabIndex={-1} className="hw-titel">{st.kop}</h1>
         <p className="hw-uitleg">{st.uitleg}</p>
@@ -380,18 +395,12 @@ export function ProjectWizard() {
           </div>
         ) : null}
 
-        {stap === 0 ? <Keuzes naam="type" legenda={st.kop} lijst={TYPES} waarde={s.type} onKies={(id) => zet("type", id)} fout={fouten.type} /> : null}
+        {st.id === "type" ? <Keuzes naam="type" legenda={st.kop} lijst={TYPES} waarde={s.type} onKies={(id) => kies("type", id)} fout={fouten.type} /> : null}
 
-        {stap === 1 ? (
+        {st.id === "situatie" ? (
           <div className="hw-velden">
             <Veld naam="situatie" label="Korte toelichting" fout={fouten.situatie}>
               <textarea id="veld-situatie" rows={5} value={s.situatie} onChange={(e) => zet("situatie", e.target.value)} aria-invalid={fouten.situatie ? true : undefined} aria-describedby={fouten.situatie ? "fout-situatie" : undefined} placeholder="Bijvoorbeeld: de vijver is groen en het filter is oud, de border erachter wil ik natuurlijker." />
-            </Veld>
-            <Veld naam="postcode" label="Postcode" fout={fouten.postcode}>
-              <input id="veld-postcode" value={s.postcode} onChange={(e) => zet("postcode", e.target.value)} autoComplete="postal-code" inputMode="text" maxLength={7} className="hw-kort" aria-invalid={fouten.postcode ? true : undefined} aria-describedby={fouten.postcode ? "fout-postcode" : undefined} />
-            </Veld>
-            <Veld naam="oppervlakte" label="Oppervlakte" optioneel>
-              <input id="veld-oppervlakte" value={s.oppervlakte} onChange={(e) => zet("oppervlakte", e.target.value)} placeholder="Bijvoorbeeld 80 m²" className="hw-kort" />
             </Veld>
             {s.type === "vijver" ? (
               <Veld naam="vijvertype" label="Soort vijver" optioneel>
@@ -401,6 +410,22 @@ export function ProjectWizard() {
                 </select>
               </Veld>
             ) : null}
+          </div>
+        ) : null}
+
+        {st.id === "waar" ? (
+          <div className="hw-velden">
+            <Veld naam="postcode" label="Postcode" fout={fouten.postcode}>
+              <input id="veld-postcode" value={s.postcode} onChange={(e) => zet("postcode", e.target.value)} autoComplete="postal-code" inputMode="text" maxLength={7} className="hw-kort" aria-invalid={fouten.postcode ? true : undefined} aria-describedby={fouten.postcode ? "fout-postcode" : undefined} />
+            </Veld>
+            <Veld naam="oppervlakte" label="Oppervlakte" optioneel>
+              <input id="veld-oppervlakte" value={s.oppervlakte} onChange={(e) => zet("oppervlakte", e.target.value)} placeholder="Bijvoorbeeld 80 m²" className="hw-kort" />
+            </Veld>
+          </div>
+        ) : null}
+
+        {st.id === "fotos" ? (
+          <div className="hw-velden">
             <p className="hw-legenda">Foto&apos;s <span className="hw-optioneel">· optioneel</span></p>
             <div
               className="hw-drop"
@@ -437,18 +462,19 @@ export function ProjectWizard() {
           </div>
         ) : null}
 
-        {stap === 2 ? (
-          <div className="hw-velden">
-            <Keuzes naam="budget" legenda="Aan welk budget denk je?" zichtbaar lijst={BUDGETTEN} waarde={s.budget} onKies={(id) => zet("budget", id)} fout={fouten.budget} />
-            <Keuzes naam="planning" legenda="Wanneer wil je beginnen?" zichtbaar lijst={PLANNINGEN} waarde={s.planning} onKies={(id) => zet("planning", id)} fout={fouten.planning} />
-          </div>
-        ) : null}
+        {st.id === "budget" ? <Keuzes naam="budget" legenda={st.kop} lijst={BUDGETTEN} waarde={s.budget} onKies={(id) => kies("budget", id)} fout={fouten.budget} /> : null}
+        {st.id === "planning" ? <Keuzes naam="planning" legenda={st.kop} lijst={PLANNINGEN} waarde={s.planning} onKies={(id) => kies("planning", id)} fout={fouten.planning} /> : null}
 
-        {stap === 3 ? (
+        {st.id === "naam" ? (
           <div className="hw-velden">
             <Veld naam="naam" label="Naam" fout={fouten.naam}>
               <input id="veld-naam" value={s.naam} onChange={(e) => zet("naam", e.target.value)} autoComplete="name" aria-invalid={fouten.naam ? true : undefined} aria-describedby={fouten.naam ? "fout-naam" : undefined} />
             </Veld>
+          </div>
+        ) : null}
+
+        {st.id === "contact" ? (
+          <div className="hw-velden">
             <Veld naam="email" label="E-mail" fout={fouten.email}>
               <input id="veld-email" value={s.email} onChange={(e) => zet("email", e.target.value)} inputMode="email" autoComplete="email" aria-invalid={fouten.email ? true : undefined} aria-describedby={fouten.email ? "fout-email" : undefined} />
             </Veld>
@@ -485,12 +511,15 @@ export function ProjectWizard() {
         <div className="hw-acties">
           {stap > 0 ? (
             <button type="button" className="hw-terug" onClick={() => naar(stap - 1)}>
-              <span aria-hidden>←</span> Terug
+              <Pijl richting="w" /> Terug
             </button>
           ) : <span />}
-          <button type="submit" className="ho-knop ho-knop-oranje" disabled={status === "bezig" || (stap === 1 && fotosBezig)}>
-            {stap < LAATSTE ? <>Volgende stap <span aria-hidden>→</span></> : status === "bezig" ? "Versturen…" : <>Verstuur aanvraag <span aria-hidden>→</span></>}
+          <span className="hw-enter">
+          {st.id !== "situatie" && st.id !== "fotos" ? <span className="hw-enter-tip" aria-hidden>of druk op Enter</span> : null}
+          <button type="submit" className="ho-knop ho-knop-oranje" disabled={status === "bezig" || (st.id === "fotos" && fotosBezig)}>
+            {stap < LAATSTE ? <>{st.id === "fotos" && !fotos.length ? "Overslaan" : "Volgende"} <Pijl richting="e" /></> : status === "bezig" ? "Versturen…" : <>Verstuur aanvraag <Pijl richting="e" /></>}
           </button>
+          </span>
         </div>
       </form>
     </div>
