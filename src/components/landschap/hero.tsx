@@ -48,6 +48,9 @@ export function HeroLandschap({ children }: { children: ReactNode }) {
     <section ref={ref} className="ls-hero" aria-labelledby="ls-titel">
       <div className="ls-hero-kader">
         <Beeld beeld={TUIN} sizes="100vw" priority className="ls-hero-beeld" />
+        {/* De merkzin over de opening (Nick, 11 dec 2026). Mag hier: TUIN is een
+            AI-beeld, geen eigen foto; over Nicks eigen werk komt nooit tekst. */}
+        <p className="ls-hero-merk" lang="en">Designing Living Ecosystems</p>
       </div>
       {children}
     </section>

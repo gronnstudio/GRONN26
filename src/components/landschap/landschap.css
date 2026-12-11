@@ -141,6 +141,8 @@ html.stil .ls-hero { --p: 1 !important; }
 .ls-hero-kader { position: relative; height: clamp(260px, 40svh, 480px); clip-path: inset(0 calc(var(--p) * var(--inzet)) round calc(var(--p) * 6px)); }
 .ls-hero-beeld { position: absolute !important; inset: 0; border-radius: 0; }
 .ls-hero-beeld img { scale: calc(1.06 - .06 * var(--p)); }
+.ls-hero-kader::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to top, rgb(20 20 20 / .55), rgb(20 20 20 / 0) 55%); }
+.ls-hero-merk { position: absolute; z-index: 2; left: calc(var(--p) * var(--inzet) + var(--g)); right: calc(var(--p) * var(--inzet) + var(--g)); bottom: 52px; margin: 0; color: #f8f9fa; font-family: var(--font-syne), sans-serif; font-weight: 700; font-size: clamp(30px, 14px + 4.2vw, 76px); line-height: .98; letter-spacing: -.035em; text-wrap: balance; max-width: 14ch; }
 .ls-hero-beeld .ls-herkomst { left: calc(var(--p) * var(--inzet) + 12px); }
 .ls-hero-tekst { display: grid; gap: 24px; padding-top: clamp(24px, 4vw, 48px); }
 .ls-hero-links { display: grid; gap: 14px; }

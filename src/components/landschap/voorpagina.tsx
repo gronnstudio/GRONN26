@@ -63,7 +63,6 @@ export function LandschapVoorpagina() {
             <p className="ls-body ls-hero-zin">
               <T t={{ nl: "Ik ontwerp, maak en onderhoud vijvers en natuurlijke tuinen voor huiseigenaren in Stein, Elsloo, Urmond en omgeving, met een vaste prijs vooraf.", en: "I design, build and maintain ponds and natural gardens for homeowners in Stein, Elsloo, Urmond and around, with a fixed price up front." }} />
             </p>
-            <p className="ls-annotatie" lang="en">Designing Living Ecosystems</p>
             <div className="ls-knoppen">
               <TelLink href="/kennismaken" gebeurtenis="cta_kennismaken" plek="opening" className="ls-knop ls-knop-actie">
                 <T t={{ nl: "Kennismaken", en: "Get in touch" }} /> <Pijl richting="ne" />
