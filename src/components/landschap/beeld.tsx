@@ -29,7 +29,7 @@ export function Beeld({
   const alt = decoratief ? "" : taal === "en" && beeld.en ? beeld.en.alt : beeld.alt
   const label = labelVoor(beeld)
   return (
-    <div className={`ls-beeld ${className}`} data-soort={beeld.soort}>
+    <div className={`ls-beeld ${className}`}>
       <Image
         src={beeld.src}
         alt={alt}

@@ -9,7 +9,7 @@ import { TUIN } from "./beelden"
 // naar 6px. Alleen clip-path en transform; de ruimte ligt vast, dus niets
 // verschuift. Bij minder beweging (instelling of systeem) staat het beeld
 // meteen in zijn eindstand (beeld 03). De tekst eronder beweegt niet.
-export function HeroLandschap({ over, children }: { over: ReactNode; children: ReactNode }) {
+export function HeroLandschap({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -48,10 +48,6 @@ export function HeroLandschap({ over, children }: { over: ReactNode; children: R
     <section ref={ref} className="ls-hero" aria-labelledby="ls-titel">
       <div className="ls-hero-kader">
         <Beeld beeld={TUIN} sizes="100vw" priority className="ls-hero-beeld" />
-        {/* Schermvullend beeld met de tekst erover (Nick, 11 dec 2026: "hero vol
-            afbeelding met tekst eroverheen, minder tekst"). Mag hier: TUIN is een
-            AI-beeld; over Nicks eigen werk komt nooit tekst. */}
-        <div className="ls-hero-over">{over}</div>
       </div>
       {children}
     </section>
