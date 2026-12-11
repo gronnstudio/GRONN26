@@ -678,3 +678,9 @@ html:is(.tekst-2, .tekst-3) main :is(h1, h2, h3, p, li, dd, dt, a, span) { overf
 @media (max-width: 759px) {
   html:is(.tekst-2, .tekst-3) .ar-knoppen { grid-template-columns: minmax(0, 1fr) !important; display: grid; }
 }
+
+/* TIJDELIJK (11 dec 2026): zie UIT in layout.tsx */
+html.uit-overgang .vt-pagina { view-transition-name: none !important; }
+html.uit-film .ls-film { display: none !important; }
+html.uit-water .ls-water-band * { animation: none !important; }
+html.uit-stapel .ls-stappen * { position: static !important; }
