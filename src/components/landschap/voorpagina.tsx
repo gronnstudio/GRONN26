@@ -14,7 +14,7 @@ import { VijverFilm } from "./vijver-film"
 import { Galerij } from "./galerij"
 import { Opkomst } from "./opkomst"
 import { Merken } from "./merken"
-import { Beleving, Inkleur, Regels } from "@/components/beleving/beleving"
+import { Inkleur, Regels } from "@/components/beleving/beleving"
 import {
   BEPLANTING, PAD_BORDERS, MAANPOORT, NICK, NICK_WERK,
   TERRAS, VIJVERRENOVATIE, VIJVERRENOVATIE_OVERZICHT, VIJVER_SFEER,
@@ -49,8 +49,6 @@ export function LandschapVoorpagina() {
   return (
     <div className="ls ls-thuis">
       <Opkomst />
-      {/* De 3D-laag: een steen met waterdruppels die meereist (8 dec 2026). */}
-      <Beleving />
       <Regels />
       <Inkleur />
 
@@ -200,9 +198,6 @@ export function LandschapVoorpagina() {
 
       {/* Merken waar ik mee werk (29 nov 2026) */}
       <Merken />
-
-      {/* Hier landt het 3D-object, vlak boven de voet. */}
-      <div className="bl-rand" aria-hidden />
     </div>
   )
 }

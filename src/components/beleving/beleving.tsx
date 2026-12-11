@@ -1,101 +1,13 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
-import { NAMEN, SOORTEN, type Soort } from "./objecten"
+import { useEffect } from "react"
 import "./beleving.css"
 
-// De 3D-laag en de koppen die regel voor regel omhoog schuiven, alleen op de
-// voorpagina (Nick, 8 dec 2026, naar het voorbeeld van desteinsemeent.nl).
-// three.js komt pas binnen als de pagina er staat, en niet bij: de Tuinplan-
-// weergave, een zuinige verbinding of een toestel zonder WebGL2. Bij minder
-// beweging staat alles stil op zijn plek en schuiven de koppen niet.
-// Op de preview kies je het object met ?object=lelie|druppel|blad|steen; de
-// keuzeknoppen staan alleen buiten gronn.studio. Live staat het gekozen object.
-const LIVE: Soort = "lelie"
-const isLive = () => /(^|\.)gronn\.studio$|greunstudio\.nl$/.test(location.hostname)
-const gekozen = (): Soort => {
-  const q = new URLSearchParams(location.search).get("object") as Soort | null
-  return !isLive() && q && SOORTEN.includes(q) ? q : LIVE
-}
+// Tekstbeweging op de voorpagina: de H1 schuift regel voor regel omhoog, H2's
+// lopen vol als water en grote zinnen kleuren woord voor woord in. Bij minder
+// beweging staat alles stil. De 3D-objecten van 8 dec (lelie, druppel, blad,
+// steen) zijn weg (Nick, 11 dec 2026: "de objecten doen allemaal afbreuk").
 
-export function Beleving() {
-  const houder = useRef<HTMLDivElement>(null)
-  const [kiezer, setKiezer] = useState<Soort | null>(null)
-
-  useEffect(() => {
-    const html = document.documentElement
-    const stil = () => html.classList.contains("stil") || matchMedia("(prefers-reduced-motion: reduce)").matches
-    const zuinig = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
-    const kanGl = (() => {
-      try { return !!document.createElement("canvas").getContext("webgl2") } catch { return false }
-    })()
-    if (html.classList.contains("plan") || zuinig || !kanGl || !houder.current) return
-
-    const bed = { stand: "top", stil: stil(), pointer: [0, 0] as [number, number] }
-    let stop: (() => void) | undefined
-    let weg = false
-
-    // welke sectie het midden van het scherm vult
-    const io = new IntersectionObserver(
-      (es) => es.forEach((e) => {
-        if (!e.isIntersecting) return
-        const el = e.target as HTMLElement
-        bed.stand = el.dataset.blStand!
-      }),
-      { rootMargin: "-48% 0px -48% 0px" },
-    )
-
-    const muis = (e: PointerEvent) => { bed.pointer = [(e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1] }
-    const beweging = new MutationObserver(() => (bed.stil = stil()))
-    beweging.observe(html, { attributes: true, attributeFilter: ["class"] })
-
-    const begin = async () => {
-      const { start, SECTIES } = await import("./scene")
-      if (weg || !houder.current) return
-      SECTIES.forEach(([sel, stand]) => {
-        const el = document.querySelector<HTMLElement>(`.ls ${sel}`)
-        if (el) { el.dataset.blStand = stand; io.observe(el) }
-      })
-      html.classList.add("beleving")
-      addEventListener("pointermove", muis, { passive: true })
-      try {
-        stop = await start(houder.current, bed, document.querySelector<HTMLElement>(".bl-rand"), gekozen())
-      } catch {
-        html.classList.remove("beleving")
-      }
-      if (weg) stop?.()
-    }
-    const wacht = window.setTimeout(() => void begin(), 400)
-    if (!isLive()) setTimeout(() => setKiezer(gekozen()))
-
-    return () => {
-      weg = true
-      clearTimeout(wacht)
-      io.disconnect()
-      beweging.disconnect()
-      removeEventListener("pointermove", muis)
-      html.classList.remove("beleving")
-      stop?.()
-    }
-  }, [])
-
-  return (
-    <>
-      {/* één doorlopende achtergrond: een paar zachte gloedvlekken die blijven staan */}
-      <div ref={houder} className="bl-podium" aria-hidden />
-      {kiezer && (
-        <nav className="bl-kiezer" aria-label="Object kiezen (alleen op de preview)">
-          <span>Object</span>
-          {SOORTEN.map((s) => (
-            <a key={s} href={`?object=${s}`} aria-current={s === kiezer ? "true" : undefined}>{NAMEN[s]}</a>
-          ))}
-        </nav>
-      )}
-    </>
-  )
-}
-
-/** De grote koppen schuiven regel voor regel van onder een rand omhoog. */
 export function Regels() {
   useEffect(() => {
     const html = document.documentElement

@@ -1,20 +1,3 @@
-/* De 3D-laag van de voorpagina (8 dec 2026). Eén vast doek over de pagina dat
-   geen klik vangt; het menu, het dock en de zoeker liggen erboven. */
-.bl-podium { position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: 0; transition: opacity 900ms var(--ls-ease, ease); }
-.bl-podium[data-klaar] { opacity: 1; }
-.bl-podium, .bl-podium * { pointer-events: none !important; }
-.bl-podium canvas { display: block; }
-html.ls-menu-open .bl-podium { opacity: 0; }
-/* Nicks eigen foto's (projecten en Nick zelf) liggen bóven de 3D-laag: de
-   steen schuift erachter langs en komt er nooit overheen. Over een sfeerbeeld
-   of AI-visualisatie mag hij wel zweven. */
-html.beleving .ls-beeld:is([data-soort="project"], [data-soort="studio"]) { z-index: 41; }
-
-/* Het lege vlak boven de voet waar het object landt;
-   alleen als de 3D-laag er is, anders geen gat. */
-.bl-rand { height: 0; }
-html.beleving .bl-rand { height: clamp(150px, 14vw, 230px); }
-
 /* Koppen regel voor regel: elk woord schuift onder zijn eigen rand vandaan,
    woorden op dezelfde regel tegelijk (--i is het regelnummer). */
 .bl-w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .06em .14em; margin: 0 -.06em -.14em; }
@@ -40,11 +23,6 @@ html.stil .bl-regels .bl-w > span { translate: none; rotate: none; transition: n
 .ls-thuis .ls-routes-lijst li:hover { background: rgb(248 249 250 / .08); }
 
 /* de keuzeknoppen voor het object, alleen op de preview */
-.bl-kiezer { position: fixed; z-index: 96; top: calc(12px + env(safe-area-inset-top, 0px)); left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 999px; background: rgb(22 22 21 / .78); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #f8f9fa; font: 600 13px/1 var(--font-montserrat), sans-serif; }
-.bl-kiezer span { padding: 0 10px; opacity: .7; }
-.bl-kiezer a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 999px; color: inherit; text-decoration: none; }
-.bl-kiezer a[aria-current] { background: #ff5b04; color: #212529; }
-@media (max-width: 479px) { .bl-kiezer span { display: none; } .bl-kiezer a { padding: 0 9px; font-size: 12px; } }
 
 /* koppen die vollopen als water (11 dec 2026) */
 .bl-vul { color: transparent; -webkit-text-stroke: 1px var(--inkt); background: linear-gradient(to top, var(--inkt) 50%, transparent 50%) no-repeat 0 0 / 100% 200%; -webkit-background-clip: text; background-clip: text; transition: background-position 1.6s cubic-bezier(.45, 0, .2, 1); }

@@ -1,6 +1,6 @@
 # ADR 0014 · three.js ook op de voorpagina
 
-8 dec 2026 · **Voorgesteld** (wacht op Nicks akkoord via de preview; op de preview kies je lelie, druppel, blad of steen met ?object=)
+8 dec 2026 · **Verworpen** op 11 dec 2026 (Nick: "de objecten doen allemaal afbreuk"). De code staat nog in de geschiedenis (commit 72dc49f). Wat bleef: de tekstbeweging zonder three.js en een scrollfilm van zes stilstaande beelden.
 
 **Vraag.** Nick: "kijk naar desteinsemeent.nl en zie of we zoiets ook voor
 gronn.studio kunnen doen?" Daar reist één echt 3D-object (een appel) met je mee
