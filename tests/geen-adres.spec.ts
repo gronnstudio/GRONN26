@@ -23,3 +23,15 @@ test("visitekaartje (vCard) zonder straat of postcode", async ({ request }) => {
   expect(vcf).toMatch(/ADR;TYPE=WORK:;;;Stein;/)
   expect(vcf).not.toMatch(POSTCODE)
 })
+
+// Het deelbare visitekaartje (11 dec 2026): foto in de vCard, knop op de pagina, WhatsApp-voorbeeld.
+test("visitekaartje: pagina met contactknop, vCard met foto", async ({ page, request }) => {
+  const vcf = await (await request.get("/contact.vcf")).text()
+  expect(vcf).toMatch(/\r\nPHOTO;ENCODING=b;TYPE=JPEG:\/9j\//)
+  expect(vcf.split("\r\n").every((r) => r.length <= 75)).toBe(true)
+  await page.goto("/visitekaartje")
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nick Peters")
+  await expect(page.getByRole("link", { name: "Zet in je contacten" })).toHaveAttribute("href", "/contact.vcf")
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /contactfoto\.jpg$/)
+  expect(await page.locator("body").innerText()).not.toMatch(POSTCODE)
+})
