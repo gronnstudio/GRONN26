@@ -85,7 +85,8 @@ export default function VijversPagina() {
           ))}
         </div>
         <p className="ls-annotatie ls-diensten-noot">
-          <T t={{ nl: "Tik op een dienst: wat erbij hoort, wat niet, en alle prijzen.", en: "Tap a service: what it includes, what it doesn’t, and all the prices." }} />
+          <T t={{ nl: "Tik op een dienst: wat erbij hoort en wat niet.", en: "Tap a service: what it includes and what it doesn’t." }} />{" "}
+          <Link href="/prijzen" className="underline underline-offset-4"><T t={{ nl: "Alle prijzen", en: "All prices" }} /></Link>
         </p>
       </section>
 

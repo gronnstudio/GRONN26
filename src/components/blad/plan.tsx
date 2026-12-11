@@ -1,24 +1,13 @@
 import Link from "next/link"
 import { T, type Tekst } from "@/components/taal"
-import { priceHint } from "@/lib/data/pricing"
-import { BORDER_PRIJS } from "@/lib/data/borderpakketten"
-import { priceLabel } from "@/lib/format"
 
 // De voorpagina als plattegrond (tuinplan, 24 okt 2026): één tuin van boven,
 // getekend als een ontwerptekening. Elke zone is een dienst en een link;
-// de legenda ernaast zegt wat het is en wat het kost (de prijzen uit
-// pricing.ts en borderpakketten.ts, nooit hier verzonnen). Wijs je een zone
+// de legenda ernaast zegt wat het is. Prijzen staan alleen op /prijzen
+// (eigenaar, 11 dec 2026). Wijs je een zone
 // of een regel in de legenda aan, dan lichten beide op (CSS :has, geen JS).
 
-const vanaf = (slug: string, per?: Tekst): Tekst => {
-  const p = priceHint(slug)
-  if (!p) return { nl: "Op maat", en: "Custom" }
-  const bedrag = priceLabel(p.from)
-  if (p.monthly) return { nl: `Vanaf ${bedrag} per maand`, en: `From ${bedrag} a month` }
-  return per ? { nl: `Vanaf ${bedrag} ${typeof per === "string" ? per : per.nl}`, en: `From ${bedrag} ${typeof per === "string" ? per : per.en}` } : { nl: `Vanaf ${bedrag}`, en: `From ${bedrag}` }
-}
-
-type Zone = { id: string; nr: number; href: string; naam: Tekst; zin: Tekst; prijs: Tekst }
+type Zone = { id: string; nr: number; href: string; naam: Tekst; zin: Tekst }
 
 export const ZONES: Zone[] = [
   {
@@ -27,7 +16,6 @@ export const ZONES: Zone[] = [
     href: "/vijvers",
     naam: { nl: "Vijver", en: "Pond" },
     zin: { nl: "Doorlichting, renovatie, aanleg en de najaarsbeurt.", en: "Survey, renovation, build and the autumn service." },
-    prijs: vanaf("pond-survey"),
   },
   {
     id: "border",
@@ -35,7 +23,6 @@ export const ZONES: Zone[] = [
     href: "/tuinen/borderpakketten",
     naam: { nl: "Border", en: "Border" },
     zin: { nl: "Acht complete borderpakketten met plan, of een op maat.", en: "Eight complete border packages with a plan, or a custom one." },
-    prijs: { nl: `${priceLabel(BORDER_PRIJS.aangeplant)} per m², aangeplant`, en: `${priceLabel(BORDER_PRIJS.aangeplant)} per m², planted` },
   },
   {
     id: "terras",
@@ -43,7 +30,6 @@ export const ZONES: Zone[] = [
     href: "/werk/terras-geulle",
     naam: { nl: "Terras", en: "Patio" },
     zin: { nl: "Bestrating en aanleg. In Geulle: 24 m² in twee dagen.", en: "Paving and build. In Geulle: 24 m² in two days." },
-    prijs: { nl: "Vaste prijs na offerte", en: "Fixed price after a quote" },
   },
   {
     id: "tuin",
@@ -51,7 +37,6 @@ export const ZONES: Zone[] = [
     href: "/tuinen",
     naam: { nl: "Ontwerp van de hele tuin", en: "Design of the whole garden" },
     zin: { nl: "Een plan voor water, bodem, licht en beplanting samen.", en: "One plan for water, soil, light and planting together." },
-    prijs: vanaf("garden-design"),
   },
   {
     id: "onderhoud",
@@ -59,7 +44,6 @@ export const ZONES: Zone[] = [
     href: "/vijvers",
     naam: { nl: "Onderhoud", en: "Care" },
     zin: { nl: "Elk seizoen even langs, met een vaste datum.", en: "A visit every season, on a fixed date." },
-    prijs: vanaf("maintenance-subscription"),
   },
   {
     id: "poort",
@@ -67,7 +51,6 @@ export const ZONES: Zone[] = [
     href: "/kennismaken",
     naam: { nl: "De poort: kennismaken", en: "The gate: get in touch" },
     zin: { nl: "Vertel waar je aan denkt. Ik kom kijken.", en: "Tell me what you have in mind. I’ll come and look." },
-    prijs: { nl: "Gratis gesprek", en: "Free conversation" },
   },
 ]
 
@@ -191,7 +174,6 @@ export function Plan() {
               <span className="pl-leg-tekst">
                 <span className="pl-leg-naam"><T t={z.naam} /></span>
                 <span className="pl-leg-zin"><T t={z.zin} /></span>
-                <span className="pl-leg-prijs"><T t={z.prijs} /></span>
               </span>
             </Link>
           </li>

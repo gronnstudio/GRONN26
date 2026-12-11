@@ -173,6 +173,16 @@ export const PRICING: Record<string, Pricing> = {
     vatIncluded: true,
     tiers: [{ label: { en: "Reworking part of a garden", nl: "Een deel van de tuin omvormen" }, amount: 5000 }],
   },
+  // Vijveraanleg en -renovatie: de vanafprijzen die tot 11 dec 2026 op de
+  // vijverpagina's en in het menu stonden (Nick, 6 dec 2026). Nu alleen op /prijzen.
+  "water-systems": {
+    basis: "from",
+    vatIncluded: true,
+    tiers: [
+      { label: { en: "New pond", nl: "Nieuwe vijver" }, amount: 2500 },
+      { label: { en: "Pond renovation", nl: "Vijverrenovatie" }, amount: 4500 },
+    ],
+  },
   implementation: {
     basis: "from",
     vatIncluded: true,

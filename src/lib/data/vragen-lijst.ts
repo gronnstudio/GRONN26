@@ -1,8 +1,7 @@
 import { BUSINESS } from "@/lib/business"
-import { pricingFor, priceHint, quoteOffsetFor, type Pricing } from "@/lib/data/pricing"
+import { pricingFor, quoteOffsetFor } from "@/lib/data/pricing"
 import { SERVICE_GROUPS, servicesInGroup, type Service, type ServiceKind } from "@/lib/data/services"
 import { VIJVER_SLUG } from "@/lib/data/vijverrenovatie"
-import { consumerPrice } from "@/lib/format"
 import { pick, type L, type Locale } from "@/lib/i18n"
 import { SERVICE_AREA_TOWNS } from "@/lib/werkgebied"
 import { KENNISMAKING, PIJLERS } from "./plekken"
@@ -83,36 +82,17 @@ export function antwoordTekst(v: Vraag): string {
 export function vragen(services: Service[], locale: Locale): Vraag[] {
   const t = (v: L) => pick(v, locale)
   const en = locale === "en"
-  const prijs = (n: number) => consumerPrice(n, locale)
   const klein = (s: string) => s.charAt(0).toLocaleLowerCase(locale) + s.slice(1)
   const reeks = (items: string[]) =>
     items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} ${en ? "and" : "en"} ${items[items.length - 1]}`
   const dienst = (slug: string) => services.find((s) => s.slug === slug)
   const btw = en ? "including VAT" : "inclusief btw"
 
-  // "De vijverdoorlichting heeft een vaste prijs, inclusief btw: …". De
-  // zin volgt `basis`: een vaste prijs heet alleen zo als pricing.ts dat
-  // zegt.
-  const prijsZin = (onderwerp: L, p: Pricing) => {
-    const voor = p.basis === "from" ? (en ? "from " : "vanaf ") : ""
-    const per = p.basis === "monthly" ? (en ? " a month" : " per maand") : ""
-    const treden = reeks(
-      p.tiers.map(
-        (tier) =>
-          `${klein(t(tier.label))} ${voor}${prijs(tier.amount)}${tier.amountMax ? `–${prijs(tier.amountMax)}` : ""}${per}`
-      )
-    )
-    if (p.basis === "fixed")
-      return en ? `${onderwerp.en} has a fixed price, ${btw}: ${treden}.` : `${onderwerp.nl} heeft een vaste prijs, ${btw}: ${treden}.`
-    return en ? `${onderwerp.en} costs, ${btw}: ${treden}.` : `${onderwerp.nl} kost, ${btw}: ${treden}.`
-  }
-
-  // De vanafprijs zoals de dienstenkaart hem toont, of "op maat".
-  const vanaf = (slug: string) => {
-    const h = priceHint(slug)
-    if (!h) return en ? "Tailored: quoted per project, after an introduction on site." : "Op maat: per project geoffreerd, na een kennismaking op locatie."
-    return `${en ? "From" : "Vanaf"} ${prijs(h.from)}${h.monthly ? (en ? " a month" : " per maand") : ""}, ${btw}.`
-  }
+  // Prijzen staan alleen op /prijzen (eigenaar, 11 dec 2026): de vragen
+  // verwijzen erheen in plaats van bedragen te herhalen.
+  const naarPrijzen = en
+    ? "What it costs, including VAT, is on the prices page: gronn.studio/prijzen."
+    : "Wat het kost, inclusief btw, staat op de prijspagina: gronn.studio/prijzen."
 
   // "Voor vijvers en water, beplanting en … maak ik per project een offerte."
   // `advies`: alleen de adviesdiensten van het niveau, of juist zonder.
@@ -169,11 +149,10 @@ export function vragen(services: Service[], locale: Locale): Vraag[] {
             vraag: en ? "How much does advice at home cost?" : "Wat kost advies aan huis?",
             alineas: [
               t(g.intro),
-              prijsZin({ nl: `De ${klein(s.title.nl)}`, en: `The ${klein(s.title.en)}` }, p),
-              ...(p.offset ? [t(p.offset)] : []),
+              naarPrijzen,
               ...[opMaat("ontwerp", true)].filter((x): x is string => !!x),
             ],
-            verder: { href: `/services/${s.slug}`, label: en ? `About the ${klein(t(s.title))}` : `Over de ${klein(t(s.title))}` },
+            verder: { href: "/prijzen#consultancy", label: en ? "See the prices page" : "Naar de prijspagina" },
           }
         : null
     )
@@ -187,8 +166,8 @@ export function vragen(services: Service[], locale: Locale): Vraag[] {
         ? {
             id: "alleen-hulp-met-mijn-vijver",
             vraag: en ? "Can I get help with just my pond?" : "Kan ik alleen hulp met mijn vijver krijgen?",
-            alineas: [en ? "Yes. You can ask for each of these on its own:" : "Ja. Elk van deze diensten kun je los vragen:"],
-            lijst: water.map((s) => ({ kop: t(s.title), tekst: vanaf(s.slug) })),
+            alineas: [en ? "Yes. You can ask for each of these on its own:" : "Ja. Elk van deze diensten kun je los vragen:", naarPrijzen],
+            lijst: water.map((s) => ({ kop: t(s.title), tekst: t(s.tagline ?? s.summary) })),
             verder: {
               href: `/projects/${VIJVER_SLUG}`,
               // De projecttekst bestaat alleen in het Nederlands.
@@ -212,7 +191,7 @@ export function vragen(services: Service[], locale: Locale): Vraag[] {
               `${en ? "Yes." : "Ja."} ${t(s.summary)}`,
               `${en ? "What you get:" : "Wat je krijgt:"} ${reeks(s.includes.map((x) => klein(t(x))))}.`,
               p
-                ? prijsZin({ nl: "Een aanleg", en: "A build" }, p)
+                ? naarPrijzen
                 : en
                   ? "I quote a build per project, after an introduction on site."
                   : "Voor een aanleg maak ik per project een offerte, na een kennismaking op locatie.",

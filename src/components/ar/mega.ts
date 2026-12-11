@@ -11,8 +11,8 @@ export const MEGA: Record<string, Mega> = {
   "/vijvers": {
     titel: { nl: "Vijvers", en: "Ponds" },
     links: [
-      { href: "/vijvers/aanleggen", naam: { nl: "Nieuwe vijver", en: "New pond" }, sub: { nl: "Vanaf € 2.500", en: "From € 2,500" }, beeld: "/sfeer/waterval-vijver.jpg" },
-      { href: "/vijvers/renoveren-en-onderhoud", naam: { nl: "Renovatie en onderhoud", en: "Renovation and maintenance" }, sub: { nl: "Renovatie vanaf € 4.500, onderhoud € 45 per maand", en: "Renovation from € 4,500, maintenance € 45 a month" }, beeld: "/landschap/vijver-terras.jpg" },
+      { href: "/vijvers/aanleggen", naam: { nl: "Nieuwe vijver", en: "New pond" }, sub: { nl: "Natuurvijver, visvijver of zwemvijver", en: "Wildlife, fish or swimming pond" }, beeld: "/sfeer/waterval-vijver.jpg" },
+      { href: "/vijvers/renoveren-en-onderhoud", naam: { nl: "Renovatie en onderhoud", en: "Renovation and maintenance" }, sub: { nl: "Groen water, lek of vast onderhoud", en: "Green water, leaks or regular care" }, beeld: "/landschap/vijver-terras.jpg" },
       { href: "/vijvers/waterval-en-beekloop", naam: { nl: "Helder water", en: "Clear water" }, sub: { nl: "Zonder filter schoonmaken", en: "Without cleaning filters" }, beeld: "/sfeer/vijver-blad.jpg" },
     ],
     alles: { href: "/vijvers", naam: { nl: "Alles over vijvers", en: "All about ponds" } },

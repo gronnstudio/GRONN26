@@ -33,7 +33,6 @@
 .pl-leg-tekst { display: grid; gap: 4px; }
 .pl-leg-naam { font: 600 20px/1.15 var(--font-syne); }
 .pl-leg-zin { font-size: 14px; line-height: 1.5; color: var(--gedempt); }
-.pl-leg-prijs { font: 500 12px var(--font-mono); letter-spacing: .04em; text-transform: uppercase; }
 .pl-leg a:hover .pl-leg-naam, .pl-leg a:focus-visible .pl-leg-naam { color: var(--oranje-tekst); }
 .pl-z-vijver:hover .pl-vlak, .pl-z-vijver:focus-visible .pl-vlak, .pl:has(.pl-leg-vijver:hover, .pl-leg-vijver a:focus-visible) .pl-z-vijver .pl-vlak { stroke: var(--oranje-tekst); stroke-width: 3; }
 .pl:has(.pl-z-vijver:hover) .pl-leg-vijver .pl-leg-naam { color: var(--oranje-tekst); }

@@ -14,6 +14,7 @@ const ROUTES = [
   "/tuinen/cadeaubon",
   "/shop",
   "/tuinen/materialen",
+  "/prijzen",
   "/werk",
   "/werk/vijverrenovatie",
   "/werk/terras-geulle",

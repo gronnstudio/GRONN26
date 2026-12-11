@@ -25,6 +25,7 @@ export const GA_NAAR: { toets: string; href: string; label: { nl: string; en: st
   { toets: "w", href: "/werk", label: { nl: "Werk", en: "Work" } },
   { toets: "s", href: "/shop", label: { nl: "Shop", en: "Shop" } },
   { toets: "o", href: "/over", label: { nl: "Studio", en: "Studio" } },
+  { toets: "p", href: "/prijzen", label: { nl: "Prijzen", en: "Prices" } },
   { toets: "f", href: "/faq", label: { nl: "Veelgestelde vragen", en: "FAQ" } },
   { toets: "k", href: "/kennismaken", label: { nl: "Kennismaken", en: "Get in touch" } },
 ]

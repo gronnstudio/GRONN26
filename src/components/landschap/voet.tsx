@@ -21,7 +21,7 @@ const ZONDER_UITNODIGING = ["/kennismaken", "/start-een-project"]
 // De links in drie groepen met een kop, zodat je ziet wat bij elkaar hoort
 // (eigenaar, 7 dec 2026: "footer is erg rommelig").
 const GROEPEN: [L, [string, L][]][] = [
-  [{ nl: "Diensten", en: "Services" }, [["/vijvers", { nl: "Vijvers", en: "Ponds" }], ["/tuinen", { nl: "Tuinen", en: "Gardens" }], ["/tuinen/borderpakketten", { nl: "Zelf aan de slag", en: "Do it yourself" }], ["/werk", { nl: "Werk", en: "Work" }]]],
+  [{ nl: "Diensten", en: "Services" }, [["/vijvers", { nl: "Vijvers", en: "Ponds" }], ["/tuinen", { nl: "Tuinen", en: "Gardens" }], ["/tuinen/borderpakketten", { nl: "Zelf aan de slag", en: "Do it yourself" }], ["/prijzen", { nl: "Prijzen", en: "Prices" }], ["/werk", { nl: "Werk", en: "Work" }]]],
   [{ nl: "Studio", en: "Studio" }, [["/over", { nl: "Over de studio", en: "About the studio" }], ["/journaal", { nl: "Journaal", en: "Journal" }], ["/faq", { nl: "Vragen", en: "Questions" }], ["/shop", { nl: "Shop", en: "Shop" }], ["/kennismaken", { nl: "Contact", en: "Contact" }]]],
   [{ nl: "Juridisch", en: "Legal" }, [["/privacy", { nl: "Privacy", en: "Privacy" }], ["/voorwaarden", { nl: "Voorwaarden", en: "Terms" }], ["/herroeping", { nl: "Herroeping", en: "Withdrawal" }], ["/colofon", { nl: "Colofon", en: "Colophon" }], ["/merk", { nl: "Merk", en: "Brand" }]]],
 ]
