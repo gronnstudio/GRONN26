@@ -27,6 +27,26 @@ test("dashboard maakt een link, de klant zet hem in de agenda", async ({ page, r
   expect(tekst.split("\r\n").every((r) => Buffer.byteLength(r) <= 75)).toBe(true)
 })
 
+// Uit de GPT-review van PR #305: zomertijdwissel, backslash in de plaats, lange plaats in
+// andere tekens, en een handtekening met tekens van meer dan één byte.
+test("randgevallen: tijdwissel, backslash, lange plaats", async ({ page, request }) => {
+  await page.context().addCookies([{ name: KOEKJE, value: await maakKoekje("hello@gronn.studio"), url: "http://localhost:3210" }])
+  const ics = async (q: string) => {
+    await page.goto(`/dashboard/uitnodiging?${q}`)
+    const pad = new URL(await page.getByRole("link", { name: "Bekijk wat de klant ziet" }).getAttribute("href") ?? "").pathname
+    const r = await request.get(`${pad}/agenda.ics`)
+    expect(r.status()).toBe(200)
+    return (await r.text()).replace(/\r\n /g, "")
+  }
+  // 28 maart 2027 01:30 is nog wintertijd (de klok gaat om 02:00 vooruit).
+  expect(await ics("datum=2027-03-28&tijd=01:30&duur=30")).toContain("DTSTART:20270328T003000Z")
+  expect(await ics(`datum=2027-03-29&tijd=10:00&duur=30&plaats=${encodeURIComponent(String.raw`A\nB`)}`)).toContain(String.raw`LOCATION:A\\nB`)
+  expect(await ics(`datum=2027-03-29&tijd=10:00&duur=30&plaats=${encodeURIComponent("界".repeat(80))}`)).toContain(`LOCATION:${"界".repeat(80)}`)
+  const raar = encodeURIComponent("é".repeat(16))
+  expect((await request.get(`/afspraak/eA.${raar}`)).status()).toBe(404)
+  expect((await request.get(`/afspraak/eA.${raar}/agenda.ics`)).status()).toBe(404)
+})
+
 test("zonder geldige handtekening geen afspraak, zonder inlog geen link", async ({ request }) => {
   const nep = Buffer.from("2027-01-01|10:00|60|Nep").toString("base64url")
   expect((await request.get(`/afspraak/${nep}.AAAAAAAAAAAAAAAA`)).status()).toBe(404)

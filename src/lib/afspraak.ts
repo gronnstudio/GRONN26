@@ -30,7 +30,7 @@ export function geldig(a: { datum?: string; tijd?: string; duur?: string | numbe
   if (!/^\d{4}-\d{2}-\d{2}$/.test(datum) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(tijd)) return null
   if (Number.isNaN(new Date(`${datum}T12:00:00Z`).getTime())) return null
   if (!(DUREN as readonly number[]).includes(duur)) return null
-  const plaats = (a.plaats ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_PLAATS)
+  const plaats = [...(a.plaats ?? "").replace(/\s+/g, " ").trim()].slice(0, MAX_PLAATS).join("")
   return { datum, tijd, duur, plaats }
 }
 
@@ -42,9 +42,10 @@ export function maakCode(a: Afspraak) {
 
 export function leesCode(code: string): Afspraak | null {
   const [inhoud, sig, rest] = code.split(".")
-  if (!inhoud || !sig || rest !== undefined || code.length > 300) return null
-  const goed = handtekening(inhoud)
-  if (!goed || sig.length !== goed.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(goed))) return null
+  if (!inhoud || !sig || rest !== undefined || code.length > 1000) return null
+  const goed = Buffer.from(handtekening(inhoud))
+  const gegeven = Buffer.from(sig)
+  if (!goed.length || gegeven.length !== goed.length || !timingSafeEqual(gegeven, goed)) return null
   const [datum, tijd, duur, ...plaats] = uitB64(inhoud).split("|")
   return geldig({ datum, tijd, duur, plaats: plaats.join("|") })
 }
@@ -53,9 +54,10 @@ export function leesCode(code: string): Afspraak | null {
 export function naarUtc(datum: string, tijd: string) {
   const gok = new Date(`${datum}T${tijd}:00Z`)
   const deel = (d: Date) => Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(d).map((p) => [p.type, p.value]))
-  const p = deel(gok)
-  const alsUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute)
-  return new Date(gok.getTime() - (alsUtc - gok.getTime()))
+  // Het verschil met UTC op een moment; twee keer, zodat ook een tijd vlak na de wissel klopt.
+  const verschil = (d: Date) => { const p = deel(d); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - d.getTime() }
+  const eerste = new Date(gok.getTime() - verschil(gok))
+  return new Date(gok.getTime() - verschil(eerste))
 }
 
 export const TITEL = `Kennismaking met ${BUSINESS.owner.given} (${BUSINESS.name})`
@@ -71,7 +73,7 @@ const stempel = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{
 
 export function icsBestand(a: Afspraak, code: string) {
   const { van, tot } = tijden(a)
-  const esc = (x: string) => x.replace(/[\;,]/g, (m) => `\\${m}`).replace(/\n/g, "\\n")
+  const esc = (x: string) => x.replace(/[\\;,]/g, (m) => `\\${m}`).replace(/\n/g, "\\n")
   return [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//GRONN Studio//Afspraak//NL", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
     "BEGIN:VEVENT",
