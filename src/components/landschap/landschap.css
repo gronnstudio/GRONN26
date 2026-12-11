@@ -144,6 +144,11 @@ html.stil .ls-hero { --p: 1 !important; }
 .ls-hero-kader::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to top, rgb(20 20 20 / .72), rgb(20 20 20 / .1) 60%, rgb(20 20 20 / .3)); }
 .ls-hero-over { position: absolute; z-index: 2; left: calc(var(--p) * var(--inzet) + var(--g)); right: calc(var(--p) * var(--inzet) + var(--g)); bottom: calc(96px + env(safe-area-inset-bottom)); display: grid; gap: 16px; justify-items: start; color: #f8f9fa; }
 .ls-hero-over .ls-display { color: #f8f9fa; max-width: 12ch; }
+/* telefoon: kop en knop verticaal in het midden, links uitgelijnd (Nick, 11 dec 2026) */
+@media (max-width: 767px) {
+  .ls-hero-over { top: 50%; bottom: auto; translate: 0 -50%; }
+  .ls-hero-kader::after { background: linear-gradient(to top, rgb(20 20 20 / .6), rgb(20 20 20 / .35) 50%, rgb(20 20 20 / .3)); }
+}
 .ls-hero-merk { margin: 0; font-family: var(--font-syne), sans-serif; font-weight: 700; font-size: clamp(16px, 12px + .9vw, 24px); line-height: 1.1; letter-spacing: -.01em; }
 @media (min-width: 768px) {
   .ls-hero-kader::after { background: radial-gradient(ellipse 70% 60% at 50% 50%, rgb(20 20 20 / .5), rgb(20 20 20 / .1)); }
@@ -575,6 +580,8 @@ a.ls-werkpagina:hover .ls-werknaam { text-decoration: underline; text-decoration
   .ls-menuknop { display: none; }
   .ls-kop { position: sticky; top: 0; background: color-mix(in srgb, var(--grond) 88%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid transparent; }
   .ls-kop-binnen { height: calc(56px + env(safe-area-inset-top, 0px)); justify-content: center; }
+  /* boven de hero staat het logo links, op één lijn met de kop (Nick, 11 dec 2026) */
+  html:has(.ls-hero) .ls-kop-binnen { justify-content: flex-start; }
   .ls-logo img { height: 22px; }
   .ls-tabbalk {
     position: fixed; z-index: 125; left: 0; right: 0; bottom: 0;
