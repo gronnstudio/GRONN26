@@ -14,7 +14,7 @@ import "./beleving.css"
 export function Inkleur() {
   useEffect(() => {
     const html = document.documentElement
-    if (html.classList.contains("uit-inkleur") || html.classList.contains("stil") || matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (html.classList.contains("stil") || matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const zinnen = [...document.querySelectorAll<HTMLElement>(".ls .ls-inkleur")]
     const woorden = zinnen.map((z) => {
       const walker = document.createTreeWalker(z, NodeFilter.SHOW_TEXT)

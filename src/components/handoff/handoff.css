@@ -464,6 +464,10 @@ body:has(.ho-wizard) :is(.ho-kop, .ho-voet, .ho-dock, .ls-kop) { display: none !
    de oude wijkt iets en wordt donkerder in plaats van doorzichtig, en de rest van
    de pagina (voet, slot) springt mee zonder overvloei. */
 .vt-pagina { background: var(--grond); }
+/* Geen schuifovergang van of naar een pagina met de vijverfilm: Safari op de
+   iPhone legt de hele pagina vast als beeld, en met de film erin liep de
+   telefoon vast (Nick, 11 dec 2026: "Iphone locked zichzelf"). */
+.vt-pagina:has(.ls-film) { view-transition-name: none !important; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 ::view-transition-group(.schuif-in) { z-index: 2; }
 ::view-transition-new(.schuif-in) { animation: ho-schuif-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both; box-shadow: -24px 0 48px rgb(0 0 0 / .14); will-change: translate; }

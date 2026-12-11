@@ -53,16 +53,11 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1 }
 // instelling van het toestel), zodat er geen flits is.
 const VOORVERF = `try{var s=JSON.parse(localStorage.getItem('gronn-weergave')||'{}'),k=s.kleur||'auto',h=new Date().getHours(),d=k==='donker'||(k==='auto'&&(h>=19||h<7)),c=document.documentElement.classList;c.toggle('donker',d);if(s.toegewezen){delete s.layout;delete s.toegewezen;localStorage.setItem('gronn-weergave',JSON.stringify(s))}c.toggle('plan',s.layout==='plan');c.toggle('stil',!!s.beweging);var t=s.tekst||(s.groot?1:0);c.toggle('tekst-1',t===1);c.toggle('tekst-2',t===2);c.toggle('tekst-3',t===3);c.toggle('contrast',!!s.contrast);c.toggle('onderstreep',!!s.onderstreep);if(s.taal==='en'){c.add('en');document.documentElement.lang='en'}localStorage.removeItem('gronn-dev')}catch(e){}`
 
-const UIT = `try{var q=new URLSearchParams(location.search).get("uit");if(q!==null)sessionStorage.setItem("uit",q);var u=sessionStorage.getItem("uit");if(u)u.split(",").forEach(function(x){if(x)document.documentElement.classList.add("uit-"+x)})}catch(e){}`
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="nl" className={`${syne.variable} ${montserrat.variable} ${geistMono.variable} ${smal.variable} ${plex.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: VOORVERF }} />
-        {/* TIJDELIJK (11 dec 2026): onderdelen uitzetten met ?uit=overgang,film,... om
-            te vinden wat Safari op de iPhone laat vastlopen. Weg zodra de oorzaak bekend is. */}
-        <script dangerouslySetInnerHTML={{ __html: UIT }} />
       </head>
       <body>
         {/* WCAG 2.4.1: met Tab eerst langs de navigatie heen naar de inhoud */}
