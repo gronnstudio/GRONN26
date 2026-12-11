@@ -3,7 +3,7 @@
 import Link from "next/link"
 import "./ar.css"
 import { usePathname } from "next/navigation"
-import { useEffect, useRef, useState, type MouseEvent } from "react"
+import { useEffect, useRef, useState } from "react"
 import { track } from "@vercel/analytics"
 import { BUSINESS } from "@/lib/business"
 import { Instellingen } from "@/components/weergave"
@@ -58,9 +58,6 @@ const PALET = (
 )
 
 
-// een kleine versie via Next's beeldoptimalisatie (de originelen zijn groot)
-const beeldSrc = (pad: string) => `/_next/image?url=${encodeURIComponent(pad)}&w=828&q=75`
-
 const isHier = (pad: string, href: string) => (href === "/" ? pad === "/" : pad === href || pad.startsWith(href + "/"))
 
 export function ArKop() {
@@ -73,28 +70,20 @@ export function ArKop() {
   const [actief, setActief] = useState(0)
   const knop = useRef<HTMLButtonElement>(null)
   const mega = MEGA[tab]
-  // desktop: een klik op Vijvers, Tuinen of Shop opent het megamenu; is het open,
-  // dan wisselt aanwijzen van sectie. Niet meer openen bij aanwijzen: de dock
-  // staat onderin, dus elke muisbeweging erheen klapte menu's open en dicht
-  // (Nick, 11 dec 2026: "werkt niet soepel genoeg").
-  const kanWijzen = () => matchMedia("(min-width: 1024px)").matches
-  const klik = (e: MouseEvent, href: string) => {
-    if (!MEGA[href] || !kanWijzen()) return
-    e.preventDefault()
-    if (open && tab === href) { setOpen(false); return }
-    setTab(href); setActief(0); setOpen(true)
-  }
+  // desktop: een sectie aanwijzen klapt haar megamenu open, de dock verlaten sluit het weer
+  const klok = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const kanWijzen = () => matchMedia("(min-width: 1024px) and (hover: hover)").matches
   const wijs = (href: string) => {
-    if (!open || !MEGA[tab] || !MEGA[href] || href === tab) return
-    setTab(href); setActief(0)
+    if (!MEGA[href] || !kanWijzen()) return
+    clearTimeout(klok.current)
+    klok.current = setTimeout(() => { setTab(href); setActief(0); setOpen(true) }, open ? 60 : 140)
   }
-  // de beelden alvast laden zodra iemand de dock nadert, klein via de beeldoptimalisatie
-  const geladen = useRef(false)
-  const laadVooruit = () => {
-    if (geladen.current || !kanWijzen()) return
-    geladen.current = true
-    Object.values(MEGA).flatMap((m) => m.links).forEach((l) => { const i = new Image(); i.src = beeldSrc(l.beeld) })
+  const laat = () => {
+    clearTimeout(klok.current)
+    if (MEGA[tab]) klok.current = setTimeout(() => setOpen(false), 260)
   }
+  const blijf = () => clearTimeout(klok.current)
+  useEffect(() => () => clearTimeout(klok.current), [])
   // bovenaan staat alleen de pijl; na scrollen wordt het de oranje knop met voortgangsring (eigenaar, 14 nov 2026)
   const [boven, setBoven] = useState(true)
   useEffect(() => {
@@ -123,7 +112,7 @@ export function ArKop() {
 
       <button type="button" className="ar-scherm" tabIndex={-1} aria-hidden onClick={() => setOpen(false)} />
 
-      <nav className="ar-dock" data-open={open || undefined} data-mega={(open && mega) ? "" : undefined} onPointerEnter={laadVooruit} onFocus={laadVooruit} aria-label={n({ nl: "Hoofdmenu", en: "Main menu" })}>
+      <nav className="ar-dock" data-open={open || undefined} data-mega={(open && mega) ? "" : undefined} onMouseEnter={blijf} onMouseLeave={laat} aria-label={n({ nl: "Hoofdmenu", en: "Main menu" })}>
         <div className="ar-dock-vel" id="ar-dock-menu" inert={!open}>
           <div className="ar-dock-vel-binnen">
             <div className="ar-dock-vel-inhoud">
@@ -137,7 +126,7 @@ export function ArKop() {
               {tab === "weergave" ? (
                 <div className="ar-weergave"><Instellingen smal zonderLayout /></div>
               ) : mega ? (
-                <div className="ar-mega" key={tab}>
+                <div className="ar-mega">
                   <ul className="ar-mega-lijst">
                     {mega.links.map((l, i) => (
                       <li key={l.naam.nl}>
@@ -154,7 +143,7 @@ export function ArKop() {
                   <div className="ar-mega-beeld" aria-hidden>
                     {mega.links.map((l, i) => (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img key={l.naam.nl} src={beeldSrc(l.beeld)} alt="" decoding="async" data-actief={i === actief || undefined} />
+                      <img key={l.naam.nl} src={l.beeld} alt="" data-actief={i === actief || undefined} />
                     ))}
                   </div>
                 </div>
@@ -207,7 +196,7 @@ export function ArKop() {
           </li>
           {DOCK.map((d) => (
             <li key={d.href}>
-              <Link href={d.href} transitionTypes={["schuif"]} className="ar-dock-vak menu-icoon" data-beweging={d.beweging} onClick={(e) => klik(e, d.href)} onMouseEnter={() => wijs(d.href)} aria-expanded={MEGA[d.href] ? open && tab === d.href : undefined} aria-label={n(d.naam)} title={n(d.naam)} aria-current={isHier(pad, d.href) ? "page" : undefined}>
+              <Link href={d.href} transitionTypes={["schuif"]} className="ar-dock-vak menu-icoon" data-beweging={d.beweging} onMouseEnter={() => wijs(d.href)} aria-label={n(d.naam)} title={n(d.naam)} aria-current={isHier(pad, d.href) ? "page" : undefined}>
                 <svg viewBox="0 0 22 22" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d.icoon} /></svg>
                 {/* telefoon: alleen het actieve vak draagt zijn naam (eigenaar, 14 nov 2026); desktop: elk vak, de dock is daar volle breedte */}
                 <span className="ar-dock-label" aria-hidden><T t={d.naam} /></span>
@@ -217,7 +206,7 @@ export function ArKop() {
           {/* desktop: de dock heeft de ruimte, dus ook deze pagina's direct erin (eigenaar, 14 nov 2026: "maak menu meer items, we hebben de plek!") */}
           {MEER.filter((p) => p.href !== "/" && p.href !== "/tuinen/borderpakketten").map((p) => (
             <li key={p.href} className="ar-dock-alleen-breed">
-              <Link href={p.href} transitionTypes={["schuif"]} className="ar-dock-vak" onClick={(e) => klik(e, p.href)} onMouseEnter={() => wijs(p.href)} aria-expanded={MEGA[p.href] ? open && tab === p.href : undefined} aria-current={isHier(pad, p.href) ? "page" : undefined}>
+              <Link href={p.href} transitionTypes={["schuif"]} className="ar-dock-vak" onMouseEnter={() => wijs(p.href)} aria-current={isHier(pad, p.href) ? "page" : undefined}>
                 <svg viewBox="0 0 22 22" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={p.icoon} /></svg>
                 <span className="ar-dock-label"><T t={p.naam} /></span>
               </Link>

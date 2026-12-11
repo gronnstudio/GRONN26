@@ -10,13 +10,10 @@ import { WERK } from "@/components/werk/projecten"
 import type { L } from "@/lib/i18n"
 import { Beeld } from "./beeld"
 import { HeroLandschap } from "./hero"
-import { VijverFilm } from "./vijver-film"
-import { Galerij } from "./galerij"
 import { Opkomst } from "./opkomst"
 import { Merken } from "./merken"
-import { Inkleur } from "@/components/beleving/beleving"
 import {
-  BEPLANTING, PAD_BORDERS, MAANPOORT, NICK, NICK_WERK,
+  BEPLANTING, PAD_BORDERS, ZITMUUR, MAANPOORT, MATERIALEN, NICK, NICK_WERK,
   TERRAS, VIJVERRENOVATIE, VIJVERRENOVATIE_OVERZICHT, VIJVER_SFEER,
 } from "./beelden"
 import "./landschap.css"
@@ -47,28 +44,29 @@ const [VIJ, TER] = WERK
 
 export function LandschapVoorpagina() {
   return (
-    <div className="ls ls-thuis">
+    <div className="ls">
       <Opkomst />
-      <Inkleur />
 
       {/* 01 · Opening */}
-      <HeroLandschap
-        over={
-          <>
-            <p className="ls-hero-merk" lang="en">Designing Living Ecosystems</p>
-            <h1 id="ls-titel" className="ls-display"><T t={{ nl: "Een tuin die met je meegroeit.", en: "A garden that grows with you." }} /></h1>
-            <TelLink href="/kennismaken" gebeurtenis="cta_kennismaken" plek="opening" className="ls-knop ls-knop-actie">
-              <T t={{ nl: "Kennismaken", en: "Get in touch" }} /> <Pijl richting="ne" />
-            </TelLink>
-          </>
-        }
-      >
+      <HeroLandschap>
         <div className="ls-raster ls-hero-tekst">
-          <Beschikbaar plek="opening" />
-          <p className="ls-body ls-hero-zin ls-inkleur">
-            <T t={{ nl: "Ik ontwerp, maak en onderhoud vijvers en natuurlijke tuinen voor huiseigenaren in Stein en omgeving, met een vaste prijs vooraf.", en: "I design, build and maintain ponds and natural gardens for homeowners in Stein and around, with a fixed price up front." }} />
-          </p>
-          <CirkelLink href="/werk" voor={{ nl: "Bekijk het", en: "See the" }} woord={{ nl: "werk", en: "work" }} />
+          <div className="ls-hero-links">
+            <Beschikbaar plek="opening" />
+            <p className="ls-label"><T t={{ nl: "Hovenier in Stein", en: "Gardener in Stein" }} /></p>
+            <h1 id="ls-titel" className="ls-display"><T t={{ nl: "Een tuin die met je meegroeit.", en: "A garden that grows with you." }} /></h1>
+          </div>
+          <div className="ls-hero-rechts">
+            <p className="ls-body ls-hero-zin">
+              <T t={{ nl: "Ik ontwerp, maak en onderhoud vijvers en natuurlijke tuinen voor huiseigenaren in Stein, Elsloo, Urmond en omgeving, met een vaste prijs vooraf.", en: "I design, build and maintain ponds and natural gardens for homeowners in Stein, Elsloo, Urmond and around, with a fixed price up front." }} />
+            </p>
+            <p className="ls-annotatie" lang="en">Designing Living Ecosystems</p>
+            <div className="ls-knoppen">
+              <TelLink href="/kennismaken" gebeurtenis="cta_kennismaken" plek="opening" className="ls-knop ls-knop-actie">
+                <T t={{ nl: "Kennismaken", en: "Get in touch" }} /> <Pijl richting="ne" />
+              </TelLink>
+              <CirkelLink href="/werk" voor={{ nl: "Bekijk het", en: "See the" }} woord={{ nl: "werk", en: "work" }} />
+            </div>
+          </div>
         </div>
       </HeroLandschap>
 
@@ -77,7 +75,7 @@ export function LandschapVoorpagina() {
         <div className="ls-standpunt-tekst ls-op">
           <p className="ls-label"><T t={{ nl: "Standpunt", en: "Point of view" }} /></p>
           <h2 id="ls-standpunt" className="ls-h1"><T t={{ nl: "Een tuin is nooit af. En dat is precies de bedoeling.", en: "A garden is never finished. And that is exactly the point." }} /></h2>
-          <p className="ls-body ls-lees ls-inkleur">
+          <p className="ls-body ls-lees">
             <T t={{ nl: "Planten, water en bodem werken samen. Ik ontwerp en maak buitenruimtes die met de seizoenen veranderen. Met aandacht voor hoe je de tuin gebruikt én hoe hij zich ontwikkelt.", en: "Plants, water and soil work together. I design and build outdoor spaces that change with the seasons, with attention to how you use the garden and how it develops." }} />
           </p>
           <CirkelLink href="#werkwijze" voor={{ nl: "Zo", en: "How I" }} woord={{ nl: "werk ik", en: "work" }} />
@@ -85,51 +83,51 @@ export function LandschapVoorpagina() {
         <Beeld beeld={BEPLANTING} sizes="(min-width: 1024px) 40vw, 100vw" className="ls-standpunt-beeld ls-op" labelRechts />
       </section>
 
-      {/* Scrollfilm: een vijver die ontstaat, in plaats van "Van landschap naar
-          detail" (Nick, 11 dec 2026: "alle 5") */}
-      <VijverFilm />
+      {/* Van landschap naar detail (beeld 05): verschil in schaal, geen decoratie */}
+      <section className="ls-raster ls-sectie ls-schaal" aria-labelledby="ls-schaal">
+        <Beeld beeld={MATERIALEN} sizes="(min-width: 1024px) 64vw, 100vw" className="ls-schaal-groot" />
+        <div className="ls-schaal-tekst ls-op">
+          <p className="ls-label"><T t={{ nl: "Bodem · water · beplanting", en: "Soil · water · planting" }} /></p>
+          <p className="ls-body"><T t={{ nl: "Het grote geheel klopt pas als de details samenwerken.", en: "The whole only works when the details work together." }} /></p>
+        </div>
+        <h2 id="ls-schaal" className="ls-display ls-schaal-kop ls-op"><T t={{ nl: "Van landschap naar detail.", en: "From landscape to detail." }} /></h2>
+        <Beeld beeld={ZITMUUR} sizes="(min-width: 1024px) 28vw, 70vw" className="ls-schaal-klein ls-op" />
+      </section>
 
       {/* 03 · Werk (beeld 06): alleen eigen werk, met toestemming */}
-      <section className="ls-sectie ls-werk" aria-labelledby="ls-werk">
-        <Galerij
-          kop={
-            <div className="ls-raster ls-sectiekop ls-op">
-              <div>
-                <p className="ls-label"><T t={{ nl: "Werk", en: "Work" }} /></p>
-                <h2 id="ls-werk" className="ls-h1"><T t={{ nl: "Van eerste idee naar buiten.", en: "From first idea to outside." }} /></h2>
-              </div>
-              <CirkelLink href="/werk" voor={{ nl: "Bekijk al het", en: "See all the" }} woord={{ nl: "werk", en: "work" }} />
-            </div>
-          }
-        >
-          <Link href={VIJ.href} className="ls-werkkaart ls-galerij-kaart" transitionTypes={["schuif"]}>
+      <section className="ls-raster ls-sectie ls-werk" aria-labelledby="ls-werk">
+        <div className="ls-sectiekop ls-op">
+          <div>
+            <p className="ls-label"><T t={{ nl: "Werk", en: "Work" }} /></p>
+            <h2 id="ls-werk" className="ls-h1"><T t={{ nl: "Van eerste idee naar buiten.", en: "From first idea to outside." }} /></h2>
+          </div>
+          <CirkelLink href="/werk" voor={{ nl: "Bekijk al het", en: "See all the" }} woord={{ nl: "werk", en: "work" }} />
+        </div>
+        <div className="ls-werkraster">
+          <Link href={VIJ.href} className="ls-werkkaart ls-werkkaart-groot ls-op" transitionTypes={["schuif"]}>
             <ViewTransition name={VIJ.morph} share="morph" default="none">
-              <Beeld beeld={VIJVERRENOVATIE} sizes="(min-width: 1024px) 56vw, 86vw" className="ls-werkbeeld" decoratief />
+              <Beeld beeld={VIJVERRENOVATIE} sizes="(min-width: 1024px) 58vw, 100vw" className="ls-werkbeeld" decoratief />
             </ViewTransition>
             <span className="ls-h3 ls-werknaam"><T t={VIJ.titel} /> <Pijl richting="e" /></span>
             <span className="ls-annotatie"><T t={VIJ.type} /> · <T t={VIJ.status} /></span>
           </Link>
-          <figure className="ls-werkkaart ls-galerij-kaart">
-            <Beeld beeld={VIJVERRENOVATIE_OVERZICHT} sizes="(min-width: 1024px) 56vw, 86vw" className="ls-werkbeeld" />
-            <figcaption className="ls-annotatie"><T t={{ nl: "Vijverrenovatie, de tuin tijdens de afronding", en: "Pond renovation, the garden during completion" }} /></figcaption>
-          </figure>
-          <Link href={TER.href} className="ls-werkkaart ls-galerij-kaart ls-galerij-smal" transitionTypes={["schuif"]}>
+          <Link href={TER.href} className="ls-werkkaart ls-werkkaart-klein ls-op" transitionTypes={["schuif"]}>
             <ViewTransition name={TER.morph} share="morph" default="none">
-              <Beeld beeld={TERRAS} sizes="(min-width: 1024px) 30vw, 70vw" className="ls-werkbeeld" decoratief />
+              <Beeld beeld={TERRAS} sizes="(min-width: 1024px) 34vw, 100vw" className="ls-werkbeeld" decoratief />
             </ViewTransition>
             <span className="ls-h3 ls-werknaam"><T t={TER.titel} /> <Pijl richting="e" /></span>
             <span className="ls-annotatie"><T t={TER.type} /> · {TER.plaats}</span>
           </Link>
-          <Link href="/werk" className="ls-galerij-eind" transitionTypes={["schuif"]}>
-            <span className="ls-h2"><T t={{ nl: "Al het werk", en: "All work" }} /></span>
-            <Pijl richting="e" />
-          </Link>
-        </Galerij>
-        <p className="ls-raster ls-annotatie ls-werk-noot"><T t={{ nl: "Uitsluitend eigen projectfotografie, met toestemming van de klant.", en: "Only my own project photography, with the client's permission." }} /></p>
+          <figure className="ls-werkkaart ls-werkkaart-breed ls-op">
+            <Beeld beeld={VIJVERRENOVATIE_OVERZICHT} sizes="100vw" className="ls-werkbeeld" />
+            <figcaption className="ls-annotatie"><T t={{ nl: "Vijverrenovatie, de tuin tijdens de afronding", en: "Pond renovation, the garden during completion" }} /></figcaption>
+          </figure>
+        </div>
+        <p className="ls-annotatie ls-werk-noot"><T t={{ nl: "Uitsluitend eigen projectfotografie, met toestemming van de klant.", en: "Only my own project photography, with the client's permission." }} /></p>
       </section>
 
       {/* 04 · Routes (beeld 07) */}
-      <section className="ls-raster ls-sectie ls-routes ar-inv ls-blok-donker" aria-labelledby="ls-routes">
+      <section className="ls-raster ls-sectie ls-routes" aria-labelledby="ls-routes">
         <div className="ls-routes-kop ls-op">
           <p className="ls-label"><T t={{ nl: "Aanbod", en: "Services" }} /></p>
           <h2 id="ls-routes" className="ls-h1"><T t={{ nl: "Wat heeft jouw buitenruimte nodig?", en: "What does your outdoor space need?" }} /></h2>
@@ -151,14 +149,11 @@ export function LandschapVoorpagina() {
       {/* Vijvers en watersystemen (beeld 08) */}
       <section className="ls-raster ls-sectie ls-water" aria-labelledby="ls-water">
         <p className="ls-label"><T t={{ nl: "Vijvers & water", en: "Ponds & water" }} /></p>
-        {/* schermbreed, het beeld schuift langzaam mee (suggestie 5) */}
-        <div className="ls-water-band">
-          <Beeld beeld={VIJVER_SFEER} sizes="100vw" className="ls-water-beeld" labelRechts />
-        </div>
+        <Beeld beeld={VIJVER_SFEER} sizes="100vw" className="ls-water-beeld" labelRechts />
         <div className="ls-water-tekst ls-op">
           <h2 id="ls-water" className="ls-display"><T t={{ nl: "Water dat werkt.", en: "Water that works." }} /></h2>
           <div className="ls-water-rechts">
-            <p className="ls-body ls-inkleur"><T t={{ nl: "Ik bekijk de vijver als geheel: water, techniek en beplanting.", en: "I look at the pond as a whole: water, technology and planting." }} /></p>
+            <p className="ls-body"><T t={{ nl: "Ik bekijk de vijver als geheel: water, techniek en beplanting.", en: "I look at the pond as a whole: water, technology and planting." }} /></p>
             <CirkelLink href="/vijvers" transitionTypes={["schuif"]} voor={{ nl: "Meer over", en: "More about" }} woord={{ nl: "vijvers", en: "ponds" }} />
           </div>
         </div>
@@ -186,7 +181,7 @@ export function LandschapVoorpagina() {
         <div className="ls-studio-tekst ls-op">
           <p className="ls-label">Studio</p>
           <h2 id="ls-studio" className="ls-h1"><T t={{ nl: "Van ontwerp tot uitvoering: één aanspreekpunt.", en: "From design to build: one point of contact." }} /></h2>
-          <p className="ls-body ls-lees ls-inkleur">
+          <p className="ls-body ls-lees">
             <T t={{ nl: "Ik ben Nick Peters, ontwerper en hovenier achter GRØNN Studio. Ik kijk naar het geheel en werk het buiten uit: van water en beplanting tot de aansluiting van materialen.", en: "I'm Nick Peters, the designer and gardener behind GRØNN Studio. I look at the whole and work it out on site: from water and planting to how the materials meet." }} />
           </p>
           <CirkelLink href="/over" transitionTypes={["schuif"]} voor={{ nl: "Meer over", en: "More about" }} woord={{ nl: "mij", en: "me" }} />
@@ -204,7 +199,7 @@ export function LandschapVoorpagina() {
 /** De werkwijze in vijf stappen; ook op Studio. */
 export function LandschapWerkwijze() {
   return (
-    <section id="werkwijze" className="ls-raster ls-sectie ls-werkwijze ar-inv ls-blok-donker" aria-labelledby="ls-werkwijze">
+    <section id="werkwijze" className="ls-raster ls-sectie ls-werkwijze" aria-labelledby="ls-werkwijze">
       <div className="ls-werkwijze-kop ls-op">
         <p className="ls-label"><T t={{ nl: "Zo werk ik", en: "How I work" }} /></p>
         <h2 id="ls-werkwijze" className="ls-h1"><T t={{ nl: "Eerst kijken. Dan keuzes maken.", en: "First look. Then make choices." }} /></h2>
