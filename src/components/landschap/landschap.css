@@ -575,6 +575,8 @@ a.ls-werkpagina:hover .ls-werknaam { text-decoration: underline; text-decoration
   .ls-menuknop { display: none; }
   .ls-kop { position: sticky; top: 0; background: color-mix(in srgb, var(--grond) 88%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid transparent; }
   .ls-kop-binnen { height: calc(56px + env(safe-area-inset-top, 0px)); justify-content: center; }
+  /* boven de hero staat het logo links, op één lijn met de tekst (Nick, 11 dec 2026) */
+  html:has(.ls-hero) .ls-kop-binnen { justify-content: flex-start; }
   .ls-logo img { height: 22px; }
   .ls-tabbalk {
     position: fixed; z-index: 125; left: 0; right: 0; bottom: 0;
