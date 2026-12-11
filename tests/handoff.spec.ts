@@ -65,16 +65,16 @@ test("minder beweging: de opening staat meteen in het kader", async ({ page }) =
   expect(p).toBe("1")
 })
 
-test("aanvraag: verder zonder keuze geeft een fout en blijft op stap 1", async ({ page }) => {
+test("aanvraag: verder zonder keuze geeft een fout en blijft op vraag 1", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto("/start-een-project")
-  await expect(page.getByText("Stap 1 van 4")).toBeVisible()
-  await page.getByRole("button", { name: /Volgende stap/ }).click()
+  await expect(page.getByText("Vraag 1 van 8")).toBeVisible()
+  await page.getByRole("button", { name: /Volgende/ }).click()
   await expect(page.locator(".hw-samenvatting")).toContainText("Kies wat je wilt laten doen")
-  await expect(page.getByText("Stap 1 van 4")).toBeVisible()
+  await expect(page.getByText("Vraag 1 van 8")).toBeVisible()
 })
 
-test("aanvraag: vier stappen tot de bevestiging, met referentie", async ({ page }) => {
+test("aanvraag: één vraag per scherm tot de bevestiging, met referentie", async ({ page }) => {
   let body = ""
   await page.route("**/formsubmit.co/**", (r) => {
     body = r.request().postData() ?? ""
@@ -82,21 +82,27 @@ test("aanvraag: vier stappen tot de bevestiging, met referentie", async ({ page 
   })
   await page.route("**/api/aanvraag", (r) => r.fulfill({ status: 200, body: '{"ok":true}' }))
   await page.goto("/start-een-project")
-  const verder = page.getByRole("button", { name: /Volgende stap/ })
+  const verder = page.getByRole("button", { name: /^(Volgende|Overslaan)/ })
+  // een keuze aantikken gaat vanzelf door
   await page.getByText("Een vijver renoveren of verbeteren").click()
-  await verder.click()
-  await expect(page.getByText("Stap 2 van 4")).toBeVisible()
+  await expect(page.getByText("Vraag 2 van 8")).toBeVisible()
   await page.getByLabel("Korte toelichting").fill("De vijver is groen en het filter is oud.")
-  await page.getByLabel("Postcode").fill("6171 AB")
   await verder.click()
-  await expect(page.getByText("Stap 3 van 4")).toBeVisible()
+  await expect(page.getByText("Vraag 3 van 8")).toBeVisible()
+  await page.getByLabel("Postcode").fill("6171 AB")
+  await page.getByLabel("Postcode").press("Enter")
+  await expect(page.getByText("Vraag 4 van 8")).toBeVisible()
+  await page.getByRole("button", { name: /Overslaan/ }).click()
+  await expect(page.getByText("Vraag 5 van 8")).toBeVisible()
   await page.getByText("€ 5.000 – 10.000").click()
+  await expect(page.getByText("Vraag 6 van 8")).toBeVisible()
   await verder.click()
   await expect(page.locator(".hw-samenvatting")).toContainText("Kies wanneer je wilt beginnen")
   await page.getByText("Binnen 3 maanden").click()
-  await verder.click()
-  await expect(page.getByText("Stap 4 van 4")).toBeVisible()
+  await expect(page.getByText("Vraag 7 van 8")).toBeVisible()
   await page.getByRole("textbox", { name: "Naam" }).fill("Test Persoon")
+  await verder.click()
+  await expect(page.getByText("Vraag 8 van 8")).toBeVisible()
   await page.getByRole("textbox", { name: "E-mail" }).fill("test@voorbeeld.nl")
   await page.getByRole("button", { name: /Verstuur aanvraag/ }).click()
   await expect(page.locator(".hw-samenvatting")).toContainText("privacyverklaring")
@@ -122,7 +128,10 @@ test("Tuinen in de kop: de pagina schuift binnen met een view transition van het
   })
   // pas klikken na hydratatie: anders is het een gewone paginalading zonder view transition
   await page.goto("/", { waitUntil: "networkidle" })
-  await page.getByRole("navigation", { name: "Hoofdmenu" }).getByRole("link", { name: "Tuinen" }).click()
+  // op desktop opent Tuinen eerst het megamenu (11 dec 2026); daaruit naar de pagina
+  const nav = page.getByRole("navigation", { name: "Hoofdmenu" })
+  await nav.locator(".ar-dock-rij").getByRole("link", { name: "Tuinen", exact: true }).click()
+  await nav.getByRole("link", { name: /Alles over tuinen/ }).click()
   await expect(page).toHaveURL(/\/tuinen$/)
   expect(await page.evaluate(() => (window as unknown as { __vt: string[] }).__vt)).toContain("schuif")
 })

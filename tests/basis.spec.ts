@@ -114,16 +114,22 @@ for (const b of [390, 1440]) {
     } else {
       await expect(nav.getByRole("button", { name: "Menu" })).toBeHidden()
       for (const naam of ["Home", "Studio", "Journaal", "Vragen"]) await expect(nav.getByRole("link", { name: naam, exact: true })).toBeVisible()
-      // aanwijzen opent het megamenu van die sectie; het beeld wisselt mee
-      await nav.locator(".ar-dock-rij").getByRole("link", { name: "Shop", exact: true }).hover()
+      // een klik opent het megamenu (aanwijzen niet meer, 11 dec 2026); open wisselt aanwijzen van sectie
+      const rij = nav.locator(".ar-dock-rij")
+      await rij.getByRole("link", { name: "Shop", exact: true }).hover()
+      await expect(menu).toHaveAttribute("inert", "")
+      await rij.getByRole("link", { name: "Shop", exact: true }).click()
       await expect(menu.getByRole("link", { name: /Borderpakketten/ })).toBeVisible()
-      await nav.locator(".ar-dock-rij").getByRole("link", { name: "Vijvers", exact: true }).hover()
+      await expect(page).toHaveURL(/terras-geulle$/)
+      await rij.getByRole("link", { name: "Vijvers", exact: true }).hover()
       const renovatie = menu.getByRole("link", { name: /Renovatie/ })
       await expect(renovatie).toBeVisible()
       await renovatie.hover()
-      await expect(menu.locator(".ar-mega-beeld img[data-actief]")).toHaveAttribute("src", "/landschap/vijver-terras.jpg")
-      // de dock verlaten sluit het weer
-      await page.mouse.move(10, 10)
+      await expect(menu.locator(".ar-mega-beeld img[data-actief]")).toHaveAttribute("src", /vijver-terras/)
+      // Werk heeft geen megamenu meer: gewoon een link
+      await expect(rij.getByRole("link", { name: "Werk", exact: true })).not.toHaveAttribute("aria-expanded", /.*/)
+      // Escape sluit het weer
+      await page.keyboard.press("Escape")
       await expect(menu).toHaveAttribute("inert", "")
     }
   })
