@@ -159,7 +159,7 @@ html.stil .ls-hero { --p: 1 !important; }
 }
 
 /* ── scrollfilm: een vijver die ontstaat (11 dec 2026) ─────────────── */
-.ls-film { position: relative; height: 420svh; margin-block: clamp(48px, 8vw, 120px); }
+.ls-film { position: relative; height: 960svh; margin-block: clamp(48px, 8vw, 120px); }
 .ls-film-plak { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #212529; }
 .ls-film-beeld { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; scale: calc(1.02 + .14 * var(--film, 0)); transform-origin: 50% 62%; }
 .ls-film-plak::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgb(20 20 20 / .7), rgb(20 20 20 / 0) 50%); }
