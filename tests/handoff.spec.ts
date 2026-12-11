@@ -128,7 +128,10 @@ test("Tuinen in de kop: de pagina schuift binnen met een view transition van het
   })
   // pas klikken na hydratatie: anders is het een gewone paginalading zonder view transition
   await page.goto("/", { waitUntil: "networkidle" })
-  await page.getByRole("navigation", { name: "Hoofdmenu" }).getByRole("link", { name: "Tuinen" }).click()
+  // op desktop opent Tuinen eerst het megamenu (11 dec 2026); daaruit naar de pagina
+  const nav = page.getByRole("navigation", { name: "Hoofdmenu" })
+  await nav.locator(".ar-dock-rij").getByRole("link", { name: "Tuinen", exact: true }).click()
+  await nav.getByRole("link", { name: /Alles over tuinen/ }).click()
   await expect(page).toHaveURL(/\/tuinen$/)
   expect(await page.evaluate(() => (window as unknown as { __vt: string[] }).__vt)).toContain("schuif")
 })
