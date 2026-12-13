@@ -57,7 +57,7 @@ export default function TerrasGeulle() {
 
       <div className="wrap">
         <Fiche
-          kolommen="sm:grid-cols-4 md:grid-cols-4 xl:grid-cols-8"
+          kolommen="sm:grid-cols-4"
           regels={[
             [nlEn("Type", "Type"), nlEn(TERRAS.categorie, EN.categorie)],
             [nlEn("Plaats", "Location"), "Geulle"],

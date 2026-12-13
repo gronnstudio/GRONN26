@@ -65,9 +65,10 @@ export const BEEKLOOP: Beeld = {
 
 export const VIJVER_SFEER: Beeld = {
   soort: "ai",
+  // 3072 breed (13 dec 2026): de 1536-versie werd schermbreed opgerekt en zacht
   src: "/landschap/sfeer-vijver.jpg",
-  width: 1536,
-  height: 1024,
+  width: 3072,
+  height: 2048,
   alt: "Een stille vijver onder een grote boom, met lissen en waterlelies langs een natuurstenen rand.",
   en: { alt: "A still pond under a large tree, with irises and water lilies along a natural stone edge." },
 }

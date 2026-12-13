@@ -93,7 +93,7 @@ export default function Vijverrenovatie() {
 
       <div className="wrap">
         <Fiche
-          kolommen="sm:grid-cols-3 md:grid-cols-6"
+          kolommen="sm:grid-cols-4"
           regels={[
             [nlEn("Type", "Type"), nlEn(VIJVER.categorie, EN.categorie)],
             [nlEn("Plaats", "Location"), "Elsloo"],
@@ -148,7 +148,7 @@ export default function Vijverrenovatie() {
                     <T t={h.kort} />
                   </p>
                 </div>
-                <h2 id={`${h.id}-kop`} className="syne m-0 max-w-[26ch] text-[clamp(20px,2.3vw,32px)] leading-[1.2] tracking-[-.02em] [overflow-wrap:anywhere]" data-zie>
+                <h2 id={`${h.id}-kop`} className="ls-h3 m-0 max-w-[26ch] [overflow-wrap:anywhere]" data-zie>
                   <T t={h.kop} />
                 </h2>
                 <Lees className="mt-[clamp(32px,4vw,56px)]">

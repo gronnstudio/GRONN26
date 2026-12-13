@@ -113,7 +113,7 @@ export default function WerkPagina() {
               </ViewTransition>
               <span className="ls-werkpagina-tekst">
                 <span className="ls-label"><T t={p.type} />{p.plaats !== "—" ? ` · ${p.plaats}` : ""} · {p.jaar}</span>
-                <span id={`werk-${i}`} className="ls-h1 ls-werknaam"><T t={p.titel} /></span>
+                <span id={`werk-${i}`} className="ls-h3 ls-werknaam"><T t={p.titel} /></span>
                 <CirkelWoord voor={{ nl: "Bekijk het", en: "View the" }} woord={{ nl: "project", en: "project" }} />
               </span>
             </Link>

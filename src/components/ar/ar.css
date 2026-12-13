@@ -121,6 +121,20 @@ html.donker .ar-logo-donker { display: block; }
 /* desktop: de dock over de volle breedte, elk vak met icoon en naam naast elkaar
    (eigenaar, 14 nov 2026: "maak dock op desktop volle breedte, hier kunnen we plaats gewoon nuttigen") */
 .ar-dock-alleen-breed { display: none !important; }
+/* desktop: terug naar boven los van het dock, rechtsonder, even hoog als het dock
+   (64) in hetzelfde donkere glas; één oranje accent: de ring die volloopt */
+.ar-omhoog-los { display: none; }
+@media (min-width: 1024px) {
+  .ar-omhoog-los { --zand: var(--ar-zand); display: grid; place-items: center; position: fixed; z-index: 95; right: 24px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: var(--knop-groot, 64px); height: var(--knop-groot, 64px); padding: 0; border: 0; border-radius: 999px; cursor: pointer; color: var(--zand); background: rgb(22 22 21 / .82); -webkit-backdrop-filter: blur(20px) saturate(1.6) brightness(.8); backdrop-filter: blur(20px) saturate(1.6) brightness(.8); box-shadow: inset 0 1px .5px 0 rgb(255 255 255 / .22), 0 10px 40px -12px rgb(0 0 0 / .45); transition: opacity 300ms, translate 300ms var(--ar-ease); }
+  .ar-omhoog-los svg:not(.ar-omhoog-ring) { width: 22px; height: 22px; }
+  .ar-omhoog-los .ar-omhoog-ring { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; color: var(--oranje); }
+  .ar-omhoog-los:hover:not(:disabled) { background: rgb(22 22 21 / .95); }
+  .ar-omhoog-los:focus-visible { outline: 2px solid var(--oranje); outline-offset: 3px; }
+  /* bovenaan niet nodig: weg, zonder dat hij ruimte inneemt */
+  .ar-omhoog-los:disabled { opacity: 0; translate: 0 12px; pointer-events: none; }
+  html.ar-open .ar-omhoog-los { display: none; }
+  @media (prefers-reduced-motion: reduce) { .ar-omhoog-los { transition: none; } }
+}
 @media (min-width: 1024px) {
   .ar-dock-alleen-breed { display: flex !important; }
   .ar-dock-niet-breed { display: none !important; }
@@ -138,6 +152,9 @@ html.donker .ar-logo-donker { display: block; }
   .ar-dock .ar-dock-vak .ar-dock-label, .ar-dock-label-breed { display: inline; font: 600 14px/1 var(--font-sans); letter-spacing: .01em; }
   .ar-dock-rij > li:last-child { justify-content: flex-end; }
   .ar-dock-omhoog { width: 64px !important; }
+  /* Omhoog staat op desktop los rechtsonder (.ar-omhoog-los); het dock laat
+     er aan beide kanten ruimte voor, zodat het in het midden blijft */
+  .ar-dock { width: min(calc(100vw - 208px), 1232px); }
   .ar-dock-vel-inhoud { padding-inline: 28px; }
   .ar-dock-lijst { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 32px; }
   .ar-dock-voet { display: flex; gap: 8px; margin-inline: 0; }
