@@ -169,7 +169,8 @@ html.stil :is(.ar-dock, .ar-dock-vel, .ar-dock-vel-inhoud, .ar-scherm) { transit
 .ar-opening-beeld { position: relative; aspect-ratio: 4 / 5; max-height: calc(100svh - var(--ar-kop) - 64px); width: 100%; overflow: hidden; }
 .ar-dia { position: absolute; inset: 0; }
 /* één kleine hoek voor elke foto, wrapper en beeld gelijk, zodat er nergens een hoekje doorschemert (eigenaar, 14 nov 2026) */
-html:root:not(:has([data-links])) { --foto-hoek: 4px; }
+/* gelijk aan de hoek van het menu (dock, 24–32px; eigenaar, 13 dec 2026: "grotere border radius die matched met menu") */
+html:root:not(:has([data-links])) { --foto-hoek: 24px; }
 .ar :is(.ar-dia-foto, .ar-band-foto, .ar-index-foto, .ar-maker-foto, .ar-spread-foto) { background: transparent; }
 /* het dienstbeeld houdt een grijs vlak zolang de foto laadt, zodat er nooit een leeg gat staat (eigenaar, 14 nov 2026) */
 .ar .ar-dienst-foto { background: var(--veld); }

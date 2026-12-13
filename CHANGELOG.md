@@ -7,6 +7,17 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Nog niet uitgebracht
 
+- **13 dec 2026 · Projectpagina's en voorpagina** (PR #309, #310 live; PR #311 preview):
+  - Nieuw project Parkeerplaats Beek (halfsteensverband, rood en grijs) met tijdlijn, video's en hergebruik.
+  - Terras Geulle: voor/na-schuif, tijdlijn, meeschuivende fotostrip, foto's van na het invoegen.
+  - Galerij: elke foto en video opent met vaste knoppen, vegen en afspelen; clips spelen vanzelf zonder geluid.
+  - Voorpagina: nieuwste vijf projecten in een swipebare rij, geen dubbel "werk" meer.
+  - Preview: vijverrenovatie met stappen als beeldkaarten en clips tussen de foto's; clips van Beek in de fotostrip.
+  - Preview: beweging op projectpagina's (onthullen bij scrollen, tijdlijn kleurt mee, Bekijk-pil, leesbalk).
+  - Preview: tekstlinks met pijl in een oranje bol; merkenband grijs met echte logo's en loopt door bij aanwijzen.
+  - Preview: Instagram, LinkedIn en WhatsApp als randknoppen links; Sneltoetsen en Weergave klein rechts; WhatsApp uit het dock.
+  - Preview: korte vervaging tussen pagina's; foto's en video's met dezelfde ronde hoek als het menu (24px).
+
 - Archief: de vorige site (gronn-studio) als naslag in `archief/`, buiten de build.
 - Documentatie: README opnieuw, kennisbank met werkwijze, besluiten, opbouw van
   de site, overzicht van de ADR's en alle omgevingsvariabelen. ADR "GPT als
