@@ -23,7 +23,7 @@ const volg = (n: number) => ({ "--i": n }) as CSSProperties
 /** De fiche: korte feiten als labels onder een lijn. */
 export function Fiche({ regels, kolommen }: { regels: [Tekst, Tekst][]; kolommen: string }) {
   return (
-    <dl className={`m-0 mt-[clamp(48px,6vw,80px)] grid grid-cols-2 gap-x-6 border-t border-lijn ${kolommen}`}>
+    <dl className={`wk-lijn m-0 mt-[clamp(48px,6vw,80px)] grid grid-cols-2 gap-x-6 border-t border-lijn ${kolommen}`} data-zie>
       {regels.map(([k, v], i) => (
         <div key={kies(k, "nl")} className="flex flex-col gap-1 py-3" data-zie style={volg(i % 6)}>
           <dt className="lbl text-gedempt"><T t={k} /></dt>
@@ -37,7 +37,7 @@ export function Fiche({ regels, kolommen }: { regels: [Tekst, Tekst][]; kolommen
 /** Sectiekop zoals op de voorpagina: lijn, label links, aantal rechts. */
 export function Kopregel({ links, rechts, id }: { links: ReactNode; rechts?: ReactNode; id?: string }) {
   return (
-    <div className="w-kopregel">
+    <div className="w-kopregel wk-lijn" data-zie>
       <h2 id={id} className="lbl m-0">{links}</h2>
       {rechts ? <span className="lbl tabular-nums text-gedempt">{rechts}</span> : null}
     </div>
@@ -141,12 +141,12 @@ export function Doorkijk({
   // Een beeld met label (AI-visualisatie) beweegt niet: het label moet altijd zichtbaar blijven.
   if (foto.label)
     return (
-      <div className={className} style={vak}>
+      <div className={`wk-beeld ${className}`} style={vak}>
         <Foto foto={foto} sizes={sizes} priority={priority} className="h-full w-full" />
       </div>
     )
   return (
-    <div className={`relative overflow-hidden rounded-[var(--foto-hoek)] bg-vlak ${className}`} style={vak}>
+    <div className={`wk-beeld relative overflow-hidden rounded-[var(--foto-hoek)] bg-vlak ${className}`} style={vak}>
       <div className="absolute inset-x-0 -top-[12%] -bottom-[12%]" data-v={v}>
         <Foto foto={foto} sizes={sizes} priority={priority} className="h-full w-full" />
       </div>
@@ -213,7 +213,7 @@ export function Paar({ fotos }: { fotos: FotoData[] }) {
 export function Figuur({ foto, sizes, className = "" }: { foto: FotoData; sizes: string; className?: string }) {
   return (
     <figure className={`m-0 min-w-0 ${className}`}>
-      <div style={{ aspectRatio: `${foto.width} / ${foto.height}` }}>
+      <div className="wk-beeld" style={{ aspectRatio: `${foto.width} / ${foto.height}` }}>
         <Foto foto={foto} sizes={sizes} className="h-full w-full" />
       </div>
       <Onderschrift foto={foto} />
@@ -279,7 +279,7 @@ export function Cijfer({ getal, wat, uitleg }: { getal: string; wat: Tekst; uitl
 export function Slot({ kop, alineas, knop }: { kop: Tekst; alineas: readonly Tekst[]; knop: Tekst }) {
   return (
     <section aria-labelledby="slot-kop" className="w-sectie">
-      <div className="w-kopregel">
+      <div className="w-kopregel wk-lijn" data-zie>
         <p className="lbl m-0"><T t={{ nl: "Tot slot", en: "In closing" }} /></p>
       </div>
       <h2 id="slot-kop" className="w-titel syne max-w-[16ch]" data-zie>
@@ -301,12 +301,12 @@ export function Volgende({ hier }: { hier: string }) {
   const taal = useTaal()
   return (
     <section aria-label={taal === "en" ? "Next project" : "Volgend project"} className="w-sectie">
-      <div className="w-kopregel">
+      <div className="w-kopregel wk-lijn" data-zie>
         <p className="lbl m-0"><T t={{ nl: "Volgend project", en: "Next project" }} /></p>
       </div>
-      <Link href={p.href} className="group grid grid-cols-1 items-end gap-x-8 gap-y-6 no-underline md:grid-cols-12" data-zie>
+      <Link href={p.href} className="wk-volgende group grid grid-cols-1 items-end gap-x-8 gap-y-6 no-underline md:grid-cols-12" data-zie>
         <span className="syne min-w-0 text-[clamp(30px,3.2vw,48px)] leading-[1.05] tracking-[-.035em] [overflow-wrap:anywhere] md:col-span-7">
-          <span className="w-lijnlink"><T t={p.naam} /></span> <Pijl richting="e" />
+          <span className="w-lijnlink"><T t={p.naam} /></span> <span className="wk-pijl inline-block"><Pijl richting="e" /></span>
         </span>
         <Doorkijk foto={p.foto} sizes="(min-width: 768px) 40vw, 100vw" className="aspect-[4/3] w-full md:col-span-5" eigen={false} />
       </Link>
@@ -327,7 +327,7 @@ export function VoorNa({ voor, na }: { voor: FotoData; na: FotoData }) {
   const taal = useTaal()
   return (
     <figure className="m-0" data-zie>
-      <div className="relative" style={{ aspectRatio: `${na.width} / ${na.height}` }}>
+      <div className="wk-beeld wk-schuif relative" style={{ aspectRatio: `${na.width} / ${na.height}` }}>
         <Foto foto={voor} sizes="(min-width: 1440px) 1328px, 100vw" className="absolute inset-0 h-full w-full" />
         <div className="absolute inset-0" style={{ clipPath: `inset(0 0 0 ${stand}%)` }}>
           <Foto foto={na} sizes="(min-width: 1440px) 1328px, 100vw" className="h-full w-full" />
@@ -363,10 +363,10 @@ export type Moment = { wanneer?: Tekst; wat: Tekst; uitleg?: Tekst; foto?: FotoD
  */
 export function Tijdlijn({ momenten }: { momenten: Moment[] }) {
   return (
-    <ol className="m-0 list-none border-l border-lijn p-0 pl-[clamp(20px,3vw,40px)]">
+    <ol className="wk-tijdlijn relative m-0 list-none border-l border-lijn p-0 pl-[clamp(20px,3vw,40px)]">
       {momenten.map((m, i) => (
         <li key={i} data-zie style={volg(i % 2)} className="relative grid grid-cols-1 items-start gap-x-8 gap-y-4 pb-[clamp(40px,6vw,88px)] last:pb-0 md:grid-cols-12">
-          <span aria-hidden className="absolute top-[6px] left-[calc(-1*clamp(20px,3vw,40px)-6px)] size-[11px] rounded-full border border-lijn bg-grond" />
+          <span aria-hidden className="wk-stip absolute top-[6px] left-[calc(-1*clamp(20px,3vw,40px)-6px)] size-[11px] rounded-full border border-lijn bg-grond" />
           <div className="md:col-span-5">
             {m.wanneer ? <p className="lbl m-0 mb-2 text-gedempt"><T t={m.wanneer} /></p> : null}
             <p className="syne m-0 text-[clamp(20px,2.3vw,32px)] leading-[1.2] tracking-[-.02em]"><T t={m.wat} /></p>
