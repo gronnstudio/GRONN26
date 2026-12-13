@@ -7,8 +7,8 @@ import { GEWIJZIGD } from "@/components/weergave"
 import { useTaal } from "@/components/taal-klant"
 import "./sneltoetsen.css"
 
-// Een zwevende knop rechts midden aan de rand met de lijst van sneltoetsen
-// (eigenaar, 22 nov 2026: "maak een zwevende knop rechts midden aan de rand
+// Een zwevende knop links midden aan de rand, onder de socials (sinds 13 dec 2026;
+// eerst rechts, eigenaar 22 nov 2026: "maak een zwevende knop rechts midden aan de rand
 // voor sneltoetsen en een lijst van sneltoetsen"). Alleen met muis of trackpad
 // op een breed scherm: op een touchscreen heb je geen toetsenbord. De lijst
 // opent als paneel vanaf dezelfde rand; ? opent hem ook.

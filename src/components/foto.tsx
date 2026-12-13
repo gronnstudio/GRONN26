@@ -31,7 +31,7 @@ export function Foto({
   const alt = taal === "en" && foto.en ? foto.en.alt : foto.alt
   return (
     <div className={`relative overflow-hidden rounded-[var(--foto-hoek)] bg-vlak ${className}`}>
-      <Image src={foto.src} alt={alt} fill sizes={sizes} priority={priority} loading={priority ? undefined : eager ? "eager" : undefined} className={`object-cover ${STOCK.test(foto.src) ? "" : "[filter:saturate(1.22)_contrast(1.08)_brightness(1.03)]"}`} />
+      <Image src={foto.src} alt={alt} fill sizes={sizes} priority={priority} loading={priority ? undefined : eager ? "eager" : undefined} className={`object-cover ${STOCK.test(foto.src) ? "" : "eigen-foto"}`} />
       {/* geen labels op beelden (eigenaar, 21 nov 2026: "ai visualisatie wil ik nergens zien!") */}
     </div>
   )

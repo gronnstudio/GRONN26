@@ -16,11 +16,15 @@ import { Opkomst } from "./opkomst"
 import { Merken } from "./merken"
 import { Inkleur } from "@/components/beleving/beleving"
 import {
-  BEPLANTING, PAD_BORDERS, MAANPOORT, NICK, NICK_WERK,
+  PAD_BORDERS, NICK, NICK_WERK,
   VIJVER_SFEER,
 } from "./beelden"
 import "./landschap.css"
 
+// Korter sinds 13 dec 2026 ("hoger niveau zonder gimmicks", Nick koos alle
+// vijf voorstellen): standpunt, "Zelf doen" (staat in Shop) en de werkwijze
+// (staat op Studio) zijn van de voorpagina af.
+//
 // De voorpagina volgens de visuele bouwbrief "Van landschap naar detail" (Nick,
 // 21 nov 2026): één doorlopende wandeling in zeven momenten (opening,
 // standpunt, werk, routes, werkwijze, studio, contact), met de beelden 05, 08
@@ -71,19 +75,6 @@ export function LandschapVoorpagina() {
         </div>
       </HeroLandschap>
 
-      {/* 02 · Standpunt (beeld 04) */}
-      <section className="ls-raster ls-sectie ls-standpunt" aria-labelledby="ls-standpunt">
-        <div className="ls-standpunt-tekst ls-op">
-          <p className="ls-label"><T t={{ nl: "Standpunt", en: "Point of view" }} /></p>
-          <h2 id="ls-standpunt" className="ls-h1"><T t={{ nl: "Een tuin is nooit af. En dat is precies de bedoeling.", en: "A garden is never finished. And that is exactly the point." }} /></h2>
-          <p className="ls-body ls-lees ls-inkleur">
-            <T t={{ nl: "Planten, water en bodem werken samen. Ik ontwerp en maak buitenruimtes die met de seizoenen veranderen. Met aandacht voor hoe je de tuin gebruikt én hoe hij zich ontwikkelt.", en: "Plants, water and soil work together. I design and build outdoor spaces that change with the seasons, with attention to how you use the garden and how it develops." }} />
-          </p>
-          <CirkelLink href="#werkwijze" voor={{ nl: "Mijn", en: "My" }} woord={{ nl: "aanpak", en: "approach" }} />
-        </div>
-        <Beeld beeld={BEPLANTING} sizes="(min-width: 1024px) 40vw, 100vw" className="ls-standpunt-beeld ls-op" labelRechts />
-      </section>
-
       {/* Scrollfilm: een vijver die ontstaat, in plaats van "Van landschap naar
           detail" (Nick, 11 dec 2026: "alle 5") */}
       <VijverFilm />
@@ -133,7 +124,7 @@ export function LandschapVoorpagina() {
           {ROUTES.map((r) => (
             <li key={r.href} className="ls-op">
               <Link href={r.href} className="ls-route" transitionTypes={["schuif"]}>
-                <span className="ls-h2 ls-route-naam"><T t={r.naam} /></span>
+                <span className="ls-h3 ls-route-naam"><T t={r.naam} /></span>
                 <span className="ls-body ls-route-zin"><T t={r.zin} /></span>
                 <Pijl richting="e" className="ls-route-pijl" />
               </Link>
@@ -157,23 +148,6 @@ export function LandschapVoorpagina() {
           </div>
         </div>
       </section>
-
-      {/* Zelf aan de slag (beeld 09) */}
-      <section className="ls-raster ls-sectie ls-zelf" aria-labelledby="ls-zelf">
-        <div className="ls-zelf-tekst ls-op">
-          <p className="ls-label"><T t={{ nl: "Zelf aan de slag", en: "Do it yourself" }} /></p>
-          <h2 id="ls-zelf" className="ls-h1"><T t={{ nl: "Zelf doen. Met een goed plan.", en: "Do it yourself. With a good plan." }} /></h2>
-          <p className="ls-body ls-lees"><T t={{ nl: "Een beplantingsplan en duidelijke stappen voor wie zelf wil aanleggen.", en: "A planting plan and clear steps for anyone who wants to build it themselves." }} /></p>
-          <ul className="ls-lijnlijst">
-            <li><Link href="/tuinen/borderpakketten" transitionTypes={["schuif"]}><T t={{ nl: "Borderpakketten", en: "Border packages" }} /> <Pijl richting="e" /></Link></li>
-            <li><Link href="/tuinen/materialen" transitionTypes={["schuif"]}><T t={{ nl: "Materialen", en: "Materials" }} /> <Pijl richting="e" /></Link></li>
-          </ul>
-        </div>
-        <Beeld beeld={MAANPOORT} sizes="(min-width: 1024px) 40vw, 100vw" className="ls-zelf-beeld" labelRechts />
-      </section>
-
-      {/* 05 · Werkwijze (beeld 11) */}
-      <LandschapWerkwijze />
 
       {/* 06 · Studio (beeld 10): Nick zelf, geen gegenereerde vervanger */}
       <section className="ls-raster ls-sectie ls-studio" aria-labelledby="ls-studio">
