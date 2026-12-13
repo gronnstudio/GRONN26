@@ -664,19 +664,18 @@ a.ls-werkpagina:hover .ls-werknaam { text-decoration: underline; text-decoration
    dunne ronde lijn om het woord, dat de afwijkende kleur draagt. Bij aanwijzen
    vult de ring zich zacht. */
 .ls-cirkellink { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 0; color: var(--inkt); text-decoration: none; font-family: var(--font-syne), sans-serif; font-weight: 600; font-size: clamp(20px, 15px + 1vw, 26px); line-height: 1.2; letter-spacing: -.02em; }
-.ls-cirkel { display: inline-block; margin-left: .15em; padding: .12em .5em .16em; border: 1.5px solid var(--oranje); border-radius: 999px; color: var(--oranje-tekst); white-space: nowrap; transition: background-color 250ms, color 250ms; }
-.ls-cirkellink:hover .ls-cirkel, .ls-cirkellink:focus-visible .ls-cirkel { background: var(--oranje); color: #202020; }
-.ls-cirkellink-pijl { font-size: .8em; transition: translate 350ms cubic-bezier(.22, 1, .36, 1); }
-.ls-cirkellink:hover .ls-cirkellink-pijl, .ls-cirkellink:focus-visible .ls-cirkellink-pijl { translate: 6px 0; }
+.ls-cirkel { color: inherit; white-space: nowrap; }
+.ls-bol { display: inline-grid; place-items: center; flex: none; width: 1.75em; height: 1.75em; margin-left: 4px; border-radius: 999px; background: var(--oranje); color: #202020; overflow: hidden; transition: scale 350ms cubic-bezier(.22, 1, .36, 1); }
+.ls-cirkellink-pijl { font-size: .7em; transition: translate 350ms cubic-bezier(.22, 1, .36, 1); }
+.ls-cirkellink:hover .ls-bol, .ls-cirkellink:focus-visible .ls-bol, a:hover .ls-cirkellink .ls-bol, a:focus-visible .ls-cirkellink .ls-bol { scale: 1.12; }
+.ls-cirkellink:hover .ls-cirkellink-pijl, .ls-cirkellink:focus-visible .ls-cirkellink-pijl, a:hover .ls-cirkellink .ls-cirkellink-pijl, a:focus-visible .ls-cirkellink .ls-cirkellink-pijl { animation: ls-pijl-door 450ms cubic-bezier(.22, 1, .36, 1); }
+@keyframes ls-pijl-door { 0% { translate: 0 0; } 45% { translate: 1.6em 0; } 46% { translate: -1.6em 0; } 100% { translate: 0 0; } }
 .ls-cirkellink:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; border-radius: 6px; }
-@media (prefers-reduced-motion: reduce) { .ls-cirkel, .ls-cirkellink-pijl { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ls-bol, .ls-cirkellink-pijl { transition: none; animation: none !important; } }
 /* op een oranje vlak: antraciet woord in een antraciet ring (oranje draagt nooit oranje of witte tekst) */
-.ls-cirkellink-op-oranje, .ls-cirkellink-op-oranje .ls-cirkel { color: #202020; }
-.ls-cirkellink-op-oranje .ls-cirkel { border-color: #202020; }
-.ls-cirkellink-op-oranje:hover .ls-cirkel, .ls-cirkellink-op-oranje:focus-visible .ls-cirkel { background: #202020; color: #ff5b04; }
+.ls-cirkellink-op-oranje { color: #202020; }
+.ls-cirkellink-op-oranje .ls-bol { background: #202020; color: #ff5b04; }
 /* in een projectkaart: de hele kaart is de link */
-a:hover .ls-cirkellink .ls-cirkel, a:focus-visible .ls-cirkellink .ls-cirkel { background: var(--oranje); color: #202020; }
-a:hover .ls-cirkellink .ls-cirkellink-pijl, a:focus-visible .ls-cirkellink .ls-cirkellink-pijl { translate: 6px 0; }
 
 /* Voorpagina: de foto loopt tot helemaal boven, het primaire logo (wit met de
    oranje P) staat erop (eigenaar, 22 nov 2026: "maak afbeelding tot boven aan
@@ -696,7 +695,6 @@ html:has(.ls-hero) .ls-logo-donker { display: block; }
 .ls-merken { display: grid; gap: 24px; }
 .ls-merken-band { overflow: hidden; border-block: 1px solid var(--lijn, rgb(32 32 32 / .14)); padding-block: clamp(20px, 3vw, 32px); }
 .ls-merken-loop { display: flex; width: max-content; animation: ls-merken 40s linear infinite; }
-.ls-merken-band:hover .ls-merken-loop { animation-play-state: paused; }
 .ls-merken-rij { display: flex; flex-shrink: 0; margin: 0; padding: 0; list-style: none; }
 .ls-merken-rij li { display: inline-flex; align-items: center; gap: clamp(32px, 4vw, 64px); padding-right: clamp(32px, 4vw, 64px); font: 700 clamp(28px, 20px + 2vw, 48px)/1 var(--font-syne), sans-serif; letter-spacing: -.02em; white-space: nowrap; }
 .ls-merken-rij li::after { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--oranje); }
