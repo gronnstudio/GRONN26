@@ -107,7 +107,7 @@ export function LandschapVoorpagina() {
             return (
               <Link key={p.href} href={p.href} className={`ls-werkkaart ls-galerij-kaart ${staand ? "ls-galerij-smal" : ""}`} transitionTypes={["schuif"]}>
                 <ViewTransition name={p.morph} share="morph" default="none">
-                  <Beeld beeld={{ ...p.foto, soort: "project" }} sizes={staand ? "(min-width: 1024px) 30vw, 70vw" : "(min-width: 1024px) 56vw, 86vw"} className="ls-werkbeeld" decoratief />
+                  <Beeld beeld={{ ...p.foto, soort: "project", brandpunt: p.brandpunt }} sizes={staand ? "(min-width: 1024px) 30vw, 70vw" : "(min-width: 1024px) 56vw, 86vw"} className="ls-werkbeeld" decoratief />
                 </ViewTransition>
                 <span className="ls-h3 ls-werknaam"><T t={p.titel} /> <Pijl richting="e" /></span>
                 <span className="ls-annotatie"><T t={p.type} /> · {p.plaats}</span>

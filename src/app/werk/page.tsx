@@ -40,7 +40,7 @@ export default function WerkPagina() {
       />
 
       {WERK.map((p, i) => {
-        const beeld: BeeldData = { ...p.foto, soort: "project" }
+        const beeld: BeeldData = { ...p.foto, soort: "project", brandpunt: p.brandpunt }
         return (
           <section key={p.href} className="ls-raster ls-sectie" aria-labelledby={`werk-${i}`}>
             <Link href={p.href} className={`ls-werkkaart ls-werkpagina ${i % 2 ? "ls-werkpagina-rechts" : ""} ls-op`} transitionTypes={["schuif"]}>
