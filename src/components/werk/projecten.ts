@@ -19,6 +19,8 @@ export type WerkProject = {
   status: L
   /** Het beeld in lijst en raster: hetzelfde als bovenaan de projectpagina, zodat het ernaartoe kan groeien. */
   foto: Foto
+  /** Uitsnede van dat beeld (object-position), als het belangrijke deel aan een rand zit. */
+  brandpunt?: string
   /** Naam voor de View Transition tussen lijst en projectpagina. */
   morph: string
 }
@@ -34,6 +36,8 @@ export const WERK: WerkProject[] = [
     plaats: "Elsloo",
     status: { nl: VIJVER.status, en: VIJVER.en.status },
     foto: FOTOS.F10 as Foto,
+    // de rode canna staat linksboven (eigenaar, 13 dec 2026: "beter in beeld")
+    brandpunt: "0% 0%",
     morph: "project-vijverrenovatie",
   },
   {

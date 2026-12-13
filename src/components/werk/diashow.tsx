@@ -1,7 +1,8 @@
 "use client"
 
 import Image from "next/image"
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
+import { useKijkpil, useZien } from "./beweging"
 import { Pijl } from "@/components/pijl"
 import { T } from "@/components/taal"
 import { useTaal } from "@/components/taal-klant"
@@ -139,23 +140,36 @@ export function Diashow({ dias, open, naar }: { dias: Dia[]; open: number | null
  */
 export function Galerij({ dias, children }: { dias: Dia[]; children: ReactNode }) {
   const [open, naar] = useState<number | null>(null)
-  const pad = (d: Dia) => d.video?.src ?? d.foto?.src ?? ""
+  const en = useTaal() === "en"
+  const doos = useRef<HTMLDivElement>(null)
+  const pil = useRef<HTMLSpanElement>(null)
+  // Welk beeld in de diashow staat; -1 = geen (logo, link, voor/na-schuif).
+  const plek = useCallback((el: Element) => {
+    if (el.closest("a, .ds")) return -1
+    let src = el.getAttribute("src") ?? ""
+    const m = src.match(/[?&]url=([^&]+)/)
+    if (m) src = decodeURIComponent(m[1])
+    return dias.findIndex((d) => (d.video?.src ?? d.foto?.src ?? "") === src)
+  }, [dias])
+  const opent = useCallback((el: Element) => plek(el) >= 0, [plek])
+  useZien(doos)
+  useKijkpil(pil, opent)
   return (
     <div
+      ref={doos}
       className="gl"
       onClick={(e) => {
         const el = (e.target as HTMLElement).closest("img, video")
-        if (!el || el.closest("a, .ds")) return
-        let src = el.getAttribute("src") ?? ""
-        const m = src.match(/[?&]url=([^&]+)/)
-        if (m) src = decodeURIComponent(m[1])
-        const i = dias.findIndex((d) => pad(d) === src)
+        if (!el) return
+        const i = plek(el)
         if (i < 0) return
         e.preventDefault()
         naar(i)
       }}
     >
+      <div className="wk-voortgang" aria-hidden />
       {children}
+      <span ref={pil} className="wk-pil" aria-hidden>{en ? "View" : "Bekijk"}</span>
       <Diashow dias={dias} open={open} naar={naar} />
     </div>
   )

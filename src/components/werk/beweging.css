@@ -1,0 +1,96 @@
+/* Beweging op de projectpagina's (beweging.tsx, 13 dec 2026). Alleen
+   transform, opacity en clip-path; alles achter "geen minder beweging" en
+   html:not(.stil), en alleen op het scherm (afdrukken toont alles). De
+   verborgen begintoestand geldt pas als .wk-fx op de galerij staat, dus
+   zonder JavaScript staat alles er gewoon. */
+.gl { --wk-ease: cubic-bezier(.2, .75, .2, 1); }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* blokken komen zacht omhoog, na elkaar (--i uit delen.tsx) */
+  html:not(.stil) .wk-fx [data-zie]:not(.wk-lijn) {
+    transition: opacity .8s var(--wk-ease), transform 1s var(--wk-ease);
+    transition-delay: calc(var(--i, 0) * 90ms);
+  }
+  html:not(.stil) .wk-fx [data-zie]:not(.zien):not(.wk-lijn) { opacity: 0; transform: translateY(32px); }
+
+  /* beelden gaan open van onder naar boven en zoomen rustig terug */
+  html:not(.stil) .wk-fx .wk-beeld {
+    clip-path: inset(0 round var(--foto-hoek));
+    transition: clip-path 1.2s var(--wk-ease);
+    transition-delay: calc(var(--i, 0) * 90ms);
+  }
+  html:not(.stil) .wk-fx [data-zie]:not(.zien) .wk-beeld { clip-path: inset(100% 0 0 0 round var(--foto-hoek)); }
+  html:not(.stil) .wk-fx .wk-beeld img { transition: transform 1.4s var(--wk-ease); }
+  html:not(.stil) .wk-fx [data-zie]:not(.zien) .wk-beeld img { transform: scale(1.08); }
+
+  /* de lijn boven een kopregel of de fiche trekt zich van links naar rechts */
+  html:not(.stil) .wk-fx .wk-lijn { position: relative; border-top-color: transparent; }
+  html:not(.stil) .wk-fx .wk-lijn::before {
+    content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 1px;
+    background: var(--lijn); transform-origin: left; transition: transform 1.2s var(--wk-ease);
+  }
+  html:not(.stil) .wk-fx .wk-lijn:not(.zien)::before { transform: scaleX(0); }
+  html:not(.stil) .wk-fx .wk-lijn > :not([data-zie]) { transition: opacity .8s .25s var(--wk-ease), transform .8s .25s var(--wk-ease); }
+  html:not(.stil) .wk-fx .wk-lijn:not(.zien) > :not([data-zie]) { opacity: 0; transform: translateY(10px); }
+
+  @media (hover: hover) and (pointer: fine) {
+    /* een beeld dat de diashow opent zoomt iets in onder de muis */
+    html:not(.stil) .wk-fx .wk-beeld:not(.wk-schuif):hover img,
+    html:not(.stil) .gl .fs-strook > :hover img { transform: scale(1.035); }
+    html:not(.stil) .gl .fs-strook img { transition: transform 1.2s var(--wk-ease); }
+    html:not(.stil) .wk-fx a .wk-beeld:hover img { transform: none; }
+
+    /* Volgend project: het beeld gaat helemaal open en de pijl schuift mee */
+    html:not(.stil) .wk-volgende .wk-beeld { clip-path: inset(7% 7% 7% 7% round var(--foto-hoek)); transition: clip-path .9s var(--wk-ease); }
+    html:not(.stil) .wk-volgende:is(:hover, :focus-visible) .wk-beeld { clip-path: inset(0 round var(--foto-hoek)); }
+    html:not(.stil) .wk-volgende .wk-pijl svg { transition: transform .5s var(--wk-ease); }
+    html:not(.stil) .wk-volgende:is(:hover, :focus-visible) .wk-pijl svg { transform: translateX(8px); }
+  }
+}
+
+/* De pil "Bekijk" die met de muis meeloopt (useKijkpil). */
+.wk-pil {
+  position: fixed; top: 0; left: 0; z-index: 40; pointer-events: none;
+  margin: 14px 0 0 14px; padding: 8px 14px; border-radius: 999px;
+  background: #212529; color: #f8f9fa; font-size: 13px; font-weight: 600; line-height: 1;
+  opacity: 0; scale: .6; transition: opacity .25s ease, scale .35s var(--wk-ease);
+}
+.wk-pil[data-aan] { opacity: 1; scale: 1; }
+@media (prefers-reduced-motion: reduce) { .wk-pil { display: none; } }
+html.stil .wk-pil { display: none; }
+
+/* Leesvoortgang: een dunne oranje lijn bovenaan, op de scroll van de pagina. */
+.wk-voortgang { display: none; }
+@supports (animation-timeline: scroll()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    html:not(.stil) .wk-voortgang {
+      display: block; position: fixed; top: 0; left: 0; right: 0; z-index: 70; height: 3px;
+      background: var(--oranje); transform-origin: left; pointer-events: none;
+      animation: wk-voortgang linear both; animation-timeline: scroll(root);
+    }
+  }
+}
+@keyframes wk-voortgang { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Tijdlijn: de lijn kleurt oranje mee tot het midden van het scherm, en elk
+   punt licht op als het midden het bereikt. Zonder scroll-timelines blijft
+   het de gewone grijze lijn met lege punten. */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    html:not(.stil) .wk-tijdlijn { view-timeline: --wk-tijdlijn; }
+    html:not(.stil) .wk-tijdlijn::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 1px;
+      background: var(--oranje); transform-origin: top; pointer-events: none;
+      animation: wk-vul linear both; animation-timeline: --wk-tijdlijn;
+      animation-range: cover 50vh cover calc(100% - 50vh);
+    }
+    html:not(.stil) .wk-stip { view-timeline: --wk-stip; }
+    html:not(.stil) .wk-stip::after {
+      content: ""; position: absolute; inset: -1px; border-radius: 999px; background: var(--oranje);
+      animation: wk-stip linear both; animation-timeline: --wk-stip;
+      animation-range: cover calc(50vh - 4px) cover calc(50vh + 8px);
+    }
+  }
+}
+@keyframes wk-vul { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes wk-stip { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: scale(1); } }

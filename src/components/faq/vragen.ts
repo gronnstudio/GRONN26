@@ -14,17 +14,17 @@ const NIEUWE_ROUTE: Record<string, string> = {
   "/studio": "/over",
   "/projects": "/werk",
   [`/projects/${VIJVER_SLUG}`]: "/werk/vijverrenovatie",
-  "/services": "/tuinen",
-  "/services/pond-survey": "/vijvers",
-  "/services/water-systems": "/vijvers",
-  "/services/garden-design": "/tuinen",
-  "/services/implementation": "/tuinen",
+  "/services": "/werk#tuinen",
+  "/services/pond-survey": "/werk#vijvers",
+  "/services/water-systems": "/werk#vijvers",
+  "/services/garden-design": "/werk#tuinen",
+  "/services/implementation": "/werk#tuinen",
 }
 
 export function nieuweRoute(href: string): string {
   if (NIEUWE_ROUTE[href]) return NIEUWE_ROUTE[href]
   if (href.startsWith("/projects/")) return "/werk"
-  if (href.startsWith("/services/")) return "/tuinen"
+  if (href.startsWith("/services/")) return "/werk#tuinen"
   return href
 }
 

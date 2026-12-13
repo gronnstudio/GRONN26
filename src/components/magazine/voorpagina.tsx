@@ -24,14 +24,14 @@ const EDITIE = "Editie 01 · Winter 2026/27"
 const COVERREGELS = [
   { nr: "01", kop: "Plan nu, dan begin ik in maart", sub: "Start een project", href: "/start-een-project", actie: true },
   { nr: "02", kop: "Twee vijvers, één watersysteem", sub: "Reportage · Vijverrenovatie", href: "/werk/vijverrenovatie" },
-  { nr: "03", kop: "Wat kost een vijver?", sub: "De vaste prijzen", href: "/vijvers" },
+  { nr: "03", kop: "Wat kost een vijver?", sub: "De vaste prijzen", href: "/prijzen#vijvers" },
   { nr: "04", kop: "24 m² terras in Geulle", sub: "Reportage · Tuinen", href: "/werk/terras-geulle" },
 ]
 
 const RUBRIEKEN = [
   { nr: "01", naam: "Werk", zin: "Reportages van echt werk, van eerste schop tot beplanting.", href: "/werk", foto: F10 },
-  { nr: "02", naam: "Vijvers", zin: `Doorlichting ${euro(prijs("pond-survey"))}, onderhoud vanaf ${euro(prijs("maintenance-subscription"))} per maand.`, href: "/vijvers", foto: F08_1 },
-  { nr: "03", naam: "Tuinen", zin: `Kleine tuin of terras vanaf ${euro(prijs("implementation"))}, vaste prijs vooraf.`, href: "/tuinen", foto: T02 },
+  { nr: "02", naam: "Vijvers", zin: `Doorlichting ${euro(prijs("pond-survey"))}, onderhoud vanaf ${euro(prijs("maintenance-subscription"))} per maand.`, href: "/werk#vijvers", foto: F08_1 },
+  { nr: "03", naam: "Tuinen", zin: `Kleine tuin of terras vanaf ${euro(prijs("implementation"))}, vaste prijs vooraf.`, href: "/werk#tuinen", foto: T02 },
   { nr: "04", naam: "Studio", zin: "Eén hovenier, één aanspreekpunt, van eerste gesprek tot oplevering.", href: "/over", foto: F09_2 },
   { nr: "05", naam: "Journaal", zin: "Korte stukken over water, planten en wat er deze maand speelt.", href: "/journaal", foto: F01 },
 ]

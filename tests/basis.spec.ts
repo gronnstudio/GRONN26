@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "./fixtures"
 
-const ROUTES = ["/", "/qr", "/vijvers", "/tuinen", "/tuinen/borderpakketten", "/tuinen/borderpakketten/bestellen", "/tuinen/materialen", "/werk", "/werk/vijverrenovatie", "/werk/terras-geulle", "/werk/parkeerplaats-beek", "/over", "/kennismaken", "/faq", "/privacy", "/techniek", "/journaal", "/journaal/vijver-winterklaar-maken", "/journaal/levende-tuin", "/journaal/egelvriendelijke-tuin", "/journaal/paddenstoelen-in-de-tuin", "/journaal/tuin-in-de-winter"]
+const ROUTES = ["/", "/qr", "/vijvers/aanleggen", "/tuinen/borderpakketten", "/tuinen/borderpakketten/bestellen", "/tuinen/materialen", "/werk", "/werk/vijverrenovatie", "/werk/terras-geulle", "/werk/parkeerplaats-beek", "/over", "/kennismaken", "/faq", "/privacy", "/techniek", "/journaal", "/journaal/vijver-winterklaar-maken", "/journaal/levende-tuin", "/journaal/egelvriendelijke-tuin", "/journaal/paddenstoelen-in-de-tuin", "/journaal/tuin-in-de-winter"]
 const BREEDTES = [1440, 834, 390]
 
 // De intro speelt één keer per bezoek; in tests slaan we hem over.
@@ -68,8 +68,8 @@ test("weergave: donker kiezen zet html.donker en blijft bewaard", async ({ page 
   await zonderIntro(page)
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/over")
-  // het dock (ar/kop.tsx): op desktop opent Weergave het paneel boven de pil
-  await page.getByRole("navigation", { name: "Hoofdmenu" }).getByRole("button", { name: "Weergave" }).click()
+  // desktop: Weergave rechts aan de rand onder Sneltoetsen (ar/kop.tsx) opent het paneel boven de pil
+  await page.getByRole("button", { name: "Weergave" }).click()
   await page.click('#ar-dock-menu label:has(input[value="donker"])')
   await expect(page.locator("html")).toHaveClass(/donker/)
   await page.reload()
@@ -86,9 +86,29 @@ for (const [uur, donker] of [["12:00", false], ["21:00", true]] as const) {
   })
 }
 
-// Het dock (ar/kop.tsx, eigenaar 14 nov 2026): op de telefoon Werk, Vijvers,
-// Tuinen, Menu en Omhoog; Menu klapt de pil open met de rest. Op desktop staat
-// alles direct in de rij en is er geen Menu-knop.
+// Eén pagina Werk (eigenaar, 13 dec 2026): /vijvers en /tuinen sturen door naar
+// hun blok op /werk; de vijverpagina's en de pagina's onder /tuinen/ blijven.
+test("werk: vijvers en tuinen bovenaan, zonder prijzen; /vijvers en /tuinen sturen door", async ({ page, request }) => {
+  for (const [van, naar] of [["/vijvers", "/werk#vijvers"], ["/tuinen", "/werk#tuinen"]]) {
+    const r = await request.get(van, { maxRedirects: 0 })
+    expect(r.status(), van).toBe(308)
+    expect(r.headers().location, van).toBe(naar)
+  }
+  await zonderIntro(page)
+  await page.goto("/werk", { waitUntil: "domcontentloaded" })
+  for (const id of ["vijvers", "tuinen"]) await expect(page.locator(`#${id}`)).toBeVisible()
+  await expect(page.locator("#vijvers").getByRole("link", { name: /Vijver aanleggen/ })).toHaveAttribute("href", "/vijvers/aanleggen")
+  await expect(page.locator("#tuinen").getByRole("link", { name: /Borderpakketten/ })).toHaveAttribute("href", "/tuinen/borderpakketten")
+  for (const id of ["vijvers", "tuinen"]) await expect(page.locator(`#${id}`)).not.toContainText("€")
+  await expect(page.locator('a.ls-werkkaart[href="/werk/vijverrenovatie"]')).toBeVisible()
+  await page.goto("/vijvers/aanleggen", { waitUntil: "domcontentloaded" })
+  await expect(page.getByRole("navigation", { name: "Kruimelpad" }).getByRole("link", { name: /^Werk/ })).toHaveAttribute("href", "/werk")
+})
+
+// Het dock (ar/kop.tsx, eigenaar 14 nov 2026): op de telefoon Werk, Studio,
+// Prijzen, Menu en Omhoog (Vijvers en Tuinen gingen op in Werk, 13 dec 2026);
+// Menu klapt de pil open met de rest. Op desktop staat alles direct in de rij
+// en is er geen Menu-knop.
 // Elke breedte een eigen test: twee keer goto op één pagina brak op CI af met ERR_ABORTED.
 for (const b of [390, 1440]) {
   test(`dock @${b}: de vakken, de huidige pagina en Omhoog`, async ({ page }) => {
@@ -96,18 +116,18 @@ for (const b of [390, 1440]) {
     await page.setViewportSize({ width: b, height: 800 })
     await page.goto("/werk/terras-geulle", { waitUntil: "domcontentloaded" })
     const nav = page.getByRole("navigation", { name: "Hoofdmenu" })
-    for (const naam of ["Werk", "Vijvers", "Tuinen"]) await expect(nav.getByRole("link", { name: naam, exact: true })).toBeVisible()
+    for (const naam of ["Werk", "Studio", "Prijzen"]) await expect(nav.getByRole("link", { name: naam, exact: true })).toBeVisible()
     await expect(nav.getByRole("link", { name: "Werk", exact: true })).toHaveAttribute("aria-current", "page")
     const omhoog = nav.getByRole("button", { name: "Terug naar boven" })
     await expect(omhoog).toBeDisabled()
     await page.mouse.wheel(0, 800)
     await expect(omhoog).toBeEnabled()
-    await expect(nav.getByRole("link", { name: "Tuinen", exact: true })).toBeInViewport()
+    await expect(nav.getByRole("link", { name: "Prijzen", exact: true })).toBeInViewport()
     const menu = page.locator("#ar-dock-menu")
     if (b < 1024) {
-      await expect(nav.locator(".ar-dock-rij").getByRole("link", { name: "Studio", exact: true })).toBeHidden()
+      await expect(nav.locator(".ar-dock-rij").getByRole("link", { name: "Journaal", exact: true })).toBeHidden()
       await nav.getByRole("button", { name: "Menu" }).click()
-      for (const naam of ["Home", "Studio", "Journaal", "Shop", "Prijzen", "Vragen"]) await expect(menu.getByRole("link", { name: naam, exact: true })).toBeVisible()
+      for (const naam of ["Home", "Journaal", "Shop", "Vragen"]) await expect(menu.getByRole("link", { name: naam, exact: true })).toBeVisible()
       await page.keyboard.press("Escape")
       await expect(nav.getByRole("button", { name: "Menu" })).toBeFocused()
       await expect(menu).toHaveAttribute("inert", "")
@@ -122,12 +142,7 @@ for (const b of [390, 1440]) {
       await rij.getByRole("link", { name: "Shop", exact: true }).click()
       await expect(menu.getByRole("link", { name: /Borderpakketten/ })).toBeVisible()
       await expect(page).toHaveURL(/terras-geulle$/)
-      await rij.getByRole("link", { name: "Vijvers", exact: true }).hover()
-      const renovatie = menu.getByRole("link", { name: /Renovatie/ })
-      await expect(renovatie).toBeVisible()
-      await renovatie.hover()
-      await expect(menu.locator(".ar-mega-beeld img[data-actief]")).toHaveAttribute("src", /vijver-terras/)
-      // Werk heeft geen megamenu meer: gewoon een link
+      // Werk is een gewone link (Vijvers en Tuinen staan sinds 13 dec 2026 op de pagina zelf)
       await expect(rij.getByRole("link", { name: "Werk", exact: true })).not.toHaveAttribute("aria-expanded", /.*/)
       // Escape sluit het weer
       await page.keyboard.press("Escape")
@@ -141,7 +156,7 @@ test("uitlijning: kop en voet op één lijn", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   // De kop en de voet uit de bouwbrief (landschap/) staan op hetzelfde raster
   // van 1280px met 64px marge; het logo en de voet beginnen op dezelfde lijn.
-  for (const route of ["/vijvers", "/over"]) {
+  for (const route of ["/werk", "/over"]) {
     await page.goto(route, { waitUntil: "domcontentloaded" })
     const [h1, voet] = await page.evaluate(() => {
       const links = (s: string) => Math.round(document.querySelector(s)!.getBoundingClientRect().left)
@@ -152,7 +167,7 @@ test("uitlijning: kop en voet op één lijn", async ({ page }) => {
 })
 
 // Elke route een eigen pagina, zoals bij tikvlak hieronder.
-for (const route of ["/", "/vijvers", "/werk", "/kennismaken", "/merk"]) {
+for (const route of ["/", "/vijvers/aanleggen", "/werk", "/kennismaken", "/merk"]) {
   test(`knoppen ${route}: elke ronde knop is 36, 48 of 64 hoog (--knop-klein, --knop, --knop-groot)`, async ({ page }) => {
     await zonderIntro(page)
     for (const b of [1440, 390]) {
@@ -360,7 +375,7 @@ test("layout: Weergave in het dock heeft geen Blueprint-keuze", async ({ page })
   await zonderIntro(page)
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/over")
-  await page.getByRole("navigation", { name: "Hoofdmenu" }).getByRole("button", { name: "Weergave" }).click()
+  await page.getByRole("button", { name: "Weergave" }).click()
   await expect(page.locator('#ar-dock-menu input[value="donker"]')).toBeAttached()
   await expect(page.locator('#ar-dock-menu input[value="plan"]')).toHaveCount(0)
 })
@@ -401,7 +416,7 @@ for (const b of [390, 1440]) {
 test("tuinplan, uitlijning: logo, kop en stempelvak op één lijn", async ({ page }) => {
   await alsPlan(page)
   await page.setViewportSize({ width: 1920, height: 900 })
-  for (const route of ["/", "/vijvers", "/over"]) {
+  for (const route of ["/", "/werk", "/over"]) {
     await page.goto(route, { waitUntil: "domcontentloaded" })
     const [h1, voet, logo] = await page.evaluate(() => {
       const links = (e: Element) => Math.round(e.getBoundingClientRect().left)
@@ -417,7 +432,7 @@ test("blueprint: terug naar boven verschijnt tijdens het lezen en brengt je bove
   await alsPlan(page)
   for (const b of [390, 1440]) {
     await page.setViewportSize({ width: b, height: 800 })
-    await page.goto("/vijvers", { waitUntil: "domcontentloaded" })
+    await page.goto("/werk", { waitUntil: "domcontentloaded" })
     const omhoog = page.getByRole("button", { name: "Terug naar boven" })
     await expect(omhoog).toBeHidden()
     await page.mouse.wheel(0, 1600)
@@ -449,7 +464,7 @@ test("trekken om te vernieuwen in de app-weergave @390", async ({ page, browserN
 
 test("openingstijden staan in het contactblok, gelijk aan WhatsApp en Google", async ({ page }) => {
   await zonderIntro(page)
-  await page.goto("/vijvers", { waitUntil: "domcontentloaded" })
+  await page.goto("/werk", { waitUntil: "domcontentloaded" })
   await expect(page.locator(".ls-uitnodiging-contact")).toContainText("Di t/m vr op afspraak · za t/m ma gesloten")
   await page.goto("/kennismaken", { waitUntil: "domcontentloaded" })
   await expect(page.getByRole("complementary")).toContainText("Di t/m vr op afspraak")

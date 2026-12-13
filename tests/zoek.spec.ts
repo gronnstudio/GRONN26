@@ -33,7 +33,7 @@ test("Ctrl K zoekt, Enter opent, Esc sluit", async ({ page }) => {
     await expect(zoek.getByRole("option").first()).toContainText("Najaarsbeurt", { timeout: 1000 })
   }).toPass({ timeout: 10_000 })
   await page.keyboard.press("Enter")
-  await expect(page).toHaveURL(/\/vijvers#pond-autumn-service$/, { timeout: 20_000 })
+  await expect(page).toHaveURL(/\/prijzen#pond-autumn-service$/, { timeout: 20_000 })
   await expect(zoek).toBeHidden()
 })
 

@@ -50,7 +50,7 @@ test("voorpagina: de opening met Kennismaken en Bekijk het werk", async ({ page 
 
 // Sfeer en AI dragen altijd hun label; een projectkaart nooit (brief §08).
 // Geen herkomstlabels op beelden (eigenaar, 21 nov 2026: "ai visualisatie wil ik nergens zien!").
-for (const pad of ["/", "/vijvers", "/tuinen", "/werk/vijverrenovatie"]) {
+for (const pad of ["/", "/werk", "/werk/vijverrenovatie"]) {
   test(`${pad}: geen labels op de beelden`, async ({ page }) => {
     await page.goto(pad)
     await expect(page.locator(".ls-herkomst")).toHaveCount(0)
@@ -114,7 +114,7 @@ test("aanvraag: één vraag per scherm tot de bevestiging, met referentie", asyn
   expect(body).toContain("Planning: Binnen 3 maanden")
 })
 
-test("Tuinen in de kop: de pagina schuift binnen met een view transition van het type schuif", async ({ page }) => {
+test("Werk in de kop: de pagina schuift binnen met een view transition van het type schuif", async ({ page }) => {
   await page.addInitScript(() => {
     const w = window as unknown as { __vt: string[] }
     w.__vt = []
@@ -128,11 +128,10 @@ test("Tuinen in de kop: de pagina schuift binnen met een view transition van het
   })
   // pas klikken na hydratatie: anders is het een gewone paginalading zonder view transition
   await page.goto("/", { waitUntil: "networkidle" })
-  // op desktop opent Tuinen eerst het megamenu (11 dec 2026); daaruit naar de pagina
+  // Werk is een gewone link (Vijvers en Tuinen zijn er sinds 13 dec 2026 in opgegaan)
   const nav = page.getByRole("navigation", { name: "Hoofdmenu" })
-  await nav.locator(".ar-dock-rij").getByRole("link", { name: "Tuinen", exact: true }).click()
-  await nav.getByRole("link", { name: /Alles over tuinen/ }).click()
-  await expect(page).toHaveURL(/\/tuinen$/)
+  await nav.locator(".ar-dock-rij").getByRole("link", { name: "Werk", exact: true }).click()
+  await expect(page).toHaveURL(/\/werk$/)
   expect(await page.evaluate(() => (window as unknown as { __vt: string[] }).__vt)).toContain("schuif")
 })
 

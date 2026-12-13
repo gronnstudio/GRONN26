@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test"
 // Eén prijspagina (eigenaar, 11 dec 2026: "Bouw 1 prijspagina en haal prijzen
 // van andere pagina's af"). Dienstprijzen staan alleen op /prijzen; de shop
 // houdt de prijzen van wat je daar bestelt.
-const ZONDER_PRIJS = ["/", "/vijvers", "/vijvers/aanleggen", "/vijvers/renoveren-en-onderhoud", "/vijvers/waterval-en-beekloop", "/tuinen", "/faq", "/werk"]
+const ZONDER_PRIJS = ["/", "/vijvers/aanleggen", "/vijvers/renoveren-en-onderhoud", "/vijvers/waterval-en-beekloop", "/faq", "/werk"]
 
 for (const pad of ZONDER_PRIJS) {
   test(`${pad}: geen bedragen in beeld`, async ({ page }) => {

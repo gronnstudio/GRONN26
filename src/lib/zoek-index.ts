@@ -22,12 +22,11 @@ export type Treffer = {
   prijs?: L
 }
 
-const VIJVER = new Set(["pond-survey", "water-systems", "pond-autumn-service", "leaf-net", "winterising", "maintenance-subscription"])
 
 const PAGINAS: Treffer[] = [
   { soort: "pagina", href: "/", titel: { nl: "Home", en: "Home" }, sub: { nl: "Vijvers en natuurlijke tuinen in Stein en omgeving", en: "Ponds and natural gardens in and around Stein" } },
-  { soort: "pagina", href: "/vijvers", titel: { nl: "Vijvers", en: "Ponds" }, sub: { nl: "Aanleg, onderhoud en de najaarsbeurt", en: "Building, upkeep and the autumn service" } },
-  { soort: "pagina", href: "/tuinen", titel: { nl: "Tuinen", en: "Gardens" }, sub: { nl: "Ontwerp, aanleg en beplanting", en: "Design, building and planting" } },
+  { soort: "pagina", href: "/werk#vijvers", titel: { nl: "Vijvers", en: "Ponds" }, sub: { nl: "Aanleg, onderhoud en de najaarsbeurt", en: "Building, upkeep and the autumn service" } },
+  { soort: "pagina", href: "/werk#tuinen", titel: { nl: "Tuinen", en: "Gardens" }, sub: { nl: "Ontwerp, aanleg en beplanting", en: "Design, building and planting" } },
   { soort: "pagina", href: "/tuinen/materialen", titel: { nl: "Materialen", en: "Materials" }, sub: { nl: "Steen en buitenmateriaal", en: "Stone and outdoor materials" } },
   { soort: "pagina", href: "/shop", titel: { nl: "Shop", en: "Shop" }, sub: { nl: "Borderpakketten, bodem en cadeaubonnen", en: "Border packages, soil and gift cards" } },
   { soort: "pagina", href: "/werk", titel: { nl: "Werk", en: "Work" }, sub: { nl: "Projecten die ik maakte", en: "Projects I made" } },
@@ -47,7 +46,7 @@ export function zoekIndex(): Treffer[] {
     ...STUKKEN.map((s): Treffer => ({ soort: "journaal", href: `/journaal/${s.slug}`, titel: { nl: s.titel, en: s.titel }, sub: { nl: s.rubriek, en: s.rubriek } })),
     ...SERVICES.map((s): Treffer => ({
       soort: "dienst",
-      href: `${VIJVER.has(s.slug) ? "/vijvers" : "/tuinen"}#${s.slug}`,
+      href: `/prijzen#${s.slug}`,
       titel: s.title,
       sub: s.tagline ?? s.summary,
     })),

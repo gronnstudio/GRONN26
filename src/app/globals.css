@@ -412,6 +412,33 @@ html.en .t-en { display: contents; }
   animation-duration: 550ms;
   animation-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
 }
+/* Tussen pagina's (eigenaar, 13 dec 2026: "tussen paginas een korte
+   animatie ? zodat het soepeltjes uitziet?"): de oude pagina gaat snel weg en
+   schuift 8px omhoog, de nieuwe komt rustig op van 12px eronder. Samen 350ms.
+   Elke navigatie zonder schuif-type krijgt dit (src/app/template.tsx). */
+::view-transition-old(.vervaag-uit) { animation: vt-weg 150ms ease-in both; }
+::view-transition-new(.vervaag-in) { animation: vt-op 250ms cubic-bezier(0.25, 1, 0.5, 1) 100ms both; }
+@keyframes vt-weg { to { opacity: 0; translate: 0 -8px; } }
+@keyframes vt-op { from { opacity: 0; translate: 0 12px; } }
+/* Kop, dock en zijknoppen blijven stil staan: een eigen naam haalt ze uit de
+   pagina-overgang, en ze tonen meteen hun nieuwe stand. */
+.ar-dock { view-transition-name: vt-dock; }
+.ls-kop { view-transition-name: vt-kop; }
+.zij-knoppen { view-transition-name: vt-zij; }
+.snel-tab { view-transition-name: vt-snel; }
+::view-transition-group(vt-dock), ::view-transition-group(vt-kop),
+::view-transition-group(vt-zij), ::view-transition-group(vt-snel) { animation: none; z-index: 100; }
+::view-transition-old(vt-dock), ::view-transition-old(vt-kop),
+::view-transition-old(vt-zij), ::view-transition-old(vt-snel) { display: none; }
+::view-transition-new(vt-dock), ::view-transition-new(vt-kop),
+::view-transition-new(vt-zij), ::view-transition-new(vt-snel) { animation: none; }
+/* Een los vastgelegd element heeft niets achter zich om te vervagen: met
+   backdrop-filter verscheen even een grijs vlak om het dock. Tijdens de
+   overgang (350ms) is het glas daarom gewoon doorschijnend. */
+:root:active-view-transition :is(.ar-dock, .ls-kop) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* klikken tijdens de overgang gaat niet verloren */
+::view-transition { pointer-events: none; }
+/* Minder beweging, van het systeem of uit Weergave (html.stil): geen animatie. */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
@@ -419,6 +446,9 @@ html.en .t-en { display: contents; }
     animation: none !important;
   }
 }
+html.stil::view-transition-group(*),
+html.stil::view-transition-old(*),
+html.stil::view-transition-new(*) { animation: none !important; }
 
 /* Parallax in CSS (11 okt 2026): [data-v] schuift mee met een scroll-driven
    animatie op de compositor in plaats van met JavaScript per scrollframe.

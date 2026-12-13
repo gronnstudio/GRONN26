@@ -8,22 +8,21 @@ import { T, kies, type Tekst } from "@/components/taal"
 // Het kruimelpad (eigenaar, 21 okt 2026: "site mist breadcrumb"). Klein en
 // stil boven het label van de opening, op elke pagina behalve de voorpagina.
 // De ouder volgt het menu, niet de map: de cadeaubon en de borderpakketten
-// horen bij Shop, Techniek bij Studio. Een pad dat hier niet staat (zoals de
+// horen bij Shop, Techniek bij Studio, de vijverpagina's en Materialen sinds
+// 13 dec 2026 bij Werk (Vijvers en Tuinen zijn daar opgegaan). Een pad dat hier niet staat (zoals de
 // 404) krijgt geen kruimelpad.
 const PAGINAS: Record<string, { naam: Tekst; ouder?: string }> = {
-  "/vijvers": { naam: { nl: "Vijvers", en: "Ponds" } },
-  "/vijvers/aanleggen": { naam: { nl: "Aanleggen", en: "Building" }, ouder: "/vijvers" },
-  "/vijvers/renoveren-en-onderhoud": { naam: { nl: "Renoveren en onderhoud", en: "Renovation and care" }, ouder: "/vijvers" },
-  "/vijvers/waterval-en-beekloop": { naam: { nl: "Waterval en beekloop", en: "Waterfall and stream" }, ouder: "/vijvers" },
-  "/tuinen": { naam: { nl: "Tuinen", en: "Gardens" } },
-  "/tuinen/materialen": { naam: { nl: "Materialen", en: "Materials" }, ouder: "/tuinen" },
+  "/vijvers/aanleggen": { naam: { nl: "Aanleggen", en: "Building" }, ouder: "/werk" },
+  "/vijvers/renoveren-en-onderhoud": { naam: { nl: "Renoveren en onderhoud", en: "Renovation and care" }, ouder: "/werk" },
+  "/vijvers/waterval-en-beekloop": { naam: { nl: "Waterval en beekloop", en: "Waterfall and stream" }, ouder: "/werk" },
+  "/tuinen/materialen": { naam: { nl: "Materialen", en: "Materials" }, ouder: "/werk" },
   "/shop": { naam: "Shop" },
   "/tuinen/borderpakketten": { naam: { nl: "Borderpakketten", en: "Border packages" }, ouder: "/shop" },
   "/tuinen/borderpakketten/bestellen": { naam: { nl: "Bestellen", en: "Order" }, ouder: "/tuinen/borderpakketten" },
   "/tuinen/borderpakketten/bedankt": { naam: { nl: "Bedankt", en: "Thank you" }, ouder: "/tuinen/borderpakketten" },
   "/tuinen/cadeaubon": { naam: { nl: "Cadeaubon", en: "Gift card" }, ouder: "/shop" },
   "/tuinen/cadeaubon/bon": { naam: { nl: "Je bon", en: "Your card" }, ouder: "/tuinen/cadeaubon" },
-  "/werk": { naam: { nl: "Projecten", en: "Projects" } },
+  "/werk": { naam: { nl: "Werk", en: "Work" } },
   "/werk/vijverrenovatie": { naam: { nl: "Vijverrenovatie Elsloo", en: "Pond renovation Elsloo" }, ouder: "/werk" },
   "/werk/terras-geulle": { naam: { nl: "Terras in Geulle", en: "Terrace in Geulle" }, ouder: "/werk" },
   "/werk/parkeerplaats-beek": { naam: { nl: "Parkeerplaats in Beek", en: "Parking area in Beek" }, ouder: "/werk" },

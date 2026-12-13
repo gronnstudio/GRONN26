@@ -5,8 +5,8 @@ import "./ar.css"
 import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState, type MouseEvent } from "react"
 import { track } from "@vercel/analytics"
-import { BUSINESS } from "@/lib/business"
 import { Instellingen } from "@/components/weergave"
+import "@/components/sneltoetsen.css"
 import { Komeet } from "@/components/komeet"
 import { T, kies } from "@/components/taal"
 import { useTaal } from "@/components/taal-klant"
@@ -26,30 +26,27 @@ const WEERGAVE: L = { nl: "Weergave", en: "Display" }
 // open tot het menu met wat niet in het dock staat ("niks dubbel"). Bovenaan
 // staat niets meer: geen logo, geen belknop (eigenaar, 14 nov 2026).
 // de iconen en het glas van het oude dock, zonder tekst (eigenaar, 14 nov 2026: "laat de oude iconen en stijl staan van het dock. Zonder tekst")
+// Sinds 13 dec 2026 zijn Vijvers en Tuinen één pagina Werk (eigenaar: "Eén
+// pagina Werk"); hun twee vakken gaan naar Studio en Prijzen, zodat het dock op
+// de telefoon vijf vakken houdt: Werk, Studio, Prijzen, Menu, Omhoog.
+const STUDIO = "M11 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM4 19c1-4 4-5.5 7-5.5s6 1.5 7 5.5"
+const PRIJZEN = "M3.5 11.5 11 4h7v7l-7.5 7.5zM14.5 7.5v.01"
 const DOCK: { href: string; naam: L; beweging: string; icoon: string }[] = [
   { href: "/werk", naam: { nl: "Werk", en: "Work" }, beweging: "spit", icoon: "M8 2.5h6M11 2.5v9M7 11.5h8v4a4 4 0 0 1-8 0z" },
-  { href: "/vijvers", naam: { nl: "Vijvers", en: "Ponds" }, beweging: "plop", icoon: "M11 2.8s-5.5 6-5.5 10a5.5 5.5 0 0 0 11 0c0-4-5.5-10-5.5-10z" },
-  { href: "/tuinen", naam: { nl: "Tuinen", en: "Gardens" }, beweging: "groei", icoon: "M11 19.5v-7M11 13.5c0-4-2.6-6.5-7-6.5 0 4 2.6 6.5 7 6.5zM11 11c0-4 2.6-6.5 7-6.5 0 4-2.6 6.5-7 6.5z" },
+  { href: "/over", naam: { nl: "Studio", en: "Studio" }, beweging: "knik", icoon: STUDIO },
+  // één prijspagina (eigenaar, 11 dec 2026)
+  { href: "/prijzen", naam: { nl: "Prijzen", en: "Prices" }, beweging: "plop", icoon: PRIJZEN },
 ]
 // iconen in dezelfde lijnstijl als het dock in plaats van nummers (eigenaar, 14 nov 2026)
 // Home staat in het paneel; zijn plek in het dock is voor Omhoog (eigenaar, 14 nov 2026)
 const MEER = [
   { href: "/", naam: { nl: "Home", en: "Home" }, icoon: "M3.5 10 11 3.5l7.5 6.5M5.5 8.5v10h11v-10M9 18.5v-5h4v5" },
-  { href: "/over", naam: { nl: "Studio", en: "Studio" }, icoon: "M11 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM4 19c1-4 4-5.5 7-5.5s6 1.5 7 5.5" },
   { href: "/journaal", naam: { nl: "Journaal", en: "Journal" }, icoon: "M3 5.5c3-1 5.5-.5 8 1.5 2.5-2 5-2.5 8-1.5v12c-3-1-5.5-.5-8 1.5-2.5-2-5-2.5-8-1.5zM11 7v12" },
   { href: "/shop", naam: { nl: "Shop", en: "Shop" }, icoon: "M4.5 8h13l-1 11.5h-11zM8 8V6a3 3 0 0 1 6 0v2" },
-  // één prijspagina (eigenaar, 11 dec 2026)
-  { href: "/prijzen", naam: { nl: "Prijzen", en: "Prices" }, icoon: "M3.5 11.5 11 4h7v7l-7.5 7.5zM14.5 7.5v.01" },
   { href: "/tuinen/borderpakketten", naam: { nl: "Zelf aan de slag", en: "Do it yourself" }, icoon: "M6 19.5h10M11 19.5V10m0 0c-3 0-5-2-5-5.5 3 0 5 2 5 5.5zm0 0c3 0 5-2 5-5.5-3 0-5 2-5 5.5z" },
   { href: "/faq", naam: { nl: "Vragen", en: "Questions" }, icoon: "M11 19.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM8.6 8.6a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6M11 15.6v.1" },
 ]
 
-const WHATSAPP = (
-                  <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden>
-                    <path d="M12 2.6a9.4 9.4 0 0 0-8.1 14.1L2.6 21.4l4.8-1.3A9.4 9.4 0 1 0 12 2.6z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-                    <path d="M8.9 7.2c-.3-.6-.6-.6-.9-.6h-.7c-.3 0-.7.1-1 .5-.4.4-1.3 1.3-1.3 3.1s1.3 3.6 1.5 3.8c.2.3 2.6 4.1 6.4 5.6 3.2 1.2 3.8 1 4.5.9.7-.1 2.2-.9 2.5-1.8.3-.9.3-1.6.2-1.8-.1-.2-.3-.3-.7-.4l-2.3-1.1c-.3-.1-.6-.2-.8.2l-1 1.3c-.2.2-.4.3-.8.1a8 8 0 0 1-3.9-3.4c-.3-.5.3-.5.8-1.6.1-.2 0-.4 0-.6l-1-2.3z" fill="currentColor" transform="translate(12 12) scale(.62) translate(-12 -12.6)" />
-                  </svg>
-)
 // Weergave: het toegankelijkheidspoppetje in een cirkel (eigenaar, 22 nov 2026), gelijk aan de backbone
 const PALET = (
                   <svg viewBox="0 0 20 20" width="24" height="24" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -74,8 +71,9 @@ export function ArKop() {
   const [tab, setTab] = useState<string>("inhoud")
   const [actief, setActief] = useState(0)
   const knop = useRef<HTMLButtonElement>(null)
+  const weergaveKnop = useRef<HTMLButtonElement>(null)
   const mega = MEGA[tab]
-  // desktop: een klik op Vijvers, Tuinen of Shop opent het megamenu; is het open,
+  // desktop: een klik op Shop opent het megamenu; is het open,
   // dan wisselt aanwijzen van sectie. Niet meer openen bij aanwijzen: de dock
   // staat onderin, dus elke muisbeweging erheen klapte menu's open en dicht
   // (Nick, 11 dec 2026: "werkt niet soepel genoeg").
@@ -115,10 +113,12 @@ export function ArKop() {
   useEffect(() => {
     document.documentElement.classList.toggle("ar-open", open)
     if (!open) return
-    const toets = (e: KeyboardEvent) => e.key === "Escape" && (setOpen(false), knop.current?.focus())
+    // Esc: de focus terug naar de knop die het paneel opende (op desktop Weergave aan de rand)
+    const terug = tab === "weergave" && matchMedia("(min-width: 1024px)").matches ? weergaveKnop : knop
+    const toets = (e: KeyboardEvent) => e.key === "Escape" && (setOpen(false), terug.current?.focus())
     document.addEventListener("keydown", toets)
     return () => document.removeEventListener("keydown", toets)
-  }, [open])
+  }, [open, tab])
 
   return (
     <>
@@ -143,14 +143,14 @@ export function ArKop() {
                   <ul className="ar-mega-lijst">
                     {mega.links.map((l, i) => (
                       <li key={l.naam.nl}>
-                        <Link href={l.href} transitionTypes={["schuif"]} className="ar-mega-link" data-actief={i === actief || undefined} onMouseEnter={() => setActief(i)} onFocus={() => setActief(i)}>
+                        <Link href={l.href} transitionTypes={["schuif"]} className="ar-mega-link" data-actief={i === actief || undefined} onClick={() => setOpen(false)} onMouseEnter={() => setActief(i)} onFocus={() => setActief(i)}>
                           <span className="ar-mega-naam"><T t={l.naam} /><Pijl richting="e" className="ar-mega-pijl" /></span>
                           <span className="ar-mega-sub"><T t={l.sub} /></span>
                         </Link>
                       </li>
                     ))}
                     <li className="ar-mega-alles">
-                      <Link href={mega.alles.href} transitionTypes={["schuif"]} className="ar-knop ar-knop-oranje"><T t={mega.alles.naam} /> <Pijl richting="e" /></Link>
+                      <Link href={mega.alles.href} transitionTypes={["schuif"]} className="ar-knop ar-knop-oranje" onClick={() => setOpen(false)}><T t={mega.alles.naam} /> <Pijl richting="e" /></Link>
                     </li>
                   </ul>
                   <div className="ar-mega-beeld" aria-hidden>
@@ -186,10 +186,8 @@ export function ArKop() {
                 {tab === "inhoud" && (
                   <Link href="/kennismaken" className="ar-knop ar-knop-oranje" transitionTypes={["schuif"]} onClick={() => track("cta_kennismaken", { plek: "dock" })}><T t={KENNIS} /></Link>
                 )}
-                {/* snel contact: het groene WhatsApp-teken, zonder vlak (eigenaar, 14 nov 2026) */}
-                <a href={BUSINESS.whatsapp} className="ar-app-whatsapp" aria-label="WhatsApp" title="WhatsApp" onClick={() => track("cta_whatsapp", { plek: "dock" })}>
-                  {WHATSAPP}
-                </a>
+                {/* WhatsApp staat niet meer in het menu (eigenaar, 13 dec 2026: "haal whatsapp uit menu, doet afbreuk");
+                    op de telefoon in de voet en in Snel geregeld, op desktop links aan de rand */}
                 <button type="button" className="ar-rondknop" aria-pressed={tab === "weergave"} aria-label={n(WEERGAVE)} title={n(WEERGAVE)} onClick={() => setTab(tab === "weergave" ? "inhoud" : "weergave")}>
                   {PALET}
                 </button>
@@ -217,7 +215,7 @@ export function ArKop() {
             </li>
           ))}
           {/* desktop: de dock heeft de ruimte, dus ook deze pagina's direct erin (eigenaar, 14 nov 2026: "maak menu meer items, we hebben de plek!") */}
-          {/* Prijzen kwam erbij (11 dec 2026); de rij was vol, dus Vragen staat op desktop alleen nog in de voet en ⌘K */}
+          {/* Vragen staat op desktop alleen in de voet en ⌘K (11 dec 2026); Studio en Prijzen staan sinds 13 dec 2026 in DOCK */}
           {MEER.filter((p) => p.href !== "/" && p.href !== "/tuinen/borderpakketten" && p.href !== "/faq").map((p) => (
             <li key={p.href} className="ar-dock-alleen-breed">
               <Link href={p.href} transitionTypes={["schuif"]} className="ar-dock-vak" onClick={(e) => klik(e, p.href)} onMouseEnter={() => wijs(p.href)} aria-expanded={MEGA[p.href] ? open && tab === p.href : undefined} aria-current={isHier(pad, p.href) ? "page" : undefined}>
@@ -230,17 +228,6 @@ export function ArKop() {
             <Link href="/kennismaken" transitionTypes={["schuif"]} className="ar-dock-vak ar-dock-kennis" onClick={() => track("cta_kennismaken", { plek: "dock-breed" })}>
               <span className="ar-dock-label"><T t={KENNIS} /></span>
             </Link>
-          </li>
-          {/* desktop: WhatsApp en Weergave passen ook in de rij; het paneel toont dan alleen nog de weergave */}
-          <li className="ar-dock-alleen-breed">
-            <a href={BUSINESS.whatsapp} className="ar-app-whatsapp" aria-label="WhatsApp" title="WhatsApp" onClick={() => track("cta_whatsapp", { plek: "dock-breed" })}>
-              {WHATSAPP}
-            </a>
-          </li>
-          <li className="ar-dock-alleen-breed">
-            <button type="button" className="ar-rondknop" aria-expanded={open && tab === "weergave"} aria-controls="ar-dock-menu" aria-label={n(WEERGAVE)} title={n(WEERGAVE)} onClick={() => { const aan = open && tab === "weergave"; setOpen(!aan); setTab("weergave") }}>
-              {PALET}
-            </button>
           </li>
           <li className="ar-dock-niet-breed">
             <button ref={knop} type="button" className="ar-dock-vak" aria-expanded={open} aria-controls="ar-dock-menu" aria-label={open ? n({ nl: "Sluit het menu", en: "Close the menu" }) : "Menu"} title={open ? n(SLUIT) : "Menu"} onClick={() => { setOpen(!open); setTab("inhoud") }}>
@@ -261,6 +248,14 @@ export function ArKop() {
           </li>
         </ul>
       </nav>
+
+      {/* desktop: Weergave rechts aan de rand, direct onder Sneltoetsen, in dezelfde
+          ronde stijl (eigenaar, 13 dec 2026: "zet de toegankelijkheid recht onder
+          sneltoetsen en maak alles in een zelfde stijl"). Opent hetzelfde paneel als
+          voorheen in de rij; op de telefoon blijft Weergave in het menu. */}
+      <button ref={weergaveKnop} type="button" className="rand-knop weergave-rand" aria-expanded={open && tab === "weergave"} aria-controls="ar-dock-menu" aria-label={n(WEERGAVE)} title={n(WEERGAVE)} onClick={() => { const aan = open && tab === "weergave"; setOpen(!aan); setTab("weergave") }}>
+        {PALET}
+      </button>
     </>
   )
 }

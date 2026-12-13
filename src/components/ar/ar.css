@@ -94,12 +94,8 @@ html.donker .ar-logo-donker { display: block; }
 /* de knoppen staan op hetzelfde raster van vijf kolommen als het dock: oranje over drie, WhatsApp en palet recht boven de laatste twee */
 .ar-dock-voet { display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; margin-inline: -12px; }
 .ar-dock-voet > * { grid-column: span 1; justify-self: center; }
-.ar-dock-voet .ar-knop { grid-column: 1 / 4; justify-self: stretch; justify-content: center; min-height: 48px; white-space: nowrap; padding-inline: 12px; margin-inline: 2px 6px; }
-.ar-dock-voet[data-tab="weergave"] > :first-child { grid-column: 4; }
-/* WhatsApp: alleen het groene teken, zonder vlak eromheen (eigenaar, 14 nov 2026) */
-.ar-app-whatsapp { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 999px; color: #25d366; transition: background-color 300ms; }
-.ar-app-whatsapp:hover { background: rgb(37 211 102 / .12); }
-.ar-app-whatsapp:focus-visible { outline: 2px solid var(--ar-zand); outline-offset: 3px; }
+.ar-dock-voet .ar-knop { grid-column: 1 / 5; justify-self: stretch; justify-content: center; min-height: 48px; white-space: nowrap; padding-inline: 12px; margin-inline: 2px 6px; }
+.ar-dock-voet .ar-rondknop { grid-column: 5; }
 .ar-dock-rij { position: relative; z-index: 2; list-style: none; margin: 0; padding: 8px; display: grid; grid-template-columns: repeat(5, 1fr); justify-items: center; }
 .ar-dock-vak { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--zand); cursor: pointer; transition: background-color 500ms, color 500ms, width 500ms var(--ar-ease); }
 .ar-dock-vak svg { width: 30px; height: 30px; }
@@ -173,7 +169,8 @@ html.stil :is(.ar-dock, .ar-dock-vel, .ar-dock-vel-inhoud, .ar-scherm) { transit
 .ar-opening-beeld { position: relative; aspect-ratio: 4 / 5; max-height: calc(100svh - var(--ar-kop) - 64px); width: 100%; overflow: hidden; }
 .ar-dia { position: absolute; inset: 0; }
 /* één kleine hoek voor elke foto, wrapper en beeld gelijk, zodat er nergens een hoekje doorschemert (eigenaar, 14 nov 2026) */
-html:root:not(:has([data-links])) { --foto-hoek: 4px; }
+/* gelijk aan de hoek van het menu (dock, 24–32px; eigenaar, 13 dec 2026: "grotere border radius die matched met menu") */
+html:root:not(:has([data-links])) { --foto-hoek: 24px; }
 .ar :is(.ar-dia-foto, .ar-band-foto, .ar-index-foto, .ar-maker-foto, .ar-spread-foto) { background: transparent; }
 /* het dienstbeeld houdt een grijs vlak zolang de foto laadt, zodat er nooit een leeg gat staat (eigenaar, 14 nov 2026) */
 .ar .ar-dienst-foto { background: var(--veld); }
@@ -469,13 +466,13 @@ html.stil .ar-band, .ar-band:focus-within { overflow-x: auto; }
 }
 /* dock tussen 1024 en 1280: tien vakken, dus zonder icoon bij de pagina's */
 @media (min-width: 1024px) {
-  .ar-dock-rij { grid-template-columns: repeat(8, minmax(0, 1fr)) max-content 48px 48px 64px; grid-auto-flow: row; align-items: center; }
-  .ar-dock-rij > li.ar-dock-alleen-breed:has(.ar-app-whatsapp, .ar-rondknop) { justify-content: center; }
+  /* Weergave staat sinds 13 dec 2026 rechts aan de rand (.weergave-rand), niet meer in de rij */
+  .ar-dock-rij { grid-template-columns: repeat(8, minmax(0, 1fr)) max-content 64px; grid-auto-flow: row; align-items: center; }
   /* alles staat in de rij; het paneel is hier alleen nog de weergave */
   .ar-dock-lijst, .ar-dock-voet, .ar-familie { display: none; }
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
-  .ar-dock-rij > li:not(:nth-last-child(-n+4)) .ar-dock-vak svg { display: none; }
+  .ar-dock-rij > li:not(:nth-last-child(-n+3)) .ar-dock-vak svg { display: none; }
   .ar-dock .ar-dock-vak .ar-dock-label { font-size: 13px; }
 }
 

@@ -13,7 +13,7 @@ export const ZONES: Zone[] = [
   {
     id: "vijver",
     nr: 1,
-    href: "/vijvers",
+    href: "/werk#vijvers",
     naam: { nl: "Vijver", en: "Pond" },
     zin: { nl: "Doorlichting, renovatie, aanleg en de najaarsbeurt.", en: "Survey, renovation, build and the autumn service." },
   },
@@ -34,14 +34,14 @@ export const ZONES: Zone[] = [
   {
     id: "tuin",
     nr: 4,
-    href: "/tuinen",
+    href: "/werk#tuinen",
     naam: { nl: "Ontwerp van de hele tuin", en: "Design of the whole garden" },
     zin: { nl: "Een plan voor water, bodem, licht en beplanting samen.", en: "One plan for water, soil, light and planting together." },
   },
   {
     id: "onderhoud",
     nr: 5,
-    href: "/vijvers",
+    href: "/werk#vijvers",
     naam: { nl: "Onderhoud", en: "Care" },
     zin: { nl: "Elk seizoen even langs, met een vaste datum.", en: "A visit every season, on a fixed date." },
   },

@@ -4,7 +4,7 @@
    beweging" plakt hij vast en schuift hij mee. */
 .fs-strook { display: flex; gap: clamp(12px, 2vw, 32px); overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 24px 8px; scroll-padding-inline: 24px; }
 .fs-strook > * { flex: 0 0 auto; scroll-snap-align: start; height: clamp(260px, 44vh, 640px); }
-.fs-strook img { border-radius: var(--foto-hoek); }
+.fs-strook img, .fs-strook video { border-radius: var(--foto-hoek); }
 
 @supports (animation-timeline: view()) {
   @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {

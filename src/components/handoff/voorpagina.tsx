@@ -29,7 +29,7 @@ const SPECIALISMEN = [
     tekst:
       "Een bestaande tuin verdient soms een frisse blik. Ik breng structuur, sfeer en natuurlijke materialen samen tot een buitenruimte die aansluit bij jouw leven. Van gerichte vernieuwing tot een complete transformatie.",
     prijs: `Kleine tuin of terras vanaf ${euro(prijs("implementation"))}, vaste prijs vooraf`,
-    link: { href: "/tuinen", label: "Ontdek tuinrenovatie" },
+    link: { href: "/werk#tuinen", label: "Ontdek tuinrenovatie" },
     foto: T02,
   },
   {
@@ -40,7 +40,7 @@ const SPECIALISMEN = [
     tekst:
       "Een mooie vijver begint onder het wateroppervlak. Ik combineer kennis van filtering, circulatie en waterkwaliteit met een natuurlijke vormgeving. Voor vijvers die mooi ogen en technisch goed functioneren.",
     prijs: `Vijveronderhoud vanaf ${euro(prijs("maintenance-subscription"))} per maand`,
-    link: { href: "/vijvers", label: "Ontdek vijverrenovatie" },
+    link: { href: "/werk#vijvers", label: "Ontdek vijverrenovatie" },
     foto: F08_1,
   },
   {
