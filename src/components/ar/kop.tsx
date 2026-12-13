@@ -97,6 +97,7 @@ export function ArKop() {
   }
   // bovenaan staat alleen de pijl; na scrollen wordt het de oranje knop met voortgangsring (eigenaar, 14 nov 2026)
   const [boven, setBoven] = useState(true)
+  const naarBoven = () => scrollTo({ top: 0, behavior: document.documentElement.classList.contains("stil") || matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
   useEffect(() => {
     const meet = () => setBoven(scrollY < 48)
     meet()
@@ -238,9 +239,10 @@ export function ArKop() {
               <span className="ar-dock-label ar-dock-label-breed" aria-hidden><T t={open ? SLUIT : "Menu"} /></span>
             </button>
           </li>
-          {/* Omhoog achteraan, na de vier stippen, zoals in het oude dock (eigenaar, 14 nov 2026) */}
-          <li>
-            <button type="button" className="ar-dock-vak ar-dock-omhoog" disabled={boven} aria-label={n(OMHOOG)} title={n(OMHOOG)} onClick={() => scrollTo({ top: 0, behavior: document.documentElement.classList.contains("stil") || matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}>
+          {/* Omhoog achteraan, na de vier stippen, zoals in het oude dock (eigenaar, 14 nov 2026);
+              op desktop los van het dock, rechtsonder (eigenaar, 13 dec 2026) */}
+          <li className="ar-dock-niet-breed">
+            <button type="button" className="ar-dock-vak ar-dock-omhoog" disabled={boven} aria-label={n(OMHOOG)} title={n(OMHOOG)} onClick={naarBoven}>
               <svg viewBox="0 0 64 48" aria-hidden className="ar-omhoog-ring"><rect x="3" y="3" width="58" height="42" rx="21" pathLength="1" /></svg>
               {/* 22px groot, dus dikkere lijn: zo even dik als de iconen van 30px (eigenaar, 14 nov 2026) */}
               <svg viewBox="0 0 22 22" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.45" strokeLinecap="round" strokeLinejoin="round"><path d="M11 18V4M5 10l6-6 6 6" /></svg>
@@ -249,7 +251,14 @@ export function ArKop() {
         </ul>
       </nav>
 
-      {/* desktop: Weergave rechts aan de rand, direct onder Sneltoetsen, in dezelfde
+
+      {/* desktop: terug naar boven los van het dock, rechtsonder (eigenaar, 13 dec 2026:
+          "zet de back to top knop los van dock op desktop, tablet in dock en mobiel ook") */}
+      <button type="button" className="ar-omhoog-los" disabled={boven} aria-label={n(OMHOOG)} title={n(OMHOOG)} onClick={naarBoven}>
+        <svg viewBox="0 0 64 64" aria-hidden className="ar-omhoog-ring"><rect x="2.5" y="2.5" width="59" height="59" rx="29.5" pathLength="1" /></svg>
+        <svg viewBox="0 0 22 22" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.45" strokeLinecap="round" strokeLinejoin="round"><path d="M11 18V4M5 10l6-6 6 6" /></svg>
+      </button>
+      {/* desktop: Weergave links aan de rand, direct onder Sneltoetsen, in dezelfde
           ronde stijl (eigenaar, 13 dec 2026: "zet de toegankelijkheid recht onder
           sneltoetsen en maak alles in een zelfde stijl"). Opent hetzelfde paneel als
           voorheen in de rij; op de telefoon blijft Weergave in het menu. */}

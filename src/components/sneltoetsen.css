@@ -19,23 +19,29 @@
 @media (prefers-reduced-motion: reduce) { .rand-knop { transition: none; } }
 html.stil .rand-knop { transition: none; }
 
-/* rechts midden: Sneltoetsen, en direct daaronder Weergave (eigenaar, 13 dec
-   2026: "zet de toegankelijkheid recht onder sneltoetsen"). Sneltoetsen alleen
-   met muis of trackpad; Weergave op elk breed scherm, want vanaf 1024 staat hij
-   niet meer in het dock (anders verdween hij op een tablet in liggende stand). */
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  .snel-tab { display: grid; position: fixed; z-index: 90; right: 8px; top: 50%; translate: 0 -50%; color: #ff5b04; }
-  .zij-knoppen { position: fixed; z-index: 90; left: 8px; top: 50%; translate: 0 -50%; display: flex; flex-direction: column; gap: 8px; }
-  .zij-knop { display: grid; }
-  /* WhatsApp los eronder: contact, geen kanaal om te volgen */
-  .zij-knop-los { margin-top: 8px; }
-}
+/* Alles links midden, één kolom van vijf knoppen van 48 met gelijke ruimte
+   (eigenaar, 13 dec 2026: "groter maken, gelijke ruimte ertussen en alle
+   socials in eigen kleuren. daaronder sneltoetsen en toegankelijkheid in
+   huisstijl ook links"). Rechts blijft leeg. De kolom is 5 × 48 + 4 × 12 =
+   288 hoog en staat op het midden: hij begint op 50% − 144px. Sneltoetsen
+   alleen met muis of trackpad; zonder Sneltoetsen schuift Weergave een plek op. */
 @media (min-width: 1024px) {
-  /* de helft van Sneltoetsen (18) plus 8 tussenruimte onder het midden */
-  .weergave-rand { display: grid; position: fixed; z-index: 90; right: 8px; top: calc(50% + var(--knop-klein, 36px) / 2 + 8px); }
+  .rand-knop { width: var(--knop, 48px); height: var(--knop, 48px); }
+  .rand-knop svg { width: 22px; height: 22px; }
+  .zij-knoppen { position: fixed; z-index: 90; left: 12px; top: calc(50% - 144px); display: flex; flex-direction: column; gap: 12px; }
+  .zij-knop { display: grid; }
+  .zij-insta { color: #fff; background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
+  .zij-linkedin { color: #fff; background: #0a66c2; }
+  .zij-whatsapp { color: #fff; background: #25d366; }
+  :is(.zij-insta, .zij-linkedin, .zij-whatsapp):is(:hover, :focus-visible) { color: #fff; filter: brightness(1.12); }
+  .snel-tab, .weergave-rand { color: #ff5b04; }
+  .weergave-rand { display: grid; position: fixed; z-index: 90; left: 12px; top: calc(50% - 144px + 3 * 60px); }
   /* open: boven het scherm, zodat dezelfde knop het paneel weer sluit */
   .weergave-rand[aria-expanded="true"] { z-index: 96; }
-  .weergave-rand svg { width: 20px; height: 20px; }
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .snel-tab { display: grid; position: fixed; z-index: 90; left: 12px; top: calc(50% - 144px + 3 * 60px); }
+  .weergave-rand { top: calc(50% - 144px + 4 * 60px); }
 }
 /* niet op de eigenaarspagina's en niet terwijl het dockmenu open is */
 html:has([data-links]) :is(.snel-tab, .zij-knoppen, .weergave-rand), html.ar-open :is(.snel-tab, .zij-knoppen, .weergave-rand:not([aria-expanded="true"])) { display: none; }

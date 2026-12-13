@@ -56,7 +56,7 @@ export default function ParkeerplaatsBeek() {
 
       <div className="wrap">
         <Fiche
-          kolommen="sm:grid-cols-4 md:grid-cols-4 xl:grid-cols-8"
+          kolommen="sm:grid-cols-4"
           regels={[
             [nlEn("Type", "Type"), nlEn(BEEK.categorie, EN.categorie)],
             [nlEn("Plaats", "Location"), "Beek"],

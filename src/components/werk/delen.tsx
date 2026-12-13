@@ -27,7 +27,7 @@ export function Fiche({ regels, kolommen }: { regels: [Tekst, Tekst][]; kolommen
       {regels.map(([k, v], i) => (
         <div key={kies(k, "nl")} className="flex flex-col gap-1 py-3" data-zie style={volg(i % 6)}>
           <dt className="lbl text-gedempt"><T t={k} /></dt>
-          <dd className="m-0 text-[17px] font-medium tabular-nums"><T t={v} /></dd>
+          <dd className="ls-body m-0 font-medium tabular-nums"><T t={v} /></dd>
         </div>
       ))}
     </dl>
@@ -88,7 +88,7 @@ export function Citaat({ tekst, bron }: { tekst: Tekst; bron: string }) {
   return (
     <section aria-label={`${taal === "en" ? "Quote from" : "Citaat van"} ${bron}`} className="w-sectie">
       <figure className="m-0 max-w-[1100px]" data-zie>
-        <blockquote className="syne m-0 text-[clamp(26px,2.8vw,40px)] leading-[1.15] tracking-[-.03em]">
+        <blockquote className="ls-h3 m-0">
           <p className="m-0">“<T t={tekst} />”</p>
         </blockquote>
         <figcaption className="lbl mt-8 text-gedempt">{bron}</figcaption>
@@ -305,7 +305,7 @@ export function Volgende({ hier }: { hier: string }) {
         <p className="lbl m-0"><T t={{ nl: "Volgend project", en: "Next project" }} /></p>
       </div>
       <Link href={p.href} className="wk-volgende group grid grid-cols-1 items-end gap-x-8 gap-y-6 no-underline md:grid-cols-12" data-zie>
-        <span className="syne min-w-0 text-[clamp(30px,3.2vw,48px)] leading-[1.05] tracking-[-.035em] [overflow-wrap:anywhere] md:col-span-7">
+        <span className="ls-h1 min-w-0 [overflow-wrap:anywhere] md:col-span-7">
           <span className="w-lijnlink"><T t={p.naam} /></span> <span className="wk-pijl inline-block"><Pijl richting="e" /></span>
         </span>
         <Doorkijk foto={p.foto} sizes="(min-width: 768px) 40vw, 100vw" className="aspect-[4/3] w-full md:col-span-5" eigen={false} />
