@@ -12,7 +12,7 @@ import type { Beeld as BeeldData } from "@/components/landschap/beelden"
 import "@/components/landschap/landschap.css"
 
 const BESCHRIJVING =
-  "Echt werk van GRØNN Studio: een vijverrenovatie in Elsloo met twee vijvers, een waterval en een beekloop, en een terras van 24 m² in Geulle."
+  "Echt werk van GRØNN Studio: een vijverrenovatie in Elsloo met twee vijvers, een waterval en een beekloop, een terras van 24 m² in Geulle en een parkeerplaats in halfsteensverband in Beek."
 
 export const metadata: Metadata = {
   title: "Werk",

@@ -18,6 +18,7 @@ const ROUTES = [
   "/werk",
   "/werk/vijverrenovatie",
   "/werk/terras-geulle",
+  "/werk/parkeerplaats-beek",
   "/over",
   "/kennismaken",
   "/start-een-project",

@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import { T, type Tekst } from "@/components/taal"
 import { Opening } from "@/components/wereld/opening"
 import { Oplichten } from "@/components/wereld/oplichten"
-import { Alineas, Citaat, Fiche, Figuur, Kopregel, Lees, Paar, Slot, Volgende } from "@/components/werk/delen"
+import { Citaat, Fiche, Figuur, FotoReeks, Kopregel, Lees, Paar, Slot, Volgende } from "@/components/werk/delen"
 import "@/components/werk/werk.css"
 import { TERRAS, TERRAS_CITAAT, TERRAS_FOTOS, TERRAS_SLOT, TERRAS_STAPPEN } from "@/lib/data/terras-geulle"
 
@@ -76,6 +76,11 @@ export default function TerrasGeulle() {
           </Lees>
         </section>
 
+        <section aria-labelledby="voor-na-kop" className="w-sectie">
+          <Kopregel id="voor-na-kop" links={<T t={nlEn("Voor en na", "Before and after")} />} />
+          <FotoReeks fotos={TERRAS_FOTOS.voorNa} />
+        </section>
+
         <section aria-labelledby="werk-stappen" className="w-sectie">
           <Kopregel id="werk-stappen" links={<T t={nlEn("De werkzaamheden", "The work")} />}
             rechts={<T t={nlEn(`${TERRAS_STAPPEN.length} stappen`, `${TERRAS_STAPPEN.length} steps`)} />} />
@@ -91,6 +96,11 @@ export default function TerrasGeulle() {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section aria-labelledby="tijdens-kop" className="w-sectie">
+          <span id="tijdens-kop" className="sr-only"><T t={nlEn("Tijdens het werk", "During the work")} /></span>
+          <FotoReeks fotos={TERRAS_FOTOS.tijdens} />
         </section>
 
         <section aria-labelledby="pad-kop" className="w-sectie">

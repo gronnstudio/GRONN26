@@ -26,6 +26,7 @@ const PAGINAS: Record<string, { naam: Tekst; ouder?: string }> = {
   "/werk": { naam: { nl: "Projecten", en: "Projects" } },
   "/werk/vijverrenovatie": { naam: { nl: "Vijverrenovatie Elsloo", en: "Pond renovation Elsloo" }, ouder: "/werk" },
   "/werk/terras-geulle": { naam: { nl: "Terras in Geulle", en: "Terrace in Geulle" }, ouder: "/werk" },
+  "/werk/parkeerplaats-beek": { naam: { nl: "Parkeerplaats in Beek", en: "Parking area in Beek" }, ouder: "/werk" },
   "/over": { naam: "Studio" },
   "/techniek": { naam: { nl: "Techniek", en: "Tech" }, ouder: "/over" },
   "/kennismaken": { naam: { nl: "Kennismaken", en: "Get in touch" } },
