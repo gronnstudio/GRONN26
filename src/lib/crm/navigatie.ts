@@ -41,6 +41,7 @@ export const GROEPEN: { naam: string; onderdelen: Onderdeel[] }[] = [
       { href: "/dashboard/uren", naam: "Uren", icoon: "uren" },
       { href: "/dashboard/media", naam: "Media", icoon: "media" },
       { href: "/dashboard/social", naam: "Social", icoon: "social" },
+      { href: "/dashboard/instagram", naam: "Instagram", icoon: "instagram" },
       { href: "/dashboard/links", naam: "Links", icoon: "links" },
     ],
   },
