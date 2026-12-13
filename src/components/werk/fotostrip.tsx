@@ -1,0 +1,20 @@
+import { Foto } from "@/components/foto"
+import type { Foto as FotoData } from "@/lib/data/vijverrenovatie"
+import "./fotostrip.css"
+
+/** Zie fotostrip.css. Elke foto houdt zijn eigen verhouding. */
+export function Fotostrip({ fotos, label }: { fotos: FotoData[]; label: string }) {
+  return (
+    <section aria-label={label} className="fs-buiten">
+      <div className="fs-plak">
+        <div className="fs-strook" tabIndex={0}>
+          {fotos.map((f) => (
+            <div key={f.src} style={{ aspectRatio: `${f.width} / ${f.height}` }}>
+              <Foto foto={f} sizes="(min-width: 768px) 50vw, 80vw" className="h-full w-full" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}

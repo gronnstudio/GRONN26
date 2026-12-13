@@ -1,11 +1,11 @@
-import type { CSSProperties } from "react"
 import type { Metadata } from "next"
 import { T } from "@/components/taal"
 import { Opening } from "@/components/wereld/opening"
 import { Oplichten } from "@/components/wereld/oplichten"
-import { Alineas, Clip, Fiche, FotoReeks, Kopregel, Lees, Paar, Slot, Volgende } from "@/components/werk/delen"
+import { Alineas, Clip, Fiche, FotoReeks, Kopregel, Lees, Slot, Tijdlijn, Volgende } from "@/components/werk/delen"
+import { Fotostrip } from "@/components/werk/fotostrip"
 import "@/components/werk/werk.css"
-import { BEEK, BEEK_FOTOS, BEEK_HERGEBRUIK, BEEK_SLOT, BEEK_STAPPEN, BEEK_VIDEOS } from "@/lib/data/parkeerplaats-beek"
+import { BEEK, BEEK_FOTOS, BEEK_HERGEBRUIK, BEEK_SLOT, BEEK_TIJDLIJN, BEEK_VIDEOS } from "@/lib/data/parkeerplaats-beek"
 
 // De parkeerplaats in Beek, in het sjabloon van het terras in Geulle: opening
 // met P01 die groeit, fiche, tekst, stappen, paar, clips, overzicht, slot.
@@ -68,37 +68,20 @@ export default function ParkeerplaatsBeek() {
         </section>
 
         <section aria-labelledby="werk-stappen" className="w-sectie">
-          <Kopregel id="werk-stappen" links={<T t={nlEn("De werkzaamheden", "The work")} />}
-            rechts={<T t={nlEn(`${BEEK_STAPPEN.length} stappen`, `${BEEK_STAPPEN.length} steps`)} />} />
-          <ol className="m-0 list-none p-0">
-            {BEEK_STAPPEN.map((s, i) => (
-              <li
-                key={s.nl}
-                data-zie
-                style={{ "--i": i % 2 } as CSSProperties}
-                className="block border-t border-lijn py-[18px] last:border-b md:py-[26px]"
-              >
-                <span className="syne text-[clamp(20px,2.3vw,32px)] leading-[1.2] tracking-[-.02em]"><T t={s} /></span>
-              </li>
-            ))}
-          </ol>
+          <Kopregel id="werk-stappen" links={<T t={nlEn("Zo ging het", "How it went")} />} rechts={<T t={nlEn("Oktober – december 2026", "October – December 2026")} />} />
+          <Tijdlijn momenten={BEEK_TIJDLIJN} />
         </section>
+      </div>
 
-        <section aria-labelledby="werk-kop" className="w-sectie">
-          <span id="werk-kop" className="sr-only"><T t={nlEn("Aan het werk", "At work")} /></span>
-          <Paar fotos={BEEK_FOTOS.reeks} />
-        </section>
+      <Fotostrip label="Foto's van de parkeerplaats" fotos={[BEEK_FOTOS.overzicht[1], BEEK_FOTOS.reeks[0], BEEK_FOTOS.overzicht[0], BEEK_FOTOS.reeks[1], BEEK_FOTOS.hoofd]} />
+
+      <div className="wrap">
 
         <section aria-labelledby="clips-kop" className="w-sectie">
           <Kopregel id="clips-kop" links={<T t={nlEn("Klinker voor klinker", "Paver by paver")} />} />
           <div className="grid grid-cols-2 items-start gap-3 md:max-w-[752px] md:gap-8">
             {BEEK_VIDEOS.map((v) => <Clip key={v.src} video={v} />)}
           </div>
-        </section>
-
-        <section aria-labelledby="overzicht-kop" className="w-sectie">
-          <span id="overzicht-kop" className="sr-only"><T t={nlEn("Overzicht", "Overview")} /></span>
-          <FotoReeks fotos={BEEK_FOTOS.overzicht} />
         </section>
 
         <section aria-labelledby="hergebruik-kop" className="w-sectie">

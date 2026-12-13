@@ -1,0 +1,20 @@
+/* Fotostrip: een rij foto's die zijwaarts schuift terwijl je naar beneden
+   scrolt (eigenaar, 4 okt en 13 dec 2026). Alleen CSS. Standaard een rij
+   om te swipen; met scroll-timelines, vanaf 768px en zonder "minder
+   beweging" plakt hij vast en schuift hij mee. */
+.fs-strook { display: flex; gap: clamp(12px, 2vw, 32px); overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 24px 8px; scroll-padding-inline: 24px; }
+.fs-strook > * { flex: 0 0 auto; scroll-snap-align: start; height: clamp(260px, 44vh, 640px); }
+.fs-strook img { border-radius: var(--foto-hoek); }
+
+@supports (animation-timeline: view()) {
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    .fs-strook > * { height: clamp(320px, 60vh, 640px); }
+    .fs-buiten { height: 260vh; view-timeline-name: --fs; }
+    .fs-plak { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; align-items: center; }
+    .fs-strook {
+      overflow: visible; width: max-content; padding-left: max(24px, calc((100vw - 1280px) / 2 + 64px));
+      animation: fs-schuif linear both; animation-timeline: --fs; animation-range: contain 0% contain 100%;
+    }
+  }
+}
+@keyframes fs-schuif { from { transform: translateX(0); } to { transform: translateX(calc(-100% + 100vw - 24px)); } }

@@ -1,11 +1,11 @@
-import type { CSSProperties } from "react"
 import type { Metadata } from "next"
 import { T, type Tekst } from "@/components/taal"
 import { Opening } from "@/components/wereld/opening"
 import { Oplichten } from "@/components/wereld/oplichten"
-import { Citaat, Fiche, Figuur, FotoReeks, Kopregel, Lees, Paar, Slot, Volgende } from "@/components/werk/delen"
+import { Citaat, Fiche, Figuur, Kopregel, Lees, Slot, Tijdlijn, Volgende, VoorNa } from "@/components/werk/delen"
+import { Fotostrip } from "@/components/werk/fotostrip"
 import "@/components/werk/werk.css"
-import { TERRAS, TERRAS_CITAAT, TERRAS_FOTOS, TERRAS_SLOT, TERRAS_STAPPEN } from "@/lib/data/terras-geulle"
+import { TERRAS, TERRAS_CITAAT, TERRAS_FOTOS, TERRAS_SLOT, TERRAS_TIJDLIJN } from "@/lib/data/terras-geulle"
 
 // WF-030: het terras in Geulle. Korter dan de vijver, zelfde systeem: opening
 // met T01 die groeit, fiche, tekst, acht stappen, paar, citaat, slotbeeld,
@@ -78,35 +78,18 @@ export default function TerrasGeulle() {
 
         <section aria-labelledby="voor-na-kop" className="w-sectie">
           <Kopregel id="voor-na-kop" links={<T t={nlEn("Voor en na", "Before and after")} />} />
-          <FotoReeks fotos={TERRAS_FOTOS.voorNa} />
+          <VoorNa voor={TERRAS_FOTOS.voorNa[0]} na={TERRAS_FOTOS.voorNa[1]} />
         </section>
 
         <section aria-labelledby="werk-stappen" className="w-sectie">
-          <Kopregel id="werk-stappen" links={<T t={nlEn("De werkzaamheden", "The work")} />}
-            rechts={<T t={nlEn(`${TERRAS_STAPPEN.length} stappen`, `${TERRAS_STAPPEN.length} steps`)} />} />
-          <ol className="m-0 list-none p-0">
-            {TERRAS_STAPPEN.map((s, i) => (
-              <li
-                key={s.nl}
-                data-zie
-                style={{ "--i": i % 2 } as CSSProperties}
-                className="block border-t border-lijn py-[18px] last:border-b md:py-[26px]"
-              >
-                <span className="syne text-[clamp(20px,2.3vw,32px)] leading-[1.2] tracking-[-.02em]"><T t={s} /></span>
-              </li>
-            ))}
-          </ol>
+          <Kopregel id="werk-stappen" links={<T t={nlEn("Zo ging het", "How it went")} />} rechts={<T t={nlEn("Augustus 2026", "August 2026")} />} />
+          <Tijdlijn momenten={TERRAS_TIJDLIJN} />
         </section>
+      </div>
 
-        <section aria-labelledby="tijdens-kop" className="w-sectie">
-          <span id="tijdens-kop" className="sr-only"><T t={nlEn("Tijdens het werk", "During the work")} /></span>
-          <FotoReeks fotos={TERRAS_FOTOS.tijdens} />
-        </section>
+      <Fotostrip label="Foto's van het terras" fotos={[TERRAS_FOTOS.tijdens[0], TERRAS_FOTOS.reeks[0], TERRAS_FOTOS.avond, TERRAS_FOTOS.reeks[1], TERRAS_FOTOS.hoofd]} />
 
-        <section aria-labelledby="pad-kop" className="w-sectie">
-          <span id="pad-kop" className="sr-only"><T t={nlEn("Het pad", "The path")} /></span>
-          <Paar fotos={TERRAS_FOTOS.reeks} />
-        </section>
+      <div className="wrap">
 
         <Citaat tekst={TERRAS_CITAAT.tekst} bron={TERRAS_CITAAT.bron} />
 
