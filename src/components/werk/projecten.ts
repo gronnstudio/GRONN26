@@ -1,5 +1,6 @@
 import { FOTOS, VIJVER, type Foto } from "@/lib/data/vijverrenovatie"
 import { TERRAS, TERRAS_FOTOS } from "@/lib/data/terras-geulle"
+import { BEEK, BEEK_FOTOS } from "@/lib/data/parkeerplaats-beek"
 import type { L } from "@/lib/i18n"
 
 // De twee echte projecten, in de vorm die /werk en "Volgend project" nodig
@@ -46,6 +47,18 @@ export const WERK: WerkProject[] = [
     status: { nl: TERRAS.status, en: TERRAS.en.status },
     foto: TERRAS_FOTOS.hoofd,
     morph: "project-terras-geulle",
+  },
+  {
+    href: "/werk/parkeerplaats-beek",
+    code: "GR / 003",
+    jaar: "2026",
+    titel: { nl: BEEK.titel, en: BEEK.en.titel },
+    naam: { nl: "Parkeerplaats Beek", en: "Parking area Beek" },
+    type: { nl: BEEK.categorie, en: BEEK.en.categorie },
+    plaats: "Beek",
+    status: { nl: BEEK.status, en: BEEK.en.status },
+    foto: BEEK_FOTOS.hoofd,
+    morph: "project-parkeerplaats-beek",
   },
 ]
 

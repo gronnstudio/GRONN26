@@ -3,6 +3,7 @@ import { STUKKEN } from "@/lib/data/blog"
 import { BODEMPAKKETTEN, BORDER_MATEN, BORDER_PRIJS, BORDERPAKKETTEN } from "@/lib/data/borderpakketten"
 import { SERVICES } from "@/lib/data/services"
 import { TERRAS_ALS_PROJECT } from "@/lib/data/terras-geulle"
+import { BEEK_ALS_PROJECT } from "@/lib/data/parkeerplaats-beek"
 import { VIJVER_ALS_PROJECT } from "@/lib/data/vijverrenovatie"
 import { priceLabel } from "@/lib/format"
 import type { L } from "@/lib/i18n"
@@ -62,6 +63,7 @@ export function zoekIndex(): Treffer[] {
     ...[
       { p: VIJVER_ALS_PROJECT, href: "/werk/vijverrenovatie" },
       { p: TERRAS_ALS_PROJECT, href: "/werk/terras-geulle" },
+      { p: BEEK_ALS_PROJECT, href: "/werk/parkeerplaats-beek" },
     ].map(({ p, href }): Treffer => ({
       soort: "werk",
       href,

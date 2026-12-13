@@ -109,7 +109,17 @@ export const TERRAS_FOTOS = {
     { src: `${MAP}/T04.jpg`, width: 1000, height: 1333, alt: "Het tegelpad vanaf de andere kant, doorlopend tot aan de achterdeur onder de overkapping.", fase: "uitvoering", en: { alt: "The tiled path from the other side, running up to the back door under the canopy." } },
   ],
   slot: { src: `${MAP}/T03.jpg`, width: 1000, height: 1333, alt: "Nick staat op het nieuwe tegelpad, handen in de zij, met een schop en een waterpas bij de hand.", bijschrift: "Klaar, na twee dagen.", fase: "uitvoering", en: { alt: "Nick stands on the new tiled path, hands on his hips, with a spade and a spirit level at hand.", bijschrift: "Done, after two days." } },
-} satisfies { hoofd: Foto; reeks: Foto[]; slot: Foto }
+  /** Voor en na (aangeleverd 12 dec 2026): de oude klinkers op 3 augustus, het terras na het invoegen op 15 augustus. */
+  voorNa: [
+    { src: `${MAP}/T05.jpg`, width: 1600, height: 900, alt: "De oude situatie: een terras van rood-grijze betonklinkers met een tuintafel en stoelen onder de overkapping, langs de schutting een smalle strook kale grond.", fase: "bestaande situatie", bijschrift: "3 augustus.", en: { alt: "The old situation: a patio of red-grey concrete pavers with a garden table and chairs under the canopy, with a narrow strip of bare ground along the fence.", bijschrift: "3 August." } },
+    { src: `${MAP}/T08.jpg`, width: 1600, height: 900, alt: "Het nieuwe terras van grote lichte tegels onder de overkapping, nat en glanzend na het invoegen, met dezelfde hangplanten aan de palen.", fase: "eindresultaat", bijschrift: "15 augustus, na het invoegen. Foto van de klant.", en: { alt: "The new patio of large light tiles under the canopy, wet and shiny after jointing, with the same hanging plants on the posts.", bijschrift: "15 August, after jointing. Photo by the client." } },
+  ],
+  /** Tussendoor: de klinkers eruit, daarna de eerste tegels op het zandbed. */
+  tijdens: [
+    { src: `${MAP}/T06.jpg`, width: 1600, height: 900, alt: "De klinkers zijn deels opgebroken; een kruiwagen staat op het overgebleven stuk, ernaast vlakke zandgrond en rijplaten langs de schutting.", fase: "uitvoering", bijschrift: "4 augustus.", en: { alt: "The pavers are partly taken up; a wheelbarrow stands on the remaining part, next to it level sand and track mats along the fence.", bijschrift: "4 August." } },
+    { src: `${MAP}/T07.jpg`, width: 1600, height: 900, alt: "Van bovenaf: de eerste rijen lichte tegels op het zandbed, met een tuinslang, een spaan en een waterpas ernaast.", fase: "uitvoering", bijschrift: "12 augustus.", en: { alt: "From above: the first rows of light tiles on the sand bed, with a garden hose, a trowel and a spirit level next to them.", bijschrift: "12 August." } },
+  ],
+} satisfies { hoofd: Foto; reeks: Foto[]; slot: Foto; voorNa: Foto[]; tijdens: Foto[] }
 
 export const TERRAS_CITAAT: { tekst: L; bron: string } = {
   tekst: {
