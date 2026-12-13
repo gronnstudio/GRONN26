@@ -34,7 +34,10 @@ html.stil .rand-knop { transition: none; }
   .zij-linkedin { color: #fff; background: #0a66c2; }
   .zij-whatsapp { color: #fff; background: #25d366; }
   :is(.zij-insta, .zij-linkedin, .zij-whatsapp):is(:hover, :focus-visible) { color: #fff; filter: brightness(1.12); }
-  .snel-tab, .weergave-rand { color: #ff5b04; }
+  /* dicht antraciet met een dunne lichte rand: zo ogen ze even groot als de
+     gekleurde knoppen erboven (eigenaar, 13 dec 2026: "tussenruimtes is niet gelijk";
+     de afstanden waren 12px, maar de doorschijnende knoppen losten op in de foto) */
+  .snel-tab, .weergave-rand { color: #ff5b04; background: #212529; box-shadow: inset 0 0 0 1px rgb(248 249 250 / .16), 0 10px 30px -12px rgb(0 0 0 / .45); }
   .weergave-rand { display: grid; position: fixed; z-index: 90; left: 12px; top: calc(50% - 144px + 3 * 60px); }
   /* open: boven het scherm, zodat dezelfde knop het paneel weer sluit */
   .weergave-rand[aria-expanded="true"] { z-index: 96; }

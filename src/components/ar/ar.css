@@ -154,7 +154,14 @@ html.donker .ar-logo-donker { display: block; }
   .ar-dock-omhoog { width: 64px !important; }
   /* Omhoog staat op desktop los rechtsonder (.ar-omhoog-los); het dock laat
      er aan beide kanten ruimte voor, zodat het in het midden blijft */
-  .ar-dock { width: min(calc(100vw - 208px), 1232px); }
+  /* zo breed als de knoppen erin (eigenaar, 13 dec 2026: "balk mag nu kleiner op
+     desktop aangezien er rechts een hoop weg is"); open weer breed voor het menu */
+  .ar-dock { width: max-content; max-width: calc(100vw - 208px); }
+  .ar-dock[data-open] { width: min(calc(100vw - 208px), 1232px); }
+  .ar-dock:not([data-open]) .ar-dock-rij { display: flex; justify-content: center; }
+  /* het dichte menuvel telt niet mee voor de breedte (width 0, min-width 100%) */
+  .ar-dock:not([data-open]) .ar-dock-vel { width: 0; min-width: 100%; }
+  .ar-dock:not([data-open]) .ar-dock-vak { padding-inline: 20px; }
   .ar-dock-vel-inhoud { padding-inline: 28px; }
   .ar-dock-lijst { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 32px; }
   .ar-dock-voet { display: flex; gap: 8px; margin-inline: 0; }
@@ -520,7 +527,7 @@ html.stil .ar-band, .ar-band:focus-within { overflow-x: auto; }
 .ar-mega-link:focus-visible { outline: 2px solid var(--zand); outline-offset: 4px; border-radius: 4px; }
 .ar-mega-alles { margin-top: auto; padding-top: 24px; }
 .ar-mega-alles .ar-knop { gap: 10px; }
-.ar-mega-beeld { position: relative; min-height: min(52vh, 520px); border-radius: 6px; overflow: hidden; background: var(--zand-20); }
+.ar-mega-beeld { position: relative; min-height: min(52vh, 520px); border-radius: var(--foto-hoek); overflow: hidden; background: var(--zand-20); }
 .ar-mega-beeld img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.06; transition: opacity 450ms, scale 900ms var(--ar-ease); }
 .ar-mega-beeld img[data-actief] { opacity: 1; scale: 1; }
 @media (prefers-reduced-motion: reduce) { .ar-mega-beeld img, .ar-mega-pijl, .ar-mega-naam { transition: none; } }
