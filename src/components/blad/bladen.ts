@@ -6,8 +6,8 @@ export type Blad = { nr: string; href: string; titel: Tekst; bij: string[] }
 
 export const BLADEN: Blad[] = [
   { nr: "B-01", href: "/", titel: { nl: "Plattegrond", en: "Site plan" }, bij: [] },
-  { nr: "B-02", href: "/vijvers", titel: { nl: "Vijvers", en: "Ponds" }, bij: ["/vijvers"] },
-  { nr: "B-03", href: "/tuinen", titel: { nl: "Tuinen", en: "Gardens" }, bij: ["/tuinen"] },
+  { nr: "B-02", href: "/werk#vijvers", titel: { nl: "Vijvers", en: "Ponds" }, bij: ["/vijvers"] },
+  { nr: "B-03", href: "/werk#tuinen", titel: { nl: "Tuinen", en: "Gardens" }, bij: ["/tuinen"] },
   { nr: "B-04", href: "/tuinen/borderpakketten", titel: { nl: "Borderpakketten", en: "Border packages" }, bij: ["/tuinen/borderpakketten", "/shop"] },
   { nr: "B-05", href: "/werk", titel: { nl: "Werk", en: "Work" }, bij: ["/werk"] },
   { nr: "B-06", href: "/over", titel: { nl: "Studio", en: "Studio" }, bij: ["/over", "/techniek"] },

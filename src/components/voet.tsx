@@ -5,8 +5,8 @@ import { Kopieer } from "./kopieer"
 import { T, type Tekst } from "./taal"
 
 const PAGINAS: [string, Tekst][] = [
-  ["/vijvers", { nl: "Vijvers", en: "Ponds" }],
-  ["/tuinen", { nl: "Tuinen", en: "Gardens" }],
+  ["/werk#vijvers", { nl: "Vijvers", en: "Ponds" }],
+  ["/werk#tuinen", { nl: "Tuinen", en: "Gardens" }],
   ["/tuinen/materialen", { nl: "Materialen", en: "Materials" }],
   ["/shop", { nl: "Shop", en: "Shop" }],
   ["/werk", { nl: "Werk", en: "Work" }],

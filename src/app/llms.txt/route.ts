@@ -11,14 +11,14 @@ import { VIJVER_PAGINAS } from "@/lib/data/vijver-paginas"
 export const dynamic = "force-static"
 
 const SITE = "https://gronn.studio"
-// Dezelfde diensten, in dezelfde volgorde, als op /vijvers en /tuinen.
+// Dezelfde diensten, in dezelfde volgorde, als op /prijzen.
 const VIJVERS = diensten("pond-survey", "water-systems", "pond-autumn-service", "leaf-net", "winterising", "maintenance-subscription")
 const TUINEN = diensten("consultancy", "garden-design", "planting-habitat", "garden-transformation", "implementation")
 
-function regel(s: (typeof VIJVERS)[number], pad: string) {
+function regel(s: (typeof VIJVERS)[number]) {
   const prijs = kortePrijs(s).nl
   const zin = prijs === "Op maat" ? "Prijs: op maat, vooraf vastgelegd in de offerte." : `Prijs: ${prijs} (incl. btw).`
-  return `- [${s.title.nl}](${SITE}${pad}): ${s.summary.nl} ${zin}`
+  return `- [${s.title.nl}](${SITE}/prijzen#${s.slug}): ${s.summary.nl} ${zin}`
 }
 
 export function GET() {
@@ -31,12 +31,12 @@ Contact: ${BUSINESS.email}, WhatsApp ${BUSINESS.whatsapp} (stuur een foto van je
 
 ## Vijvers
 
-${VIJVERS.map((s) => regel(s, "/vijvers")).join("\n")}
+${VIJVERS.map((s) => regel(s)).join("\n")}
 ${VIJVER_PAGINAS.map((p) => `- [${p.seoTitel}](${SITE}/vijvers/${p.slug}): ${p.beschrijving}`).join("\n")}
 
 ## Tuinen
 
-${TUINEN.map((s) => regel(s, "/tuinen")).join("\n")}
+${TUINEN.map((s) => regel(s)).join("\n")}
 - [Borderpakketten](${SITE}/tuinen/borderpakketten): inheemse beplanting per m², aangeplant of opgestuurd.
 
 ## Werk

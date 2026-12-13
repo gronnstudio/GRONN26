@@ -13,7 +13,7 @@ type Kaart = { href: string; naam: Tekst; zin: Tekst; delen: Tekst[]; link: Teks
 
 const KAARTEN: Kaart[] = [
   {
-    href: "/vijvers",
+    href: "/werk#vijvers",
     naam: { nl: "Vijvers", en: "Ponds" },
     zin: { nl: "Water dat zijn weg vindt, schoon blijft en bij de tuin hoort.", en: "Water that finds its way, stays clear and belongs to the garden." },
     delen: [
@@ -26,7 +26,7 @@ const KAARTEN: Kaart[] = [
     foto: F10,
   },
   {
-    href: "/tuinen",
+    href: "/werk#tuinen",
     naam: { nl: "Tuinen", en: "Gardens" },
     zin: { nl: "Natuurlijke tuinen die met de seizoenen meegroeien.", en: "Natural gardens that grow with the seasons." },
     delen: [

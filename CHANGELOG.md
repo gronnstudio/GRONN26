@@ -17,6 +17,7 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
   - Preview: tekstlinks met pijl in een oranje bol; merkenband grijs met echte logo's en loopt door bij aanwijzen.
   - Preview: Instagram, LinkedIn en WhatsApp als randknoppen links; Sneltoetsen en Weergave klein rechts; WhatsApp uit het dock.
   - Preview: korte vervaging tussen pagina's; foto's en video's met dezelfde ronde hoek als het menu (24px).
+  - Preview: Vijvers, Tuinen en Werk samen op één pagina Werk; /vijvers en /tuinen sturen door.
 
 - Archief: de vorige site (gronn-studio) als naslag in `archief/`, buiten de build.
 - Documentatie: README opnieuw, kennisbank met werkwijze, besluiten, opbouw van

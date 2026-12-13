@@ -9,7 +9,8 @@ const WIREFRAMES = readdirSync(join(process.cwd(), "public/wireframes"))
   .filter((f) => f.endsWith(".html") && f !== "index.html")
   .map((f) => f.slice(0, -5))
 
-// Namen die nu een echte pagina zijn, sturen we niet door.
+// Namen die nu een echte pagina zijn (of die hieronder een eigen doorverwijzing
+// hebben, zoals vijvers en tuinen), sturen we niet door.
 const ECHTE_PAGINAS = new Set(["vijvers", "tuinen", "werk", "over", "kennismaken", "faq", "privacy", "404"])
 
 // Adressen van de vorige site (gronn.studio tot 5 okt 2026). Ze staan nog in
@@ -21,12 +22,12 @@ const OUD: [string, string][] = [
   ["/projects/vijverrenovatie-twee-vijvers-waterval-beekloop", "/werk/vijverrenovatie"],
   ["/projects/terras-geulle-24-m2-betontegels", "/werk/terras-geulle"],
   ["/projects/:slug", "/werk"],
-  ["/services", "/vijvers"],
+  ["/services", "/werk#vijvers"],
   ["/studio", "/over"],
   ["/contact", "/kennismaken"],
   ["/stack", "/techniek"],
   ["/calendar", "/"],
-  ["/herfstbeurt", "/vijvers"],
+  ["/herfstbeurt", "/werk#vijvers"],
   ["/checklist", "/kennismaken"],
   ["/winkel", "/"],
   ["/voorwaarden-zakelijk", "/voorwaarden"],
@@ -92,13 +93,20 @@ const nextConfig: NextConfig = {
     // zodat browsers de bestemming niet onthouden. Sinds 26 nov 2026 naar de
     // voorpagina (eigenaar: "verwijs hem voor nu naar de hoofdpagina").
     const bord = [{ source: "/bord", destination: "/", permanent: false }]
+    // Vijvers, Tuinen en Werk zijn sinds 13 dec 2026 één pagina Werk (eigenaar:
+    // weinig meerwaarde in drie pagina's). De vijverpagina's voor Google en de
+    // pagina's onder /tuinen/ blijven waar ze zijn.
+    const werk = [
+      { source: "/vijvers", destination: "/werk#vijvers", permanent: true },
+      { source: "/tuinen", destination: "/werk#tuinen", permanent: true },
+    ]
     // De blog heet sinds 22 okt 2026 Journaal (eigenaar koos de naam).
     const journaal = [
       { source: "/blog", destination: "/journaal", permanent: true },
       // alleen pagina-slugs (zonder punt): de foto's in /public/blog moeten gewoon laden
       { source: "/blog/:slug([^.]+)", destination: "/journaal/:slug", permanent: true },
     ]
-    return [...oud, ...talen, ...dashboard, ...bord, ...journaal, ...WIREFRAMES.filter((n) => !ECHTE_PAGINAS.has(n)).map((n) => ({
+    return [...oud, ...talen, ...werk, ...dashboard, ...bord, ...journaal, ...WIREFRAMES.filter((n) => !ECHTE_PAGINAS.has(n)).map((n) => ({
       source: `/${n}`,
       destination: `/wireframes/${n}`,
       permanent: false,

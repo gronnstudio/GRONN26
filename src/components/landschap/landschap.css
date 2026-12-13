@@ -254,6 +254,13 @@ a.ls-werkkaart:hover .ls-werkbeeld img { scale: 1.03; }
 }
 
 /* zelf aan de slag */
+/* Werk: vijvers en tuinen naast elkaar, op de telefoon onder elkaar (13 dec 2026) */
+.ls-wat { display: grid; gap: 64px; }
+.ls-wat-blok { display: grid; gap: 16px; align-content: start; scroll-margin-top: 96px; }
+.ls-wat-blok .ls-h2 { margin-top: 12px; }
+.ls-wat-beeld { aspect-ratio: 4 / 3; }
+@media (min-width: 768px) { .ls-wat { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 4vw, 64px); } }
+.ls-wat-projecten + .ls-sectie { padding-top: 0; }
 .ls-zelf { display: grid; gap: 40px; }
 .ls-zelf-tekst { display: grid; gap: 20px; align-content: center; }
 .ls-zelf-beeld { aspect-ratio: 4 / 3; }

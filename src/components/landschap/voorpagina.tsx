@@ -29,9 +29,9 @@ import "./landschap.css"
 // werkwijze is de bestaande, door Nick vastgestelde (14 nov 2026).
 
 const ROUTES: { href: string; naam: L; zin: L }[] = [
-  { href: "/tuinen#fase-ontwerpen", naam: { nl: "Ontwerp & advies", en: "Design & advice" }, zin: { nl: "Eerst helder krijgen wat past bij je tuin, je gebruik en je wensen.", en: "First getting clear on what suits your garden, how you use it and what you want." } },
-  { href: "/tuinen", naam: { nl: "Tuinen & renovatie", en: "Gardens & renovation" }, zin: { nl: "Een bestaande buitenruimte opnieuw inrichten, van plan tot uitvoering.", en: "Redesigning an existing outdoor space, from plan to build." } },
-  { href: "/vijvers", naam: { nl: "Vijvers & water", en: "Ponds & water" }, zin: { nl: "Aandacht voor aanleg, renovatie en het samenspel van water, planten en techniek.", en: "Building, renovation and the interplay of water, plants and technology." } },
+  { href: "/werk#tuinen", naam: { nl: "Ontwerp & advies", en: "Design & advice" }, zin: { nl: "Eerst helder krijgen wat past bij je tuin, je gebruik en je wensen.", en: "First getting clear on what suits your garden, how you use it and what you want." } },
+  { href: "/werk#tuinen", naam: { nl: "Tuinen & renovatie", en: "Gardens & renovation" }, zin: { nl: "Een bestaande buitenruimte opnieuw inrichten, van plan tot uitvoering.", en: "Redesigning an existing outdoor space, from plan to build." } },
+  { href: "/werk#vijvers", naam: { nl: "Vijvers & water", en: "Ponds & water" }, zin: { nl: "Aandacht voor aanleg, renovatie en het samenspel van water, planten en techniek.", en: "Building, renovation and the interplay of water, plants and technology." } },
   { href: "/tuinen/borderpakketten", naam: { nl: "Zelf aan de slag", en: "Do it yourself" }, zin: { nl: "Een duidelijk plan en gerichte hulp als je zelf wilt aanleggen.", en: "A clear plan and focused help if you want to build it yourself." } },
 ]
 
@@ -153,7 +153,7 @@ export function LandschapVoorpagina() {
           <h2 id="ls-water" className="ls-display"><T t={{ nl: "Water dat werkt.", en: "Water that works." }} /></h2>
           <div className="ls-water-rechts">
             <p className="ls-body ls-inkleur"><T t={{ nl: "Ik bekijk de vijver als geheel: water, techniek en beplanting.", en: "I look at the pond as a whole: water, technology and planting." }} /></p>
-            <CirkelLink href="/vijvers" transitionTypes={["schuif"]} voor={{ nl: "Meer over", en: "More about" }} woord={{ nl: "vijvers", en: "ponds" }} />
+            <CirkelLink href="/werk#vijvers" transitionTypes={["schuif"]} voor={{ nl: "Meer over", en: "More about" }} woord={{ nl: "vijvers", en: "ponds" }} />
           </div>
         </div>
       </section>

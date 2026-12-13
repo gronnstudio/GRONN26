@@ -20,8 +20,8 @@ export const OPEN_ZOEK = "gronn:zoek"
 
 export const GA_NAAR: { toets: string; href: string; label: { nl: string; en: string } }[] = [
   { toets: "h", href: "/", label: { nl: "Home", en: "Home" } },
-  { toets: "v", href: "/vijvers", label: { nl: "Vijvers", en: "Ponds" } },
-  { toets: "t", href: "/tuinen", label: { nl: "Tuinen", en: "Gardens" } },
+  { toets: "v", href: "/werk#vijvers", label: { nl: "Vijvers", en: "Ponds" } },
+  { toets: "t", href: "/werk#tuinen", label: { nl: "Tuinen", en: "Gardens" } },
   { toets: "w", href: "/werk", label: { nl: "Werk", en: "Work" } },
   { toets: "s", href: "/shop", label: { nl: "Shop", en: "Shop" } },
   { toets: "o", href: "/over", label: { nl: "Studio", en: "Studio" } },

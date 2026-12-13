@@ -166,7 +166,7 @@ export const VIJVER_PAGINAS: VijverPagina[] = [
       { href: "/journaal/groen-water-in-het-voorjaar", naam: { nl: "Groen water in het voorjaar", en: "Green water in spring" } },
       { href: "/journaal/vijver-winterklaar-maken", naam: { nl: "Je vijver winterklaar maken", en: "Winterising your pond" } },
       { href: "/journaal/bladnet-vijver", naam: { nl: "Een bladnet op je vijver", en: "A leaf net on your pond" } },
-      { href: "/vijvers#vijver-diensten", naam: { nl: "Alle vijverdiensten", en: "All pond services" } },
+      { href: "/werk#vijvers", naam: { nl: "Meer over vijvers", en: "More about ponds" } },
       { href: "/prijzen#vijvers", naam: { nl: "Wat het kost: de prijspagina", en: "What it costs: the prices page" } },
     ],
   },

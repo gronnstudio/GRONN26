@@ -12,7 +12,8 @@ test("llms.txt noemt positionering, prijzen, journaal en geen adres", async ({ r
   expect(t).not.toMatch(/\b\d{4} ?[A-Z]{2}(?!\p{L})/u)
 })
 
-for (const pad of ["/vijvers", "/tuinen"]) {
+// Vijvers en Tuinen zijn sinds 13 dec 2026 één pagina Werk; de diensten staan als Service op /prijzen.
+for (const pad of ["/prijzen"]) {
   test(`${pad} beschrijft de diensten als Service`, async ({ page }) => {
     await page.goto(pad)
     const blokken = await page.locator('script[type="application/ld+json"]').allTextContents()

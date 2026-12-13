@@ -7,9 +7,7 @@ const BASIS = "https://gronn.studio"
 // De publieke pagina's. /wireframes staat er bewust niet in.
 const ROUTES = [
   "/",
-  "/vijvers",
   ...VIJVER_PAGINAS.map((p) => `/vijvers/${p.slug}`),
-  "/tuinen",
   "/tuinen/borderpakketten",
   "/tuinen/cadeaubon",
   "/shop",
