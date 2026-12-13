@@ -48,6 +48,8 @@ body { background-color: var(--grond); }
 
 /* ── de kop: alleen het logo, scrolt mee weg; de navigatie is het dock ── */
 #inhoud#inhoud { padding-top: env(safe-area-inset-top, 0px); padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+/* met een hero loopt de foto tot onder de statusbalk (viewport-fit=cover) */
+html:has(.ls-hero) #inhoud#inhoud { padding-top: 0; }
 .ar-kop { position: absolute; z-index: 90; inset: 0 0 auto; height: calc(var(--ar-kop) + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) max(var(--ar-goot), env(safe-area-inset-right, 0px)) 0 max(var(--ar-goot), env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 24px; background: var(--grond); color: var(--inkt); }
 .ar-kop-logo { display: flex; align-items: center; min-height: 44px; }
 .ar-kop-logo img { height: 18px; width: auto; }

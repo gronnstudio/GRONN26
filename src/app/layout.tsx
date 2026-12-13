@@ -41,8 +41,10 @@ export const metadata: Metadata = {
 }
 
 // Zoomen mag weer (eigenaar, 22 okt 2026, voor toegankelijkheid 100; was
-// sinds 11 okt uit).
-export const viewport: Viewport = { width: "device-width", initialScale: 1 }
+// sinds 11 okt uit). viewport-fit=cover (13 dec 2026): de hero loopt op de
+// iPhone door tot onder de statusbalk. Zonder dit vulde Safari die strook met
+// de lichte paginakleur (#F8F9FA), de "witte blur" boven de hero.
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" }
 
 // Klassiek is weer voor iedereen de standaard (eigenaar, 27 okt 2026: "Zet de
 // klassieke site terug vast en laat gebruikers zelf kiezen"); Blueprint alleen
