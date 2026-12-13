@@ -7,8 +7,8 @@ import type { Foto, Video } from "./vijverrenovatie"
 // in Beek. Alles hieronder komt uit Nicks eigen klantdossier (okt–dec 2026):
 // - een deel van de tuin afgegraven en de planten eruit, met een minigraver
 //   en na een KLIC-melding (oktober 2026);
-// - de klant koos een rood-bruin gemêleerd vlak met een antraciet rand, in
-//   keperverband; bestraat in december 2026;
+// - rode en grijze klinkers door elkaar met een antraciet rand, in
+//   halfsteensverband (Nick, 13 dec 2026: niet keper); bestraat in december 2026;
 // - circa 77 m²; op 11 december lag 74 m², dus de status is "In uitvoering".
 // Geen klantnaam, geen straat. Beeld: aangeleverd in Drive op 12 dec 2026,
 // verkleind en ZONDER metadata; alleen Nick staat erop.
@@ -16,34 +16,34 @@ import type { Foto, Video } from "./vijverrenovatie"
 export const BEEK_GEPUBLICEERD = "2026-12-13"
 
 export const BEEK = {
-  titel: "Een parkeerplaats van 77 m² in keperverband.",
-  seoTitel: "Parkeerplaats van 77 m² betonklinkers in keperverband, Beek — GRØNN Studio",
+  titel: "Een parkeerplaats van 77 m² in halfsteensverband.",
+  seoTitel: "Parkeerplaats van 77 m² betonklinkers in halfsteensverband, Beek — GRØNN Studio",
   omschrijving:
-    "Parkeerplaatsen bij een kapsalon in Beek: een deel van de tuin afgegraven en circa 77 m² betonklinkers gelegd in keperverband, rood-bruin met een antraciet rand.",
+    "Parkeerplaatsen bij een kapsalon in Beek: een deel van de tuin afgegraven en circa 77 m² betonklinkers gelegd in halfsteensverband, rood en grijs door elkaar met een antraciet rand.",
   categorie: "Bestrating",
   status: "In uitvoering",
   plaats: "Beek, Limburg",
   wanneer: "Oktober – december 2026",
   kaarttekst:
-    "Een stuk tuin werd parkeerplaats: grond eruit, zandbed erin en circa 77 m² klinkers in keperverband, rood-bruin met een antraciet rand.",
-  ondertitel: "Van tuin naar parkeerplaats, klinker voor klinker in keperverband.",
+    "Een stuk tuin werd parkeerplaats: grond eruit, zandbed erin en circa 77 m² klinkers in halfsteensverband, rood en grijs door elkaar met een antraciet rand.",
+  ondertitel: "Van tuin naar parkeerplaats, klinker voor klinker in halfsteensverband.",
   intro: [
     "Bij een kapsalon in Beek moest een deel van de tuin plaatsmaken voor parkeerplaatsen. In oktober ging de grond eruit, met een minigraver en pas na een KLIC-melding, en de planten die er stonden gingen mee.",
-    "De klant koos een vlak van rood-bruin gemêleerde betonklinkers met een rand van antraciet, gelegd in keperverband. Dat patroon houdt de klinkers het best op hun plek waar auto's draaien en remmen.",
+    "De klant koos rode en grijze betonklinkers door elkaar, met een rand van antraciet, gelegd in halfsteensverband.",
   ],
   contactknop: "Bespreek jouw bestrating",
   en: {
-    titel: "A 77 m² parking area in herringbone.",
+    titel: "A 77 m² parking area in stretcher bond.",
     categorie: "Paving",
     status: "In progress",
     plaats: "Beek, Limburg",
     wanneer: "October – December 2026",
     kaarttekst:
-      "A piece of garden became a parking area: soil out, sand bed in and about 77 m² of pavers in herringbone, red-brown with an anthracite border.",
-    ondertitel: "From garden to parking area, paver by paver in herringbone.",
+      "A piece of garden became a parking area: soil out, sand bed in and about 77 m² of pavers in stretcher bond, red and grey mixed with an anthracite border.",
+    ondertitel: "From garden to parking area, paver by paver in stretcher bond.",
     intro: [
       "At a hair salon in Beek, part of the garden had to make way for parking spaces. In October the soil came out, with a mini excavator and only after a KLIC notification, and the plants that stood there went with it.",
-      "The client chose a field of red-brown mottled concrete pavers with an anthracite border, laid in herringbone. That pattern keeps the pavers in place best where cars turn and brake.",
+      "The client chose red and grey concrete pavers mixed, with an anthracite border, laid in stretcher bond.",
     ],
     contactknop: "Discuss your paving",
   },
@@ -56,21 +56,21 @@ export const BEEK_STAPPEN: L[] = [
   { nl: "Ondergrond verdichten met de trilplaat", en: "Compacting the ground with the plate compactor" },
   { nl: "Zandbed aanbrengen en afrijen", en: "Laying and screeding the sand bed" },
   { nl: "De antraciet rand leggen", en: "Laying the anthracite border" },
-  { nl: "Het vlak in keperverband leggen", en: "Laying the field in herringbone" },
+  { nl: "Het vlak in halfsteensverband leggen", en: "Laying the field in stretcher bond" },
 ]
 
 const MAP = "/projecten/parkeerplaats-beek"
 
 /** Geschreven NA het bekijken van elke foto: wat zichtbaar is. */
 export const BEEK_FOTOS = {
-  hoofd: { src: `${MAP}/P01.jpg`, width: 1000, height: 1333, alt: "Het vlak van rood-bruine klinkers in keperverband met een rand van antraciet, onder een blauwe lucht, met een loods en pampagras op de achtergrond.", fase: "uitvoering", en: { alt: "The field of red-brown pavers in herringbone with an anthracite border, under a blue sky, with a shed and pampas grass in the background." } },
+  hoofd: { src: `${MAP}/P01.jpg`, width: 1000, height: 1333, alt: "Het vlak van rode en grijze klinkers in halfsteensverband met een rand van antraciet, onder een blauwe lucht, met een loods en pampagras op de achtergrond.", fase: "uitvoering", en: { alt: "The field of red and grey pavers in stretcher bond with an anthracite border, under a blue sky, with a shed and pampas grass in the background." } },
   reeks: [
     { src: `${MAP}/P04.jpg`, width: 1000, height: 1333, alt: "Nick, van achteren in een groene GRØNN-trui en met gehoorbescherming, verdicht de ondergrond met een trilplaat tussen de gespannen draden.", fase: "uitvoering", en: { alt: "Nick, seen from behind in a green GRØNN hoodie and with ear defenders, compacts the ground with a plate compactor between the taut lines." } },
-    { src: `${MAP}/P05.jpg`, width: 1000, height: 1333, alt: "Nick lacht in de camera met een thermosbeker in de hand, achter hem het half gelegde vlak in keperverband en stapels klinkers.", fase: "uitvoering", en: { alt: "Nick smiles at the camera holding a thermos, behind him the half-laid herringbone field and stacks of pavers." } },
+    { src: `${MAP}/P05.jpg`, width: 1000, height: 1333, alt: "Nick lacht in de camera met een thermosbeker in de hand, achter hem het half gelegde vlak in halfsteensverband en stapels klinkers.", fase: "uitvoering", en: { alt: "Nick smiles at the camera holding a thermos, behind him the half-laid stretcher bond field and stacks of pavers." } },
   ],
   overzicht: [
     { src: `${MAP}/P02.jpg`, width: 2000, height: 1125, alt: "Overzicht vanaf de weg: het vlak is grotendeels gelegd, met stapels klinkers, een steekwagen en een rij nog open stroken aan de voorkant.", fase: "uitvoering", en: { alt: "Overview from the road: the field is largely laid, with stacks of pavers, a hand truck and a row of still open strips at the front." } },
-    { src: `${MAP}/P03.jpg`, width: 2000, height: 1125, alt: "Laag ochtendlicht over het keperverband, met een richtdraad en stapels klinkers langs de rand.", fase: "uitvoering", en: { alt: "Low morning light over the herringbone, with a guide line and stacks of pavers along the edge." } },
+    { src: `${MAP}/P03.jpg`, width: 2000, height: 1125, alt: "Laag ochtendlicht over het halfsteensverband, met een richtdraad en stapels klinkers langs de rand.", fase: "uitvoering", en: { alt: "Low morning light over the stretcher bond, with a guide line and stacks of pavers along the edge." } },
   ],
   hergebruik: { src: `${MAP}/P06.jpg`, width: 1600, height: 850, alt: "Een aanhanger vol met uitgegraven struiken en een conifeer, plus opgevouwen lege big bags, naast een beukenhaag in herfstkleur.", fase: "uitvoering", en: { alt: "A trailer full of dug-up shrubs and a conifer, plus folded empty big bags, next to a beech hedge in autumn colour." } },
 } satisfies { hoofd: Foto; reeks: Foto[]; overzicht: Foto[]; hergebruik: Foto }
@@ -108,8 +108,8 @@ export const BEEK_VIDEOS: Video[] = [
     width: 720,
     height: 1280,
     beschrijving: {
-      nl: "De camera glijdt laag over het gelegde keperverband van rood-bruine en antraciet klinkers.",
-      en: "The camera glides low over the laid herringbone of red-brown and anthracite pavers.",
+      nl: "De camera glijdt laag over het gelegde halfsteensverband van rode, grijze en antraciet klinkers.",
+      en: "The camera glides low over the laid stretcher bond of red, grey and anthracite pavers.",
     },
   },
 ]

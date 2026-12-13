@@ -13,8 +13,8 @@ import { BEEK, BEEK_FOTOS, BEEK_HERGEBRUIK, BEEK_SLOT, BEEK_STAPPEN, BEEK_VIDEOS
 const TITEL = BEEK.seoTitel.replace(/ — GRØNN Studio$/, "")
 const HELD = BEEK_FOTOS.hoofd
 const REUSTITEL = {
-  nl: "Een parkeer-\nplaats van\n77 m² in\nkeperverband.",
-  en: "A parking\narea of\n77 m² in\nherringbone.",
+  nl: "Een parkeer-\nplaats van\n77 m² in\nhalfsteens.",
+  en: "A parking\narea of\n77 m² in\nstretcher bond.",
 }
 const EN = BEEK.en
 const nlEn = (nl: string, en: string) => ({ nl, en })
@@ -55,8 +55,8 @@ export default function ParkeerplaatsBeek() {
             [nlEn("Status", "Status"), nlEn(BEEK.status, EN.status)],
             [nlEn("Oppervlak", "Area"), nlEn("circa 77 m²", "about 77 m²")],
             [nlEn("Klinkers", "Pavers"), nlEn("Betonklinkers", "Concrete pavers")],
-            [nlEn("Verband", "Pattern"), nlEn("Keperverband", "Herringbone")],
-            [nlEn("Kleur", "Colour"), nlEn("Rood-bruin, antraciet rand", "Red-brown, anthracite border")],
+            [nlEn("Verband", "Pattern"), nlEn("Halfsteensverband", "Stretcher bond")],
+            [nlEn("Kleur", "Colour"), nlEn("Rood en grijs, antraciet rand", "Red and grey, anthracite border")],
           ]}
         />
 
