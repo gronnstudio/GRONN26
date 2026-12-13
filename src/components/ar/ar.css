@@ -465,8 +465,8 @@ html.stil .ar-band, .ar-band:focus-within { overflow-x: auto; }
 }
 /* dock tussen 1024 en 1280: tien vakken, dus zonder icoon bij de pagina's */
 @media (min-width: 1024px) {
-  .ar-dock-rij { grid-template-columns: repeat(8, minmax(0, 1fr)) max-content 48px 64px; grid-auto-flow: row; align-items: center; }
-  .ar-dock-rij > li.ar-dock-alleen-breed:has(.ar-rondknop) { justify-content: center; }
+  /* Weergave staat sinds 13 dec 2026 rechts aan de rand (.weergave-rand), niet meer in de rij */
+  .ar-dock-rij { grid-template-columns: repeat(8, minmax(0, 1fr)) max-content 64px; grid-auto-flow: row; align-items: center; }
   /* alles staat in de rij; het paneel is hier alleen nog de weergave */
   .ar-dock-lijst, .ar-dock-voet, .ar-familie { display: none; }
 }

@@ -696,8 +696,9 @@ html:has(.ls-hero) .ls-logo-donker { display: block; }
 .ls-merken-band { overflow: hidden; border-block: 1px solid var(--lijn, rgb(32 32 32 / .14)); padding-block: clamp(20px, 3vw, 32px); }
 .ls-merken-loop { display: flex; width: max-content; animation: ls-merken 40s linear infinite; }
 .ls-merken-rij { display: flex; flex-shrink: 0; margin: 0; padding: 0; list-style: none; }
-.ls-merken-rij li { display: inline-flex; align-items: center; gap: clamp(32px, 4vw, 64px); padding-right: clamp(32px, 4vw, 64px); font: 700 clamp(28px, 20px + 2vw, 48px)/1 var(--font-syne), sans-serif; letter-spacing: -.02em; white-space: nowrap; }
-.ls-merken-rij li::after { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--oranje); }
+.ls-merken-rij li { display: inline-flex; align-items: center; gap: clamp(32px, 4vw, 64px); padding-right: clamp(32px, 4vw, 64px); font: 700 clamp(28px, 20px + 2vw, 48px)/1 var(--font-syne), sans-serif; letter-spacing: -.02em; white-space: nowrap; color: var(--gedempt); }
+/* grijs, namen en stippen (eigenaar, 13 dec 2026: "merken markee grijs maken"): het oranje blijft voor de knoppen */
+.ls-merken-rij li::after { content: ""; width: 8px; height: 8px; border-radius: 999px; background: currentColor; }
 .ls-merken-noot { margin-top: -8px; }
 @keyframes ls-merken { to { translate: -50% 0; } }
 @media (prefers-reduced-motion: reduce) {

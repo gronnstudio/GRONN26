@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState, type MouseEvent } from "react"
 import { track } from "@vercel/analytics"
 import { Instellingen } from "@/components/weergave"
+import "@/components/sneltoetsen.css"
 import { Komeet } from "@/components/komeet"
 import { T, kies } from "@/components/taal"
 import { useTaal } from "@/components/taal-klant"
@@ -67,6 +68,7 @@ export function ArKop() {
   const [tab, setTab] = useState<string>("inhoud")
   const [actief, setActief] = useState(0)
   const knop = useRef<HTMLButtonElement>(null)
+  const weergaveKnop = useRef<HTMLButtonElement>(null)
   const mega = MEGA[tab]
   // desktop: een klik op Vijvers, Tuinen of Shop opent het megamenu; is het open,
   // dan wisselt aanwijzen van sectie. Niet meer openen bij aanwijzen: de dock
@@ -108,10 +110,12 @@ export function ArKop() {
   useEffect(() => {
     document.documentElement.classList.toggle("ar-open", open)
     if (!open) return
-    const toets = (e: KeyboardEvent) => e.key === "Escape" && (setOpen(false), knop.current?.focus())
+    // Esc: de focus terug naar de knop die het paneel opende (op desktop Weergave aan de rand)
+    const terug = tab === "weergave" && matchMedia("(min-width: 1024px)").matches ? weergaveKnop : knop
+    const toets = (e: KeyboardEvent) => e.key === "Escape" && (setOpen(false), terug.current?.focus())
     document.addEventListener("keydown", toets)
     return () => document.removeEventListener("keydown", toets)
-  }, [open])
+  }, [open, tab])
 
   return (
     <>
@@ -222,12 +226,6 @@ export function ArKop() {
               <span className="ar-dock-label"><T t={KENNIS} /></span>
             </Link>
           </li>
-          {/* desktop: Weergave past ook in de rij; het paneel toont dan alleen nog de weergave */}
-          <li className="ar-dock-alleen-breed">
-            <button type="button" className="ar-rondknop" aria-expanded={open && tab === "weergave"} aria-controls="ar-dock-menu" aria-label={n(WEERGAVE)} title={n(WEERGAVE)} onClick={() => { const aan = open && tab === "weergave"; setOpen(!aan); setTab("weergave") }}>
-              {PALET}
-            </button>
-          </li>
           <li className="ar-dock-niet-breed">
             <button ref={knop} type="button" className="ar-dock-vak" aria-expanded={open} aria-controls="ar-dock-menu" aria-label={open ? n({ nl: "Sluit het menu", en: "Close the menu" }) : "Menu"} title={open ? n(SLUIT) : "Menu"} onClick={() => { setOpen(!open); setTab("inhoud") }}>
               {/* vier stippen als vier perkjes; open worden ze een kruis */}
@@ -247,6 +245,14 @@ export function ArKop() {
           </li>
         </ul>
       </nav>
+
+      {/* desktop: Weergave rechts aan de rand, direct onder Sneltoetsen, in dezelfde
+          ronde stijl (eigenaar, 13 dec 2026: "zet de toegankelijkheid recht onder
+          sneltoetsen en maak alles in een zelfde stijl"). Opent hetzelfde paneel als
+          voorheen in de rij; op de telefoon blijft Weergave in het menu. */}
+      <button ref={weergaveKnop} type="button" className="rand-knop weergave-rand" aria-expanded={open && tab === "weergave"} aria-controls="ar-dock-menu" aria-label={n(WEERGAVE)} title={n(WEERGAVE)} onClick={() => { const aan = open && tab === "weergave"; setOpen(!aan); setTab("weergave") }}>
+        {PALET}
+      </button>
     </>
   )
 }
