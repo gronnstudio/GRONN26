@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { T } from "@/components/taal"
 import { Opening } from "@/components/wereld/opening"
 import { Oplichten } from "@/components/wereld/oplichten"
-import { Alineas, Clip, Fiche, FotoReeks, Kopregel, Lees, Slot, Tijdlijn, Volgende } from "@/components/werk/delen"
+import { Alineas, Fiche, FotoReeks, Kopregel, Lees, Slot, Tijdlijn, Volgende } from "@/components/werk/delen"
 import { Fotostrip } from "@/components/werk/fotostrip"
 import { Galerij } from "@/components/werk/diashow"
 import "@/components/werk/werk.css"
@@ -82,17 +82,9 @@ export default function ParkeerplaatsBeek() {
         </section>
       </div>
 
-      <Fotostrip label="Foto's van de parkeerplaats" fotos={[BEEK_FOTOS.overzicht[1], BEEK_FOTOS.reeks[0], BEEK_FOTOS.overzicht[0], BEEK_FOTOS.reeks[1], BEEK_FOTOS.hoofd]} />
+      <Fotostrip label="Foto's van de parkeerplaats" fotos={[BEEK_FOTOS.overzicht[1], BEEK_VIDEOS[0], BEEK_FOTOS.reeks[0], BEEK_FOTOS.overzicht[0], BEEK_VIDEOS[1], BEEK_FOTOS.reeks[1], BEEK_FOTOS.hoofd]} />
 
       <div className="wrap">
-
-        <section aria-labelledby="clips-kop" className="w-sectie">
-          <Kopregel id="clips-kop" links={<T t={nlEn("Klinker voor klinker", "Paver by paver")} />} />
-          <div className="grid grid-cols-2 items-start gap-3 md:max-w-[752px] md:gap-8">
-            {BEEK_VIDEOS.map((v) => <Clip key={v.src} video={v} />)}
-          </div>
-        </section>
-
         <section aria-labelledby="hergebruik-kop" className="w-sectie">
           <Kopregel id="hergebruik-kop" links={<T t={nlEn("Hergebruik", "Reuse")} />} />
           <h2 className="w-titel syne max-w-[16ch]" data-zie><T t={BEEK_HERGEBRUIK.kop} /></h2>

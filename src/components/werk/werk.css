@@ -19,3 +19,14 @@
 .w-meer-knop::-webkit-details-marker { display: none; }
 .w-meer[open] > .w-meer-knop { display: none; }
 @media (min-width: 768px) { .w-meer-knop { display: none; } }
+
+/* Stappen als beeldkaarten die je opzij veegt (vijverrenovatie, 13 dec 2026) */
+.wk-stapkaarten { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(160px, 22vw, 240px); gap: clamp(12px, 1.6vw, 24px); overflow-x: auto; scroll-snap-type: x mandatory; margin: 0; padding: 0 0 8px; list-style: none; }
+.wk-stapkaarten li { scroll-snap-align: start; }
+.wk-stapkaarten a { display: block; color: inherit; text-decoration: none; }
+.wk-stapbeeld { display: block; width: 100%; aspect-ratio: 3 / 4; border-radius: var(--foto-hoek); overflow: hidden; }
+.wk-stapbeeld img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.wk-stapleeg { background: var(--color-antraciet, #212529); }
+.wk-stapnaam { display: block; margin-top: 12px; font-size: clamp(17px, 1.5vw, 22px); line-height: 1.2; letter-spacing: -.02em; }
+.wk-stapkaarten a:hover .wk-stapbeeld img, .wk-stapkaarten a:focus-visible .wk-stapbeeld img { transform: scale(1.04); }
+@media (prefers-reduced-motion: reduce) { .wk-stapbeeld img { transition: none; } }

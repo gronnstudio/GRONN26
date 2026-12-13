@@ -1,11 +1,12 @@
-import type { CSSProperties } from "react"
 import type { Metadata } from "next"
 import { GeenFoto } from "@/components/foto"
 import { T, type Tekst } from "@/components/taal"
 import { Opening } from "@/components/wereld/opening"
 import { Oplichten } from "@/components/wereld/oplichten"
-import { Alineas, Citaat, Clip, Fiche, Figuur, FotoReeks, Kopregel, Lees, Meer, Paar, Slot, Volgende } from "@/components/werk/delen"
+import { Alineas, Citaat, Clip, Fiche, Figuur, FotoReeks, Kopregel, Lees, Meer, Slot, Volgende } from "@/components/werk/delen"
 import { Waterroute } from "@/components/werk/waterroute"
+import { Galerij } from "@/components/werk/diashow"
+import { Foto } from "@/components/foto"
 import "@/components/werk/werk.css"
 import { Pijl } from "@/components/pijl"
 import {
@@ -37,8 +38,18 @@ import {
 const TITEL = VIJVER.seoTitel.replace(/ — GRØNN Studio$/, "")
 const HELD = FOTOS.F10 as FotoData
 const SLOTBEELD = FOTOS.F01 as FotoData
-// twee beelden naast elkaar, zoals op de terraspagina
-const PAAR = [...fotosVoor("F08"), ...fotosVoor("F09")].slice(0, 2)
+// Per stap de echte foto's (AI-visualisaties staan niet tussen het werk; eigenaar,
+// 21 nov 2026: "ai visualisatie wil ik nergens zien!").
+const FOTOS_VAN = (h: (typeof HOOFDSTUKKEN)[number]) => (h.foto ? fotosVoor(h.foto) : []).filter((f) => !f.label)
+// Alles wat op de pagina staat, in volgorde, voor de galerij die opent bij een klik.
+const DIAS = [
+  { foto: HELD },
+  ...HOOFDSTUKKEN.flatMap((h) => [
+    ...FOTOS_VAN(h).map((foto) => ({ foto })),
+    ...(h.video ? [{ video: VIDEOS[h.video] }] : []),
+  ]),
+  { foto: SLOTBEELD },
+]
 
 // Grootte en prijs bij het werk (Nick, 6 dec 2026). Leeg = de regel staat er niet.
 const OPPERVLAK: string | null = null // bijv. "40"
@@ -68,6 +79,7 @@ const nlEn = (nl: string, en: string) => ({ nl, en })
 
 export default function Vijverrenovatie() {
   return (
+    <Galerij dias={DIAS}>
     <article>
       <div className="wk-opening wk-lang">
         <Opening
@@ -104,33 +116,30 @@ export default function Vijverrenovatie() {
           </Lees>
         </section>
 
-        <nav aria-labelledby="inhoud-kop" className="w-sectie max-md:hidden">
+        <nav aria-labelledby="inhoud-kop" className="w-sectie">
           <Kopregel id="inhoud-kop" links={<T t={nlEn("De werkzaamheden", "The work")} />}
-            rechts={<T t={nlEn(`${HOOFDSTUKKEN.length} stappen`, `${HOOFDSTUKKEN.length} steps`)} />} />
-          <ol className="m-0 list-none p-0">
-            {HOOFDSTUKKEN.map((h, i) => (
-              <li key={h.id} data-zie style={{ "--i": i % 2 } as CSSProperties} className="block border-t border-lijn last:border-b">
-                <a href={`#${h.id}`} className="block py-[18px] text-inherit no-underline md:py-[26px]">
-                  <span className="syne text-[clamp(20px,2.3vw,32px)] leading-[1.2] tracking-[-.02em]"><T t={h.kort} /></span>
-                </a>
-              </li>
-            ))}
+            rechts={<T t={nlEn("Tik een stap aan", "Tap a step")} />} />
+          {/* Beeldkaarten in plaats van een lijst (eigenaar, 13 dec 2026: "waarom een lijst?") */}
+          <ol className="wk-stapkaarten">
+            {HOOFDSTUKKEN.map((h) => {
+              const f = FOTOS_VAN(h)[0]
+              return (
+                <li key={h.id}>
+                  <a href={`#${h.id}`}>
+                    {f ? <Foto foto={f} sizes="240px" className="wk-stapbeeld" /> : <span className="wk-stapbeeld wk-stapleeg" aria-hidden />}
+                    <span className="syne wk-stapnaam"><T t={h.kort} /></span>
+                  </a>
+                </li>
+              )
+            })}
           </ol>
         </nav>
-
-        {PAAR.length === 2 ? (
-          <section aria-labelledby="paar-kop" className="w-sectie">
-            <span id="paar-kop" className="sr-only"><T t={nlEn("Beelden", "Images")} /></span>
-            <Paar fotos={PAAR} />
-          </section>
-        ) : null}
 
         <Citaat tekst={KLANT_CITAAT.tekst} bron={KLANT_CITAAT.bron} />
 
         {HOOFDSTUKKEN.map((h) => {
-          // AI-visualisaties staan niet tussen het werk (eigenaar, 21 nov 2026: "ai visualisatie wil ik nergens zien!")
           const alle = h.foto ? fotosVoor(h.foto) : []
-          const fotos = alle.filter((f) => !f.label)
+          const fotos = FOTOS_VAN(h)
           return (
             <div key={h.id}>
               <section id={h.id} aria-labelledby={`${h.id}-kop`} className="w-sectie scroll-mt-6">
@@ -193,7 +202,13 @@ export default function Vijverrenovatie() {
                   </div>
                 ) : null}
 
-                {fotos.length > 0 ? (
+                {fotos.length > 0 && h.video ? (
+                  // De clip staat tussen de foto's, niet los eronder (eigenaar, 13 dec 2026)
+                  <div className={`mt-[clamp(48px,6vw,96px)] grid grid-cols-2 items-start gap-3 md:gap-8 ${fotos.length > 1 ? "md:grid-cols-3" : "md:max-w-[752px]"}`}>
+                    {fotos.map((f) => <div key={f.src} data-zie><Figuur foto={f} sizes="(min-width: 768px) 33vw, 50vw" /></div>)}
+                    <Clip video={VIDEOS[h.video]} className="!max-w-none" />
+                  </div>
+                ) : fotos.length > 0 ? (
                   <div className="mt-[clamp(48px,6vw,96px)]">
                     <FotoReeks fotos={fotos} />
                   </div>
@@ -201,7 +216,7 @@ export default function Vijverrenovatie() {
                   <GeenFoto wat={`foto ${h.foto} · ${h.kort.nl.toLowerCase()}`} className="mt-[clamp(48px,6vw,96px)] aspect-[4/3] w-full max-w-[560px]" />
                 ) : null}
 
-                {h.video ? <Clip video={VIDEOS[h.video]} className="mt-[clamp(32px,4vw,56px)]" /> : null}
+                {h.video && fotos.length === 0 ? <Clip video={VIDEOS[h.video]} className="mt-[clamp(32px,4vw,56px)]" /> : null}
               </section>
 
             </div>
@@ -237,5 +252,6 @@ export default function Vijverrenovatie() {
         <Volgende hier="/werk/vijverrenovatie" />
       </div>
     </article>
+    </Galerij>
   )
 }
