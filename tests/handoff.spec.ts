@@ -156,17 +156,22 @@ test("voorpagina: onder de voet staat geen lege strook", async ({ page }) => {
   expect(gat).toBeLessThanOrEqual(0)
 })
 
-test("sneltoetsen: geen knopje aan de rand, ? opent de lijst, Esc sluit", async ({ page }) => {
+test("sneltoetsen: knop links, onder de socials, opent de lijst, ? ook, Esc sluit", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/", { waitUntil: "networkidle" })
-  await expect(page.getByRole("button", { name: "Sneltoetsen" })).toHaveCount(0)
-  await expect(page.getByRole("link", { name: "LinkedIn" }).filter({ has: page.locator(".zij-knop") })).toHaveCount(0)
-  await page.keyboard.press("?")
+  const lipje = page.getByRole("button", { name: "Sneltoetsen" })
+  const doos = await lipje.boundingBox()
+  // links in de kolom van vijf (eigenaar, 13 dec 2026): vierde knop, midden 60px onder het schermmidden
+  expect(doos && doos.x).toBeLessThanOrEqual(16)
+  expect(doos && Math.abs(doos.y + doos.height / 2 - 510)).toBeLessThanOrEqual(4)
+  await lipje.click()
   const paneel = page.getByRole("dialog", { name: "Sneltoetsen" })
   await expect(paneel).toBeVisible()
   await expect(paneel.getByText("Ga naar (G, dan…)")).toBeVisible()
   await page.keyboard.press("Escape")
   await expect(paneel).toBeHidden()
+  await page.keyboard.press("?")
+  await expect(paneel).toBeVisible()
 })
 
 test("WCAG: Naar de inhoud is de eerste Tab-stop en focus komt niet onder de dock", async ({ page }) => {
@@ -179,7 +184,7 @@ test("WCAG: Naar de inhoud is de eerste Tab-stop en focus komt niet onder de doc
     await page.keyboard.press("Tab")
     const r = await page.evaluate(() => {
       const e = document.activeElement as HTMLElement
-      return e && !e.closest(".ar-dock") ? e.getBoundingClientRect().bottom : 0
+      return e && !e.closest(".ar-dock, .snel-tab") ? e.getBoundingClientRect().bottom : 0
     })
     expect(r).toBeLessThanOrEqual(dockTop + 1)
   }

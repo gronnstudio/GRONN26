@@ -118,10 +118,16 @@ for (const b of [390, 1440]) {
     const nav = page.getByRole("navigation", { name: "Hoofdmenu" })
     for (const naam of ["Werk", "Studio", "Prijzen"]) await expect(nav.getByRole("link", { name: naam, exact: true })).toBeVisible()
     await expect(nav.getByRole("link", { name: "Werk", exact: true })).toHaveAttribute("aria-current", "page")
-    const omhoog = nav.getByRole("button", { name: "Terug naar boven" })
+    // telefoon en tablet: Omhoog in het dock; desktop: los rechtsonder (eigenaar, 13 dec 2026)
+    const omhoog = b < 1024 ? nav.getByRole("button", { name: "Terug naar boven" }) : page.locator(".ar-omhoog-los")
     await expect(omhoog).toBeDisabled()
     await page.mouse.wheel(0, 800)
     await expect(omhoog).toBeEnabled()
+    if (b >= 1024) {
+      await expect(nav.getByRole("button", { name: "Terug naar boven" })).toHaveCount(0)
+      const los = (await omhoog.boundingBox())!, dock = (await page.locator(".ar-dock").boundingBox())!
+      expect(los.x).toBeGreaterThanOrEqual(dock.x + dock.width)
+    }
     await expect(nav.getByRole("link", { name: "Prijzen", exact: true })).toBeInViewport()
     const menu = page.locator("#ar-dock-menu")
     if (b < 1024) {

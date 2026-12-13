@@ -811,8 +811,10 @@ html.stil .ls-werkwijze .ls-stappen li { position: static; }
   .ls-merken .ls-merk { --merk-hoogte: 16px; }
   .ls-merken-rij li { gap: 48px; padding-right: 48px; }
   .ls-merken-rij li::after { width: 4px; height: 4px; }
-  html:has(.ls-merken) .ar-dock { bottom: calc(var(--merk-strook) + 12px + env(safe-area-inset-bottom, 0px)); }
+  html:has(.ls-merken) :is(.ar-dock, .ar-omhoog-los) { bottom: calc(var(--merk-strook) + 12px + env(safe-area-inset-bottom, 0px)); }
   html:has(.ls-merken) body { padding-bottom: var(--merk-strook); }
+  /* het merkenblok staat niet meer in de pagina: de studio houdt zijn ruimte tot de voet */
+  .ls-thuis .ls-studio { padding-bottom: clamp(64px, 8vw, 128px); }
   /* de dock staat een strook hoger: de filmtekst gaat even ver mee omhoog */
   html:has(.ls-merken) .ls-film-tekst { bottom: calc(104px + var(--merk-strook) + env(safe-area-inset-bottom)); }
   html:has(.ls-merken) { scroll-padding-bottom: calc(120px + var(--merk-strook) + env(safe-area-inset-bottom, 0px)); }
