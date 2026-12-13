@@ -813,6 +813,8 @@ html.stil .ls-werkwijze .ls-stappen li { position: static; }
   .ls-merken-rij li::after { width: 4px; height: 4px; }
   html:has(.ls-merken) .ar-dock { bottom: calc(var(--merk-strook) + 12px + env(safe-area-inset-bottom, 0px)); }
   html:has(.ls-merken) body { padding-bottom: var(--merk-strook); }
+  /* de dock staat een strook hoger: de filmtekst gaat even ver mee omhoog */
+  html:has(.ls-merken) .ls-film-tekst { bottom: calc(104px + var(--merk-strook) + env(safe-area-inset-bottom)); }
   html:has(.ls-merken) { scroll-padding-bottom: calc(120px + var(--merk-strook) + env(safe-area-inset-bottom, 0px)); }
   /* stil: één rij, gecentreerd, niets loopt */
   html.stil .ls-merken-rij { flex-wrap: nowrap; }
