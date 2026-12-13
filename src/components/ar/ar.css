@@ -138,6 +138,11 @@ html.donker .ar-logo-donker { display: block; }
   .ar-dock .ar-dock-vak .ar-dock-label, .ar-dock-label-breed { display: inline; font: 600 14px/1 var(--font-sans); letter-spacing: .01em; }
   .ar-dock-rij > li:last-child { justify-content: flex-end; }
   .ar-dock-omhoog { width: 64px !important; }
+  /* één oranje knop in het dock: Kennismaken. Omhoog is op desktop een gewoon
+     vak; de ring die met de pagina volloopt blijft, in het oranje (13 dec 2026, rust) */
+  .ar-dock-omhoog:not(:disabled) { background: transparent; color: var(--zand); box-shadow: none; }
+  .ar-dock-omhoog:hover:not(:disabled) { background: rgb(239 238 234 / .1); filter: none; }
+  .ar-dock-omhoog .ar-omhoog-ring { color: var(--oranje); }
   .ar-dock-vel-inhoud { padding-inline: 28px; }
   .ar-dock-lijst { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 32px; }
   .ar-dock-voet { display: flex; gap: 8px; margin-inline: 0; }

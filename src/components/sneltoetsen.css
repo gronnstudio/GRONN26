@@ -1,7 +1,7 @@
 /* Sneltoetsen: een klein rond knopje rechts midden aan de rand (eigenaar,
    22 nov 2026; sinds 13 dec 2026 zonder tekst: "maak sneltoetsen heel
    klein"), en een paneel dat vanaf dezelfde rand binnenschuift. */
-.snel-tab, .zij-knoppen, .weergave-rand { display: none; }
+.snel-tab, .weergave-rand { display: none; }
 /* .rand-knop: één stijl voor alle kleine ronde knoppen aan de rand (eigenaar,
    13 dec 2026: "maak alles in een zelfde stijl, zonder de kleuren aan te
    passen"): Sneltoetsen en Weergave rechts, Instagram, LinkedIn en WhatsApp
@@ -19,26 +19,17 @@
 @media (prefers-reduced-motion: reduce) { .rand-knop { transition: none; } }
 html.stil .rand-knop { transition: none; }
 
-/* rechts midden: Sneltoetsen, en direct daaronder Weergave (eigenaar, 13 dec
-   2026: "zet de toegankelijkheid recht onder sneltoetsen"). Sneltoetsen alleen
-   met muis of trackpad; Weergave op elk breed scherm, want vanaf 1024 staat hij
-   niet meer in het dock (anders verdween hij op een tablet in liggende stand). */
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  .snel-tab { display: grid; position: fixed; z-index: 90; right: 8px; top: 50%; translate: 0 -50%; color: #ff5b04; }
-  .zij-knoppen { position: fixed; z-index: 90; left: 8px; top: 50%; translate: 0 -50%; display: flex; flex-direction: column; gap: 8px; }
-  .zij-knop { display: grid; }
-  /* WhatsApp los eronder: contact, geen kanaal om te volgen */
-  .zij-knop-los { margin-top: 8px; }
-}
+/* Rust aan de rand (13 dec 2026, "hoger niveau zonder gimmicks"): links geen
+   socials meer (die staan in de voet) en rechts alleen Weergave, in het
+   midden. Sneltoetsen opent nog altijd met de toets ?; het knopje bleef weg. */
 @media (min-width: 1024px) {
-  /* de helft van Sneltoetsen (18) plus 8 tussenruimte onder het midden */
-  .weergave-rand { display: grid; position: fixed; z-index: 90; right: 8px; top: calc(50% + var(--knop-klein, 36px) / 2 + 8px); }
+  .weergave-rand { display: grid; position: fixed; z-index: 90; right: 8px; top: 50%; translate: 0 -50%; }
   /* open: boven het scherm, zodat dezelfde knop het paneel weer sluit */
   .weergave-rand[aria-expanded="true"] { z-index: 96; }
   .weergave-rand svg { width: 20px; height: 20px; }
 }
 /* niet op de eigenaarspagina's en niet terwijl het dockmenu open is */
-html:has([data-links]) :is(.snel-tab, .zij-knoppen, .weergave-rand), html.ar-open :is(.snel-tab, .zij-knoppen, .weergave-rand:not([aria-expanded="true"])) { display: none; }
+html:has([data-links]) .weergave-rand, html.ar-open .weergave-rand:not([aria-expanded="true"]) { display: none; }
 
 .snel-paneel {
   --p-grond: #f6f5f1; --p-inkt: #202020; --p-gedempt: rgb(32 32 32 / .66); --p-lijn: rgb(32 32 32 / .14);

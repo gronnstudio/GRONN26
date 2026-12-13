@@ -36,6 +36,7 @@ export function Beeld({
         fill
         sizes={sizes}
         priority={priority}
+        className={beeld.soort === "project" || beeld.soort === "studio" ? "eigen-foto" : undefined}
         style={beeld.brandpunt ? { objectPosition: beeld.brandpunt } : undefined}
       />
     </div>

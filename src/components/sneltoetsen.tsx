@@ -78,13 +78,7 @@ export function Sneltoetsen() {
 
   return (
     <>
-      {/* alleen het icoon, klein (eigenaar, 13 dec 2026: "maak sneltoetsen heel klein") */}
-      <button type="button" className="rand-knop snel-tab" aria-haspopup="dialog" aria-label={en ? "Shortcuts" : "Sneltoetsen"} title={en ? "Shortcuts" : "Sneltoetsen"} onClick={() => doos.current?.showModal()}>
-        <svg viewBox="0 0 22 22" width="16" height="16" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="2" y="5" width="18" height="12" rx="2.5" />
-          <path d="M6 9h.01M9.5 9h.01M13 9h.01M16.5 9h.01M7 13h8" />
-        </svg>
-      </button>
+      {/* geen knopje meer aan de rand (13 dec 2026, rust): het paneel opent met de toets ? */}
 
       <dialog ref={doos} className="snel-paneel" aria-labelledby="snel-titel" onClick={(e) => e.target === e.currentTarget && doos.current?.close()}>
         <div className="snel-binnen">

@@ -151,25 +151,22 @@ test("pijlen zijn getekend (svg), geen ↗-teken dat op iPhone een emoji wordt",
 
 test("voorpagina: onder de voet staat geen lege strook", async ({ page }) => {
   await page.goto("/")
-  const gat = await page.evaluate(() => Math.round(document.documentElement.scrollHeight - (document.querySelector("footer.ls-voet")!.getBoundingClientRect().bottom + scrollY)))
+  // op desktop houdt de pagina onderin plaats vrij voor de vaste merkenstrook
+  const gat = await page.evaluate(() => Math.round(document.documentElement.scrollHeight - (document.querySelector("footer.ls-voet")!.getBoundingClientRect().bottom + scrollY) - parseFloat(getComputedStyle(document.body).paddingBottom)))
   expect(gat).toBeLessThanOrEqual(0)
 })
 
-test("sneltoetsen: lipje rechts midden opent de lijst, ? ook, Esc sluit", async ({ page }) => {
+test("sneltoetsen: geen knopje aan de rand, ? opent de lijst, Esc sluit", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/", { waitUntil: "networkidle" })
-  const lipje = page.getByRole("button", { name: "Sneltoetsen" })
-  const doos = await lipje.boundingBox()
-  expect(doos && Math.abs(doos.x + doos.width - 1440)).toBeLessThanOrEqual(8)
-  expect(doos && Math.abs(doos.y + doos.height / 2 - 450)).toBeLessThanOrEqual(4)
-  await lipje.click()
+  await expect(page.getByRole("button", { name: "Sneltoetsen" })).toHaveCount(0)
+  await expect(page.getByRole("link", { name: "LinkedIn" }).filter({ has: page.locator(".zij-knop") })).toHaveCount(0)
+  await page.keyboard.press("?")
   const paneel = page.getByRole("dialog", { name: "Sneltoetsen" })
   await expect(paneel).toBeVisible()
   await expect(paneel.getByText("Ga naar (G, dan…)")).toBeVisible()
   await page.keyboard.press("Escape")
   await expect(paneel).toBeHidden()
-  await page.keyboard.press("?")
-  await expect(paneel).toBeVisible()
 })
 
 test("WCAG: Naar de inhoud is de eerste Tab-stop en focus komt niet onder de dock", async ({ page }) => {
@@ -182,7 +179,7 @@ test("WCAG: Naar de inhoud is de eerste Tab-stop en focus komt niet onder de doc
     await page.keyboard.press("Tab")
     const r = await page.evaluate(() => {
       const e = document.activeElement as HTMLElement
-      return e && !e.closest(".ar-dock, .snel-tab") ? e.getBoundingClientRect().bottom : 0
+      return e && !e.closest(".ar-dock") ? e.getBoundingClientRect().bottom : 0
     })
     expect(r).toBeLessThanOrEqual(dockTop + 1)
   }

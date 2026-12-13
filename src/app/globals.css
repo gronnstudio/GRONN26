@@ -424,8 +424,6 @@ html.en .t-en { display: contents; }
    pagina-overgang, en ze tonen meteen hun nieuwe stand. */
 .ar-dock { view-transition-name: vt-dock; }
 .ls-kop { view-transition-name: vt-kop; }
-.zij-knoppen { view-transition-name: vt-zij; }
-.snel-tab { view-transition-name: vt-snel; }
 ::view-transition-group(vt-dock), ::view-transition-group(vt-kop),
 ::view-transition-group(vt-zij), ::view-transition-group(vt-snel) { animation: none; z-index: 100; }
 ::view-transition-old(vt-dock), ::view-transition-old(vt-kop),
