@@ -503,7 +503,7 @@ html.stil .ar-band, .ar-band:focus-within { overflow-x: auto; }
 .ar-mega-link:focus-visible { outline: 2px solid var(--zand); outline-offset: 4px; border-radius: 4px; }
 .ar-mega-alles { margin-top: auto; padding-top: 24px; }
 .ar-mega-alles .ar-knop { gap: 10px; }
-.ar-mega-beeld { position: relative; min-height: min(52vh, 520px); border-radius: 6px; overflow: hidden; background: var(--zand-20); }
+.ar-mega-beeld { position: relative; min-height: min(52vh, 520px); border-radius: var(--foto-hoek); overflow: hidden; background: var(--zand-20); }
 .ar-mega-beeld img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.06; transition: opacity 450ms, scale 900ms var(--ar-ease); }
 .ar-mega-beeld img[data-actief] { opacity: 1; scale: 1; }
 @media (prefers-reduced-motion: reduce) { .ar-mega-beeld img, .ar-mega-pijl, .ar-mega-naam { transition: none; } }

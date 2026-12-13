@@ -249,7 +249,7 @@ export function ArKop() {
         </ul>
       </nav>
 
-      {/* desktop: Weergave rechts aan de rand, direct onder Sneltoetsen, in dezelfde
+      {/* desktop: Weergave links aan de rand, direct onder Sneltoetsen, in dezelfde
           ronde stijl (eigenaar, 13 dec 2026: "zet de toegankelijkheid recht onder
           sneltoetsen en maak alles in een zelfde stijl"). Opent hetzelfde paneel als
           voorheen in de rij; op de telefoon blijft Weergave in het menu. */}

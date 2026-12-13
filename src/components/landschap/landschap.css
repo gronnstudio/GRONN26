@@ -59,7 +59,7 @@ html:root:not(:has([data-links])) .ar-lbl { font-family: var(--font-montserrat),
 .ls-knop:focus-visible { border-radius: 9999px; }
 
 /* ── beelden ──────────────────────────────────────────────────────── */
-.ls-beeld { position: relative; overflow: hidden; border-radius: 6px; background: var(--veld); }
+.ls-beeld { position: relative; overflow: hidden; border-radius: var(--foto-hoek); background: var(--veld); }
 .ls-beeld img { object-fit: cover; }
 .ls-herkomst { position: absolute; z-index: 2; left: 12px; bottom: 12px; padding: 4px 10px; border-radius: 9999px; background: rgb(239 238 234 / .92); color: #202020; font: 500 12px/16px var(--font-montserrat), sans-serif; letter-spacing: .01em; }
 .ls-herkomst-rechts { left: auto; right: 12px; }
@@ -174,7 +174,7 @@ html.stil .ls-hero { --p: 1 !important; }
 .ls-film-stappen { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; font: 500 13px/18px var(--font-montserrat), sans-serif; color: rgb(248 249 250 / .55); }
 .ls-film-stappen [aria-current] { color: #f8f9fa; }
 /* op de telefoon kleiner, zodat er meer van het beeld te zien is (eigenaar, 13 dec 2026) */
-@media (max-width: 767px) { .ls-film-tekst { gap: 8px; bottom: calc(96px + env(safe-area-inset-bottom)); } .ls-film-tekst .ls-h1 { font-size: 30px; line-height: 34px; } .ls-film-merk { font-size: 11px; line-height: 16px; } .ls-film-stappen { font-size: 12px; line-height: 16px; gap: 4px 12px; } }
+@media (max-width: 767px) { .ls-film-beeld { object-fit: contain; object-position: 50% 38%; scale: 1; } .ls-film-tekst { gap: 8px; bottom: calc(96px + env(safe-area-inset-bottom)); } .ls-film-tekst .ls-h1 { font-size: 30px; line-height: 34px; } .ls-film-merk { font-size: 11px; line-height: 16px; } .ls-film-stappen { font-size: 12px; line-height: 16px; gap: 4px 12px; } }
 
 @media (min-width: 1024px) { .ls-film-tekst { max-width: 1280px; margin-inline: auto; } }
 html.stil .ls-film { height: auto; } html.stil .ls-film-plak { position: relative; }
@@ -331,7 +331,7 @@ html.donker .ls-voet { border-top: 1px solid var(--lijn); }
 .ls-voet-sociaal:hover { filter: brightness(1.12); }
 .ls-voet-insta { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
 .ls-voet-linkedin { background: #0a66c2; }
-.ls-voet-login { white-space: nowrap; height: var(--knop-klein, 36px); min-height: 0 !important; padding: 0 14px; border: 1px dashed currentColor; border-radius: 999px; color: var(--gedempt) !important; text-decoration: none; transition: color 200ms; }
+.ls-voet-login { white-space: nowrap; display: inline-flex; align-items: center; height: var(--knop-klein, 36px); min-height: 0 !important; padding: 0; color: var(--gedempt) !important; text-decoration: none; transition: color 200ms; }
 .ls-voet-login:hover { color: var(--inkt) !important; }
 @media (min-width: 1024px) { .ls-voet-onder { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); } }
 
@@ -389,7 +389,7 @@ html:root:not(:has([data-links])) .ar-sectiekop { border-top: 0; padding-top: 0;
 .ls-opening-zin { max-width: 30em; color: var(--gedempt); }
 .ls-opening-extra { padding-top: 24px; }
 .ls-opening-beeld { margin-top: clamp(32px, 4vw, 64px); }
-.ls-opening-beeld .w-beeld { aspect-ratio: 4 / 3; border-radius: 6px; }
+.ls-opening-beeld .w-beeld { aspect-ratio: 4 / 3; border-radius: var(--foto-hoek); }
 @media (min-width: 768px) { .ls-opening-beeld .w-beeld { aspect-ratio: 21 / 9; } }
 @media (min-width: 1024px) {
   .ls-opening-tekst { grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); column-gap: 64px; align-items: end; }
@@ -562,7 +562,7 @@ a.ls-werkpagina:hover .ls-werknaam { text-decoration: underline; text-decoration
   .ls-route-pijl { grid-column: 1; grid-row: auto; justify-self: end; align-self: end; font-size: 22px; }
 
   /* overlappende en verspringende beelden */
-  .ls-standpunt .ls-standpunt-beeld { width: 78%; justify-self: end; margin-right: calc(-1 * var(--g)); border-radius: 6px 0 0 6px; aspect-ratio: 3 / 4; margin-top: -8px; }
+  .ls-standpunt .ls-standpunt-beeld { width: 78%; justify-self: end; margin-right: calc(-1 * var(--g)); border-radius: var(--foto-hoek) 0 0 var(--foto-hoek); aspect-ratio: 3 / 4; margin-top: -8px; }
   .ls-schaal { position: relative; }
   .ls-schaal-groot { margin-left: calc(-1 * var(--g)); width: calc(88% + var(--g)); border-radius: 0 6px 6px 0; aspect-ratio: 4 / 5; }
   .ls-schaal-klein { display: block !important; position: relative; width: 52%; margin-top: -30%; z-index: 1; outline: 6px solid var(--grond); order: 1; justify-self: end; }

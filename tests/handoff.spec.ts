@@ -155,13 +155,14 @@ test("voorpagina: onder de voet staat geen lege strook", async ({ page }) => {
   expect(gat).toBeLessThanOrEqual(0)
 })
 
-test("sneltoetsen: lipje rechts midden opent de lijst, ? ook, Esc sluit", async ({ page }) => {
+test("sneltoetsen: knop links, onder de socials, opent de lijst, ? ook, Esc sluit", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/", { waitUntil: "networkidle" })
   const lipje = page.getByRole("button", { name: "Sneltoetsen" })
   const doos = await lipje.boundingBox()
-  expect(doos && Math.abs(doos.x + doos.width - 1440)).toBeLessThanOrEqual(8)
-  expect(doos && Math.abs(doos.y + doos.height / 2 - 450)).toBeLessThanOrEqual(4)
+  // links in de kolom van vijf (eigenaar, 13 dec 2026): vierde knop, midden 60px onder het schermmidden
+  expect(doos && doos.x).toBeLessThanOrEqual(16)
+  expect(doos && Math.abs(doos.y + doos.height / 2 - 510)).toBeLessThanOrEqual(4)
   await lipje.click()
   const paneel = page.getByRole("dialog", { name: "Sneltoetsen" })
   await expect(paneel).toBeVisible()
