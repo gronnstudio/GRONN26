@@ -222,11 +222,21 @@ export function Figuur({ foto, sizes, className = "" }: { foto: FotoData; sizes:
 }
 
 /**
- * Een korte clip zonder geluid. Speelt niet vanzelf: de bezoeker start hem
- * met de bediening. Zo is er geen beweging zonder vraag, en geen extra code.
+ * Een korte clip zonder geluid, in een lus. Een klik opent hem groot in de
+ * diashow (Galerij).
  */
 export function Clip({ video, className = "" }: { video: VideoData; className?: string }) {
   const taal = useTaal()
+  const ref = useRef<HTMLVideoElement>(null)
+  // Speelt vanzelf, zonder geluid en in een lus (eigenaar, 13 dec 2026: "maak
+  // videos auto play"); bij "minder beweging" niet, dan met bediening.
+  useEffect(() => {
+    const v = ref.current
+    if (!v) return
+    const toonBediening = () => { v.controls = true }
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return toonBediening()
+    v.play().catch(toonBediening)
+  }, [])
   return (
     <figure className={`m-0 w-full max-w-[360px] ${className}`} data-zie>
       <video
@@ -235,10 +245,11 @@ export function Clip({ video, className = "" }: { video: VideoData; className?: 
         width={video.width}
         height={video.height}
         aria-label={kies(video.beschrijving, taal)}
+        ref={ref}
         muted
+        loop
         playsInline
-        controls
-        preload="none"
+        preload="metadata"
         className="block h-auto w-full bg-vlak"
       />
       {video.bijschrift ? <figcaption className="mt-3 text-[14px] text-gedempt"><T t={video.bijschrift} /></figcaption> : null}

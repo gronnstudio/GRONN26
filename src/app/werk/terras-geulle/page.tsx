@@ -4,6 +4,7 @@ import { Opening } from "@/components/wereld/opening"
 import { Oplichten } from "@/components/wereld/oplichten"
 import { Citaat, Fiche, Figuur, Kopregel, Lees, Slot, Tijdlijn, Volgende, VoorNa } from "@/components/werk/delen"
 import { Fotostrip } from "@/components/werk/fotostrip"
+import { Galerij } from "@/components/werk/diashow"
 import "@/components/werk/werk.css"
 import { TERRAS, TERRAS_CITAAT, TERRAS_FOTOS, TERRAS_SLOT, TERRAS_TIJDLIJN } from "@/lib/data/terras-geulle"
 
@@ -24,6 +25,9 @@ const nlEn = (nl: string, en: string) => ({ nl, en })
 // Grootte en prijs bij het werk (Nick, 6 dec 2026). Leeg = de regel staat er niet.
 const INVESTERING: string | null = null // bijv. "6.500", als "rond € 6.500"
 
+const F = TERRAS_FOTOS
+const DIAS = [F.hoofd, F.voorNa[0], F.tijdens[0], F.avond, F.tijdens[1], F.voorNa[1], F.reeks[0], F.reeks[1], F.slot].map((foto) => ({ foto }))
+
 export const metadata: Metadata = {
   title: TITEL,
   description: TERRAS.omschrijving,
@@ -39,6 +43,7 @@ export const metadata: Metadata = {
 
 export default function TerrasGeulle() {
   return (
+    <Galerij dias={DIAS}>
     <article>
       <div className="wk-opening wk-opening-terras">
         <Opening
@@ -103,5 +108,6 @@ export default function TerrasGeulle() {
         <Volgende hier="/werk/terras-geulle" />
       </div>
     </article>
+    </Galerij>
   )
 }

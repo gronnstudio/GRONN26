@@ -4,6 +4,7 @@ import { Opening } from "@/components/wereld/opening"
 import { Oplichten } from "@/components/wereld/oplichten"
 import { Alineas, Clip, Fiche, FotoReeks, Kopregel, Lees, Slot, Tijdlijn, Volgende } from "@/components/werk/delen"
 import { Fotostrip } from "@/components/werk/fotostrip"
+import { Galerij } from "@/components/werk/diashow"
 import "@/components/werk/werk.css"
 import { BEEK, BEEK_FOTOS, BEEK_HERGEBRUIK, BEEK_SLOT, BEEK_TIJDLIJN, BEEK_VIDEOS } from "@/lib/data/parkeerplaats-beek"
 
@@ -18,6 +19,13 @@ const REUSTITEL = {
 }
 const EN = BEEK.en
 const nlEn = (nl: string, en: string) => ({ nl, en })
+
+const F = BEEK_FOTOS
+const DIAS = [
+  ...[F.hoofd, F.reeks[0], F.reeks[1], F.overzicht[0], F.overzicht[1]].map((foto) => ({ foto })),
+  ...BEEK_VIDEOS.map((video) => ({ video })),
+  { foto: F.hergebruik },
+]
 
 export const metadata: Metadata = {
   title: TITEL,
@@ -34,6 +42,7 @@ export const metadata: Metadata = {
 
 export default function ParkeerplaatsBeek() {
   return (
+    <Galerij dias={DIAS}>
     <article>
       <div className="wk-opening">
         <Opening
@@ -99,5 +108,6 @@ export default function ParkeerplaatsBeek() {
         <Volgende hier="/werk/parkeerplaats-beek" />
       </div>
     </article>
+    </Galerij>
   )
 }

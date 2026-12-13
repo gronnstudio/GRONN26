@@ -6,9 +6,11 @@
 .ds::backdrop { background: rgb(0 0 0 / 0.5); }
 .ds-binnen {
   display: grid; height: 100%; padding: 64px 16px calc(24px + env(safe-area-inset-bottom, 0px));
-  grid-template: "beeld beeld" 1fr "onder onder" auto "vorige volgende" auto / 1fr 1fr; gap: 16px;
+  grid-template: "beeld beeld beeld" 1fr "onder onder onder" auto "vorige speel volgende" auto / 1fr auto 1fr; gap: 16px;
 }
 .ds-beeld { grid-area: beeld; min-height: 0; display: grid; place-items: center; }
+.ds-beeld { touch-action: pan-y; }
+.ds-beeld video { max-width: 100%; max-height: calc(100svh - 240px); width: auto; height: auto; border-radius: var(--foto-hoek); background: #000; }
 .ds-beeld img { max-width: 100%; max-height: calc(100svh - 240px); width: auto; height: auto; object-fit: contain; border-radius: var(--foto-hoek); }
 .ds-onder { grid-area: onder; display: flex; justify-content: space-between; align-items: end; gap: 16px; max-width: 1100px; width: 100%; margin: 0 auto; }
 .ds-onder .text-gedempt { color: #b9ad9e; }
@@ -21,13 +23,19 @@
 .ds-knop:focus-visible { outline: 2px solid var(--oranje); outline-offset: 3px; }
 .ds-vorige { grid-area: vorige; justify-self: start; }
 .ds-volgende { grid-area: volgende; justify-self: end; }
+.ds-speel { grid-area: speel; justify-self: center; }
+.ds-knop { display: inline-flex; align-items: center; gap: 8px; }
 .ds-sluit { position: absolute; top: 12px; right: 16px; }
 
 /* Breed: de pijlen naast de foto, op het midden. */
 @media (min-width: 1024px) {
-  .ds-binnen { padding: 72px 32px 32px; grid-template: "vorige beeld volgende" 1fr ". onder ." auto / 140px 1fr 140px; }
+  .ds-binnen { padding: 72px 32px 32px; grid-template: "vorige beeld volgende" 1fr ". onder ." auto ". speel ." auto / 140px 1fr 140px; }
   .ds-vorige, .ds-volgende { align-self: center; }
   .ds-sluit { top: 20px; right: 32px; }
-  .ds-beeld img { max-height: calc(100svh - 190px); }
+  .ds-beeld img, .ds-beeld video { max-height: calc(100svh - 250px); }
 }
 html:has(.ds[open]) { overflow: hidden; }
+
+/* Alles wat de galerij opent, wijst dat aan. */
+.gl figure img, .gl .fs-strook img, .gl .w-beeld img, .gl video { cursor: zoom-in; }
+.gl a img, .gl a video { cursor: pointer; }
