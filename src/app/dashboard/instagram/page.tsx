@@ -102,7 +102,7 @@ export default function Instagram() {
           <ul className="m-0 mt-4 grid list-none gap-2 p-0">
             {lijst.map((x) => (
               <li key={x.code} className="grid grid-cols-[4.5em_minmax(0,1fr)_4em] items-center gap-3 text-[13px]">
-                <span className="text-gedempt">{dag(x.datum)}</span>
+                <span className="leading-[1.25] text-gedempt">{dag(x.datum)}<span className="block text-[11px]">{x.soort}</span></span>
                 <span className="min-w-0">
                   <a href={linkVan(x)} target="_blank" rel="noopener" className="block truncate hover:underline">{x.hook}</a>
                   <span
