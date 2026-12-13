@@ -154,7 +154,14 @@ html.donker .ar-logo-donker { display: block; }
   .ar-dock-omhoog { width: 64px !important; }
   /* Omhoog staat op desktop los rechtsonder (.ar-omhoog-los); het dock laat
      er aan beide kanten ruimte voor, zodat het in het midden blijft */
-  .ar-dock { width: min(calc(100vw - 208px), 1232px); }
+  /* zo breed als de knoppen erin (eigenaar, 13 dec 2026: "balk mag nu kleiner op
+     desktop aangezien er rechts een hoop weg is"); open weer breed voor het menu */
+  .ar-dock { width: max-content; max-width: calc(100vw - 208px); }
+  .ar-dock[data-open] { width: min(calc(100vw - 208px), 1232px); }
+  .ar-dock:not([data-open]) .ar-dock-rij { display: flex; justify-content: center; }
+  /* het dichte menuvel telt niet mee voor de breedte (width 0, min-width 100%) */
+  .ar-dock:not([data-open]) .ar-dock-vel { width: 0; min-width: 100%; }
+  .ar-dock:not([data-open]) .ar-dock-vak { padding-inline: 20px; }
   .ar-dock-vel-inhoud { padding-inline: 28px; }
   .ar-dock-lijst { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 32px; }
   .ar-dock-voet { display: flex; gap: 8px; margin-inline: 0; }
