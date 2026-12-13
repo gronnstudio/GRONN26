@@ -7,6 +7,11 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Nog niet uitgebracht
 
+- **13 dec 2026 · Randknoppen, fotohoeken, vijverfilm, voet**:
+  - Links aan de rand één kolom van vijf ronde knoppen van 48px met gelijke ruimte: Instagram, LinkedIn en WhatsApp in hun eigen merkkleur, daaronder Sneltoetsen en Weergave in huisstijl. Rechts is leeg.
+  - Fotohoeken: kaders rond foto's volgen nu dezelfde hoek als de foto (24px), dus geen grijze randjes meer in de hoeken.
+  - Vijverfilm op de telefoon: de hele foto blijft zichtbaar in plaats van ingezoomd en afgesneden.
+  - Voet: "Inloggen eigenaar" met stippelrand is nu het woord "Dashboard".
 - **13 dec 2026 · Projectpagina's en voorpagina** (PR #309, #310 live; PR #311 preview):
   - Nieuw project Parkeerplaats Beek (halfsteensverband, rood en grijs) met tijdlijn, video's en hergebruik.
   - Terras Geulle: voor/na-schuif, tijdlijn, meeschuivende fotostrip, foto's van na het invoegen.

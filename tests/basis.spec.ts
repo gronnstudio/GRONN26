@@ -259,6 +259,8 @@ for (const route of [...ROUTES, "/shop"]) {
             const cs = getComputedStyle(e), k = e.getBoundingClientRect()
             if (cs.overflowX === "visible" && cs.overflowY === "visible") continue
             if (k.width < r.width - 1 || k.height < r.height - 1) { zichtbaar = e; break }
+            // een kader even groot als de foto, met een andere hoek, laat zijn achtergrond in de hoeken zien (eigenaar, 13 dec 2026: "hoeken glitchen")
+            if (Math.abs(k.width - r.width) < 2 && Math.abs(k.height - r.height) < 2 && !rond(e)) { zichtbaar = e; break }
           }
           const k = zichtbaar.getBoundingClientRect()
           if (k.width >= innerWidth - 1) return [] // schermvullend beeld: geen hoeken te zien
