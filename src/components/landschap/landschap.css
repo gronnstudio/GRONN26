@@ -382,6 +382,8 @@ html:root:not(:has([data-links])) .ar-sectiekop { border-top: 0; padding-top: 0;
 .ls-opening-label .kruimelpad ol, .ls-opening-label .w-label { margin: 0; color: var(--gedempt); }
 .ls-opening-label .kruimelpad [aria-current] { color: var(--inkt); }
 .ls-opening-kop { overflow-wrap: break-word; hyphens: manual; max-width: 16ch; }
+/* op de telefoon kleiner, zodat lange woorden als "aanspreekpunt." passen (eigenaar, 13 dec 2026) */
+@media (max-width: 767px) { .ls-opening-kop { font-size: clamp(32px, 9.4vw, 44px); line-height: 1.06; } }
 .ls-opening-zin { max-width: 30em; color: var(--gedempt); }
 .ls-opening-extra { padding-top: 24px; }
 .ls-opening-beeld { margin-top: clamp(32px, 4vw, 64px); }
