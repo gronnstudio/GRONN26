@@ -79,7 +79,7 @@ export function LandschapVoorpagina() {
           <p className="ls-body ls-lees ls-inkleur">
             <T t={{ nl: "Planten, water en bodem werken samen. Ik ontwerp en maak buitenruimtes die met de seizoenen veranderen. Met aandacht voor hoe je de tuin gebruikt én hoe hij zich ontwikkelt.", en: "Plants, water and soil work together. I design and build outdoor spaces that change with the seasons, with attention to how you use the garden and how it develops." }} />
           </p>
-          <CirkelLink href="#werkwijze" voor={{ nl: "Zo", en: "How I" }} woord={{ nl: "werk ik", en: "work" }} />
+          <CirkelLink href="#werkwijze" voor={{ nl: "Mijn", en: "My" }} woord={{ nl: "aanpak", en: "approach" }} />
         </div>
         <Beeld beeld={BEPLANTING} sizes="(min-width: 1024px) 40vw, 100vw" className="ls-standpunt-beeld ls-op" labelRechts />
       </section>
@@ -94,10 +94,9 @@ export function LandschapVoorpagina() {
           kop={
             <div className="ls-raster ls-sectiekop ls-op">
               <div>
-                <p className="ls-label"><T t={{ nl: "Werk", en: "Work" }} /></p>
                 <h2 id="ls-werk" className="ls-h1"><T t={{ nl: "Van eerste idee naar buiten.", en: "From first idea to outside." }} /></h2>
               </div>
-              <CirkelLink href="/werk" voor={{ nl: "Bekijk al het", en: "See all the" }} woord={{ nl: "werk", en: "work" }} />
+              <CirkelLink href="/werk" voor={{ nl: "Bekijk alle", en: "See all" }} woord={{ nl: "projecten", en: "projects" }} />
             </div>
           }
         >
