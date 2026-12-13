@@ -114,6 +114,15 @@ export const BEEK_VIDEOS: Video[] = [
   },
 ]
 
+/** De werkzaamheden als tijdlijn. Alleen datums die vaststaan. */
+export const BEEK_TIJDLIJN: { wanneer?: L; wat: L; uitleg?: L; foto?: Foto }[] = [
+  { wanneer: { nl: "Oktober", en: "October" }, wat: { nl: "KLIC-melding, dan graven", en: "KLIC notification, then digging" }, uitleg: { nl: "Een deel van de tuin afgegraven met de minigraver; de struiken kwamen er met kluit uit.", en: "Part of the garden dug out with the mini excavator; the shrubs came out with their root balls." } },
+  { wat: BEEK_STAPPEN[2], uitleg: { nl: "Tussen gespannen draden, zodat het vlak straks op hoogte en op afschot ligt.", en: "Between taut lines, so the surface ends up at the right height and fall." }, foto: BEEK_FOTOS.reeks[0] },
+  { wanneer: { nl: "December", en: "December" }, wat: { nl: "Zandbed en de antraciet rand", en: "Sand bed and the anthracite border" }, foto: BEEK_FOTOS.reeks[1] },
+  { wat: { nl: "Het vlak, rood en grijs door elkaar", en: "The field, red and grey mixed" }, uitleg: { nl: "In halfsteensverband, klinker voor klinker vanaf de stapels.", en: "In stretcher bond, paver by paver from the stacks." }, foto: BEEK_FOTOS.overzicht[0] },
+  { wanneer: { nl: "11 december", en: "11 December" }, wat: { nl: "74 van de 77 m² ligt", en: "74 of the 77 m² laid" } },
+]
+
 export const BEEK_SLOT: { kop: L; alineas: L[] } = {
   kop: { nl: "Strak liggen begint onder de klinker", en: "Lying straight starts beneath the paver" },
   alineas: [

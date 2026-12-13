@@ -5,7 +5,7 @@ import { Pijl } from "@/components/pijl"
 import { kies, T, type Tekst } from "@/components/taal"
 import { useTaal } from "@/components/taal-klant"
 import type { CSSProperties, ReactNode } from "react"
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { Foto } from "@/components/foto"
 import type { Foto as FotoData, Video as VideoData } from "@/lib/data/vijverrenovatie"
@@ -222,11 +222,21 @@ export function Figuur({ foto, sizes, className = "" }: { foto: FotoData; sizes:
 }
 
 /**
- * Een korte clip zonder geluid. Speelt niet vanzelf: de bezoeker start hem
- * met de bediening. Zo is er geen beweging zonder vraag, en geen extra code.
+ * Een korte clip zonder geluid, in een lus. Een klik opent hem groot in de
+ * diashow (Galerij).
  */
 export function Clip({ video, className = "" }: { video: VideoData; className?: string }) {
   const taal = useTaal()
+  const ref = useRef<HTMLVideoElement>(null)
+  // Speelt vanzelf, zonder geluid en in een lus (eigenaar, 13 dec 2026: "maak
+  // videos auto play"); bij "minder beweging" niet, dan met bediening.
+  useEffect(() => {
+    const v = ref.current
+    if (!v) return
+    const toonBediening = () => { v.controls = true }
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return toonBediening()
+    v.play().catch(toonBediening)
+  }, [])
   return (
     <figure className={`m-0 w-full max-w-[360px] ${className}`} data-zie>
       <video
@@ -235,10 +245,11 @@ export function Clip({ video, className = "" }: { video: VideoData; className?: 
         width={video.width}
         height={video.height}
         aria-label={kies(video.beschrijving, taal)}
+        ref={ref}
         muted
+        loop
         playsInline
-        controls
-        preload="none"
+        preload="metadata"
         className="block h-auto w-full bg-vlak"
       />
       {video.bijschrift ? <figcaption className="mt-3 text-[14px] text-gedempt"><T t={video.bijschrift} /></figcaption> : null}
@@ -300,5 +311,74 @@ export function Volgende({ hier }: { hier: string }) {
         <Doorkijk foto={p.foto} sizes="(min-width: 768px) 40vw, 100vw" className="aspect-[4/3] w-full md:col-span-5" eigen={false} />
       </Link>
     </section>
+  )
+}
+
+/**
+ * Voor en na in één beeld (eigenaar, 13 dec 2026: "Tijdlijn plus voor/na").
+ * Het na-beeld ligt over het voor-beeld en wordt afgesneden waar de
+ * schuif staat. De schuif is een gewone <input type="range"> over het hele
+ * beeld (onzichtbaar, maar sleepbaar en met pijltjes te bedienen); de
+ * scheidslijn is het enige dat erop getekend wordt. Geen tekst op de foto:
+ * Voor en Na staan eronder.
+ */
+export function VoorNa({ voor, na }: { voor: FotoData; na: FotoData }) {
+  const [stand, zet] = useState(50)
+  const taal = useTaal()
+  return (
+    <figure className="m-0" data-zie>
+      <div className="relative" style={{ aspectRatio: `${na.width} / ${na.height}` }}>
+        <Foto foto={voor} sizes="(min-width: 1440px) 1328px, 100vw" className="absolute inset-0 h-full w-full" />
+        <div className="absolute inset-0" style={{ clipPath: `inset(0 0 0 ${stand}%)` }}>
+          <Foto foto={na} sizes="(min-width: 1440px) 1328px, 100vw" className="h-full w-full" />
+        </div>
+        <span aria-hidden className="pointer-events-none absolute inset-y-0 w-[2px] -translate-x-1/2 bg-gebroken-wit shadow-[0_0_0_1px_rgba(0,0,0,.25)]" style={{ left: `${stand}%` }}>
+          <span className="absolute top-1/2 left-1/2 grid size-[44px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-gebroken-wit text-antraciet shadow-[0_2px_8px_rgba(0,0,0,.25)]">
+            <svg width="20" height="12" viewBox="0 0 20 12" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M6 1 1 6l5 5M14 1l5 5-5 5" /></svg>
+          </span>
+        </span>
+        <input
+          type="range"
+          min={0}
+          max={100}
+          value={stand}
+          onChange={(e) => zet(Number(e.target.value))}
+          aria-label={taal === "en" ? "Slide between before and after" : "Schuif tussen voor en na"}
+          className="absolute inset-0 m-0 h-full w-full cursor-ew-resize opacity-0"
+        />
+      </div>
+      <figcaption className="mt-3 flex justify-between gap-4 text-[14px] text-gedempt">
+        <span><span className="lbl"><T t={{ nl: "Voor", en: "Before" }} /></span> {voor.bijschrift ? <T t={voor.en?.bijschrift ? { nl: voor.bijschrift, en: voor.en.bijschrift } : voor.bijschrift} /> : null}</span>
+        <span className="text-right"><span className="lbl"><T t={{ nl: "Na", en: "After" }} /></span> {na.bijschrift ? <T t={na.en?.bijschrift ? { nl: na.bijschrift, en: na.en.bijschrift } : na.bijschrift} /> : null}</span>
+      </figcaption>
+    </figure>
+  )
+}
+
+export type Moment = { wanneer?: Tekst; wat: Tekst; uitleg?: Tekst; foto?: FotoData }
+
+/**
+ * De werkzaamheden als tijdlijn: elk moment met (als die er is) de datum en
+ * de foto van dat moment. Een lijn links houdt het bij elkaar; geen nummers.
+ */
+export function Tijdlijn({ momenten }: { momenten: Moment[] }) {
+  return (
+    <ol className="m-0 list-none border-l border-lijn p-0 pl-[clamp(20px,3vw,40px)]">
+      {momenten.map((m, i) => (
+        <li key={i} data-zie style={volg(i % 2)} className="relative grid grid-cols-1 items-start gap-x-8 gap-y-4 pb-[clamp(40px,6vw,88px)] last:pb-0 md:grid-cols-12">
+          <span aria-hidden className="absolute top-[6px] left-[calc(-1*clamp(20px,3vw,40px)-6px)] size-[11px] rounded-full border border-lijn bg-grond" />
+          <div className="md:col-span-5">
+            {m.wanneer ? <p className="lbl m-0 mb-2 text-gedempt"><T t={m.wanneer} /></p> : null}
+            <p className="syne m-0 text-[clamp(20px,2.3vw,32px)] leading-[1.2] tracking-[-.02em]"><T t={m.wat} /></p>
+            {m.uitleg ? <p className="m-0 mt-3 max-w-[48ch] text-gedempt"><T t={m.uitleg} /></p> : null}
+          </div>
+          {m.foto ? (
+            <div className={`md:col-span-7 ${m.foto.height > m.foto.width ? "max-w-[420px]" : ""}`}>
+              <Figuur foto={m.foto} sizes="(min-width: 768px) 55vw, 100vw" />
+            </div>
+          ) : null}
+        </li>
+      ))}
+    </ol>
   )
 }

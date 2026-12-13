@@ -119,7 +119,18 @@ export const TERRAS_FOTOS = {
     { src: `${MAP}/T06.jpg`, width: 1600, height: 900, alt: "De klinkers zijn deels opgebroken; een kruiwagen staat op het overgebleven stuk, ernaast vlakke zandgrond en rijplaten langs de schutting.", fase: "uitvoering", bijschrift: "4 augustus.", en: { alt: "The pavers are partly taken up; a wheelbarrow stands on the remaining part, next to it level sand and track mats along the fence.", bijschrift: "4 August." } },
     { src: `${MAP}/T07.jpg`, width: 1600, height: 900, alt: "Van bovenaf: de eerste rijen lichte tegels op het zandbed, met een tuinslang, een spaan en een waterpas ernaast.", fase: "uitvoering", bijschrift: "12 augustus.", en: { alt: "From above: the first rows of light tiles on the sand bed, with a garden hose, a trowel and a spirit level next to them.", bijschrift: "12 August." } },
   ],
-} satisfies { hoofd: Foto; reeks: Foto[]; slot: Foto; voorNa: Foto[]; tijdens: Foto[] }
+  /** 11 augustus, avond: het grootste deel van de tegels ligt. */
+  avond: { src: `${MAP}/T09.jpg`, width: 1000, height: 1333, alt: "Het terras is grotendeels gelegd; langs de rand liggen nog open stroken zand met rijbalken, een schop en de gereedschappen.", fase: "uitvoering", en: { alt: "The patio is largely laid; along the edge there are still open strips of sand with screed rails, a spade and the tools." } },
+} satisfies { hoofd: Foto; reeks: Foto[]; slot: Foto; voorNa: Foto[]; tijdens: Foto[]; avond: Foto }
+
+/** De werkzaamheden als tijdlijn, met de datums van de foto's. */
+export const TERRAS_TIJDLIJN: { wanneer?: L; wat: L; uitleg?: L; foto?: Foto }[] = [
+  { wanneer: { nl: "3 augustus", en: "3 August" }, wat: { nl: "De oude klinkers", en: "The old pavers" }, uitleg: { nl: "Een terras van rood-grijze klinkers onder de overkapping; de materialen voor het nieuwe lagen al klaar.", en: "A patio of red-grey pavers under the canopy; the materials for the new one were already there." } },
+  { wanneer: { nl: "4 augustus", en: "4 August" }, wat: TERRAS_STAPPEN[0], uitleg: { nl: "Klinkers eruit, de grond eruit, en daarna ophogen en verdichten.", en: "Pavers out, soil out, then raising and compacting." }, foto: TERRAS_FOTOS.tijdens[0] },
+  { wanneer: { nl: "11 augustus", en: "11 August" }, wat: { nl: "Zandbed, banden en de tegels", en: "Sand bed, edging and the tiles" }, uitleg: { nl: "Zandbed afrijen, banden stellen en uitlijnen, aantrillen, opnieuw controleren, en dan pas leggen.", en: "Screeding the sand bed, setting and aligning the edging, compacting, checking again, and only then laying." }, foto: TERRAS_FOTOS.avond },
+  { wanneer: { nl: "12 augustus", en: "12 August" }, wat: TERRAS_STAPPEN[6], uitleg: { nl: "24 m² tegels van 60 × 60 × 4 cm, en al het water loopt naar het gras.", en: "24 m² of 60 × 60 × 4 cm tiles, and all the water runs to the lawn." }, foto: TERRAS_FOTOS.tijdens[1] },
+  { wanneer: { nl: "15 augustus", en: "15 August" }, wat: { nl: "Ingevoegd en klaar", en: "Jointed and done" } },
+]
 
 export const TERRAS_CITAAT: { tekst: L; bron: string } = {
   tekst: {

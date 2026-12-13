@@ -17,7 +17,7 @@ import { Merken } from "./merken"
 import { Inkleur } from "@/components/beleving/beleving"
 import {
   BEPLANTING, PAD_BORDERS, MAANPOORT, NICK, NICK_WERK,
-  TERRAS, VIJVERRENOVATIE, VIJVERRENOVATIE_OVERZICHT, VIJVER_SFEER,
+  VIJVER_SFEER,
 } from "./beelden"
 import "./landschap.css"
 
@@ -43,7 +43,6 @@ const STAPPEN: [L, L][] = [
   [{ nl: "Oplevering en nazorg", en: "Handover and aftercare" }, { nl: "We lopen samen alles na. Daarna onderhoud ik het als je wilt, zodat het blijft werken.", en: "We check everything together. After that I maintain it if you like, so it keeps working." }],
 ]
 
-const [VIJ, TER] = WERK
 
 export function LandschapVoorpagina() {
   return (
@@ -80,7 +79,7 @@ export function LandschapVoorpagina() {
           <p className="ls-body ls-lees ls-inkleur">
             <T t={{ nl: "Planten, water en bodem werken samen. Ik ontwerp en maak buitenruimtes die met de seizoenen veranderen. Met aandacht voor hoe je de tuin gebruikt én hoe hij zich ontwikkelt.", en: "Plants, water and soil work together. I design and build outdoor spaces that change with the seasons, with attention to how you use the garden and how it develops." }} />
           </p>
-          <CirkelLink href="#werkwijze" voor={{ nl: "Zo", en: "How I" }} woord={{ nl: "werk ik", en: "work" }} />
+          <CirkelLink href="#werkwijze" voor={{ nl: "Mijn", en: "My" }} woord={{ nl: "aanpak", en: "approach" }} />
         </div>
         <Beeld beeld={BEPLANTING} sizes="(min-width: 1024px) 40vw, 100vw" className="ls-standpunt-beeld ls-op" labelRechts />
       </section>
@@ -95,31 +94,26 @@ export function LandschapVoorpagina() {
           kop={
             <div className="ls-raster ls-sectiekop ls-op">
               <div>
-                <p className="ls-label"><T t={{ nl: "Werk", en: "Work" }} /></p>
                 <h2 id="ls-werk" className="ls-h1"><T t={{ nl: "Van eerste idee naar buiten.", en: "From first idea to outside." }} /></h2>
               </div>
-              <CirkelLink href="/werk" voor={{ nl: "Bekijk al het", en: "See all the" }} woord={{ nl: "werk", en: "work" }} />
+              <CirkelLink href="/werk" voor={{ nl: "Bekijk alle", en: "See all" }} woord={{ nl: "projecten", en: "projects" }} />
             </div>
           }
         >
-          <Link href={VIJ.href} className="ls-werkkaart ls-galerij-kaart" transitionTypes={["schuif"]}>
-            <ViewTransition name={VIJ.morph} share="morph" default="none">
-              <Beeld beeld={VIJVERRENOVATIE} sizes="(min-width: 1024px) 56vw, 86vw" className="ls-werkbeeld" decoratief />
-            </ViewTransition>
-            <span className="ls-h3 ls-werknaam"><T t={VIJ.titel} /> <Pijl richting="e" /></span>
-            <span className="ls-annotatie"><T t={VIJ.type} /> · <T t={VIJ.status} /></span>
-          </Link>
-          <figure className="ls-werkkaart ls-galerij-kaart">
-            <Beeld beeld={VIJVERRENOVATIE_OVERZICHT} sizes="(min-width: 1024px) 56vw, 86vw" className="ls-werkbeeld" />
-            <figcaption className="ls-annotatie"><T t={{ nl: "Vijverrenovatie, de tuin tijdens de afronding", en: "Pond renovation, the garden during completion" }} /></figcaption>
-          </figure>
-          <Link href={TER.href} className="ls-werkkaart ls-galerij-kaart ls-galerij-smal" transitionTypes={["schuif"]}>
-            <ViewTransition name={TER.morph} share="morph" default="none">
-              <Beeld beeld={TERRAS} sizes="(min-width: 1024px) 30vw, 70vw" className="ls-werkbeeld" decoratief />
-            </ViewTransition>
-            <span className="ls-h3 ls-werknaam"><T t={TER.titel} /> <Pijl richting="e" /></span>
-            <span className="ls-annotatie"><T t={TER.type} /> · {TER.plaats}</span>
-          </Link>
+          {/* Nieuwste eerst, hooguit vijf (eigenaar, 13 dec 2026); een nieuw project
+              in WERK staat hier vanzelf. De beelden laden pas als ze in beeld komen. */}
+          {[...WERK].reverse().slice(0, 5).map((p) => {
+            const staand = p.foto.height > p.foto.width
+            return (
+              <Link key={p.href} href={p.href} className={`ls-werkkaart ls-galerij-kaart ${staand ? "ls-galerij-smal" : ""}`} transitionTypes={["schuif"]}>
+                <ViewTransition name={p.morph} share="morph" default="none">
+                  <Beeld beeld={{ ...p.foto, soort: "project" }} sizes={staand ? "(min-width: 1024px) 30vw, 70vw" : "(min-width: 1024px) 56vw, 86vw"} className="ls-werkbeeld" decoratief />
+                </ViewTransition>
+                <span className="ls-h3 ls-werknaam"><T t={p.titel} /> <Pijl richting="e" /></span>
+                <span className="ls-annotatie"><T t={p.type} /> · {p.plaats}</span>
+              </Link>
+            )
+          })}
           <Link href="/werk" className="ls-galerij-eind" transitionTypes={["schuif"]}>
             <span className="ls-h2"><T t={{ nl: "Al het werk", en: "All work" }} /></span>
             <Pijl richting="e" />
