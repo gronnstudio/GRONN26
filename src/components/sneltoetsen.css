@@ -1,24 +1,29 @@
-/* Sneltoetsen: een lipje rechts midden aan de rand, in het glas van de dock,
-   en een paneel dat vanaf dezelfde rand binnenschuift (eigenaar, 22 nov 2026).
+/* Sneltoetsen: een klein rond knopje rechts midden aan de rand (eigenaar,
+   22 nov 2026; sinds 13 dec 2026 zonder tekst: "maak sneltoetsen heel
+   klein"; 36px, de kleine knop van het stelsel), en een paneel dat vanaf dezelfde rand binnenschuift. Links staat
+   hetzelfde glas voor Instagram, LinkedIn en WhatsApp (.zij-knoppen).
    Alleen met muis of trackpad op een breed scherm. */
-.snel-tab { display: none; }
+.snel-tab, .zij-knoppen { display: none; }
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  .snel-tab {
-    position: fixed; z-index: 90; right: 0; top: 50%; translate: 6px -50%;
-    display: flex; flex-direction: column; align-items: center; gap: 12px;
-    padding: 18px 12px 18px 10px; border: 0; border-radius: 14px 0 0 14px; cursor: pointer;
-    color: #efeeea; background: rgb(22 22 21 / .82);
+  .snel-tab, .zij-knop {
+    display: grid; place-items: center; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+    color: #f8f9fa; background: rgb(33 37 41 / .82);
     -webkit-backdrop-filter: blur(20px) saturate(1.6) brightness(.8); backdrop-filter: blur(20px) saturate(1.6) brightness(.8);
-    box-shadow: inset 0 1px .5px 0 rgb(255 255 255 / .22), 0 10px 40px -12px rgb(0 0 0 / .45);
-    transition: translate 400ms cubic-bezier(.22, 1, .36, 1), background-color 300ms;
+    box-shadow: inset 0 1px .5px 0 rgb(255 255 255 / .22), 0 10px 30px -12px rgb(0 0 0 / .45);
+    transition: background-color 300ms, color 300ms;
   }
-  .snel-tab:hover, .snel-tab:focus-visible { translate: 0 -50%; background: rgb(22 22 21 / .94); }
-  .snel-tab:focus-visible { outline: 2px solid #ff5b04; outline-offset: 3px; }
-  .snel-tab svg { color: #ff5b04; }
-  .snel-tab-tekst { writing-mode: vertical-rl; rotate: 180deg; font: 600 13px/1 var(--font-montserrat), sans-serif; letter-spacing: .04em; }
+  .snel-tab { position: fixed; z-index: 90; right: 8px; top: 50%; translate: 0 -50%; width: var(--knop-klein, 36px); height: var(--knop-klein, 36px); color: #ff5b04; }
+  .zij-knoppen { position: fixed; z-index: 90; left: 8px; top: 50%; translate: 0 -50%; display: flex; flex-direction: column; gap: 8px; }
+  /* de maten van het knoppenstelsel (36/48/64): 36, de kleine knop */
+  .zij-knop { width: var(--knop-klein, 36px); height: var(--knop-klein, 36px); text-decoration: none; }
+  /* WhatsApp los eronder: contact, geen kanaal om te volgen */
+  .zij-knop-los { margin-top: 8px; }
+  .snel-tab:hover, .zij-knop:hover, .snel-tab:focus-visible, .zij-knop:focus-visible { background: rgb(33 37 41 / .96); }
+  .zij-knop:hover, .zij-knop:focus-visible { color: #ff5b04; }
+  .snel-tab:focus-visible, .zij-knop:focus-visible { outline: 2px solid #ff5b04; outline-offset: 3px; }
 }
 /* niet op de eigenaarspagina's en niet terwijl het dockmenu open is */
-html:has([data-links]) .snel-tab, html.ar-open .snel-tab { display: none; }
+html:has([data-links]) :is(.snel-tab, .zij-knoppen), html.ar-open :is(.snel-tab, .zij-knoppen) { display: none; }
 
 .snel-paneel {
   --p-grond: #f6f5f1; --p-inkt: #202020; --p-gedempt: rgb(32 32 32 / .66); --p-lijn: rgb(32 32 32 / .14);
@@ -30,7 +35,7 @@ html.donker .snel-paneel { --p-grond: #202020; --p-inkt: #efeeea; --p-gedempt: r
 .snel-paneel::backdrop { background: rgb(20 18 16 / .45); }
 .snel-paneel[open] { animation: snel-in 450ms cubic-bezier(.22, 1, .36, 1); }
 @keyframes snel-in { from { translate: 40px 0; opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .snel-paneel[open] { animation: none; } .snel-tab { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .snel-paneel[open] { animation: none; } .snel-tab, .zij-knop { transition: none; } }
 html.stil .snel-paneel[open] { animation: none; }
 
 .snel-binnen { display: grid; gap: 24px; padding: 24px 24px 20px; }
@@ -49,10 +54,3 @@ html.stil .snel-paneel[open] { animation: none; }
 .snel-knop { min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: #ff5b04; color: #202020; font: 600 15px/1 var(--font-montserrat), sans-serif; cursor: pointer; }
 .snel-schakel { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 500 15px/1 var(--font-montserrat), sans-serif; cursor: pointer; }
 .snel-schakel input { width: 20px; height: 20px; accent-color: var(--p-inkt); cursor: pointer; }
-
-/* het Atlas-flapje: hetzelfde lipje, links */
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  .atlas-flap { right: auto; left: 0; translate: -6px -50%; padding: 18px 10px 18px 12px; border-radius: 0 14px 14px 0; text-decoration: none; }
-  .atlas-flap:hover, .atlas-flap:focus-visible { translate: 0 -50%; }
-  .atlas-flap .snel-tab-tekst { rotate: 0deg; }
-}

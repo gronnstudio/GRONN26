@@ -5,7 +5,6 @@ import "./ar.css"
 import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState, type MouseEvent } from "react"
 import { track } from "@vercel/analytics"
-import { BUSINESS } from "@/lib/business"
 import { Instellingen } from "@/components/weergave"
 import { Komeet } from "@/components/komeet"
 import { T, kies } from "@/components/taal"
@@ -44,12 +43,6 @@ const MEER = [
   { href: "/faq", naam: { nl: "Vragen", en: "Questions" }, icoon: "M11 19.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM8.6 8.6a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6M11 15.6v.1" },
 ]
 
-const WHATSAPP = (
-                  <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden>
-                    <path d="M12 2.6a9.4 9.4 0 0 0-8.1 14.1L2.6 21.4l4.8-1.3A9.4 9.4 0 1 0 12 2.6z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-                    <path d="M8.9 7.2c-.3-.6-.6-.6-.9-.6h-.7c-.3 0-.7.1-1 .5-.4.4-1.3 1.3-1.3 3.1s1.3 3.6 1.5 3.8c.2.3 2.6 4.1 6.4 5.6 3.2 1.2 3.8 1 4.5.9.7-.1 2.2-.9 2.5-1.8.3-.9.3-1.6.2-1.8-.1-.2-.3-.3-.7-.4l-2.3-1.1c-.3-.1-.6-.2-.8.2l-1 1.3c-.2.2-.4.3-.8.1a8 8 0 0 1-3.9-3.4c-.3-.5.3-.5.8-1.6.1-.2 0-.4 0-.6l-1-2.3z" fill="currentColor" transform="translate(12 12) scale(.62) translate(-12 -12.6)" />
-                  </svg>
-)
 // Weergave: het toegankelijkheidspoppetje in een cirkel (eigenaar, 22 nov 2026), gelijk aan de backbone
 const PALET = (
                   <svg viewBox="0 0 20 20" width="24" height="24" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -186,10 +179,8 @@ export function ArKop() {
                 {tab === "inhoud" && (
                   <Link href="/kennismaken" className="ar-knop ar-knop-oranje" transitionTypes={["schuif"]} onClick={() => track("cta_kennismaken", { plek: "dock" })}><T t={KENNIS} /></Link>
                 )}
-                {/* snel contact: het groene WhatsApp-teken, zonder vlak (eigenaar, 14 nov 2026) */}
-                <a href={BUSINESS.whatsapp} className="ar-app-whatsapp" aria-label="WhatsApp" title="WhatsApp" onClick={() => track("cta_whatsapp", { plek: "dock" })}>
-                  {WHATSAPP}
-                </a>
+                {/* WhatsApp staat niet meer in het menu (eigenaar, 13 dec 2026: "haal whatsapp uit menu, doet afbreuk");
+                    op de telefoon in de voet en in Snel geregeld, op desktop links aan de rand */}
                 <button type="button" className="ar-rondknop" aria-pressed={tab === "weergave"} aria-label={n(WEERGAVE)} title={n(WEERGAVE)} onClick={() => setTab(tab === "weergave" ? "inhoud" : "weergave")}>
                   {PALET}
                 </button>
@@ -231,12 +222,7 @@ export function ArKop() {
               <span className="ar-dock-label"><T t={KENNIS} /></span>
             </Link>
           </li>
-          {/* desktop: WhatsApp en Weergave passen ook in de rij; het paneel toont dan alleen nog de weergave */}
-          <li className="ar-dock-alleen-breed">
-            <a href={BUSINESS.whatsapp} className="ar-app-whatsapp" aria-label="WhatsApp" title="WhatsApp" onClick={() => track("cta_whatsapp", { plek: "dock-breed" })}>
-              {WHATSAPP}
-            </a>
-          </li>
+          {/* desktop: Weergave past ook in de rij; het paneel toont dan alleen nog de weergave */}
           <li className="ar-dock-alleen-breed">
             <button type="button" className="ar-rondknop" aria-expanded={open && tab === "weergave"} aria-controls="ar-dock-menu" aria-label={n(WEERGAVE)} title={n(WEERGAVE)} onClick={() => { const aan = open && tab === "weergave"; setOpen(!aan); setTab("weergave") }}>
               {PALET}
