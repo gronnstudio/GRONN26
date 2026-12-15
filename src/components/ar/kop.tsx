@@ -28,7 +28,8 @@ const WEERGAVE: L = { nl: "Weergave", en: "Display" }
 // de iconen en het glas van het oude dock, zonder tekst (eigenaar, 14 nov 2026: "laat de oude iconen en stijl staan van het dock. Zonder tekst")
 // Sinds 13 dec 2026 zijn Vijvers en Tuinen één pagina Werk (eigenaar: "Eén
 // pagina Werk"); hun twee vakken gaan naar Studio en Prijzen, zodat het dock op
-// de telefoon vijf vakken houdt: Werk, Studio, Prijzen, Menu, Omhoog.
+// de telefoon vijf vakken houdt: Werk, Studio, Prijzen, Menu, Omhoog. Sinds
+// 15 dec 2026 zeven: Journaal en Shop erbij (eigenaar).
 const STUDIO = "M11 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM4 19c1-4 4-5.5 7-5.5s6 1.5 7 5.5"
 const PRIJZEN = "M3.5 11.5 11 4h7v7l-7.5 7.5zM14.5 7.5v.01"
 const DOCK: { href: string; naam: L; beweging: string; icoon: string }[] = [
@@ -218,8 +219,9 @@ export function ArKop() {
           {/* desktop: de dock heeft de ruimte, dus ook deze pagina's direct erin (eigenaar, 14 nov 2026: "maak menu meer items, we hebben de plek!") */}
           {/* Vragen staat op desktop alleen in de voet en ⌘K (11 dec 2026); Studio en Prijzen staan sinds 13 dec 2026 in DOCK */}
           {MEER.filter((p) => p.href !== "/" && p.href !== "/tuinen/borderpakketten" && p.href !== "/faq").map((p) => (
-            <li key={p.href} className="ar-dock-alleen-breed">
-              <Link href={p.href} transitionTypes={["schuif"]} className="ar-dock-vak" onClick={(e) => klik(e, p.href)} onMouseEnter={() => wijs(p.href)} aria-expanded={MEGA[p.href] ? open && tab === p.href : undefined} aria-current={isHier(pad, p.href) ? "page" : undefined}>
+            // Journaal en Shop ook op de telefoon, zeven vakken zonder labels (eigenaar, 15 dec 2026: "Behoud het dock! Kijk of er meer items inkunnen")
+            <li key={p.href} className={p.href === "/journaal" || p.href === "/shop" ? undefined : "ar-dock-alleen-breed"}>
+              <Link href={p.href} transitionTypes={["schuif"]} className="ar-dock-vak" aria-label={n(p.naam)} onClick={(e) => klik(e, p.href)} onMouseEnter={() => wijs(p.href)} aria-expanded={MEGA[p.href] ? open && tab === p.href : undefined} aria-current={isHier(pad, p.href) ? "page" : undefined}>
                 <svg viewBox="0 0 22 22" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={p.icoon} /></svg>
                 <span className="ar-dock-label"><T t={p.naam} /></span>
               </Link>

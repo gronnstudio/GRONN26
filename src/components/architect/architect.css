@@ -147,3 +147,4 @@
 .ca-opening-zin { max-width: 36ch; }
 /* een klein beeld boven de rijen in een blok (Werk) */
 .ca-blok-beeld { position: relative; aspect-ratio: 3 / 2; max-width: 520px; margin-bottom: 32px; border-radius: var(--foto-hoek); overflow: hidden; }
+.ca-blok .ls-kennis { padding-block: 0; }

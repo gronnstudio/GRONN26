@@ -106,7 +106,7 @@ test("werk: vijvers en tuinen bovenaan, zonder prijzen; /vijvers en /tuinen stur
 })
 
 // Het dock (ar/kop.tsx, eigenaar 14 nov 2026): op de telefoon Werk, Studio,
-// Prijzen, Menu en Omhoog (Vijvers en Tuinen gingen op in Werk, 13 dec 2026);
+// Prijzen, Journaal, Shop (15 dec 2026), Menu en Omhoog (Vijvers en Tuinen gingen op in Werk, 13 dec 2026);
 // Menu klapt de pil open met de rest. Op desktop staat alles direct in de rij
 // en is er geen Menu-knop.
 // Elke breedte een eigen test: twee keer goto op één pagina brak op CI af met ERR_ABORTED.
@@ -131,7 +131,8 @@ for (const b of [390, 1440]) {
     await expect(nav.getByRole("link", { name: "Prijzen", exact: true })).toBeInViewport()
     const menu = page.locator("#ar-dock-menu")
     if (b < 1024) {
-      await expect(nav.locator(".ar-dock-rij").getByRole("link", { name: "Journaal", exact: true })).toBeHidden()
+      // sinds 15 dec 2026 zeven vakken: Journaal en Shop staan ook op de telefoon in de rij (eigenaar)
+      for (const naam of ["Journaal", "Shop"]) await expect(nav.locator(".ar-dock-rij").getByRole("link", { name: naam, exact: true })).toBeVisible()
       await nav.getByRole("button", { name: "Menu" }).click()
       for (const naam of ["Home", "Journaal", "Shop", "Vragen"]) await expect(menu.getByRole("link", { name: naam, exact: true })).toBeVisible()
       await page.keyboard.press("Escape")

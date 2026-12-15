@@ -96,17 +96,19 @@ html.donker .ar-logo-donker { display: block; }
 .ar-dock-voet > * { grid-column: span 1; justify-self: center; }
 .ar-dock-voet .ar-knop { grid-column: 1 / 5; justify-self: stretch; justify-content: center; min-height: 48px; white-space: nowrap; padding-inline: 12px; margin-inline: 2px 6px; }
 .ar-dock-voet .ar-rondknop { grid-column: 5; }
-.ar-dock-rij { position: relative; z-index: 2; list-style: none; margin: 0; padding: 8px; display: grid; grid-template-columns: repeat(5, 1fr); justify-items: center; }
-.ar-dock-vak { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--zand); cursor: pointer; transition: background-color 500ms, color 500ms, width 500ms var(--ar-ease); }
-.ar-dock-vak svg { width: 30px; height: 30px; }
+.ar-dock-rij { position: relative; z-index: 2; list-style: none; margin: 0; padding: 8px 6px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); justify-items: center; }
+/* zeven vakken op de telefoon (15 dec 2026): een vak is nooit breder dan zijn kolom */
+.ar-dock-rij > li { width: 100%; display: flex; justify-content: center; }
+.ar-dock-vak { display: grid; place-items: center; width: min(48px, 100%); height: 48px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--zand); cursor: pointer; transition: background-color 500ms, color 500ms, width 500ms var(--ar-ease); }
+.ar-dock-vak svg { width: 26px; height: 26px; }
 .ar-dock-vak[aria-current="page"] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
 .ar-dock-vak[aria-current="page"] svg { width: 22px; height: 22px; }
 .ar-dock-label { font: 600 9px/1 var(--font-sans); letter-spacing: .02em; }
 .ar-dock-vak:hover:not([aria-current="page"]) { background: rgb(239 238 234 / .1); }
 /* de huidige pagina: het lichte kiezelknopje met reliëf van het oude dock */
-.ar-dock-vak[aria-current="page"] { width: 64px; background: rgb(239 238 234 / .9); color: var(--g800); box-shadow: inset 0 1px .5px 0 rgb(255 255 255 / .3), inset 0 -1.5px .5px 0 rgb(0 0 0 / .3), 0 2px 5px 0 rgb(0 0 0 / .25); }
+.ar-dock-vak[aria-current="page"] { width: min(64px, 100% + 8px); background: rgb(239 238 234 / .9); color: var(--g800); box-shadow: inset 0 1px .5px 0 rgb(255 255 255 / .3), inset 0 -1.5px .5px 0 rgb(0 0 0 / .3), 0 2px 5px 0 rgb(0 0 0 / .25); }
 /* Omhoog: dezelfde pil als het kiezelknopje (64 × 48), in het oranje; bovenaan gedimd */
-.ar-dock-omhoog { position: relative; width: 64px; background: var(--oranje); color: var(--g800); box-shadow: inset 0 1px .5px 0 rgb(255 255 255 / .35), inset 0 -1.5px .5px 0 rgb(0 0 0 / .25); transition: background-color 300ms, color 300ms, box-shadow 300ms; }
+.ar-dock-omhoog { position: relative; width: min(64px, 100%); background: var(--oranje); color: var(--g800); box-shadow: inset 0 1px .5px 0 rgb(255 255 255 / .35), inset 0 -1.5px .5px 0 rgb(0 0 0 / .25); transition: background-color 300ms, color 300ms, box-shadow 300ms; }
 .ar-dock-omhoog svg:not(.ar-omhoog-ring) { width: 22px; height: 22px; }
 .ar-dock-omhoog:hover:not(:disabled) { background: var(--oranje); filter: brightness(1.08); }
 /* bovenaan alleen de pijl, na scrollen de oranje knop met een ring die volloopt met de pagina (eigenaar, 14 nov 2026) */
