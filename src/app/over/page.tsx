@@ -1,10 +1,9 @@
 import type { Metadata } from "next"
 import { T } from "@/components/taal"
-import { Opening } from "@/components/wereld/opening"
-import { Beeld } from "@/components/landschap/beeld"
+import { ArchBlok, ArchGalerij, ArchIntro, ArchOpening, ArchStappen } from "@/components/architect/architect"
 import { Opkomst } from "@/components/landschap/opkomst"
-import { NICK, type Beeld as BeeldData } from "@/components/landschap/beelden"
-import { LandschapWerkwijze } from "@/components/landschap/voorpagina"
+import { NICK, ZITMUUR, type Beeld as BeeldData } from "@/components/landschap/beelden"
+import { STAPPEN } from "@/components/landschap/voorpagina"
 import "@/components/landschap/landschap.css"
 import { OVER_MIJ } from "@/lib/data/teksten"
 import { FOTOS, fotosVoor, type Foto as FotoData } from "@/lib/data/vijverrenovatie"
@@ -30,64 +29,36 @@ const VERHAAL_FOTOS: FotoData[] = [
 ]
 const eigen = (f: FotoData): BeeldData => ({ ...f, soort: f.src.includes("/studio/") ? "studio" : "project" })
 
-// Studio in de taal van de voorpagina (bouwbrief, 21 nov 2026): opening met
-// Nicks eerste zin en het portret, daarna zijn eigen tekst letterlijk in
-// hoofdstukken met een eigen foto, om en om, en de werkwijze van de voorpagina.
-// Bijschriften staan onder de foto, nooit erop.
+// Studio als Uncode "Creative Architect" (Nick, 13 dec 2026): een sfeerbeeld
+// over de hele breedte met de kop, dan het portret klein naast Nicks eigen
+// tekst (letterlijk, de rest onder "Lees verder"), zijn foto's als losse
+// galerij en de werkwijze in een donker blok. Bijschriften staan onder de
+// foto, nooit erop.
 export const metadata: Metadata = {
   title: "Over mij",
   description: OVER_MIJ[0].nl,
 }
 
 export default function Over() {
-  const [eerste, ...rest] = OVER_MIJ
-  const metFoto = rest.slice(0, VERHAAL_FOTOS.length)
-  const zonder = rest.slice(VERHAAL_FOTOS.length)
+  const [eerste, tweede, ...rest] = OVER_MIJ
   return (
     <div className="ls">
       <Opkomst />
-      <Opening
-        label="Studio"
+      <ArchOpening
+        beeld={ZITMUUR}
         titel={{ nl: "Van ontwerp tot uitvoering: één aanspreekpunt.", en: "From design to build: one point of contact." }}
-        zin={<T t={{ nl: "Hovenier en ecologisch ontwerper, in Stein en omgeving.", en: "Gardener and ecological designer, in and around Stein." }} />}
-      >
-        <div className="ls-portret-opening">
-          <p className="w-onthul"><T t={eerste} /></p>
-          <Beeld beeld={NICK} priority sizes="(min-width: 1024px) 50vw, 100vw" className="ls-portret-beeld" />
-        </div>
-      </Opening>
+        zin={{ nl: "Hovenier en ecologisch ontwerper, in Stein en omgeving", en: "Gardener and ecological designer, in and around Stein" }}
+      />
+      <ArchIntro beeld={NICK} alineas={[eerste, tweede]} meer={rest} />
 
-      <section className="ls-raster ls-sectie" aria-labelledby="h-verhaal">
-        <div className="ls-sectiekop ls-op">
-          <div>
-            <p className="ls-label">Nick Peters</p>
-            <h2 id="h-verhaal" className="ls-h1"><T t={{ nl: "Waar ik vandaan kom.", en: "Where I come from." }} /></h2>
-          </div>
-        </div>
-        <div className="ls-verhaal">
-          {metFoto.map((alinea, i) => {
-            const foto = VERHAAL_FOTOS[i]
-            return (
-              <div key={i} className="ls-hoofdstuk">
-                <p className="ls-body ls-hoofdstuk-tekst ls-hoofdstuk-groot ls-op"><T t={alinea} /></p>
-                <figure className="ls-hoofdstuk-fig ls-op">
-                  <Beeld beeld={eigen(foto)} sizes="(min-width: 1024px) 50vw, 100vw" className="ls-hoofdstuk-beeld" />
-                  {foto.bijschrift ? (
-                    <figcaption className="ls-annotatie">
-                      <T t={foto.en?.bijschrift ? { nl: foto.bijschrift, en: foto.en.bijschrift } : foto.bijschrift} />
-                    </figcaption>
-                  ) : null}
-                </figure>
-              </div>
-            )
-          })}
-        </div>
-        {zonder.map((alinea, i) => (
-          <p key={i} className="ls-h2 ls-verhaal-slot ls-op"><T t={alinea} /></p>
-        ))}
-      </section>
+      <ArchGalerij
+        woord={{ nl: "Buiten", en: "Outside" }}
+        items={VERHAAL_FOTOS.map((f) => ({ beeld: eigen(f), naam: f.bijschrift ? (f.en?.bijschrift ? { nl: f.bijschrift, en: f.en.bijschrift } : f.bijschrift) : undefined }))}
+      />
 
-      <LandschapWerkwijze />
+      <ArchBlok id="werkwijze" donker label={{ nl: "Zo werk ik", en: "How I work" }} kop={{ nl: "Eerst kijken. Dan keuzes maken.", en: "First look. Then make choices." }}>
+        <ArchStappen stappen={STAPPEN} />
+      </ArchBlok>
     </div>
   )
 }
