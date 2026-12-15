@@ -1,3 +1,4 @@
+import { BORDER } from "@/components/landschap/beelden"
 import { Suspense } from "react"
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -64,6 +65,7 @@ export default function Shop() {
   return (
     <>
       <Opening
+        vol={BORDER}
         label={{ nl: "GRØNN · shop", en: "GRØNN · shop" }}
         titel={{ nl: "Shop", en: "Shop" }}
         zin={<T t={{ nl: "Planten, bodem en cadeaus, uitgezocht zoals ik het in mijn eigen tuinen doe. Opgestuurd in Nederland en België, of door mij aangeplant in Stein en omgeving.", en: "Plants, soil and gifts, chosen the way I do in my own gardens. Shipped in the Netherlands and Belgium, or planted by me in and around Stein." }} />}

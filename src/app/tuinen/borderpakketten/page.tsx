@@ -1,3 +1,4 @@
+import { PAD_BORDERS } from "@/components/landschap/beelden"
 import { CirkelLink } from "@/components/landschap/cirkel-link"
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -130,6 +131,7 @@ export default function BorderpakkettenPagina() {
   return (
     <>
       <Opening
+        vol={PAD_BORDERS}
         label={{ nl: "Tuinen · borderpakketten", en: "Gardens · border packages" }}
         titel={{ nl: "Border-\npakketten", en: "Border\npackages" }}
         zin={

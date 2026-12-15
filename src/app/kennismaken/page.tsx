@@ -1,3 +1,4 @@
+import { MAANPOORT } from "@/components/landschap/beelden"
 import type { Metadata } from "next"
 import { KennismakenFormulier } from "@/components/kennismaken/formulier"
 import { Opening } from "@/components/wereld/opening"
@@ -17,6 +18,7 @@ export default function Kennismaken() {
     <>
       <div className="ls">
         <Opening
+          vol={MAANPOORT}
           label={{ nl: "Kennismaken", en: "Get in touch" }}
           titel={{ nl: "Vertel wat je buiten wilt.", en: "Tell me what you want outside." }}
           zin={<T t={{ nl: "Ik reageer meestal binnen twee werkdagen.", en: "I usually reply within two working days." }} />}

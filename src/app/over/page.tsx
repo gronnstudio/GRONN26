@@ -47,7 +47,7 @@ export default function Over() {
       <ArchOpening
         beeld={ZITMUUR}
         titel={{ nl: "Van ontwerp tot uitvoering: één aanspreekpunt.", en: "From design to build: one point of contact." }}
-        zin={{ nl: "Hovenier en ecologisch ontwerper, in Stein en omgeving", en: "Gardener and ecological designer, in and around Stein" }}
+        zin={<T t={{ nl: "Hovenier en ecologisch ontwerper, in Stein en omgeving", en: "Gardener and ecological designer, in and around Stein" }} />}
       />
       <ArchIntro beeld={NICK} alineas={[eerste, tweede]} meer={rest} />
 

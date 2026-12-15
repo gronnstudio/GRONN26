@@ -1,3 +1,4 @@
+import { REGENTUIN } from "@/components/landschap/beelden"
 import type { Metadata } from "next"
 import { faqSchema, faqVragen } from "@/components/faq/vragen"
 import { VraagRegel } from "@/components/faq/vraag-regel"
@@ -24,6 +25,7 @@ export default function FaqPagina() {
       {/* Eén lang woord per regel: op de telefoon iets kleiner, zodat het past. */}
       <div>
       <Opening
+        vol={REGENTUIN}
         label={{ nl: `Vragen · ${lijst.length}`, en: `Questions · ${lijst.length}` }}
         titel={{ nl: "Veelgestelde\nvragen", en: "Frequently\nasked\nquestions" }}
         zin={

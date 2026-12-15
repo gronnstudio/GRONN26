@@ -1,3 +1,4 @@
+import { MATERIALEN } from "@/components/landschap/beelden"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { KopRegel } from "@/components/diensten/werk-blok"
@@ -20,6 +21,7 @@ export default function MaterialenPagina() {
   return (
     <>
       <Opening
+        vol={MATERIALEN}
         label={{ nl: "Diensten · tuin", en: "Services · garden" }}
         titel={{ nl: "Materialen", en: "Materials" }}
         zin={<T t={{ nl: `${aantal} soorten steen en buitenmateriaal, elk in één zin. Zo zie je wat er in jouw tuin kan.`, en: `${aantal} kinds of stone and outdoor material, each in one sentence. So you can see what is possible in your garden.` }} />}

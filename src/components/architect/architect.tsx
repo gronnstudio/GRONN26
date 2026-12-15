@@ -15,8 +15,8 @@ import "./architect.css"
 // sfeerbeelden dragen tekst; Nicks eigen foto's staan nooit onder tekst.
 
 /** Opening: beeld over de volle breedte, kruimelpad, kop linksonder, één zin rechtsonder. */
-export function ArchOpening({ titel, zin, beeld }: { titel: Tekst; zin: Tekst; beeld: BeeldData }) {
-  const vlak = (t: string) => t.replace(/\n/g, " ")
+export function ArchOpening({ titel, zin, beeld }: { titel: Tekst; zin?: ReactNode; beeld: BeeldData }) {
+  const vlak = (t: string) => t.replace(/-\n/g, "").replace(/\n/g, " ")
   return (
     <section className="ca-opening" aria-labelledby="pagina-titel" data-opening>
       <Beeld beeld={beeld} priority sizes="100vw" className="ca-opening-beeld" />
@@ -25,7 +25,7 @@ export function ArchOpening({ titel, zin, beeld }: { titel: Tekst; zin: Tekst; b
         <h1 id="pagina-titel" className="ls-display ca-opening-kop" tabIndex={-1}>
           {typeof titel === "string" ? vlak(titel) : <Beide nl={vlak(titel.nl)} en={vlak(titel.en)} />}
         </h1>
-        <p className="ca-opening-zin"><span aria-hidden="true" className="ca-punt" /> <T t={zin} /></p>
+        {zin ? <p className="ca-opening-zin"><span aria-hidden="true" className="ca-punt" /> {zin}</p> : null}
       </div>
     </section>
   )

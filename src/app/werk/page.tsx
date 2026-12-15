@@ -8,7 +8,7 @@ import { Opening } from "@/components/wereld/opening"
 import { WERK } from "@/components/werk/projecten"
 import { Beeld } from "@/components/landschap/beeld"
 import { Opkomst } from "@/components/landschap/opkomst"
-import { MAANPOORT, VIJVER_TERRAS, type Beeld as BeeldData } from "@/components/landschap/beelden"
+import { MAANPOORT, VIJVER_TERRAS, type Beeld as BeeldData, VIJVER_SFEER } from "@/components/landschap/beelden"
 import "@/components/landschap/landschap.css"
 import { VIJVER_PAGINAS } from "@/lib/data/vijver-paginas"
 import type { L } from "@/lib/i18n"
@@ -70,6 +70,7 @@ export default function WerkPagina() {
     <div className="ls">
       <Opkomst />
       <Opening
+        vol={VIJVER_SFEER}
         label={{ nl: "Werk", en: "Work" }}
         titel={{ nl: "Vijvers, tuinen en wat ik maakte.", en: "Ponds, gardens and what I made." }}
         zin={<T t={{ nl: "Ik maak en onderhoud vijvers en natuurlijke tuinen voor huiseigenaren in Stein en omgeving. Hieronder wat ik doe, en het werk zelf.", en: "I build and maintain ponds and natural gardens for homeowners in and around Stein. Below: what I do, and the work itself." }} />}
