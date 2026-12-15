@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
-import { T } from "@/components/taal"
-import { ArchBlok, ArchGalerij, ArchIntro, ArchOpening, ArchStappen } from "@/components/architect/architect"
+import { LabBand, LabFotos, LabKop, LabLijst, LabRij, LabTekst } from "@/components/architect/lab"
 import { Opkomst } from "@/components/landschap/opkomst"
 import { NICK, ZITMUUR, type Beeld as BeeldData } from "@/components/landschap/beelden"
 import { STAPPEN } from "@/components/landschap/voorpagina"
@@ -29,10 +28,11 @@ const VERHAAL_FOTOS: FotoData[] = [
 ]
 const eigen = (f: FotoData): BeeldData => ({ ...f, soort: f.src.includes("/studio/") ? "studio" : "project" })
 
-// Studio als Uncode "Creative Architect" (Nick, 13 dec 2026): een sfeerbeeld
-// over de hele breedte met de kop, dan het portret klein naast Nicks eigen
-// tekst (letterlijk, de rest onder "Lees verder"), zijn foto's als losse
-// galerij en de werkwijze in een donker blok. Bijschriften staan onder de
+// Studio als Uncode "About Lab" (Nick, 15 dec 2026: "Deze gebruiken voor
+// about"): grote kop in het midden, portret naast een werkfoto, Nicks eigen
+// tekst groot (letterlijk, de rest onder "Lees verder") die inkleurt bij
+// scrollen, een brede sfeerband, zijn foto's als rij om door te vegen, de
+// werkwijze als rijen. Geen groot slot: de voet vraagt al om kennis te maken. Bijschriften staan onder de
 // foto, nooit erop.
 export const metadata: Metadata = {
   title: "Over mij",
@@ -44,21 +44,15 @@ export default function Over() {
   return (
     <div className="ls">
       <Opkomst />
-      <ArchOpening
-        beeld={ZITMUUR}
-        titel={{ nl: "Van ontwerp tot uitvoering: één aanspreekpunt.", en: "From design to build: one point of contact." }}
-        zin={<T t={{ nl: "Hovenier en ecologisch ontwerper, in Stein en omgeving", en: "Gardener and ecological designer, in and around Stein" }} />}
-      />
-      <ArchIntro beeld={NICK} alineas={[eerste, tweede]} meer={rest} />
-
-      <ArchGalerij
-        woord={{ nl: "Buiten", en: "Outside" }}
+      <LabKop titel={{ nl: "Van ontwerp tot uitvoering: één aanspreekpunt.", en: "From design to build: one point of contact." }} />
+      <LabFotos smal={NICK} breed={eigen(FOTOS.F11 as FotoData)} />
+      <LabTekst alineas={[eerste, tweede]} meer={rest} />
+      <LabBand beeld={ZITMUUR} />
+      <LabRij
+        label={{ nl: "Buiten", en: "Outside" }}
         items={VERHAAL_FOTOS.map((f) => ({ beeld: eigen(f), naam: f.bijschrift ? (f.en?.bijschrift ? { nl: f.bijschrift, en: f.en.bijschrift } : f.bijschrift) : undefined }))}
       />
-
-      <ArchBlok id="werkwijze" donker label={{ nl: "Zo werk ik", en: "How I work" }} kop={{ nl: "Eerst kijken. Dan keuzes maken.", en: "First look. Then make choices." }}>
-        <ArchStappen stappen={STAPPEN} />
-      </ArchBlok>
+      <LabLijst id="werkwijze" kop={{ nl: "Zo werk ik", en: "How I work" }} rijen={STAPPEN} />
     </div>
   )
 }
