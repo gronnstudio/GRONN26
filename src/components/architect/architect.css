@@ -1,0 +1,145 @@
+/* Uncode "Creative Architect" in GRØNN-kleuren (13 dec 2026). Rustig en
+   ruim: lichte Montserrat voor de uitspraken en de lopende tekst, Syne alleen
+   voor de paginakop en de namen, dunne lijnen, geen nummers. */
+
+.ca-punt { display: inline-block; width: 6px; height: 6px; border-radius: 9999px; background: var(--oranje); vertical-align: middle; translate: 0 -1px; }
+.ca-label { margin: 0; font: 600 12px/18px var(--font-montserrat), sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--inkt); }
+
+/* ── opening ─────────────────────────────────────────────────────────── */
+.ca-opening { position: relative; height: 100svh; min-height: 560px; max-height: 1100px; overflow: hidden; color: #f8f9fa; background: #212529; }
+.ca-opening-beeld { position: absolute !important; inset: 0; border-radius: 0 !important; }
+.ca-opening::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to top, rgb(20 20 20 / .7), rgb(20 20 20 / .08) 55%, rgb(20 20 20 / .32)); }
+.ca-opening-over { position: absolute; z-index: 2; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto auto; align-content: end; row-gap: 20px; padding-top: 96px; padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
+.ca-opening-pad { align-self: start; color: #f8f9fa; }
+.ca-opening-pad :is(a, span, li, p) { color: inherit; }
+.ca-opening-kop { max-width: 13ch; color: #f8f9fa; font-weight: 600; letter-spacing: -.04em; }
+.ca-opening-zin { margin: 0; font: 400 16px/1.5 var(--font-montserrat), sans-serif; color: #f8f9fa; }
+@media (min-width: 1024px) {
+  .ca-opening-over { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto; column-gap: 48px; padding-bottom: calc(132px + var(--merk-strook, 0px)); }
+  .ca-opening-pad { grid-column: 1 / -1; }
+  .ca-opening-zin { align-self: end; padding-bottom: .6em; font-size: 17px; }
+}
+
+/* ── intro: klein portret, grote tekst ──────────────────────────────── */
+.ca-intro { display: grid; gap: 32px; padding-top: clamp(64px, 9vw, 140px); padding-bottom: clamp(64px, 9vw, 140px); }
+.ca-intro-foto { position: relative; aspect-ratio: 1; width: min(240px, 56vw); border-radius: var(--foto-hoek); overflow: hidden; }
+.ca-intro-tekst { display: grid; gap: .9em; font: 400 clamp(19px, 15.5px + .9vw, 26px)/1.5 var(--font-montserrat), sans-serif; letter-spacing: -.005em; }
+.ca-intro-tekst p { margin: 0; max-width: 40ch; }
+.ca-meer > summary { list-style: none; cursor: pointer; }
+.ca-meer > summary::-webkit-details-marker { display: none; }
+.ca-meer[open] > summary { order: 2; }
+.ca-meer { display: grid; gap: .9em; }
+.ca-meer-open, .ca-meer[open] .ca-meer-dicht { display: none; }
+.ca-meer[open] .ca-meer-open { display: inline; }
+.ca-link { justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font: 600 15px/1 var(--font-montserrat), sans-serif; color: var(--inkt); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+.ca-link:hover { text-decoration-color: var(--oranje); }
+.ca-intro-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 8px; font-size: 16px; }
+@media (min-width: 1024px) {
+  .ca-intro { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 32px; align-items: start; }
+  .ca-intro-beeld { grid-column: 1 / span 3; }
+  .ca-intro-tekst { grid-column: 6 / span 7; }
+}
+
+/* ── blok: label en uitspraak links, inhoud rechts ───────────────────── */
+.ca-blok { padding-top: clamp(64px, 9vw, 140px); padding-bottom: clamp(64px, 9vw, 140px); }
+.ca-donker { background: var(--grond); color: var(--inkt); }
+.ca-blok-raster { display: grid; gap: 40px; }
+.ca-blok-kop { display: grid; gap: 20px; align-content: start; }
+.ca-uitspraak { margin: 0; font: 400 clamp(28px, 22px + 1.4vw, 40px)/1.25 var(--font-montserrat), sans-serif; letter-spacing: -.02em; text-wrap: balance; max-width: 14ch; }
+.ca-blok-zin { margin: 0; max-width: 34ch; font: 400 16px/1.6 var(--font-montserrat), sans-serif; color: var(--gedempt); }
+@media (min-width: 1024px) {
+  .ca-blok-raster { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 32px; }
+  .ca-blok-kop { grid-column: 1 / span 4; position: sticky; top: 120px; align-self: start; }
+  .ca-blok-inhoud { grid-column: 6 / span 7; }
+  .ca-blok-breed .ca-blok-kop { grid-column: 1 / -1; position: static; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 32px; align-items: end; }
+  .ca-blok-breed .ca-blok-kop > .ca-label { grid-column: 1 / -1; }
+  .ca-blok-breed .ca-uitspraak { grid-column: 1 / span 5; }
+  .ca-blok-breed .ca-blok-zin { grid-column: 9 / span 4; }
+  .ca-blok-breed .ca-blok-inhoud { grid-column: 1 / -1; margin-top: 24px; }
+}
+
+/* ── stappen ─────────────────────────────────────────────────────────── */
+.ca-stappen { margin: 0; padding: 0; list-style: none; display: grid; gap: 40px 32px; }
+.ca-stap-kop { margin: 0 0 12px; font: 600 clamp(20px, 18px + .5vw, 24px)/1.25 var(--font-montserrat), sans-serif; letter-spacing: -.01em; }
+.ca-stap-zin { margin: 0; max-width: 36ch; font: 400 15px/1.65 var(--font-montserrat), sans-serif; color: var(--gedempt); }
+@media (min-width: 768px) { .ca-stappen { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ── prijslijst ──────────────────────────────────────────────────────── */
+.ca-prijzen { border-top: 1px solid var(--lijn); }
+.ca-prijs { border-bottom: 1px solid var(--lijn); }
+.ca-prijs-rij { display: grid; grid-template-columns: minmax(0, 1fr) auto 20px; column-gap: 24px; row-gap: 8px; align-items: baseline; padding: 24px 0; list-style: none; cursor: pointer; }
+.ca-prijs-rij::-webkit-details-marker { display: none; }
+.ca-prijs-naam { font: 500 clamp(20px, 17px + .8vw, 28px)/1.2 var(--font-montserrat), sans-serif; letter-spacing: -.015em; }
+.ca-prijs-bedrag { justify-self: end; white-space: nowrap; font: 500 clamp(18px, 16px + .5vw, 24px)/1.2 var(--font-montserrat), sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.ca-prijs-zin { grid-column: 1 / 3; max-width: 52ch; font: 400 15px/1.6 var(--font-montserrat), sans-serif; color: var(--gedempt); }
+.ca-prijs-plus { grid-column: 3; grid-row: 1; position: relative; width: 14px; height: 14px; align-self: center; }
+.ca-prijs-plus::before, .ca-prijs-plus::after { content: ""; position: absolute; left: 0; top: 6px; width: 14px; height: 1.5px; background: currentColor; transition: rotate 200ms var(--ls-ease); }
+.ca-prijs-plus::after { rotate: 90deg; }
+.ca-prijs[open] .ca-prijs-plus::after { rotate: 0deg; }
+.ca-prijs-rij:hover .ca-prijs-naam { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; text-decoration-color: var(--oranje); }
+.ca-prijs-open { display: grid; gap: 28px; padding: 0 0 32px; }
+.ca-prijs-open ul { margin: 12px 0 0; padding: 0; list-style: none; }
+.ca-prijs-open li { padding: 8px 0; border-top: 1px solid var(--lijn); font: 400 15px/1.5 var(--font-montserrat), sans-serif; }
+.ca-prijs-regel { display: flex; justify-content: space-between; gap: 16px; }
+@media (min-width: 768px) { .ca-prijs-open { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; } }
+
+/* ── losse galerij ───────────────────────────────────────────────────── */
+.ca-galerij { position: relative; overflow: hidden; padding-top: clamp(64px, 9vw, 140px); padding-bottom: clamp(64px, 9vw, 140px); }
+.ca-galerij-woord { position: absolute; top: clamp(40px, 6vw, 100px); left: 0; right: 0; margin: 0; white-space: nowrap; text-align: center; font: 600 clamp(96px, 22vw, 340px)/1 var(--font-montserrat), sans-serif; letter-spacing: -.05em; color: color-mix(in srgb, var(--inkt) 6%, var(--grond)); pointer-events: none; user-select: none; }
+.ca-galerij-lijst { position: relative; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 16px; align-items: start; }
+.ca-galerij-lijst li:nth-child(even) { margin-top: 64px; }
+.ca-galerij-foto { position: relative; aspect-ratio: 4 / 5; border-radius: var(--foto-hoek); overflow: hidden; }
+.ca-galerij-naam { margin: 12px 0 0; font: 500 14px/1.4 var(--font-montserrat), sans-serif; color: var(--gedempt); }
+@media (min-width: 1024px) {
+  .ca-galerij-lijst { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 32px; }
+  .ca-galerij-lijst li { margin-top: 0 !important; }
+  .ca-galerij-lijst li[data-plek="0"] { grid-column: 1 / span 5; }
+  .ca-galerij-lijst li[data-plek="1"] { grid-column: 8 / span 4; margin-top: 14vw !important; }
+  .ca-galerij-lijst li[data-plek="2"] { grid-column: 3 / span 3; margin-top: 6vw !important; }
+  .ca-galerij-lijst li[data-plek="3"] { grid-column: 7 / span 6; margin-top: 2vw !important; }
+  .ca-galerij-lijst li[data-plek="4"] { grid-column: 1 / span 4; margin-top: 4vw !important; }
+  .ca-galerij-lijst li[data-plek="5"] { grid-column: 8 / span 3; margin-top: 10vw !important; }
+  .ca-galerij-lijst li[data-plek="1"] .ca-galerij-foto,
+  .ca-galerij-lijst li[data-plek="2"] .ca-galerij-foto,
+  .ca-galerij-lijst li[data-plek="5"] .ca-galerij-foto { aspect-ratio: 1; }
+  .ca-galerij-lijst li[data-plek="3"] .ca-galerij-foto { aspect-ratio: 3 / 2; }
+}
+
+/* ── journaal: lijst van stukken ─────────────────────────────────────── */
+.ca-stukken { margin: 0; padding: 0; list-style: none; display: grid; gap: 48px 32px; }
+.ca-stuk a { display: block; color: inherit; text-decoration: none; }
+.ca-stuk-foto { position: relative; aspect-ratio: 3 / 2; border-radius: var(--foto-hoek); overflow: hidden; }
+.ca-stuk-foto img { transition: scale 700ms var(--ls-ease); }
+.ca-stuk a:hover .ca-stuk-foto img { scale: 1.04; }
+.ca-stuk-soort { margin: 16px 0 0; font: 500 13px/1.4 var(--font-montserrat), sans-serif; color: var(--gedempt); }
+.ca-stuk-titel { margin: 6px 0 0; font: 500 clamp(18px, 16px + .4vw, 21px)/1.35 var(--font-montserrat), sans-serif; letter-spacing: -.01em; text-wrap: balance; }
+.ca-stuk a:hover .ca-stuk-titel { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; text-decoration-color: var(--oranje); }
+.ca-stuk a:focus-visible { outline: 2px solid var(--inkt); outline-offset: 6px; border-radius: 4px; }
+@media (min-width: 640px) { .ca-stukken { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .ca-stukken { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ca-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 40px; padding: 0; list-style: none; }
+.ca-filter button { min-height: 44px; padding: 0 18px; border: 1px solid var(--lijn); border-radius: 9999px; background: none; color: inherit; font: 500 15px/1 var(--font-montserrat), sans-serif; cursor: pointer; }
+.ca-filter button:hover { border-color: var(--inkt); }
+.ca-filter button[aria-pressed="true"] { background: var(--inkt); color: var(--grond); border-color: var(--inkt); }
+
+/* het nieuwste stuk: foto links, titel rechts */
+.ca-nieuw a { display: grid; gap: 24px; color: inherit; text-decoration: none; }
+.ca-nieuw-foto { position: relative; aspect-ratio: 3 / 2; border-radius: var(--foto-hoek); overflow: hidden; }
+.ca-nieuw-titel { margin: 12px 0 0; font: 400 clamp(28px, 22px + 1.4vw, 40px)/1.25 var(--font-montserrat), sans-serif; letter-spacing: -.02em; text-wrap: balance; }
+.ca-nieuw a:hover .ca-nieuw-titel { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 8px; text-decoration-color: var(--oranje); }
+.ca-nieuw-zin { margin: 16px 0 0; max-width: 44ch; font: 400 16px/1.6 var(--font-montserrat), sans-serif; color: var(--gedempt); }
+@media (min-width: 1024px) {
+  .ca-nieuw a { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 32px; align-items: end; }
+  .ca-nieuw-foto { grid-column: 1 / span 7; }
+  .ca-nieuw-tekst { grid-column: 9 / span 4; padding-bottom: 8px; }
+}
+
+/* telefoon: de prijs op een eigen regel onder de naam, zodat lange namen
+   (Onderhoudsabonnement) nooit over het bedrag lopen */
+@media (max-width: 639px) {
+  .ca-prijs-rij { grid-template-columns: minmax(0, 1fr) 20px; }
+  .ca-prijs-naam { overflow-wrap: anywhere; }
+  .ca-prijs-bedrag { grid-column: 1; grid-row: 2; justify-self: start; }
+  .ca-prijs-zin { grid-column: 1; }
+  .ca-prijs-plus { grid-column: 2; }
+}
