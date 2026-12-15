@@ -1,7 +1,9 @@
 import type { Metadata } from "next"
-import { LabBand, LabFotos, LabKop, LabLijst, LabRij, LabTekst } from "@/components/architect/lab"
+import { ArchOpening } from "@/components/architect/architect"
+import { LabLijst, LabTekst, LabVerhaal } from "@/components/architect/lab"
+import { T } from "@/components/taal"
 import { Opkomst } from "@/components/landschap/opkomst"
-import { NICK, ZITMUUR, type Beeld as BeeldData } from "@/components/landschap/beelden"
+import { NICK, NICK_WERK, ZITMUUR, type Beeld as BeeldData } from "@/components/landschap/beelden"
 import { STAPPEN } from "@/components/landschap/voorpagina"
 import "@/components/landschap/landschap.css"
 import { OVER_MIJ } from "@/lib/data/teksten"
@@ -20,7 +22,7 @@ const MOESTUIN: FotoData = {
 // staat; de laatste korte alinea loopt zonder foto door naar het slot.
 const VERHAAL_FOTOS: FotoData[] = [
   FOTOS.F01 as FotoData, // kijken naar licht, water en beplanting
-  FOTOS.F11 as FotoData, // bouwen met de handen
+  FOTOS.F11 as FotoData, // bouwen met de handen (staat bovenaan; in het verhaal NICK_WERK)
   MOESTUIN, // buiten rust vinden
   fotosVoor("F09")[0], // zorgvuldig werken
   FOTOS.F10 as FotoData, // bodem, water en planten die bij de plek passen
@@ -28,11 +30,11 @@ const VERHAAL_FOTOS: FotoData[] = [
 ]
 const eigen = (f: FotoData): BeeldData => ({ ...f, soort: f.src.includes("/studio/") ? "studio" : "project" })
 
-// Studio als Uncode "About Lab" (Nick, 15 dec 2026: "Deze gebruiken voor
-// about"): grote kop in het midden, portret naast een werkfoto, Nicks eigen
-// tekst groot (letterlijk, de rest onder "Lees verder") die inkleurt bij
-// scrollen, een brede sfeerband, zijn foto's als rij om door te vegen, de
-// werkwijze als rijen. Geen groot slot: de voet vraagt al om kennis te maken. Bijschriften staan onder de
+// Studio in de architect-lijn van de hele site (Nick, 15 dec 2026: "De hele
+// website 1 lijn!"), met de about-lab-elementen die passen: dezelfde opening
+// als elke pagina, Nicks eerste zin groot die inkleurt bij scrollen, daarna de rest van zijn tekst
+// (letterlijk) in korte stukken met kleine foto's om en om (geen "Lees verder",
+// Nick 15 dec) en de werkwijze als rijen. Geen groot slot: de voet vraagt al om kennis te maken. Bijschriften staan onder de
 // foto, nooit erop.
 export const metadata: Metadata = {
   title: "Over mij",
@@ -40,18 +42,18 @@ export const metadata: Metadata = {
 }
 
 export default function Over() {
-  const [eerste, tweede, ...rest] = OVER_MIJ
+  const [eerste, ...rest] = OVER_MIJ
+  const naam = (f: FotoData) => (f.bijschrift ? (f.en?.bijschrift ? { nl: f.bijschrift, en: f.en.bijschrift } : f.bijschrift) : undefined)
   return (
     <div className="ls">
       <Opkomst />
-      <LabKop titel={{ nl: "Van ontwerp tot uitvoering: één aanspreekpunt.", en: "From design to build: one point of contact." }} />
-      <LabFotos smal={NICK} breed={eigen(FOTOS.F11 as FotoData)} />
-      <LabTekst alineas={[eerste, tweede]} meer={rest} />
-      <LabBand beeld={ZITMUUR} />
-      <LabRij
-        label={{ nl: "Buiten", en: "Outside" }}
-        items={VERHAAL_FOTOS.map((f) => ({ beeld: eigen(f), naam: f.bijschrift ? (f.en?.bijschrift ? { nl: f.bijschrift, en: f.en.bijschrift } : f.bijschrift) : undefined }))}
+      <ArchOpening
+        beeld={ZITMUUR}
+        titel={{ nl: "Van ontwerp tot uitvoering: één aanspreekpunt.", en: "From design to build: one point of contact." }}
+        zin={<T t={{ nl: "Hovenier en ecologisch ontwerper, in Stein en omgeving", en: "Gardener and ecological designer, in and around Stein" }} />}
       />
+      <LabTekst alineas={[eerste]} />
+      <LabVerhaal stukken={rest.map((t, i) => ({ tekst: t, ...(i === 0 ? { beeld: NICK } : i === 1 ? { beeld: NICK_WERK } : VERHAAL_FOTOS[i] ? { beeld: eigen(VERHAAL_FOTOS[i]), naam: naam(VERHAAL_FOTOS[i]) } : {}) }))} />
       <LabLijst id="werkwijze" kop={{ nl: "Zo werk ik", en: "How I work" }} rijen={STAPPEN} />
     </div>
   )

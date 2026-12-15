@@ -59,3 +59,23 @@
   .lab-rij-item { width: 68vw; margin-top: 0; }
   .lab-rij-1 .lab-rij-foto { aspect-ratio: 4 / 5; }
 }
+
+/* het verhaal: kleine foto's om en om, tekst ernaast, veel lucht */
+.lab-verhaal { display: grid; gap: clamp(72px, 10vw, 160px); padding-bottom: clamp(72px, 10vw, 160px); }
+.lab-stuk { display: grid; gap: 20px; }
+.lab-stuk-fig { margin: 0; width: 56%; }
+.lab-stuk-r .lab-stuk-fig { margin-left: auto; width: 48%; }
+.lab-stuk-foto { display: block; aspect-ratio: 4 / 5; border-radius: var(--foto-hoek); overflow: hidden; }
+.lab-stuk-foto img { width: 100%; height: 100%; object-fit: cover; }
+.lab-stuk-zin { margin: 0; max-width: 34ch; font: 400 clamp(17px, 15px + .4vw, 20px)/1.6 var(--font-montserrat), sans-serif; }
+.lab-stuk-l .lab-stuk-zin { margin-left: 12%; }
+.lab-stuk-tekst .lab-stuk-zin { margin-left: 0; font-weight: 500; }
+@media (min-width: 1024px) {
+  .lab-stuk { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: center; }
+  .lab-stuk-fig, .lab-stuk-r .lab-stuk-fig { width: auto; margin: 0; }
+  .lab-stuk-l .lab-stuk-fig { grid-column: 2 / span 3; }
+  .lab-stuk-l .lab-stuk-zin { grid-column: 7 / span 5; margin: 0; }
+  .lab-stuk-r .lab-stuk-fig { grid-column: 9 / span 3; grid-row: 1; }
+  .lab-stuk-r .lab-stuk-zin { grid-column: 3 / span 5; grid-row: 1; }
+  .lab-stuk-tekst .lab-stuk-zin { grid-column: 4 / span 6; }
+}

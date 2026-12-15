@@ -61,6 +61,27 @@ export function LabBand({ beeld }: { beeld: BeeldData }) {
   )
 }
 
+/** Nicks verhaal in korte stukken, elk met een kleine foto die om en om links
+ *  en rechts staat, met veel lege ruimte (Nick, 15 dec 2026: "maak foto's
+ *  kleiner en spreid ze uit", geen "Lees verder"). */
+export function LabVerhaal({ stukken }: { stukken: { tekst?: L; beeld?: BeeldData; naam?: Tekst }[] }) {
+  return (
+    <section className="ls-raster lab-verhaal" aria-label="Mijn verhaal">
+      {stukken.map((s, i) => (
+        <div key={i} className={`lab-stuk ${i % 2 ? "lab-stuk-r" : "lab-stuk-l"}${s.beeld ? "" : " lab-stuk-tekst"}`}>
+          {s.beeld ? (
+            <figure className="lab-stuk-fig">
+              <Beeld beeld={s.beeld} sizes="(min-width: 1024px) 26vw, 56vw" className="lab-stuk-foto" />
+              {s.naam ? <figcaption className="lab-rij-naam"><T t={s.naam} /></figcaption> : null}
+            </figure>
+          ) : null}
+          {s.tekst ? <p className="lab-stuk-zin"><T t={s.tekst} /></p> : null}
+        </div>
+      ))}
+    </section>
+  )
+}
+
 /** Een rij foto's om door te vegen, met het bijschrift eronder. */
 export function LabRij({ label, items }: { label: Tekst; items: { beeld: BeeldData; naam?: Tekst }[] }) {
   return (
