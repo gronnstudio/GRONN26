@@ -129,6 +129,18 @@ html.donker .ar-logo-donker { display: block; }
    desktoprij (volle breedte met namen, Home, Kennismaken) en de losse
    Omhoog-knop rechtsonder zijn weg. */
 .ar-omhoog-los, .ar-dock-alleen-breed { display: none !important; }
+/* Desktop: dezelfde dock, langer, met de naam naast elk icoon (eigenaar, 15 dec
+   2026: "Op desktop kun je dock langer maken en tekst naast icoon"). Dezelfde
+   zeven vakken en volgorde; Omhoog blijft alleen een pijl. */
+@media (min-width: 1024px) {
+  .ar-dock { width: min(calc(100vw - 64px), 880px); }
+  .ar-dock-rij { display: flex; justify-content: space-between; gap: 4px; padding: 8px; }
+  .ar-dock-rij > li { width: auto; }
+  .ar-dock-vak, .ar-dock-vak[aria-current="page"] { display: flex; flex-direction: row; align-items: center; gap: 8px; width: auto; padding-inline: 16px; }
+  .ar-dock-vak svg, .ar-dock-vak[aria-current="page"] svg { width: 22px; height: 22px; }
+  .ar-dock-vak .ar-dock-label, .ar-dock-vak .ar-dock-label-breed { display: inline; font: 500 15px/1 var(--font-sans); letter-spacing: 0; white-space: nowrap; }
+  .ar-dock-omhoog { width: 64px; padding-inline: 0; justify-content: center; }
+}
 .ar-dock-vak:focus-visible, .ar-dock-link:focus-visible { outline: 2px solid var(--zand); outline-offset: 2px; }
 .ar-rondknop { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: inherit; cursor: pointer; transition: background-color 300ms, color 300ms; }
 .ar-rondknop[aria-pressed="true"] { background: var(--ar-zand); color: var(--g800); }

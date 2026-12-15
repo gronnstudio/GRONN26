@@ -127,3 +127,22 @@ export function LabSlot({ href, woord, children }: { href: string; woord: Tekst;
     </section>
   )
 }
+
+/** Eén sticky beeld-tekstsectie (Nicks prompt, 15 dec 2026): op desktop blijft het
+ *  beeld staan terwijl de tekst een ontwerpkeuze uitlegt; op de telefoon gewoon
+ *  beeld, dan tekst. Niets verborgen achter beweging. */
+export function LabSticky({ beeld, label, kop, alineas, children }: { beeld: BeeldData; label: Tekst; kop: Tekst; alineas: L[]; children?: ReactNode }) {
+  return (
+    <section className="ls-raster lab-sticky" aria-label={typeof label === "string" ? label : label.nl}>
+      <div className="lab-sticky-beeld">
+        <Beeld beeld={beeld} sizes="(min-width: 1024px) 45vw, 100vw" className="lab-sticky-foto" />
+      </div>
+      <div className="lab-sticky-tekst">
+        <p className="ls-label"><span aria-hidden="true" className="ca-punt" /> <T t={label} /></p>
+        <h2 className="ls-h2"><T t={kop} /></h2>
+        {alineas.map((a) => <p key={a.nl} className="lab-stuk-zin"><T t={a} /></p>)}
+        {children}
+      </div>
+    </section>
+  )
+}

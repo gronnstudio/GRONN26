@@ -113,3 +113,14 @@
 }
 @keyframes lab-masker { from { clip-path: inset(14% 10% round var(--foto-hoek)); } to { clip-path: inset(0 round var(--foto-hoek)); } }
 .journaal-meta { margin: 0; color: var(--gedempt); }
+
+/* sticky beeld en tekst: alleen op desktop blijft het beeld staan */
+.lab-sticky { display: grid; gap: 32px; padding-block: clamp(72px, 10vw, 160px); }
+.lab-sticky-foto { position: relative; display: block; aspect-ratio: 4 / 5; border-radius: var(--foto-hoek); overflow: hidden; }
+.lab-sticky-tekst { display: grid; gap: 24px; align-content: start; }
+.lab-sticky-tekst .lab-stuk-zin { margin: 0; }
+@media (min-width: 1024px) {
+  .lab-sticky { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: start; }
+  .lab-sticky-beeld { grid-column: 1 / span 5; position: sticky; top: 96px; }
+  .lab-sticky-tekst { grid-column: 7 / span 5; gap: 32px; padding-block: 12vh 40vh; }
+}

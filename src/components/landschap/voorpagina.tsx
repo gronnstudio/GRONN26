@@ -11,11 +11,12 @@ import { Beeld } from "./beeld"
 import { HeroLandschap } from "./hero"
 import { VijverFilm } from "./vijver-film"
 import { Galerij } from "./galerij"
+import { LabSticky } from "@/components/architect/lab"
 import { Opkomst } from "./opkomst"
 import { Merken } from "./merken"
 import {
   PAD_BORDERS, NICK, NICK_WERK,
-  VIJVER_SFEER,
+  VIJVER_SFEER, VIJVERRENOVATIE,
 } from "./beelden"
 import "./landschap.css"
 
@@ -130,21 +131,20 @@ export function LandschapVoorpagina() {
         </ul>
       </section>
 
-      {/* Vijvers en watersystemen (beeld 08) */}
-      <section className="ls-raster ls-sectie ls-water" aria-labelledby="ls-water">
-        <p className="ls-label"><T t={{ nl: "Vijvers & water", en: "Ponds & water" }} /></p>
-        {/* schermbreed, het beeld schuift langzaam mee (suggestie 5) */}
-        <div className="ls-water-band">
-          <Beeld beeld={VIJVER_SFEER} sizes="100vw" className="ls-water-beeld" labelRechts />
-        </div>
-        <div className="ls-water-tekst ls-op">
-          <h2 id="ls-water" className="ls-display"><T t={{ nl: "Water dat werkt.", en: "Water that works." }} /></h2>
-          <div className="ls-water-rechts">
-            <p className="ls-body ls-inkleur"><T t={{ nl: "Ik bekijk de vijver als geheel: water, techniek en beplanting.", en: "I look at the pond as a whole: water, technology and planting." }} /></p>
-            <CirkelLink href="/werk#vijvers" transitionTypes={["schuif"]} voor={{ nl: "Meer over", en: "More about" }} woord={{ nl: "vijvers", en: "ponds" }} />
-          </div>
-        </div>
-      </section>
+      {/* Eén sticky beeld-tekstsectie die een ontwerpkeuze uitlegt (Nicks prompt,
+          15 dec 2026), met een eigen foto en alleen feiten uit de projecttekst. */}
+      <LabSticky
+        beeld={VIJVERRENOVATIE}
+        label={{ nl: "Een ontwerpkeuze", en: "A design choice" }}
+        kop={{ nl: "Twee vijvers, één watersysteem.", en: "Two ponds, one water system." }}
+        alineas={[
+          { nl: "In Elsloo lagen twee vijvers, een waterval en een beekloop. Ik heb ze verbonden tot één systeem, zodat het water rond kan lopen.", en: "In Elsloo there were two ponds, a waterfall and a stream. I connected them into one system, so the water can circulate." },
+          { nl: "Bijna elk onderdeel heeft invloed op de rest: van de route van een ondergrondse leiding tot de plek van een plantmand.", en: "Almost every part affects the rest: from the route of an underground pipe to the spot for a planting basket." },
+          { nl: "Circa 5.000 liter water, met techniek, beplanting en een natuurlijke afwerking.", en: "About 5,000 litres of water, with technology, planting and a natural finish." },
+        ]}
+      >
+        <CirkelLink href="/werk/vijverrenovatie" transitionTypes={["schuif"]} voor={{ nl: "Bekijk het", en: "View the" }} woord={{ nl: "project", en: "project" }} />
+      </LabSticky>
 
       {/* 06 · Studio (beeld 10): Nick zelf, geen gegenereerde vervanger */}
       <section className="ls-raster ls-sectie ls-studio" aria-labelledby="ls-studio">
