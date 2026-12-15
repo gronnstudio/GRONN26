@@ -65,7 +65,7 @@ html.donker .ar-logo-donker { display: block; }
 @media (max-width: 559px) { .ar-bel { padding: 0; width: 44px; justify-content: center; } .ar-bel > span { display: none; } }
 
 /* ── het dock: één donkere pil onderin die zelf openklapt tot het menu (eigenaar, 14 nov 2026) ── */
-.ar-dock { --zand: var(--ar-zand); --zand-60: rgb(246 242 233 / .6); --zand-20: rgb(246 242 233 / .2); --komeet-r: 32px; position: fixed; z-index: 95; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); translate: -50% 0; width: min(calc(100vw - 32px), 360px); color: var(--zand); border-radius: 32px; background: rgb(22 22 21 / .42); -webkit-backdrop-filter: blur(8px) saturate(1.6) brightness(.85); backdrop-filter: blur(8px) saturate(1.6) brightness(.85); box-shadow: inset 0 1px .5px 0 rgb(255 255 255 / .22), inset 0 -1px .5px 0 rgb(0 0 0 / .2), 0 10px 40px -12px rgb(0 0 0 / .45); transition: border-radius 600ms var(--ar-ease), background-color 400ms; }
+.ar-dock { --zand: var(--ar-zand); --zand-60: rgb(246 242 233 / .6); --zand-20: rgb(246 242 233 / .2); --komeet-r: 32px; position: fixed; z-index: 95; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); translate: -50% 0; width: min(calc(100vw - 32px), 400px); color: var(--zand); border-radius: 32px; background: rgb(22 22 21 / .42); -webkit-backdrop-filter: blur(8px) saturate(1.6) brightness(.85); backdrop-filter: blur(8px) saturate(1.6) brightness(.85); box-shadow: inset 0 1px .5px 0 rgb(255 255 255 / .22), inset 0 -1px .5px 0 rgb(0 0 0 / .2), 0 10px 40px -12px rgb(0 0 0 / .45); transition: border-radius 600ms var(--ar-ease), background-color 400ms; }
 /* open: het dichte glas van het oude megamenu, zodat de lijst overal leesbaar blijft */
 .ar-dock[data-open] { --komeet-r: 24px; border-radius: 24px; background: rgb(22 22 21 / .86); -webkit-backdrop-filter: blur(24px) saturate(1.6) brightness(.8); backdrop-filter: blur(24px) saturate(1.6) brightness(.8); }
 .ar-dock-vel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 600ms var(--ar-ease); }
@@ -102,7 +102,7 @@ html.donker .ar-logo-donker { display: block; }
 .ar-dock-vak { display: grid; place-items: center; width: min(48px, 100%); height: 48px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--zand); cursor: pointer; transition: background-color 500ms, color 500ms, width 500ms var(--ar-ease); }
 .ar-dock-vak svg { width: 26px; height: 26px; }
 .ar-dock-vak[aria-current="page"] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
-.ar-dock-vak[aria-current="page"] svg { width: 22px; height: 22px; }
+.ar-dock-vak[aria-current="page"] svg { width: 26px; height: 26px; }
 .ar-dock-label { font: 600 9px/1 var(--font-sans); letter-spacing: .02em; }
 .ar-dock-vak:hover:not([aria-current="page"]) { background: rgb(239 238 234 / .1); }
 /* de huidige pagina: het lichte kiezelknopje met reliëf van het oude dock */
@@ -118,57 +118,17 @@ html.donker .ar-logo-donker { display: block; }
 .ar-dock-omhoog:disabled .ar-omhoog-ring { opacity: 0; }
 @supports (animation-timeline: scroll()) { .ar-omhoog-ring rect { animation: ring-vol linear both; animation-timeline: scroll(root); } }
 @media (prefers-reduced-motion: reduce) { .ar-dock-omhoog { transition: none !important; } }
-/* telefoon en tablet: alleen het actieve vak toont zijn naam */
-.ar-dock-vak:not([aria-current="page"]) .ar-dock-label, .ar-dock-label-breed { display: none; }
+/* geen labels in het dock, ook niet bij de huidige pagina (eigenaar, 15 dec 2026) */
+.ar-dock-label, .ar-dock-label-breed { display: none; }
 /* desktop: de dock over de volle breedte, elk vak met icoon en naam naast elkaar
    (eigenaar, 14 nov 2026: "maak dock op desktop volle breedte, hier kunnen we plaats gewoon nuttigen") */
 .ar-dock-alleen-breed { display: none !important; }
-/* desktop: terug naar boven los van het dock, rechtsonder, even hoog als het dock
-   (64) in hetzelfde donkere glas; één oranje accent: de ring die volloopt */
-.ar-omhoog-los { display: none; }
-@media (min-width: 1024px) {
-  .ar-omhoog-los { --zand: var(--ar-zand); display: grid; place-items: center; position: fixed; z-index: 95; right: 24px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: var(--knop-groot, 64px); height: var(--knop-groot, 64px); padding: 0; border: 0; border-radius: 999px; cursor: pointer; color: var(--zand); background: rgb(22 22 21 / .82); -webkit-backdrop-filter: blur(20px) saturate(1.6) brightness(.8); backdrop-filter: blur(20px) saturate(1.6) brightness(.8); box-shadow: inset 0 1px .5px 0 rgb(255 255 255 / .22), 0 10px 40px -12px rgb(0 0 0 / .45); transition: opacity 300ms, translate 300ms var(--ar-ease); }
-  .ar-omhoog-los svg:not(.ar-omhoog-ring) { width: 22px; height: 22px; }
-  .ar-omhoog-los .ar-omhoog-ring { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; color: var(--oranje); }
-  .ar-omhoog-los:hover:not(:disabled) { background: rgb(22 22 21 / .95); }
-  .ar-omhoog-los:focus-visible { outline: 2px solid var(--oranje); outline-offset: 3px; }
-  /* bovenaan niet nodig: weg, zonder dat hij ruimte inneemt */
-  .ar-omhoog-los:disabled { opacity: 0; translate: 0 12px; pointer-events: none; }
-  html.ar-open .ar-omhoog-los { display: none; }
-  @media (prefers-reduced-motion: reduce) { .ar-omhoog-los { transition: none; } }
-}
-@media (min-width: 1024px) {
-  .ar-dock-alleen-breed { display: flex !important; }
-  .ar-dock-niet-breed { display: none !important; }
-  /* donker glas, ook boven licht papier (eigenaar: "dock is grijs") */
-  .ar-dock { width: min(calc(100vw - 48px), 1232px); background: rgb(22 22 21 / .82); -webkit-backdrop-filter: blur(20px) saturate(1.6) brightness(.8); backdrop-filter: blur(20px) saturate(1.6) brightness(.8); }
-  .ar-dock-rij { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-  .ar-dock-rij > li:has(.ar-dock-kennis) { flex: none; }
-  .ar-dock-kennis { background: var(--oranje); color: var(--g800) !important; padding-inline: 16px; }
-  .ar-dock-kennis:hover { filter: brightness(1.08); background: var(--oranje) !important; }
-  .ar-dock-rij { gap: 8px; }
-  .ar-dock-rij > li { justify-self: stretch; display: flex; }
-  .ar-dock-vak, .ar-dock-vak[aria-current="page"] { width: 100%; flex-direction: row; gap: 10px; }
-  .ar-dock-vak:not(.ar-dock-omhoog) { display: flex; align-items: center; justify-content: center; }
-  .ar-dock-vak svg, .ar-dock-vak[aria-current="page"] svg { width: 22px; height: 22px; }
-  .ar-dock .ar-dock-vak .ar-dock-label, .ar-dock-label-breed { display: inline; font: 600 14px/1 var(--font-sans); letter-spacing: .01em; }
-  .ar-dock-rij > li:last-child { justify-content: flex-end; }
-  .ar-dock-omhoog { width: 64px !important; }
-  /* Omhoog staat op desktop los rechtsonder (.ar-omhoog-los); het dock laat
-     er aan beide kanten ruimte voor, zodat het in het midden blijft */
-  /* zo breed als de knoppen erin (eigenaar, 13 dec 2026: "balk mag nu kleiner op
-     desktop aangezien er rechts een hoop weg is"); open weer breed voor het menu */
-  .ar-dock { width: max-content; max-width: calc(100vw - 208px); }
-  .ar-dock[data-open] { width: min(calc(100vw - 208px), 1232px); }
-  .ar-dock:not([data-open]) .ar-dock-rij { display: flex; justify-content: center; }
-  /* het dichte menuvel telt niet mee voor de breedte (width 0, min-width 100%) */
-  .ar-dock:not([data-open]) .ar-dock-vel { width: 0; min-width: 100%; }
-  .ar-dock:not([data-open]) .ar-dock-vak { padding-inline: 20px; }
-  .ar-dock-vel-inhoud { padding-inline: 28px; }
-  .ar-dock-lijst { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 32px; }
-  .ar-dock-voet { display: flex; gap: 8px; margin-inline: 0; }
-  .ar-dock-voet .ar-knop { min-width: 232px; margin: 0 auto 0 0; }
-}
+/* Eén dock op telefoon, tablet en desktop (eigenaar, 15 dec 2026: "Desktop tablet
+   en mobiel wil ik dezelfde feeling! Geen uitzonderingen"): zeven iconen, geen
+   labels (ook niet bij de pagina waar je bent), Omhoog in het dock. De aparte
+   desktoprij (volle breedte met namen, Home, Kennismaken) en de losse
+   Omhoog-knop rechtsonder zijn weg. */
+.ar-omhoog-los, .ar-dock-alleen-breed { display: none !important; }
 .ar-dock-vak:focus-visible, .ar-dock-link:focus-visible { outline: 2px solid var(--zand); outline-offset: 2px; }
 .ar-rondknop { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: inherit; cursor: pointer; transition: background-color 300ms, color 300ms; }
 .ar-rondknop[aria-pressed="true"] { background: var(--ar-zand); color: var(--g800); }
@@ -490,18 +450,6 @@ html.stil .ar-band, .ar-band:focus-within { overflow-x: auto; }
   .ar-spread-tekst .ar-h3 { font-size: clamp(40px, 4vw, 64px); line-height: 1; letter-spacing: -.035em; }
   .ar-spread-tekst .ar-kort { width: 100%; }
 }
-/* dock tussen 1024 en 1280: tien vakken, dus zonder icoon bij de pagina's */
-@media (min-width: 1024px) {
-  /* Weergave staat sinds 13 dec 2026 rechts aan de rand (.weergave-rand), niet meer in de rij */
-  .ar-dock-rij { grid-template-columns: repeat(8, minmax(0, 1fr)) max-content 64px; grid-auto-flow: row; align-items: center; }
-  /* alles staat in de rij; het paneel is hier alleen nog de weergave */
-  .ar-dock-lijst, .ar-dock-voet, .ar-familie { display: none; }
-}
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .ar-dock-rij > li:not(:nth-last-child(-n+3)) .ar-dock-vak svg { display: none; }
-  .ar-dock .ar-dock-vak .ar-dock-label { font-size: 13px; }
-}
-
 /* ── desktop, naast Kolenda gelegd (eigenaar, 14 nov 2026: "houd bartosz ernaast") ──
    Opening blijft links met het beeld ernaast (eigenaar, 15 nov 2026: gecentreerd "vreselijk").
    Elk blok opent met een zin over de breedte in plaats van alleen een kopwoord. */

@@ -59,6 +59,8 @@ const BLOKKEN: Blok[] = [
     },
     beeld: MAANPOORT,
     links: [
+      // Tuinontwerp vindbaar boven de shopproducten (Nicks prompt, 15 dec 2026)
+      { href: "/prijzen#garden-design", naam: { nl: "Tuinontwerp", en: "Garden design" } },
       { href: "/tuinen/borderpakketten", naam: { nl: "Borderpakketten", en: "Border packages" } },
       { href: "/tuinen/materialen", naam: { nl: "Materialen", en: "Materials" } },
       { href: "/tuinen/cadeaubon", naam: { nl: "Cadeaubon", en: "Gift card" } },

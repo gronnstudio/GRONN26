@@ -80,7 +80,11 @@
 .ca-prijs-open { display: grid; gap: 28px; padding: 0 0 32px; }
 .ca-prijs-open ul { margin: 12px 0 0; padding: 0; list-style: none; }
 .ca-prijs-open li { padding: 8px 0; border-top: 1px solid var(--lijn); font: 400 15px/1.5 var(--font-montserrat), sans-serif; }
-.ca-prijs-regel { display: flex; justify-content: space-between; gap: 16px; }
+.ca-prijs-regel { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; }
+.ca-prijs-noot { flex-basis: 100%; font-size: 14px; color: var(--gedempt); }
+.ca-prijs-verreken { margin: 16px 0 0; font: 400 14px/1.55 var(--font-montserrat), sans-serif; color: var(--gedempt); max-width: 52ch; }
+.ca-prijs-niet { grid-column: 1 / -1; }
+.ca-prijs-niet li { color: var(--gedempt); max-width: 72ch; }
 @media (min-width: 768px) { .ca-prijs-open { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; } }
 
 /* ── losse galerij ───────────────────────────────────────────────────── */

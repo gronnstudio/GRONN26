@@ -68,8 +68,9 @@ test("weergave: donker kiezen zet html.donker en blijft bewaard", async ({ page 
   await zonderIntro(page)
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/over")
-  // desktop: Weergave rechts aan de rand onder Sneltoetsen (ar/kop.tsx) opent het paneel boven de pil
-  await page.getByRole("button", { name: "Weergave" }).click()
+  // desktop: Weergave links aan de rand onder Sneltoetsen (ar/kop.tsx) opent het paneel boven de pil;
+  // sinds 15 dec 2026 staat Weergave ook in het menu van het dock, dus de randknop expliciet
+  await page.locator(".weergave-rand").click()
   await page.click('#ar-dock-menu label:has(input[value="donker"])')
   await expect(page.locator("html")).toHaveClass(/donker/)
   await page.reload()
@@ -119,40 +120,20 @@ for (const b of [390, 1440]) {
     for (const naam of ["Werk", "Studio", "Prijzen"]) await expect(nav.getByRole("link", { name: naam, exact: true })).toBeVisible()
     await expect(nav.getByRole("link", { name: "Werk", exact: true })).toHaveAttribute("aria-current", "page")
     // telefoon en tablet: Omhoog in het dock; desktop: los rechtsonder (eigenaar, 13 dec 2026)
-    const omhoog = b < 1024 ? nav.getByRole("button", { name: "Terug naar boven" }) : page.locator(".ar-omhoog-los")
+    // sinds 15 dec 2026 één dock op elke breedte (eigenaar: "geen uitzonderingen"): Omhoog in het dock
+    const omhoog = nav.getByRole("button", { name: "Terug naar boven" })
     await expect(omhoog).toBeDisabled()
     await page.mouse.wheel(0, 800)
     await expect(omhoog).toBeEnabled()
-    if (b >= 1024) {
-      await expect(nav.getByRole("button", { name: "Terug naar boven" })).toHaveCount(0)
-      const los = (await omhoog.boundingBox())!, dock = (await page.locator(".ar-dock").boundingBox())!
-      expect(los.x).toBeGreaterThanOrEqual(dock.x + dock.width)
-    }
     await expect(nav.getByRole("link", { name: "Prijzen", exact: true })).toBeInViewport()
     const menu = page.locator("#ar-dock-menu")
-    if (b < 1024) {
+    {
       // sinds 15 dec 2026 zeven vakken: Journaal en Shop staan ook op de telefoon in de rij (eigenaar)
       for (const naam of ["Journaal", "Shop"]) await expect(nav.locator(".ar-dock-rij").getByRole("link", { name: naam, exact: true })).toBeVisible()
       await nav.getByRole("button", { name: "Menu" }).click()
       for (const naam of ["Home", "Journaal", "Shop", "Vragen"]) await expect(menu.getByRole("link", { name: naam, exact: true })).toBeVisible()
       await page.keyboard.press("Escape")
       await expect(nav.getByRole("button", { name: "Menu" })).toBeFocused()
-      await expect(menu).toHaveAttribute("inert", "")
-    } else {
-      await expect(nav.getByRole("button", { name: "Menu" })).toBeHidden()
-      // Prijzen kwam erbij en Vragen ging uit de rij (11 dec 2026): de rij was vol
-      for (const naam of ["Home", "Studio", "Journaal", "Prijzen"]) await expect(nav.getByRole("link", { name: naam, exact: true })).toBeVisible()
-      // een klik opent het megamenu (aanwijzen niet meer, 11 dec 2026); open wisselt aanwijzen van sectie
-      const rij = nav.locator(".ar-dock-rij")
-      await rij.getByRole("link", { name: "Shop", exact: true }).hover()
-      await expect(menu).toHaveAttribute("inert", "")
-      await rij.getByRole("link", { name: "Shop", exact: true }).click()
-      await expect(menu.getByRole("link", { name: /Borderpakketten/ })).toBeVisible()
-      await expect(page).toHaveURL(/terras-geulle$/)
-      // Werk is een gewone link (Vijvers en Tuinen staan sinds 13 dec 2026 op de pagina zelf)
-      await expect(rij.getByRole("link", { name: "Werk", exact: true })).not.toHaveAttribute("aria-expanded", /.*/)
-      // Escape sluit het weer
-      await page.keyboard.press("Escape")
       await expect(menu).toHaveAttribute("inert", "")
     }
   })
@@ -384,7 +365,7 @@ test("layout: Weergave in het dock heeft geen Blueprint-keuze", async ({ page })
   await zonderIntro(page)
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/over")
-  await page.getByRole("button", { name: "Weergave" }).click()
+  await page.locator(".weergave-rand").click()
   await expect(page.locator('#ar-dock-menu input[value="donker"]')).toBeAttached()
   await expect(page.locator('#ar-dock-menu input[value="plan"]')).toHaveCount(0)
 })

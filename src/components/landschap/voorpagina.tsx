@@ -4,7 +4,6 @@ import { CirkelLink } from "./cirkel-link"
 import { ViewTransition } from "react"
 import { T } from "@/components/taal"
 import { Pijl } from "@/components/pijl"
-import { Beschikbaar } from "@/components/beschikbaar"
 import { TelLink } from "@/components/handoff/klant"
 import { WERK } from "@/components/werk/projecten"
 import type { L } from "@/lib/i18n"
@@ -57,17 +56,17 @@ export function LandschapVoorpagina() {
         over={
           <>
             <p className="ls-hero-merk" lang="en">Designing Living Ecosystems</p>
-            <h1 id="ls-titel" className="ls-display"><T t={{ nl: "Een tuin die met je meegroeit.", en: "A garden that grows with you." }} /></h1>
-            <TelLink href="/kennismaken" gebeurtenis="cta_kennismaken" plek="opening" className="ls-knop ls-knop-actie">
-              <T t={{ nl: "Kennismaken", en: "Get in touch" }} /> <Pijl richting="ne" />
+            {/* kop, intro en knoppen uit Nicks prompt (15 dec 2026) */}
+            <h1 id="ls-titel" className="ls-display"><T t={{ nl: "Natuurlijke tuinen en vijvers in Zuid-Limburg.", en: "Natural gardens and ponds in South Limburg." }} /></h1>
+            <TelLink href="/start-een-project" gebeurtenis="cta_project" plek="opening" className="ls-knop ls-knop-actie">
+              <T t={{ nl: "Start een project", en: "Start a project" }} /> <Pijl richting="ne" />
             </TelLink>
           </>
         }
       >
         <div className="ls-raster ls-hero-tekst">
-          <Beschikbaar plek="opening" />
           <p className="ls-body ls-hero-zin ls-inkleur">
-            <T t={{ nl: "Ik ontwerp, maak en onderhoud vijvers en natuurlijke tuinen voor huiseigenaren in Stein en omgeving, met een vaste prijs vooraf.", en: "I design, build and maintain ponds and natural gardens for homeowners in Stein and around, with a fixed price up front." }} />
+            <T t={{ nl: "GRØNN Studio ontwerpt en realiseert tuinen en vijvers in Stein en omgeving. Met oog voor hoe water loopt, hoe planten groeien en hoe jij de tuin gebruikt.", en: "GRØNN Studio designs and builds gardens and ponds in and around Stein. With an eye for how water runs, how plants grow and how you use the garden." }} />
           </p>
           <CirkelLink href="/werk" voor={{ nl: "Bekijk het", en: "See the" }} woord={{ nl: "werk", en: "work" }} />
         </div>

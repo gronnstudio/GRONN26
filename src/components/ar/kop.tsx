@@ -78,7 +78,9 @@ export function ArKop() {
   // dan wisselt aanwijzen van sectie. Niet meer openen bij aanwijzen: de dock
   // staat onderin, dus elke muisbeweging erheen klapte menu's open en dicht
   // (Nick, 11 dec 2026: "werkt niet soepel genoeg").
-  const kanWijzen = () => matchMedia("(min-width: 1024px)").matches
+  // sinds 15 dec 2026 overal hetzelfde dock (eigenaar: "geen uitzonderingen"): Shop is
+  // ook op desktop gewoon een link, geen megamenu meer
+  const kanWijzen = () => false
   const klik = (e: MouseEvent, href: string) => {
     if (!MEGA[href] || !kanWijzen()) return
     e.preventDefault()

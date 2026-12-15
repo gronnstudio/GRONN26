@@ -142,10 +142,22 @@ export function ArchPrijslijst({ diensten }: { diensten: Service[] }) {
                     <li key={r.label.nl} className="ca-prijs-regel">
                       <span><T t={r.label} /></span>
                       <span className="tabular-nums"><T t={r.prijs} /></span>
+                      {r.noot ? <span className="ca-prijs-noot"><T t={r.noot} /></span> : null}
                     </li>
                   ))}
                 </ul>
+                {/* verrekening en wat er niet bij zit (bezoeken per abonnement,
+                    vijverscan, revisieronde bij tuinontwerp): Nicks prompt, 15 dec 2026 */}
+                {blok.verreken ? <p className="ca-prijs-verreken"><T t={blok.verreken} /></p> : null}
               </div>
+              {d.excludes?.length ? (
+                <div className="ca-prijs-niet">
+                  <p className="ca-label"><T t={{ nl: "Wat er niet bij zit", en: "What it doesn't include" }} /></p>
+                  <ul>
+                    {d.excludes.map((x) => <li key={x.nl}><T t={x} /></li>)}
+                  </ul>
+                </div>
+              ) : null}
             </div>
           </details>
         )
