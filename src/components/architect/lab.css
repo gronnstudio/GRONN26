@@ -112,3 +112,4 @@
   }
 }
 @keyframes lab-masker { from { clip-path: inset(14% 10% round var(--foto-hoek)); } to { clip-path: inset(0 round var(--foto-hoek)); } }
+.journaal-meta { margin: 0; color: var(--gedempt); }
