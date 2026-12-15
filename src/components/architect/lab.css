@@ -90,3 +90,25 @@
 .lab-projecten .lab-stuk:hover .lab-stuk-foto img { transform: scale(1.03); }
 .lab-stuk-foto img { transition: transform .6s ease; }
 @media (prefers-reduced-motion: reduce) { .lab-stuk-foto img { transition: none; } }
+
+/* beginsituatie, keuze en wat er gemaakt is */
+.lab-kort { display: grid; width: 100%; border-top: 1px solid var(--lijn); }
+.lab-kort-regel { display: grid; gap: 4px; padding-block: 12px; border-bottom: 1px solid var(--lijn); font: 400 15px/1.5 var(--font-montserrat), sans-serif; }
+.lab-kort-regel .ls-label { color: var(--gedempt); }
+@media (min-width: 640px) { .lab-kort-regel { grid-template-columns: 88px minmax(0, 1fr); gap: 16px; align-items: baseline; } }
+/* "In het kort" op een projectpagina staat al in .wrap: geen tweede raster */
+.project-kort .lab-lijst { padding-inline: 0; padding-block: clamp(48px, 6vw, 96px) 0; }
+
+/* masker-reveal bij projectbeelden (Nicks prompt, 15 dec 2026): het beeld opent
+   kort van een smalle uitsnede naar het hele beeld terwijl het in beeld komt.
+   Zonder scroll-timeline of met minder beweging staat het beeld gewoon open. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.stil) :is(.lab-projecten, .lab-verhaal) .lab-stuk-foto {
+      animation: lab-masker linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+  }
+}
+@keyframes lab-masker { from { clip-path: inset(14% 10% round var(--foto-hoek)); } to { clip-path: inset(0 round var(--foto-hoek)); } }

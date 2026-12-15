@@ -115,6 +115,12 @@ export default function WerkPagina() {
               <span className="lab-stuk-zin">
                 <span className="ls-label"><T t={p.type} />{p.plaats !== "—" ? ` · ${p.plaats}` : ""} · {p.jaar}</span>
                 <span id={`werk-${i}`} className="ls-h3 lab-project-naam"><T t={p.titel} /></span>
+                {/* beginsituatie, keuze en wat er gemaakt is (Nicks prompt, 15 dec 2026) */}
+                <span className="lab-kort">
+                  {([["Begin", "Start", p.kort.begin], ["Keuze", "Choice", p.kort.keuze], ["Gemaakt", "Made", p.kort.gemaakt]] as const).map(([nl, en, t]) => (
+                    <span key={nl} className="lab-kort-regel"><span className="ls-label"><T t={{ nl, en }} /></span><span><T t={t} /></span></span>
+                  ))}
+                </span>
                 <CirkelWoord voor={{ nl: "Bekijk het", en: "View the" }} woord={{ nl: "project", en: "project" }} />
               </span>
             </Link>
