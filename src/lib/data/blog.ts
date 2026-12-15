@@ -247,7 +247,71 @@ Rond de vijver geldt hetzelfde. Laat de oeverplanten en het riet aan de rand sta
 
 Wil je dat ik je tuin in het voorjaar in één keer goed opruim en klaarmaak voor het nieuwe seizoen? Stuur me een foto via WhatsApp. Je krijgt vooraf een vaste prijs.`
 
+const VOGELS_ROODBORST: Foto = {
+  src: "/blog/roodborst-in-de-winter.jpg",
+  width: 1600,
+  height: 1067,
+  alt: "Een roodborst tussen besneeuwde takken in een tuin",
+}
+
+const VOGELS = `In december wordt het stil in de tuin. Insecten zijn weg, de bodem is koud en soms bevroren. Juist dan zie je de vogels het best: mezen in de haag, een merel die onder de struiken in het blad woelt, een roodborst die op een paaltje zit te kijken. Voor hen is de winter de zwaarste tijd van het jaar.
+
+Een koude nacht kost een kleine vogel veel energie. Bij strenge vorst kan een vogel in één nacht wel tien procent van zijn lichaamsgewicht verliezen (NOS, 2021). Wie de volgende dag niet snel eten vindt, raakt uitgeput. Je kunt daar in je eigen tuin echt iets aan doen.
+
+## Begin bij de tuin zelf
+
+Het beste vogelvoer groeit in je tuin. Een voederhuisje is fijn om naar te kijken, maar een tuin waar vogels zelf eten vinden helpt meer, en het hele jaar door. Vogelbescherming zegt het ook: richt je tuin zo in dat vogels er natuurlijk voedsel vinden, dan is bijvoeren geen noodzaak (BNNVARA Vroege Vogels, 2026).
+
+Wat werkt:
+
+- Struiken met bessen. Meidoorn, gelderse roos, lijsterbes, vuilboom en hulst houden hun bessen tot diep in de winter. Merels, lijsters en spreeuwen eten ze als er niets anders meer is.
+- Zaadhoofden laten staan. Kaardebollen, zonnehoed en siergrassen zitten vol zaad. Ik schreef er vorige maand een apart stuk over: knip de border pas in het voorjaar af.
+- Blad onder de struiken. Daaronder overwinteren insecten en wormen. Merels en roodborsten keren het blad om en vinden daar hun eten.
+- Een dichte haag. Beschutting is net zo belangrijk als eten. In een haag van beuk, liguster of meidoorn schuilen vogels voor kou, wind en katten.
+
+## Bijvoeren: doe het goed
+
+Wil je toch bijvoeren, en dat is bij vorst of sneeuw zeker zinvol, let dan op een paar dingen.
+
+- Kies goed voer. Zonnebloempitten, pinda's (ongezouten), vetbollen zonder netje en een appel die je doormidden snijdt. Merels en lijsters eten liever van de grond, mezen en vinken van een voedersilo.
+- Geen brood. Het vult wel, maar er zit weinig in. Ook gezouten pinda's en etensresten horen niet op de voertafel.
+- Kies biologisch voer als het kan. In 2024 werden in verschillende soorten vogelvoer resten van bestrijdingsmiddelen gevonden. Sindsdien bieden meer winkels biologisch voer aan (BNNVARA Vroege Vogels, 2026).
+- Houd het schoon. Dit wordt het vaakst vergeten. Op een vieze voerplek verspreiden ziektes zich snel, zoals "het geel" bij groenlingen. Ruim oud voer op, zoals papperige vetbollen en kiemende zaden. Maak de voerplek vaak schoon en zet hem af en toe op een andere plek in de tuin (BNNVARA Vroege Vogels, 2026).
+- Hang hem veilig. Ergens waar een kat niet ongezien kan komen, met een struik of boom in de buurt waar vogels snel naartoe kunnen vluchten.
+
+Ben je met bijvoeren begonnen, ga er dan mee door zolang het koud is. Vogels gaan op je voerplek rekenen.
+
+## Vergeet het water niet
+
+Ook in de winter hebben vogels water nodig, om te drinken en om hun veren schoon te houden. Een schoon verenkleed houdt ze warm. Bij lichte vorst kun je gewoon vers water in een ondiepe schaal zetten. Het water rolt van de ingevette veren, dus badderende vogels vriezen niet vast. Doe er nooit zout of suiker in (BNNVARA Vroege Vogels, 2022).
+
+Heb je een vijver? Houd dan een stukje van de rand ondiep, met een paar stenen of een plank waar vogels kunnen landen. Zo'n ondiepe oever is het hele jaar een drinkplek.
+
+## Kort samengevat
+
+- Plant struiken met bessen en laat zaadhoofden en blad liggen.
+- Zorg voor beschutting: een dichte haag of struikenrand.
+- Voer bij vorst bij met goed voer, en houd de voerplek schoon.
+- Zet een schaal met vers water neer, zonder zout of suiker.
+
+Wil je een border of haag die vogels de hele winter eten en beschutting geeft? Ik plant inheemse beplanting, planten inbegrepen, met een vaste prijs vooraf. Wat het kost staat op gronn.studio/prijzen. Stuur me een foto van je tuin via WhatsApp, dan kijk ik wat er kan.`
+
 const RECENT: Stuk[] = [
+  {
+    slug: "vogels-in-de-winter",
+    titel: "Vogels in je tuin in de winter: zo help je ze echt",
+    beschrijving: "Een voederhuisje helpt, maar een tuin vol bessen, beschutting en water helpt meer. Zo help je tuinvogels de winter door, zonder dat de voerplek een ziektehaard wordt.",
+    datum: "2026-12-15",
+    rubriek: "Seizoen",
+    leestijd: leestijdVan(VOGELS),
+    beeld: VOGELS_ROODBORST,
+    blokken: blokkenUit(VOGELS),
+    bronnen: [
+      "BNNVARA Vroege Vogels. (2022, 20 december). Water geven aan vogels in de winter | Tuintip. https://www.bnnvara.nl/vroegevogels/artikelen/tip-water-geven-in-de-winter",
+      "BNNVARA Vroege Vogels. (2026, 17 januari). Verantwoord vogels voeren, zonder gif en ziektes. https://www.bnnvara.nl/vroegevogels/artikelen/verantwoord-vogels-voeren-zonder-gif-en-ziektes",
+      "NOS. (2021, 9 februari). Help de tuinvogels een handje, 'zodat we in het voorjaar nog iets te zien hebben'. https://nos.nl/artikel/2367951-help-de-tuinvogels-een-handje-zodat-we-in-het-voorjaar-nog-iets-te-zien-hebben",
+    ],
+  },
   {
     slug: "tuin-in-de-winter",
     titel: "Je tuin in de winter: wat je laat staan en wat je wel snoeit",
