@@ -19,6 +19,7 @@ export const MERKEN: readonly Merk[] = [
   { naam: "Makita", src: "/merken/makita.png", b: 372 / 120, h: 1.15 },
   { naam: "Buckbootz", src: "/merken/buckbootz.png", b: 596 / 120 },
   { naam: "Snickers Workwear", src: "/merken/snickers.png", b: 315 / 120, h: 1.3 },
+  { naam: "Proforto", src: "/merken/proforto.png", b: 1086 / 120, h: 0.85 },
   { naam: "HBM Machines", src: "/merken/hbm.png", b: 224 / 160, h: 1.6 },
   { naam: "Carat", src: "/merken/carat.png", b: 594 / 120 },
 ]
