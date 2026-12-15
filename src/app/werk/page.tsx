@@ -8,6 +8,8 @@ import { Opening } from "@/components/wereld/opening"
 import { WERK } from "@/components/werk/projecten"
 import { Beeld } from "@/components/landschap/beeld"
 import { Opkomst } from "@/components/landschap/opkomst"
+import { ArchBlok } from "@/components/architect/architect"
+import { LabTekst } from "@/components/architect/lab"
 import { MAANPOORT, VIJVER_TERRAS, type Beeld as BeeldData, VIJVER_SFEER } from "@/components/landschap/beelden"
 import "@/components/landschap/landschap.css"
 import { VIJVER_PAGINAS } from "@/lib/data/vijver-paginas"
@@ -65,6 +67,10 @@ const BLOKKEN: Blok[] = [
   },
 ]
 
+// In de architect-lijn van de hele site (Nick, 15 dec 2026: "De hele website
+// 1 lijn!"): opening, één grote zin, Vijvers en Tuinen als blokken (label en
+// uitspraak links, beeld en rijen rechts, licht en donker), en de projecten
+// klein en om en om met veel lege ruimte, zoals het verhaal op Studio.
 export default function WerkPagina() {
   return (
     <div className="ls">
@@ -73,57 +79,46 @@ export default function WerkPagina() {
         vol={VIJVER_SFEER}
         label={{ nl: "Werk", en: "Work" }}
         titel={{ nl: "Vijvers, tuinen en wat ik maakte.", en: "Ponds, gardens and what I made." }}
-        zin={<T t={{ nl: "Ik maak en onderhoud vijvers en natuurlijke tuinen voor huiseigenaren in Stein en omgeving. Hieronder wat ik doe, en het werk zelf.", en: "I build and maintain ponds and natural gardens for homeowners in and around Stein. Below: what I do, and the work itself." }} />}
+        zin={<T t={{ nl: "Vijvers en natuurlijke tuinen in Stein en omgeving", en: "Ponds and natural gardens in and around Stein" }} />}
       />
+      <LabTekst alineas={[{ nl: "Ik maak en onderhoud vijvers en natuurlijke tuinen voor huiseigenaren in Stein en omgeving. Hieronder wat ik doe, en het werk zelf.", en: "I build and maintain ponds and natural gardens for homeowners in and around Stein. Below: what I do, and the work itself." }]} />
 
-      <section className="ls-raster ls-sectie" aria-label="Wat ik doe">
-        <div className="ls-wat">
-          {BLOKKEN.map((b) => (
-            <article key={b.id} id={b.id} className="ls-wat-blok ls-op" aria-labelledby={`wat-${b.id}`}>
-              <Beeld beeld={b.beeld} sizes="(min-width: 768px) 50vw, 100vw" className="ls-wat-beeld" />
-              <h2 id={`wat-${b.id}`} className="ls-h2"><T t={b.naam} /></h2>
-              <p className="ls-body ls-lees"><T t={b.zin} /></p>
-              <ul className="ls-lijnlijst">
-                {b.links.map((l) => (
-                  <li key={l.href}>
-                    <Link href={l.href} transitionTypes={["schuif"]}><T t={l.naam} /> <Pijl richting="e" /></Link>
-                  </li>
-                ))}
-              </ul>
-            </article>
-          ))}
+      {BLOKKEN.map((b, i) => (
+        <ArchBlok key={b.id} id={b.id} donker={i === 1} label={{ nl: "Wat ik doe", en: "What I do" }} kop={b.naam} zin={b.zin}>
+          <Beeld beeld={b.beeld} sizes="(min-width: 1024px) 40vw, 100vw" className="ca-blok-beeld" />
+          <ul className="ls-lijnlijst">
+            {b.links.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} transitionTypes={["schuif"]}><T t={l.naam} /> <Pijl richting="e" /></Link>
+              </li>
+            ))}
+          </ul>
+        </ArchBlok>
+      ))}
+
+      <section id="projecten" className="ls-raster lab-verhaal lab-projecten" aria-labelledby="werk-projecten">
+        <div className="lab-projecten-kop">
+          <p className="ls-label"><span aria-hidden="true" className="ca-punt" /> <T t={{ nl: "Projecten", en: "Projects" }} /></p>
+          <h2 id="werk-projecten" className="ls-h2"><T t={{ nl: "Van eerste idee naar buiten.", en: "From first idea to outside." }} /></h2>
         </div>
-      </section>
-
-      <section id="projecten" className="ls-raster ls-sectie ls-wat-projecten" aria-labelledby="werk-projecten">
-        <div className="ls-sectiekop ls-op">
-          <div>
-            <p className="ls-label"><T t={{ nl: "Projecten", en: "Projects" }} /></p>
-            <h2 id="werk-projecten" className="ls-h1"><T t={{ nl: "Van eerste idee naar buiten.", en: "From first idea to outside." }} /></h2>
-          </div>
-        </div>
-      </section>
-
-      {WERK.map((p, i) => {
-        const beeld: BeeldData = { ...p.foto, soort: "project", brandpunt: p.brandpunt }
-        return (
-          <section key={p.href} className="ls-raster ls-sectie" aria-labelledby={`werk-${i}`}>
-            <Link href={p.href} className={`ls-werkkaart ls-werkpagina ${i % 2 ? "ls-werkpagina-rechts" : ""} ls-op`} transitionTypes={["schuif"]}>
-              <ViewTransition name={p.morph} share="morph" default="none">
-                <Beeld beeld={beeld} sizes="(min-width: 1024px) 66vw, 100vw" className="ls-werkbeeld" decoratief />
-              </ViewTransition>
-              <span className="ls-werkpagina-tekst">
+        {WERK.map((p, i) => {
+          const beeld: BeeldData = { ...p.foto, soort: "project", brandpunt: p.brandpunt }
+          return (
+            <Link key={p.href} href={p.href} className={`ls-werkkaart lab-stuk ${i % 2 ? "lab-stuk-r" : "lab-stuk-l"}`} transitionTypes={["schuif"]} aria-labelledby={`werk-${i}`}>
+              <span className="lab-stuk-fig">
+                <ViewTransition name={p.morph} share="morph" default="none">
+                  <Beeld beeld={beeld} sizes="(min-width: 1024px) 26vw, 56vw" className="lab-stuk-foto" decoratief />
+                </ViewTransition>
+              </span>
+              <span className="lab-stuk-zin">
                 <span className="ls-label"><T t={p.type} />{p.plaats !== "—" ? ` · ${p.plaats}` : ""} · {p.jaar}</span>
-                <span id={`werk-${i}`} className="ls-h3 ls-werknaam"><T t={p.titel} /></span>
+                <span id={`werk-${i}`} className="ls-h3 lab-project-naam"><T t={p.titel} /></span>
                 <CirkelWoord voor={{ nl: "Bekijk het", en: "View the" }} woord={{ nl: "project", en: "project" }} />
               </span>
             </Link>
-          </section>
-        )
-      })}
-
-      <section className="ls-raster ls-sectie" aria-label="Noot">
-        <p className="ls-annotatie ls-werk-noot">
+          )
+        })}
+        <p className="ls-annotatie lab-projecten-noot">
           <T t={{ nl: "Uitsluitend eigen projectfotografie, met toestemming van de klant. Er komen projecten bij zodra ze af zijn.", en: "Only my own project photography, with the client's permission. More projects follow as they are finished." }} />
         </p>
       </section>

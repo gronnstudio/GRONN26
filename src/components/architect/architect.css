@@ -145,3 +145,5 @@
 }
 .ca-opening-na { padding-top: clamp(48px, 6vw, 96px); }
 .ca-opening-zin { max-width: 36ch; }
+/* een klein beeld boven de rijen in een blok (Werk) */
+.ca-blok-beeld { position: relative; aspect-ratio: 3 / 2; max-width: 520px; margin-bottom: 32px; border-radius: var(--foto-hoek); overflow: hidden; }
