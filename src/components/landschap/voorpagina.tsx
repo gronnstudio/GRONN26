@@ -14,7 +14,6 @@ import { VijverFilm } from "./vijver-film"
 import { Galerij } from "./galerij"
 import { Opkomst } from "./opkomst"
 import { Merken } from "./merken"
-import { Inkleur } from "@/components/beleving/beleving"
 import {
   PAD_BORDERS, NICK, NICK_WERK,
   VIJVER_SFEER,
@@ -52,7 +51,6 @@ export function LandschapVoorpagina() {
   return (
     <div className="ls ls-thuis">
       <Opkomst />
-      <Inkleur />
 
       {/* 01 · Opening */}
       <HeroLandschap
