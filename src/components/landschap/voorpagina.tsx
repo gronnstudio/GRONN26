@@ -8,14 +8,15 @@ import { TelLink } from "@/components/handoff/klant"
 import { WERK } from "@/components/werk/projecten"
 import type { L } from "@/lib/i18n"
 import { Beeld } from "./beeld"
-import { Seizoenen } from "./seizoenen"
+import { Seizoenen, WoordVoorWoord } from "./seizoenen"
 import { Galerij } from "./galerij"
 import { LabSticky } from "@/components/architect/lab"
 import { Opkomst } from "./opkomst"
 import {
-  PAD_BORDERS, NICK, NICK_WERK,
-  VIJVER_SFEER, VIJVERRENOVATIE,
+  PAD_BORDERS, NICK, NICK_WERK, TERRAS_PERGOLA, POEL, ZITMUUR,
+  VIJVER_SFEER, VIJVERRENOVATIE, VIJVERRENOVATIE_OVERZICHT,
 } from "./beelden"
+import { ProefKeuze, WerkHorizontaal, WerkCollage, DienstenRegels, DienstenWoorden, type Route } from "./voorpagina-proef"
 import "./landschap.css"
 import "./vergelijk.css"
 
@@ -36,6 +37,10 @@ const ROUTES: { href: string; naam: L; zin: L; tags: L[] }[] = [
   { href: "/werk#vijvers", naam: { nl: "Vijvers & water", en: "Ponds & water" }, zin: { nl: "Aandacht voor aanleg, renovatie en het samenspel van water, planten en techniek.", en: "Building, renovation and the interplay of water, plants and technology." }, tags: [{ nl: "Nieuwe vijver", en: "New pond" }, { nl: "Renovatie", en: "Renovation" }, { nl: "Filtering", en: "Filtration" }, { nl: "Onderhoud", en: "Maintenance" }] },
   { href: "/tuinen/borderpakketten", naam: { nl: "Zelf aan de slag", en: "Do it yourself" }, zin: { nl: "Een duidelijk plan en gerichte hulp als je zelf wilt aanleggen.", en: "A clear plan and focused help if you want to build it yourself." }, tags: [{ nl: "Borderpakketten", en: "Border kits" }, { nl: "Plan op papier", en: "Plan on paper" }, { nl: "Materialen", en: "Materials" }] },
 ]
+
+// Korte namen voor de grote letters van sectie 4, met een sfeerbeeld per dienst
+const KORT: L[] = [{ nl: "Ontwerp", en: "Design" }, { nl: "Tuinen", en: "Gardens" }, { nl: "Vijvers", en: "Ponds" }, { nl: "Zelf doen", en: "DIY" }]
+const ROUTES_PROEF: Route[] = ROUTES.map((r, i) => ({ ...r, kort: KORT[i], beeld: [TERRAS_PERGOLA, PAD_BORDERS, POEL, ZITMUUR][i] }))
 
 const HERKEN: [L, L][] = [
   [{ nl: "“Mijn vijver wordt elke zomer groen.”", en: "“My pond turns green every summer.”" }, { nl: "Dan kijk ik naar het hele watersysteem: pomp, filter, planten en zon.", en: "Then I look at the whole water system: pump, filter, plants and sun." }],
@@ -77,10 +82,13 @@ export function LandschapVoorpagina() {
         vervolg={
           // Sectie 2. Herken je dit? in glas over het doorlopende zomerbeeld (Kora + Quadro).
           // Geen reviews en geen namen: situaties, geen citaten van klanten.
+          // Sectie 2 (Nick, 16 dec 2026, Kora + Quadro): vanuit winter een grote zin die
+          // woord voor woord inkleurt, daarna komen de drie vragen als kaarten binnen.
           <section className="hk hk-glas" aria-labelledby="hk-kop">
-            <h2 id="hk-kop" className="ls-h1 vg-kop hk-kop">
-              <T t={{ nl: "Herken je dit?", en: "Sound familiar?" }} /> <span className="vg-grijs"><T t={{ nl: "Daar maak ik een plan van.", en: "I turn it into a plan." }} /></span>
+            <h2 id="hk-kop" className="hk-zin">
+              <WoordVoorWoord t={{ nl: "Een goede tuin wordt elk jaar mooier. Daar begint mijn ontwerp.", en: "A good garden gets better every year. That's where my design starts." }} />
             </h2>
+            <p className="ls-label hk-label"><T t={{ nl: "Herken je dit?", en: "Sound familiar?" }} /></p>
             <ul className="hk-kaarten">
               {HERKEN.map(([zin, uitleg], i) => (
                 <li key={zin.nl} className="hk-kaart" style={{ "--i": i } as CSSProperties}>
@@ -121,74 +129,13 @@ export function LandschapVoorpagina() {
           goedkeuren tussen delen bouwen we een nieuwe"). Sectie 1 de opening (akkoord
           21:02), sectie 2 Herken je dit? in glas over het zomerbeeld (in Seizoenen), sectie 3 Werk als panelen, sectie 4 Diensten. Volgende pas na zijn akkoord. */}
 
-      {/* Sectie 3. Werk als panelen (Firma, Nick koos 16 dec 2026): alleen eigen werk, met toestemming */}
-      <section className="ls-sectie ls-werk" aria-labelledby="ls-werk">
-        <Galerij
-          kop={
-            <div className="ls-raster ls-sectiekop ls-op">
-              <div>
-                <h2 id="ls-werk" className="ls-h1 vg-kop"><T t={{ nl: "Van eerste idee", en: "From first idea" }} /> <span className="vg-grijs"><T t={{ nl: "naar buiten.", en: "to outside." }} /></span></h2>
-              </div>
-              <CirkelLink href="/werk" voor={{ nl: "Bekijk alle", en: "See all" }} woord={{ nl: "projecten", en: "projects" }} />
-            </div>
-          }
-        >
-          {/* Nieuwste eerst, hooguit vijf (eigenaar, 13 dec 2026); een nieuw project
-              in WERK staat hier vanzelf. De beelden laden pas als ze in beeld komen. */}
-          {[...WERK].reverse().slice(0, 5).map((p) => {
-            const staand = p.foto.height > p.foto.width
-            return (
-              // Firma (16 dec 2026): elk project een paneel met de foto en het verhaal
-              // naast elkaar; geen tekst over de eigen foto.
-              <Link key={p.href} href={p.href} className={`ls-werkkaart ls-galerij-kaart ls-wpaneel ${staand ? "ls-wpaneel-staand" : ""}`} transitionTypes={["schuif"]}>
-                <ViewTransition name={p.morph} share="morph" default="none">
-                  <Beeld beeld={{ ...p.foto, soort: "project", brandpunt: p.brandpunt }} sizes={staand ? "(min-width: 1024px) 26vw, 86vw" : "(min-width: 1024px) 44vw, 86vw"} className="ls-werkbeeld" decoratief />
-                </ViewTransition>
-                <span className="ls-wpaneel-tekst">
-                  <span className="ls-label"><T t={p.type} /> · {p.plaats}</span>
-                  <span className="ls-h3 ls-werknaam"><T t={p.titel} /></span>
-                  <span className="ls-body ls-wpaneel-zin"><T t={p.kort.keuze} /></span>
-                  <span className="ca-link ls-wpaneel-link"><T t={{ nl: "Bekijk het project", en: "View the project" }} /> <Pijl richting="e" /></span>
-                </span>
-              </Link>
-            )
-          })}
-          <Link href="/werk" className="ls-galerij-eind" transitionTypes={["schuif"]}>
-            <span className="ls-h2"><T t={{ nl: "Al het werk", en: "All work" }} /></span>
-            <Pijl richting="e" />
-          </Link>
-        </Galerij>
-        <p className="ls-raster ls-annotatie ls-werk-noot"><T t={{ nl: "Uitsluitend eigen projectfotografie, met toestemming van de klant.", en: "Only my own project photography, with the client's permission." }} /></p>
-      </section>
-
-      {/* Sectie 4. Diensten die openklappen (Fabrica, Nick koos 16 dec 2026), donker blok na de lichte panelen */}
-      <section className="ls-raster ls-sectie ls-routes ar-inv ls-blok-donker" aria-labelledby="ls-routes">
-        <div className="ls-routes-kop ls-op">
-          <p className="ls-label"><T t={{ nl: "Aanbod", en: "Services" }} /></p>
-          <h2 id="ls-routes" className="ls-h1 vg-kop"><T t={{ nl: "Wat heeft jouw", en: "What does your" }} /> <span className="vg-grijs"><T t={{ nl: "buitenruimte nodig?", en: "outdoor space need?" }} /></span></h2>
-          <Beeld beeld={PAD_BORDERS} sizes="(min-width: 1024px) 34vw, 100vw" className="ls-routes-beeld" />
-        </div>
-        {/* Een lijst die per regel openklapt (Fabrica, Nick 16 dec 2026: "WOW!") */}
-        <div className="ls-routes-lijst">
-          {ROUTES.map((r, i) => (
-            <details key={r.naam.nl} name="route" className="ls-dienst ls-op" open={i === 0}>
-              <summary className="ls-dienst-kop">
-                <span className="ls-h3"><T t={r.naam} /></span>
-                <span className="ls-dienst-plus" aria-hidden />
-              </summary>
-              <div className="ls-dienst-inhoud">
-                <p className="ls-body"><T t={r.zin} /></p>
-                <ul className="ls-dienst-tags">
-                  {r.tags.map((t) => <li key={t.nl}><T t={t} /></li>)}
-                </ul>
-                <Link href={r.href} className="ca-link" transitionTypes={["schuif"]}>
-                  <T t={{ nl: "Bekijk", en: "View" }} /> <T t={r.naam} /> <Pijl richting="e" />
-                </Link>
-              </div>
-            </details>
-          ))}
-        </div>
-      </section>
+      {/* Sectie 3 en 4 opnieuw, gedurfder (Nick 21:35: "te saai"); twee varianten elk,
+          tijdelijk te wisselen met ?s3=a|b en ?s4=a|b */}
+      <ProefKeuze />
+      <WerkHorizontaal />
+      <WerkCollage extra={[VIJVERRENOVATIE_OVERZICHT, VIJVERRENOVATIE]} />
+      <DienstenRegels routes={ROUTES_PROEF} />
+      <DienstenWoorden routes={ROUTES_PROEF} />
 
       {/* De merkenstrook komt later als eigen sectie terug (Nick, 16 dec 2026) */}
     </div>

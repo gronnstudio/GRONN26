@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import Image from "next/image"
 import { T } from "@/components/taal"
 import type { L } from "@/lib/i18n"
@@ -27,7 +27,7 @@ const SEIZOENEN: Seizoen[] = [
 // transite ... van zomer en dat beeld doortrekken en dan die 3 vragen ... in
 // glassmorphism"; 21:34 "vanuit winter doorscrollt ... dezelfde transitie als kora"). Het
 // winterbeeld blijft staan, gaat naar de volle breedte en vervaagt; daarna het vervolg erover.
-const SEIZOEN_DEEL = 0.7
+const SEIZOEN_DEEL = 0.55
 
 export function Seizoenen({ over, vervolg, children }: { over: ReactNode; vervolg?: ReactNode; children: ReactNode }) {
   const heeftVervolg = !!vervolg
@@ -51,8 +51,10 @@ export function Seizoenen({ over, vervolg, children }: { over: ReactNode; vervol
       setStap(Math.min(SEIZOENEN.length - 1, Math.floor(ps * SEIZOENEN.length)))
       const q = heeftVervolg && p > deel ? (p - deel) / (1 - deel) : -1
       // Kora (Nick, 16 dec 2026): de kaart gaat naar de volle breedte en het winterbeeld vervaagt
-      el.style.setProperty("--sz-o", (q < 0 ? 0 : Math.min(1, q / 0.35)).toFixed(3))
-      setVerder(q < 0.2 ? -1 : Math.min(2, Math.floor(((q - 0.2) / 0.8) * 3)))
+      el.style.setProperty("--sz-o", (q < 0 ? 0 : Math.min(1, q / 0.2)).toFixed(3))
+      // het vervolg loopt helemaal op de scroll: eerst de zin, dan de kaarten (Nick 21:40)
+      el.style.setProperty("--sz-q", Math.max(0, q).toFixed(4))
+      setVerder(q < 0.1 ? -1 : 0)
       // het dock pas na de opening (Nick, 16 dec 2026: "dock zou ik pas bij sectie 2 laten tonen")
       document.documentElement.classList.toggle("dock-later", q < 0 && r.bottom > innerHeight * 0.6)
     }
@@ -95,5 +97,16 @@ export function Seizoenen({ over, vervolg, children }: { over: ReactNode; vervol
       </section>
       <div className="ls-hero-na">{children}</div>
     </div>
+  )
+}
+
+/** Een zin met elk woord apart, zodat de scroll ze één voor één laat inkleuren (Kora). */
+export function WoordVoorWoord({ t }: { t: L }) {
+  const taal = useTaal()
+  const woorden = (taal === "en" ? t.en : t.nl).split(" ")
+  return (
+    <span className="wvw" style={{ "--nw": woorden.length } as CSSProperties}>
+      {woorden.map((w, i) => <span key={i} style={{ "--w": i } as CSSProperties}>{w} </span>)}
+    </span>
   )
 }
