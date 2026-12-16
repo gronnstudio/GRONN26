@@ -124,3 +124,11 @@
   .lab-sticky-beeld { grid-column: 1 / span 5; position: sticky; top: 96px; }
   .lab-sticky-tekst { grid-column: 7 / span 5; gap: 32px; padding-block: 12vh 40vh; }
 }
+
+/* borderpakketten: tekst naast de kleine foto, plan en planten in een uitklapvak */
+.bp-tekst { max-width: 44ch; display: grid; gap: 12px; justify-items: start; }
+.bp-tekst .ls-label, .bp-tekst .ls-h3 { margin: 0; }
+.bp-plan { width: 100%; border-top: 1px solid var(--lijn); padding-top: 12px; }
+.bp-plan > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font: 600 15px/1.3 var(--font-montserrat), sans-serif; }
+.bp-plan[open] > summary { margin-bottom: 12px; }
+.bp-plan > :not(summary) + * { margin-top: 12px; }
