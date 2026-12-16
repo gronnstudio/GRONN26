@@ -37,7 +37,7 @@ test("404 geeft status 404", async ({ page }) => {
 test("menu: paginawissel komt aan en de nieuwe h1 krijgt focus", async ({ page }) => {
   await zonderIntro(page)
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto("/")
+  await page.goto("/over")
   // pas klikken als er geen doek meer ligt; op CI viel de klik soms nog onder de opening
   await expect(page.locator(".og")).toBeHidden({ timeout: 10_000 })
   await page.getByRole("navigation", { name: "Hoofdmenu" }).getByRole("link", { name: "Werk" }).click()

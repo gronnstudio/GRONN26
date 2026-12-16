@@ -48,3 +48,12 @@ html.stil .sz-beeld img { scale: 1; }
   .sz-beeld, .sz-balk li { transition: none; }
   .sz-beeld img { scale: 1; }
 }
+
+/* Nick, 16 dec 2026: kop kleiner, geen logo linksboven, het dock pas na de opening */
+.sz-over .ls-display { font-size: clamp(34px, 5vw, 72px); line-height: 1.02; max-width: 16ch; }
+.sz-over { top: calc(40px + env(safe-area-inset-top)); }
+@media (min-width: 768px) { .sz-over { top: calc(56px + env(safe-area-inset-top)); } }
+html:has(.sz) .ls-logo { display: none; }
+.ar-dock { transition: border-radius 600ms var(--ar-ease), background-color 400ms, translate 500ms var(--ar-ease), opacity 400ms; }
+html.dock-later .ar-dock:not(:focus-within):not([data-open]) { translate: -50% calc(100% + 40px); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .ar-dock { transition: none; } }

@@ -12,7 +12,6 @@ import { Seizoenen } from "./seizoenen"
 import { Galerij } from "./galerij"
 import { LabSticky } from "@/components/architect/lab"
 import { Opkomst } from "./opkomst"
-import { Merken } from "./merken"
 import {
   PAD_BORDERS, NICK, NICK_WERK,
   VIJVER_SFEER, VIJVERRENOVATIE,
@@ -102,11 +101,26 @@ export function LandschapVoorpagina() {
       </Seizoenen>
 
       {/* Nieuwe voorpagina, per sectie (Nick, 16 dec 2026: "stukje bij beetje en na
-          goedkeuren tussen delen bouwen we een nieuwe"). Sectie 1: de opening.
-          De volgende secties komen hier pas na zijn akkoord. */}
+          goedkeuren tussen delen bouwen we een nieuwe"). Sectie 1 de opening (akkoord
+          21:02), sectie 2 Herken je dit?. Volgende pas na zijn akkoord. */}
 
-      {/* Merken waar ik mee werk (29 nov 2026) */}
-      <Merken />
+      {/* Sectie 2. Herken je dit? Drie losse kaartjes met wat mensen vaak zeggen
+          (Quadro). Geen reviews en geen namen: situaties, geen citaten van klanten. */}
+      <section className="ls-raster ls-sectie hk" aria-labelledby="hk-kop">
+        <h2 id="hk-kop" className="ls-h1 vg-kop hk-kop ls-op">
+          <T t={{ nl: "Herken je dit?", en: "Sound familiar?" }} /> <span className="vg-grijs"><T t={{ nl: "Daar maak ik een plan van.", en: "I turn it into a plan." }} /></span>
+        </h2>
+        <ul className="hk-kaarten">
+          {HERKEN.map(([zin, uitleg], i) => (
+            <li key={zin.nl} className="hk-kaart ls-op" style={{ "--i": i } as CSSProperties}>
+              <p className="ls-h3"><T t={zin} /></p>
+              <p className="ls-body"><T t={uitleg} /></p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* De merkenstrook komt later als eigen sectie terug (Nick, 16 dec 2026) */}
     </div>
   )
 }

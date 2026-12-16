@@ -117,3 +117,4 @@ html.donker .hk-kaart { background: #2b3035; }
 }
 @media (prefers-reduced-motion: reduce) { .hk-kaart { rotate: 0deg !important; } }
 
+@media (min-width: 1024px) { .hk { padding-bottom: calc(var(--ls-sectie-ruimte, 96px) + 56px); } }

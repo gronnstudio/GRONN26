@@ -39,6 +39,8 @@ export function Seizoenen({ over, children }: { over: ReactNode; children: React
       const p = weg > 0 ? Math.min(1, Math.max(0, -r.top / weg)) : 0
       el.style.setProperty("--sz-p", p.toFixed(3))
       setStap(Math.min(SEIZOENEN.length - 1, Math.floor(p * SEIZOENEN.length)))
+      // het dock pas na de opening (Nick, 16 dec 2026: "dock zou ik pas bij sectie 2 laten tonen")
+      document.documentElement.classList.toggle("dock-later", r.bottom > innerHeight * 0.6)
     }
     const vraag = () => { if (!frame) frame = requestAnimationFrame(zet) }
     zet()
@@ -46,6 +48,7 @@ export function Seizoenen({ over, children }: { over: ReactNode; children: React
     addEventListener("resize", vraag)
     return () => {
       cancelAnimationFrame(frame)
+      document.documentElement.classList.remove("dock-later")
       removeEventListener("scroll", vraag)
       removeEventListener("resize", vraag)
     }

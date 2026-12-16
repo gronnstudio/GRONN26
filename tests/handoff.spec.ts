@@ -6,13 +6,24 @@ import { expect, test } from "./fixtures"
 
 test("desktop @1440: het logo bovenaan, het dock onderin, Werk gaat naar /werk", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto("/")
+  await page.goto("/over")
   await expect(page.getByRole("link", { name: /GRØNN Studio, naar de voorpagina/ }).first()).toBeVisible()
   const nav = page.getByRole("navigation", { name: "Hoofdmenu" })
   const box = (await nav.boundingBox())!
   expect(box.y + box.height).toBeGreaterThan(900 - 120)
   await nav.getByRole("link", { name: "Werk", exact: true }).click()
   await expect(page).toHaveURL(/\/werk$/)
+})
+
+// Voorpagina sinds 16 dec 2026 (Nick): geen logo linksboven, het dock pas na de opening
+test("voorpagina: geen logo, het dock verschijnt pas na de opening", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/", { waitUntil: "networkidle" })
+  await expect(page.locator(".ls-logo")).toBeHidden()
+  await expect(page.locator("html")).toHaveClass(/dock-later/)
+  await page.evaluate(() => scrollTo(0, document.querySelector(".sz")!.getBoundingClientRect().bottom + scrollY))
+  await expect(page.locator("html")).not.toHaveClass(/dock-later/)
+  await expect(page.getByRole("navigation", { name: "Hoofdmenu" }).getByRole("link", { name: "Werk", exact: true })).toBeInViewport()
 })
 
 test("donker thema werkt op de voorpagina", async ({ page }) => {
@@ -24,7 +35,7 @@ test("donker thema werkt op de voorpagina", async ({ page }) => {
 // Het dock van de live site (eigenaar, 22 nov 2026), met een groot uitklappend menu waarin ook Shop staat.
 test("telefoon @390: het logo bovenin, het dock onderin, Menu klapt groot uit met Shop", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto("/")
+  await page.goto("/over")
   await expect(page.getByRole("link", { name: /GRØNN Studio, naar de voorpagina/ }).first()).toBeVisible()
   const nav = page.getByRole("navigation", { name: "Hoofdmenu" })
   const menu = nav.getByRole("button", { name: "Menu" })
@@ -128,7 +139,7 @@ test("Werk in de kop: de pagina schuift binnen met een view transition van het t
     }) as typeof document.startViewTransition
   })
   // pas klikken na hydratatie: anders is het een gewone paginalading zonder view transition
-  await page.goto("/", { waitUntil: "networkidle" })
+  await page.goto("/over", { waitUntil: "networkidle" })
   // Werk is een gewone link (Vijvers en Tuinen zijn er sinds 13 dec 2026 in opgegaan)
   const nav = page.getByRole("navigation", { name: "Hoofdmenu" })
   await nav.locator(".ar-dock-rij").getByRole("link", { name: "Werk", exact: true }).click()
