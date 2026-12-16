@@ -33,11 +33,10 @@ export function Seizoenen({ over, vervolg, children }: { over: ReactNode; vervol
   const ref = useRef<HTMLElement>(null)
   const [stap, setStap] = useState(0)
   const [verder, setVerder] = useState(-1)
-  const [variant, setVariant] = useState("a")
   useEffect(() => {
     // tijdelijk, om de varianten naast elkaar te laten zien (?s2=a|b|c|d)
     const v = new URLSearchParams(location.search).get("s2")
-    if (v && /^[abcd]$/.test(v)) setVariant(v)
+    if (v && /^[abcd]$/.test(v)) ref.current?.setAttribute("data-s2", v)
   }, [])
   const taal = useTaal()
 
@@ -74,7 +73,7 @@ export function Seizoenen({ over, vervolg, children }: { over: ReactNode; vervol
   const nu = SEIZOENEN[stap]
   return (
     <div className="ls-hero sz-hero">
-      <section ref={ref} className={vervolg ? "sz sz-met-vervolg" : "sz"} aria-labelledby="ls-titel" data-stap={stap} data-verder={verder >= 0 ? verder : undefined} data-s2={variant}>
+      <section ref={ref} className={vervolg ? "sz sz-met-vervolg" : "sz"} aria-labelledby="ls-titel" data-stap={stap} data-verder={verder >= 0 ? verder : undefined}>
         <div className="sz-plak">
           {SEIZOENEN.map((s, i) => (
             <div key={s.id} className="sz-beeld" data-aan={(verder >= 0 ? s.id === "zomer" : i === stap) || undefined} aria-hidden={i !== stap}>
