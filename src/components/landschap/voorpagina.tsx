@@ -119,7 +119,7 @@ export function LandschapVoorpagina() {
 
       {/* Nieuwe voorpagina, per sectie (Nick, 16 dec 2026: "stukje bij beetje en na
           goedkeuren tussen delen bouwen we een nieuwe"). Sectie 1 de opening (akkoord
-          21:02), sectie 2 Herken je dit? in glas over het zomerbeeld (in Seizoenen), sectie 3 Werk als panelen. Volgende pas na zijn akkoord. */}
+          21:02), sectie 2 Herken je dit? in glas over het zomerbeeld (in Seizoenen), sectie 3 Werk als panelen, sectie 4 Diensten. Volgende pas na zijn akkoord. */}
 
       {/* Sectie 3. Werk als panelen (Firma, Nick koos 16 dec 2026): alleen eigen werk, met toestemming */}
       <section className="ls-sectie ls-werk" aria-labelledby="ls-werk">
@@ -159,6 +159,35 @@ export function LandschapVoorpagina() {
           </Link>
         </Galerij>
         <p className="ls-raster ls-annotatie ls-werk-noot"><T t={{ nl: "Uitsluitend eigen projectfotografie, met toestemming van de klant.", en: "Only my own project photography, with the client's permission." }} /></p>
+      </section>
+
+      {/* Sectie 4. Diensten die openklappen (Fabrica, Nick koos 16 dec 2026), donker blok na de lichte panelen */}
+      <section className="ls-raster ls-sectie ls-routes ar-inv ls-blok-donker" aria-labelledby="ls-routes">
+        <div className="ls-routes-kop ls-op">
+          <p className="ls-label"><T t={{ nl: "Aanbod", en: "Services" }} /></p>
+          <h2 id="ls-routes" className="ls-h1 vg-kop"><T t={{ nl: "Wat heeft jouw", en: "What does your" }} /> <span className="vg-grijs"><T t={{ nl: "buitenruimte nodig?", en: "outdoor space need?" }} /></span></h2>
+          <Beeld beeld={PAD_BORDERS} sizes="(min-width: 1024px) 34vw, 100vw" className="ls-routes-beeld" />
+        </div>
+        {/* Een lijst die per regel openklapt (Fabrica, Nick 16 dec 2026: "WOW!") */}
+        <div className="ls-routes-lijst">
+          {ROUTES.map((r, i) => (
+            <details key={r.naam.nl} name="route" className="ls-dienst ls-op" open={i === 0}>
+              <summary className="ls-dienst-kop">
+                <span className="ls-h3"><T t={r.naam} /></span>
+                <span className="ls-dienst-plus" aria-hidden />
+              </summary>
+              <div className="ls-dienst-inhoud">
+                <p className="ls-body"><T t={r.zin} /></p>
+                <ul className="ls-dienst-tags">
+                  {r.tags.map((t) => <li key={t.nl}><T t={t} /></li>)}
+                </ul>
+                <Link href={r.href} className="ca-link" transitionTypes={["schuif"]}>
+                  <T t={{ nl: "Bekijk", en: "View" }} /> <T t={r.naam} /> <Pijl richting="e" />
+                </Link>
+              </div>
+            </details>
+          ))}
+        </div>
       </section>
 
       {/* De merkenstrook komt later als eigen sectie terug (Nick, 16 dec 2026) */}

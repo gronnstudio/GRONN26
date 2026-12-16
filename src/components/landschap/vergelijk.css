@@ -118,3 +118,13 @@ html.donker .hk-kaart { background: #2b3035; }
 @media (prefers-reduced-motion: reduce) { .hk-kaart { rotate: 0deg !important; } }
 
 @media (min-width: 1024px) { .hk { padding-bottom: calc(var(--ls-sectie-ruimte, 96px) + 56px); } }
+
+/* Beweging bij de diensten (Nick, 16 dec 2026: "gelijk de animaties inbouwen"): de regels
+   schuiven in en de foto opent van onder naar boven, op de scroll. Bij minder beweging staat alles stil. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes ls-schuif-in { from { opacity: 0; translate: 80px 0; } to { opacity: 1; translate: 0 0; } }
+  @keyframes ls-onthul { from { clip-path: inset(100% 0 0 0 round var(--foto-hoek)); scale: 1.12; } to { clip-path: inset(0 0 0 0 round var(--foto-hoek)); scale: 1; } }
+  html:not(.stil) .ls-routes .ls-dienst { animation: ls-schuif-in linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
+  html:not(.stil) .ls-routes .ls-routes-beeld { animation: ls-onthul linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+}
+.ls-routes { overflow-x: clip; }
