@@ -57,3 +57,71 @@ html:has(.sz) .ls-logo { display: none; }
 .ar-dock { transition: border-radius 600ms var(--ar-ease), background-color 400ms, translate 500ms var(--ar-ease), opacity 400ms; }
 html.dock-later .ar-dock:not(:focus-within):not([data-open]) { translate: -50% calc(100% + 40px); opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .ar-dock { transition: none; } }
+
+/* Sectie 2 in hetzelfde beeld (Nick, 16 dec 2026): na de winter komt de zomer terug
+   en schuiven de drie vragen er in glas overheen (Kora + Quadro). */
+.sz-met-vervolg { height: 440svh; }
+@media (max-width: 767px) { .sz-met-vervolg { height: 400svh; } }
+.sz-over, .sz-woord, .sz-kaart { transition: opacity 500ms, translate 600ms var(--ar-ease, ease); }
+.sz[data-verder] .sz-over, .sz[data-verder] .sz-woord, .sz[data-verder] .sz-kaart { opacity: 0; translate: 0 -24px; pointer-events: none; }
+.sz-waas::after { content: ""; position: absolute; inset: 0; background: rgb(16 20 18 / .34); opacity: 0; transition: opacity 700ms; }
+.sz[data-verder] .sz-waas::after { opacity: 1; }
+
+.sz-vervolg { position: absolute; z-index: 3; inset: 0; display: grid; align-content: center; padding: calc(32px + env(safe-area-inset-top)) var(--g) calc(104px + env(safe-area-inset-bottom)); visibility: hidden; }
+.sz[data-verder] .sz-vervolg { visibility: visible; }
+.hk-glas { gap: 20px; padding: 0 !important; }
+.hk-glas .hk-kop { color: #f8f9fa; margin: 0; max-width: 18ch; }
+.hk-glas .vg-grijs { color: rgb(248 249 250 / .8); }
+[data-s2="d"] .hk-glas .vg-grijs { padding-left: 0; }
+.hk-glas .hk-kaart { background: rgb(255 255 255 / .12); -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3); border: 1px solid rgb(255 255 255 / .26); box-shadow: 0 24px 48px -28px rgb(0 0 0 / .55), inset 0 1px 0 rgb(255 255 255 / .2); color: #f8f9fa; padding: 18px 20px; gap: 8px; }
+html.donker .hk-glas .hk-kaart { background: rgb(255 255 255 / .1); }
+.hk-glas .hk-kaart .ls-body { color: rgb(248 249 250 / .86); }
+.hk-glas .hk-kop, .hk-glas .hk-kaart { opacity: 0; translate: 0 32px; transition: opacity 600ms, translate 700ms var(--ar-ease, ease); transition-delay: calc(var(--i, 0) * 90ms + 120ms); }
+.hk-glas .hk-kop { transition-delay: 0ms; }
+.sz[data-verder] .hk-glas .hk-kop, .sz[data-verder] .hk-glas .hk-kaart { opacity: 1; translate: 0 0; }
+@media (max-width: 767px) {
+  .hk-glas .hk-kaart .ls-h3 { font-size: 19px; line-height: 1.25; }
+  .hk-glas .hk-kaart .ls-body { font-size: 14px; line-height: 1.45; }
+  .hk-glas .hk-kaarten { gap: 10px; }
+}
+@media (min-width: 1024px) {
+  .sz-vervolg { padding-bottom: calc(136px + env(safe-area-inset-bottom)); padding-top: 64px; }
+  .hk-glas { display: grid; grid-template-columns: none; gap: 40px; }
+  .hk-glas .hk-kaarten { padding-block: 0; }
+  .hk-glas .hk-kaart { padding: 28px; min-height: 220px; }
+}
+
+/* B: kop links, kaarten rechts onder elkaar */
+@media (min-width: 1024px) {
+  [data-s2="b"] .hk-glas { grid-template-columns: 5fr 6fr; align-items: center; column-gap: 64px; }
+  [data-s2="b"] .hk-glas .hk-kaarten { grid-template-columns: 1fr; gap: 14px; }
+  [data-s2="b"] .hk-glas .hk-kaart { min-height: 0; translate: 0 0; }
+  [data-s2="b"] .hk-glas .hk-kaart:nth-child(2) { margin-left: 48px; }
+  [data-s2="b"] .hk-glas .hk-kop { font-size: clamp(44px, 5vw, 80px); }
+}
+.sz[data-s2="b"]:not([data-verder]) .hk-kaart { translate: 40px 0; }
+
+/* C: één glazen paneel met de drie vragen als rijen, recht */
+[data-s2="c"] .hk-glas { width: 100%; max-width: 1080px; justify-self: center; padding: 24px !important; border-radius: var(--foto-hoek); background: rgb(255 255 255 / .12); -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); border: 1px solid rgb(255 255 255 / .26); }
+[data-s2="c"] .hk-glas .hk-kaarten { gap: 0; grid-template-columns: 1fr; }
+[data-s2="c"] .hk-glas .hk-kaart { rotate: 0deg; translate: 0 0; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-top: 1px solid rgb(255 255 255 / .24); border-radius: 0; padding: 14px 0; min-height: 0; }
+@media (min-width: 1024px) {
+  [data-s2="c"] .hk-glas { padding: 48px !important; }
+  [data-s2="c"] .hk-glas .hk-kaart { grid-template-columns: 1fr 1fr; column-gap: 48px; align-items: baseline; padding: 24px 0; }
+}
+
+/* D: één vraag tegelijk, groot in het midden, wisselt bij het scrollen */
+[data-s2="d"] .hk-glas { justify-items: center; text-align: center; }
+[data-s2="d"] .hk-glas .hk-kop { max-width: none; }
+[data-s2="d"] .hk-glas .hk-kaarten { display: grid; grid-template-columns: 1fr; width: min(640px, 100%); }
+[data-s2="d"] .hk-glas .hk-kaart { grid-area: 1 / 1; rotate: 0deg; translate: 0 0; min-height: 0; padding: 28px; transition-delay: 0ms; }
+[data-s2="d"] .hk-glas .hk-kaart .ls-h3 { font-size: clamp(24px, 3vw, 40px); line-height: 1.15; }
+.sz[data-s2="d"][data-verder] .hk-glas .hk-kaart { opacity: 0; translate: 0 24px; }
+.sz[data-s2="d"][data-verder="0"] .hk-kaart:nth-child(1),
+.sz[data-s2="d"][data-verder="1"] .hk-kaart:nth-child(2),
+.sz[data-s2="d"][data-verder="2"] .hk-kaart:nth-child(3) { opacity: 1; translate: 0 0; }
+
+html.stil .hk-glas *, html.stil .sz-over, html.stil .sz-woord, html.stil .sz-kaart { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .hk-glas *, .sz-over, .sz-woord, .sz-kaart, .sz-waas::after { transition: none !important; }
+}

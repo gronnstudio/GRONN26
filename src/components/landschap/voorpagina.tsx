@@ -74,6 +74,23 @@ export function LandschapVoorpagina() {
 
       {/* 01 · Opening */}
       <Seizoenen
+        vervolg={
+          // Sectie 2. Herken je dit? in glas over het doorlopende zomerbeeld (Kora + Quadro).
+          // Geen reviews en geen namen: situaties, geen citaten van klanten.
+          <section className="hk hk-glas" aria-labelledby="hk-kop">
+            <h2 id="hk-kop" className="ls-h1 vg-kop hk-kop">
+              <T t={{ nl: "Herken je dit?", en: "Sound familiar?" }} /> <span className="vg-grijs"><T t={{ nl: "Daar maak ik een plan van.", en: "I turn it into a plan." }} /></span>
+            </h2>
+            <ul className="hk-kaarten">
+              {HERKEN.map(([zin, uitleg], i) => (
+                <li key={zin.nl} className="hk-kaart" style={{ "--i": i } as CSSProperties}>
+                  <p className="ls-h3"><T t={zin} /></p>
+                  <p className="ls-body"><T t={uitleg} /></p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        }
         over={
           <>
             <p className="ls-hero-merk" lang="en">Designing Living Ecosystems</p>
@@ -102,23 +119,7 @@ export function LandschapVoorpagina() {
 
       {/* Nieuwe voorpagina, per sectie (Nick, 16 dec 2026: "stukje bij beetje en na
           goedkeuren tussen delen bouwen we een nieuwe"). Sectie 1 de opening (akkoord
-          21:02), sectie 2 Herken je dit?, sectie 3 Werk als panelen. Volgende pas na zijn akkoord. */}
-
-      {/* Sectie 2. Herken je dit? Drie losse kaartjes met wat mensen vaak zeggen
-          (Quadro). Geen reviews en geen namen: situaties, geen citaten van klanten. */}
-      <section className="ls-raster ls-sectie hk" aria-labelledby="hk-kop">
-        <h2 id="hk-kop" className="ls-h1 vg-kop hk-kop ls-op">
-          <T t={{ nl: "Herken je dit?", en: "Sound familiar?" }} /> <span className="vg-grijs"><T t={{ nl: "Daar maak ik een plan van.", en: "I turn it into a plan." }} /></span>
-        </h2>
-        <ul className="hk-kaarten">
-          {HERKEN.map(([zin, uitleg], i) => (
-            <li key={zin.nl} className="hk-kaart ls-op" style={{ "--i": i } as CSSProperties}>
-              <p className="ls-h3"><T t={zin} /></p>
-              <p className="ls-body"><T t={uitleg} /></p>
-            </li>
-          ))}
-        </ul>
-      </section>
+          21:02), sectie 2 Herken je dit? in glas over het zomerbeeld (in Seizoenen), sectie 3 Werk als panelen. Volgende pas na zijn akkoord. */}
 
       {/* Sectie 3. Werk als panelen (Firma, Nick koos 16 dec 2026): alleen eigen werk, met toestemming */}
       <section className="ls-sectie ls-werk" aria-labelledby="ls-werk">

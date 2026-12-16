@@ -23,9 +23,22 @@ const SEIZOENEN: Seizoen[] = [
   { id: "winter", woord: { nl: "Winter", en: "Winter" }, jaar: { nl: "Jaar 10", en: "Year 10" }, zin: { nl: "In rust, maar met structuur. En elk jaar een beetje mooier.", en: "At rest, but with structure. And a little better every year." }, alt: { nl: "Dezelfde tuin in de winter, met berijpte grassen en stil water", en: "The same garden in winter, with frosted grasses and still water" } },
 ]
 
-export function Seizoenen({ over, children }: { over: ReactNode; children: ReactNode }) {
+// Sectie 2 loopt door in hetzelfde beeld (Nick, 16 dec 2026: "kora hero naar sectie 2
+// transite ... van zomer en dat beeld doortrekken en dan die 3 vragen ... in
+// glassmorphism"). Het laatste deel van de scroll toont weer de zomer, met het vervolg erover.
+const SEIZOEN_DEEL = 0.7
+
+export function Seizoenen({ over, vervolg, children }: { over: ReactNode; vervolg?: ReactNode; children: ReactNode }) {
+  const heeftVervolg = !!vervolg
   const ref = useRef<HTMLElement>(null)
   const [stap, setStap] = useState(0)
+  const [verder, setVerder] = useState(-1)
+  const [variant, setVariant] = useState("a")
+  useEffect(() => {
+    // tijdelijk, om de varianten naast elkaar te laten zien (?s2=a|b|c|d)
+    const v = new URLSearchParams(location.search).get("s2")
+    if (v && /^[abcd]$/.test(v)) setVariant(v)
+  }, [])
   const taal = useTaal()
 
   useEffect(() => {
@@ -37,10 +50,14 @@ export function Seizoenen({ over, children }: { over: ReactNode; children: React
       const r = el.getBoundingClientRect()
       const weg = r.height - innerHeight
       const p = weg > 0 ? Math.min(1, Math.max(0, -r.top / weg)) : 0
-      el.style.setProperty("--sz-p", p.toFixed(3))
-      setStap(Math.min(SEIZOENEN.length - 1, Math.floor(p * SEIZOENEN.length)))
+      const deel = heeftVervolg ? SEIZOEN_DEEL : 1
+      const ps = Math.min(1, p / deel)
+      el.style.setProperty("--sz-p", ps.toFixed(3))
+      setStap(Math.min(SEIZOENEN.length - 1, Math.floor(ps * SEIZOENEN.length)))
+      const q = heeftVervolg && p > deel ? (p - deel) / (1 - deel) : -1
+      setVerder(q < 0 ? -1 : Math.min(2, Math.floor(q * 3)))
       // het dock pas na de opening (Nick, 16 dec 2026: "dock zou ik pas bij sectie 2 laten tonen")
-      document.documentElement.classList.toggle("dock-later", r.bottom > innerHeight * 0.6)
+      document.documentElement.classList.toggle("dock-later", q < 0 && r.bottom > innerHeight * 0.6)
     }
     const vraag = () => { if (!frame) frame = requestAnimationFrame(zet) }
     zet()
@@ -52,15 +69,15 @@ export function Seizoenen({ over, children }: { over: ReactNode; children: React
       removeEventListener("scroll", vraag)
       removeEventListener("resize", vraag)
     }
-  }, [])
+  }, [heeftVervolg])
 
   const nu = SEIZOENEN[stap]
   return (
     <div className="ls-hero sz-hero">
-      <section ref={ref} className="sz" aria-labelledby="ls-titel" data-stap={stap}>
+      <section ref={ref} className={vervolg ? "sz sz-met-vervolg" : "sz"} aria-labelledby="ls-titel" data-stap={stap} data-verder={verder >= 0 ? verder : undefined} data-s2={variant}>
         <div className="sz-plak">
           {SEIZOENEN.map((s, i) => (
-            <div key={s.id} className="sz-beeld" data-aan={i === stap || undefined} aria-hidden={i !== stap}>
+            <div key={s.id} className="sz-beeld" data-aan={(verder >= 0 ? s.id === "zomer" : i === stap) || undefined} aria-hidden={i !== stap}>
               <Image src={`/seizoenen/${s.id}.jpg`} alt={taal === "en" ? s.alt.en : s.alt.nl} fill sizes="100vw" priority={i === 0} quality={80} />
             </div>
           ))}
@@ -76,6 +93,7 @@ export function Seizoenen({ over, children }: { over: ReactNode; children: React
               ))}
             </ul>
           </div>
+          {vervolg && <div className="sz-vervolg">{vervolg}</div>}
         </div>
       </section>
       <div className="ls-hero-na">{children}</div>
