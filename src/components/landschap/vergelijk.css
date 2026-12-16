@@ -97,3 +97,25 @@ html.stil .ls-dienst-plus, html.stil .ls-dienst-plus::after { transition: none; 
   .km-kop, .km-binnen { grid-column: 1 / -1; }
   .km form { padding: 40px; }
 }
+
+/* Herken je dit? Drie kaartjes die iets scheef liggen (Quadro) */
+.hk { display: grid; gap: 32px; }
+.hk-kaarten { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.hk-kaart { display: grid; gap: 12px; align-content: start; padding: 24px; border-radius: var(--foto-hoek); background: #212529; color: #f8f9fa; box-shadow: 0 18px 40px -24px rgb(0 0 0 / .45); }
+.hk-kaart p { margin: 0; }
+.hk-kaart .ls-body { color: rgb(248 249 250 / .72); }
+.hk-kaart:nth-child(1) { rotate: -2deg; }
+.hk-kaart:nth-child(2) { rotate: 1.5deg; }
+.hk-kaart:nth-child(3) { rotate: -1deg; }
+html.donker .hk-kaart { background: #2b3035; }
+@media (min-width: 1024px) {
+  .hk { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+  .hk-kop { grid-column: 1 / -1; }
+  .hk-kaarten { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding-block: 24px; }
+  .hk-kaart { padding: 32px; min-height: 260px; align-content: space-between; }
+  .hk-kaart:nth-child(2) { translate: 0 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .hk-kaart { rotate: 0deg !important; } }
+
+/* Studio: het portret in een boog (Bungee) */
+.ls-beeld.ls-studio-portret, .ls-beeld.ls-studio-portret img { border-radius: 999px 999px var(--foto-hoek) var(--foto-hoek) !important; overflow: hidden; }

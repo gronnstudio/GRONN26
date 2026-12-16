@@ -9,7 +9,6 @@ import { WERK } from "@/components/werk/projecten"
 import type { L } from "@/lib/i18n"
 import { Beeld } from "./beeld"
 import { Seizoenen } from "./seizoenen"
-import { VijverFilm } from "./vijver-film"
 import { Galerij } from "./galerij"
 import { LabSticky } from "@/components/architect/lab"
 import { Opkomst } from "./opkomst"
@@ -37,6 +36,12 @@ const ROUTES: { href: string; naam: L; zin: L; tags: L[] }[] = [
   { href: "/werk#tuinen", naam: { nl: "Tuinen & renovatie", en: "Gardens & renovation" }, zin: { nl: "Een bestaande buitenruimte opnieuw inrichten, van plan tot uitvoering.", en: "Redesigning an existing outdoor space, from plan to build." }, tags: [{ nl: "Aanleg", en: "Build" }, { nl: "Renovatie", en: "Renovation" }, { nl: "Bestrating", en: "Paving" }, { nl: "Onderhoud", en: "Maintenance" }] },
   { href: "/werk#vijvers", naam: { nl: "Vijvers & water", en: "Ponds & water" }, zin: { nl: "Aandacht voor aanleg, renovatie en het samenspel van water, planten en techniek.", en: "Building, renovation and the interplay of water, plants and technology." }, tags: [{ nl: "Nieuwe vijver", en: "New pond" }, { nl: "Renovatie", en: "Renovation" }, { nl: "Filtering", en: "Filtration" }, { nl: "Onderhoud", en: "Maintenance" }] },
   { href: "/tuinen/borderpakketten", naam: { nl: "Zelf aan de slag", en: "Do it yourself" }, zin: { nl: "Een duidelijk plan en gerichte hulp als je zelf wilt aanleggen.", en: "A clear plan and focused help if you want to build it yourself." }, tags: [{ nl: "Borderpakketten", en: "Border kits" }, { nl: "Plan op papier", en: "Plan on paper" }, { nl: "Materialen", en: "Materials" }] },
+]
+
+const HERKEN: [L, L][] = [
+  [{ nl: "“Mijn vijver wordt elke zomer groen.”", en: "“My pond turns green every summer.”" }, { nl: "Dan kijk ik naar het hele watersysteem: pomp, filter, planten en zon.", en: "Then I look at the whole water system: pump, filter, plants and sun." }],
+  [{ nl: "“Ik weet niet waar ik moet beginnen.”", en: "“I don't know where to start.”" }, { nl: "We lopen samen door de tuin en ik zet de keuzes op papier, met een vaste prijs.", en: "We walk through the garden together and I put the choices on paper, with a fixed price." }],
+  [{ nl: "“Ik wil een tuin die minder werk is.”", en: "“I want a garden that's less work.”" }, { nl: "Beplanting die past bij grond en zon, zodat de tuin zichzelf grotendeels draagt.", en: "Planting that suits the soil and sun, so the garden largely looks after itself." }],
 ]
 
 const VERGELIJK: [L, L][] = [
@@ -96,9 +101,21 @@ export function LandschapVoorpagina() {
         </div>
       </Seizoenen>
 
-      {/* Scrollfilm: een vijver die ontstaat, in plaats van "Van landschap naar
-          detail" (Nick, 11 dec 2026: "alle 5") */}
-      <VijverFilm />
+      {/* Herken je dit? Drie losse kaartjes met wat mensen vaak zeggen (Quadro, Nick
+          16 dec 2026). Geen reviews en geen namen: situaties, geen citaten van klanten. */}
+      <section className="ls-raster ls-sectie hk" aria-labelledby="hk-kop">
+        <h2 id="hk-kop" className="ls-h1 vg-kop hk-kop ls-op">
+          <T t={{ nl: "Herken je dit?", en: "Sound familiar?" }} /> <span className="vg-grijs"><T t={{ nl: "Daar maak ik een plan van.", en: "I turn it into a plan." }} /></span>
+        </h2>
+        <ul className="hk-kaarten">
+          {HERKEN.map(([zin, uitleg], i) => (
+            <li key={zin.nl} className="hk-kaart ls-op" style={{ "--i": i } as CSSProperties}>
+              <p className="ls-h3"><T t={zin} /></p>
+              <p className="ls-body"><T t={uitleg} /></p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {/* 03 · Werk (beeld 06): alleen eigen werk, met toestemming */}
       <section className="ls-sectie ls-werk" aria-labelledby="ls-werk">
@@ -106,7 +123,7 @@ export function LandschapVoorpagina() {
           kop={
             <div className="ls-raster ls-sectiekop ls-op">
               <div>
-                <h2 id="ls-werk" className="ls-h1"><T t={{ nl: "Van eerste idee naar buiten.", en: "From first idea to outside." }} /></h2>
+                <h2 id="ls-werk" className="ls-h1 vg-kop"><T t={{ nl: "Van eerste idee", en: "From first idea" }} /> <span className="vg-grijs"><T t={{ nl: "naar buiten.", en: "to outside." }} /></span></h2>
               </div>
               <CirkelLink href="/werk" voor={{ nl: "Bekijk alle", en: "See all" }} woord={{ nl: "projecten", en: "projects" }} />
             </div>
@@ -144,7 +161,7 @@ export function LandschapVoorpagina() {
       <section className="ls-raster ls-sectie ls-routes ar-inv ls-blok-donker" aria-labelledby="ls-routes">
         <div className="ls-routes-kop ls-op">
           <p className="ls-label"><T t={{ nl: "Aanbod", en: "Services" }} /></p>
-          <h2 id="ls-routes" className="ls-h1"><T t={{ nl: "Wat heeft jouw buitenruimte nodig?", en: "What does your outdoor space need?" }} /></h2>
+          <h2 id="ls-routes" className="ls-h1 vg-kop"><T t={{ nl: "Wat heeft jouw", en: "What does your" }} /> <span className="vg-grijs"><T t={{ nl: "buitenruimte nodig?", en: "outdoor space need?" }} /></span></h2>
           <Beeld beeld={PAD_BORDERS} sizes="(min-width: 1024px) 34vw, 100vw" className="ls-routes-beeld" />
         </div>
         {/* Een lijst die per regel openklapt (Fabrica, Nick 16 dec 2026: "WOW!") */}
@@ -204,7 +221,7 @@ export function LandschapVoorpagina() {
       <section className="ls-raster ls-sectie ls-studio" aria-labelledby="ls-studio">
         <div className="ls-studio-tekst ls-op">
           <p className="ls-label">Studio</p>
-          <h2 id="ls-studio" className="ls-h1"><T t={{ nl: "Van ontwerp tot uitvoering: één aanspreekpunt.", en: "From design to build: one point of contact." }} /></h2>
+          <h2 id="ls-studio" className="ls-h1 vg-kop"><T t={{ nl: "Van ontwerp tot uitvoering:", en: "From design to build:" }} /> <span className="vg-grijs"><T t={{ nl: "één aanspreekpunt.", en: "one point of contact." }} /></span></h2>
           <p className="ls-body ls-lees ls-inkleur">
             <T t={{ nl: "Ik ben Nick Peters, ontwerper en hovenier achter GRØNN Studio. Ik kijk naar het geheel en werk het buiten uit: van water en beplanting tot de aansluiting van materialen.", en: "I'm Nick Peters, the designer and gardener behind GRØNN Studio. I look at the whole and work it out on site: from water and planting to how the materials meet." }} />
           </p>
