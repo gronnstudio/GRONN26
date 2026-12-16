@@ -117,5 +117,3 @@ html.donker .hk-kaart { background: #2b3035; }
 }
 @media (prefers-reduced-motion: reduce) { .hk-kaart { rotate: 0deg !important; } }
 
-/* Studio: het portret in een boog (Bungee) */
-.ls-beeld.ls-studio-portret, .ls-beeld.ls-studio-portret img { border-radius: 999px 999px var(--foto-hoek) var(--foto-hoek) !important; overflow: hidden; }
