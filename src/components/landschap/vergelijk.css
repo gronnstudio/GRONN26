@@ -128,3 +128,14 @@ html.donker .hk-kaart { background: #2b3035; }
   html:not(.stil) .ls-routes .ls-routes-beeld { animation: ls-onthul linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
 }
 .ls-routes { overflow-x: clip; }
+
+/* De overgang winter → sectie 2 (Kora): de kaart groeit naar de volle breedte en het beeld vervaagt */
+.sz-met-vervolg .sz-plak { --o: var(--sz-o, 0); top: calc(8px * (1 - var(--o))); height: calc(100svh - 16px * (1 - var(--o))); margin-inline: calc(8px * (1 - var(--o))); border-radius: calc(var(--foto-hoek) * (1 - var(--o))); }
+@media (min-width: 768px) { .sz-met-vervolg .sz-plak { top: calc(12px * (1 - var(--o))); height: calc(100svh - 24px * (1 - var(--o))); margin-inline: calc(12px * (1 - var(--o))); } }
+.sz-met-vervolg .sz-beeld img { filter: blur(calc(22px * var(--sz-o, 0))); }
+.sz-met-vervolg .sz-waas::after { opacity: calc(var(--sz-o, 0)); transition: none; }
+.sz-met-vervolg .sz-over, .sz-met-vervolg .sz-woord, .sz-met-vervolg .sz-kaart { opacity: calc(1 - var(--sz-o, 0) * 1.6); translate: 0 calc(-24px * var(--sz-o, 0)); transition: none; }
+.sz-met-vervolg .sz-vervolg { visibility: visible; pointer-events: none; }
+.sz-met-vervolg[data-verder] .sz-vervolg { pointer-events: auto; }
+html.stil .sz-met-vervolg .sz-beeld img { filter: none; }
+@media (prefers-reduced-motion: reduce) { .sz-met-vervolg .sz-beeld img { filter: none; } }
