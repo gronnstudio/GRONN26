@@ -33,11 +33,6 @@ export function Seizoenen({ over, vervolg, children }: { over: ReactNode; vervol
   const ref = useRef<HTMLElement>(null)
   const [stap, setStap] = useState(0)
   const [verder, setVerder] = useState(-1)
-  useEffect(() => {
-    // tijdelijk, om de varianten naast elkaar te laten zien (?s2=a|b|c|d)
-    const v = new URLSearchParams(location.search).get("s2")
-    if (v && /^[abcd]$/.test(v)) ref.current?.setAttribute("data-s2", v)
-  }, [])
   const taal = useTaal()
 
   useEffect(() => {
