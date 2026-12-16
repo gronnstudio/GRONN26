@@ -40,6 +40,8 @@ html:root:not(:has([data-links])) .ar-lbl { font-family: var(--font-montserrat),
   --t-groot: clamp(40px, 20.28px + 5.056vw, 88px);   --t-groot-r: 1.04;
   --t-kop: clamp(32px, 21.48px + 2.697vw, 56px);     --t-kop-r: 1.08;
   --t-tussen: clamp(21px, 17.93px + .787vw, 28px);   --t-tussen-r: 1.2;
+  /* het reuzenwoord (seizoen, dienstnamen): dezelfde vloeiende lijn, 390px → 1440px */
+  --t-reus: clamp(80px, 28px + 13.333vw, 220px);
 }
 .ls-display { font-size: var(--t-groot); line-height: var(--t-groot-r); letter-spacing: -.035em; }
 .ls-h1, .ls-h2 { font-size: var(--t-kop); line-height: var(--t-kop-r); letter-spacing: -.03em; }

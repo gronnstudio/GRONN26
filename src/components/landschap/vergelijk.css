@@ -139,3 +139,18 @@ html.donker .hk-kaart { background: #2b3035; }
 .sz-met-vervolg[data-verder] .sz-vervolg { pointer-events: auto; }
 html.stil .sz-met-vervolg .sz-beeld img { filter: none; }
 @media (prefers-reduced-motion: reduce) { .sz-met-vervolg .sz-beeld img { filter: none; } }
+
+/* De omlijsting gelijk rondom (Nick, 16 dec 2026, naar Kora): de rand om de kaart is
+   overal even breed, en binnen de kaart staat alles even ver van boven, opzij en onder.
+   Het dock is tijdens de opening weg, dus onderin hoeft geen ruimte voor hem. */
+.sz-hero { --rand: 10px; --binnen: var(--g); }
+@media (min-width: 768px) { .sz-hero { --rand: 16px; } }
+.sz-hero .sz-plak { top: var(--rand); height: calc(100svh - 2 * var(--rand)); margin-inline: var(--rand); }
+.sz-hero.sz-met-vervolg .sz-plak { top: calc(var(--rand) * (1 - var(--o))); height: calc(100svh - 2 * var(--rand) * (1 - var(--o))); margin-inline: calc(var(--rand) * (1 - var(--o))); }
+.sz-hero { padding-top: var(--rand); }
+.sz-hero .sz-over { top: calc(var(--binnen) + env(safe-area-inset-top)); left: var(--binnen); right: var(--binnen); }
+.sz-hero .sz-woord { left: var(--binnen); }
+.sz-hero .sz-kaart { right: var(--binnen); bottom: calc(var(--binnen) + env(safe-area-inset-bottom)); }
+@media (min-width: 1024px) { .sz-hero .sz-woord { bottom: calc(var(--binnen) + env(safe-area-inset-bottom)); } }
+@media (min-width: 768px) and (max-width: 1023px) { .sz-hero .sz-woord { bottom: calc(var(--binnen) + env(safe-area-inset-bottom)); } }
+@media (max-width: 767px) { .sz-hero .sz-kaart { left: var(--binnen); } .sz-hero .sz-woord { bottom: calc(var(--binnen) + 168px + env(safe-area-inset-bottom)); } }
