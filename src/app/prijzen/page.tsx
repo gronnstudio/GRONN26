@@ -50,7 +50,7 @@ export default function PrijzenPagina() {
       <ArchOpening
         beeld={VIJVER_TERRAS}
         titel={{ nl: "Wat het kost.", en: "What it costs." }}
-        zin={{ nl: "Vaste prijzen vooraf, inclusief btw", en: "Fixed prices up front, VAT included" }}
+        zin={<T t={{ nl: "Vaste prijzen vooraf, inclusief btw", en: "Fixed prices up front, VAT included" }} />}
       />
       <ArchIntro
         beeld={NICK_WERK}

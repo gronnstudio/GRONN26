@@ -1,0 +1,50 @@
+/* De opening door de seizoenen (16 dec 2026). Het beeld plakt een scherm lang
+   per seizoen; de rest van de pagina begint daarna. */
+.sz { position: relative; height: 340svh; }
+.sz-plak { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; color: #f8f9fa; }
+.sz-beeld { position: absolute; inset: 0; opacity: 0; transition: opacity 1100ms cubic-bezier(.4, 0, .2, 1); }
+.sz-beeld[data-aan] { opacity: 1; }
+.sz-beeld img { object-fit: cover; object-position: 30% 60%; scale: calc(1.08 - .08 * var(--sz-p, 0)); }
+.sz-waas { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, rgb(20 20 20 / .5), rgb(20 20 20 / .05) 38%, rgb(20 20 20 / .05) 55%, rgb(20 20 20 / .6)); }
+
+/* het seizoen groot, half achter de horizon, zoals een woord in het landschap */
+.sz-woord { position: absolute; z-index: 1; left: var(--g); bottom: calc(76px + env(safe-area-inset-bottom)); margin: 0; font-family: var(--font-syne), sans-serif; font-weight: 700; font-size: clamp(88px, 19vw, 290px); line-height: .8; letter-spacing: -.05em; color: rgb(248 249 250 / .92); pointer-events: none; }
+
+.sz-over { position: absolute; z-index: 2; top: calc(96px + env(safe-area-inset-top)); left: var(--g); right: var(--g); display: grid; gap: 16px; justify-items: start; }
+.sz-over .ls-display { color: #f8f9fa; max-width: 13ch; margin: 0; }
+.sz-over .ls-hero-merk { color: #f8f9fa; }
+
+.sz-kaart { position: absolute; z-index: 2; right: var(--g); bottom: calc(76px + env(safe-area-inset-bottom)); width: min(320px, calc(100% - 2 * var(--g))); padding: 16px 18px; border-radius: 16px; background: rgb(20 20 20 / .42); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.sz-kaart-kop { display: flex; justify-content: space-between; margin: 0 0 10px; padding-bottom: 10px; border-bottom: 1px solid rgb(248 249 250 / .22); font: 500 12px/1 var(--font-geist-mono, ui-monospace), monospace; letter-spacing: .08em; text-transform: uppercase; }
+.sz-kaart-zin { margin: 0; font: 400 15px/1.5 var(--font-montserrat), sans-serif; }
+
+.sz-balk { display: grid; margin-top: 14px !important; grid-template-columns: repeat(4, 1fr); margin: 0; padding: 0; list-style: none; }
+.sz-balk li { position: relative; padding-top: 10px; font: 500 11px/1 var(--font-geist-mono, ui-monospace), monospace; letter-spacing: .08em; text-transform: uppercase; color: rgb(248 249 250 / .55); transition: color 600ms; }
+.sz-balk li::before { content: ""; position: absolute; top: 0; left: 0; right: 8px; height: 1px; background: rgb(248 249 250 / .28); }
+.sz-balk li[data-aan] { color: #f8f9fa; }
+.sz-balk li[data-aan]::before { background: #f8f9fa; }
+
+/* telefoon: het woord boven de kaart, de kaart over de volle breedte; alles boven de dock */
+@media (max-width: 767px) {
+  .sz { height: 300svh; }
+  .sz-kaart { left: var(--g); right: var(--g); width: auto; }
+  .sz-over .ls-display { max-width: 11ch; }
+}
+@media (max-width: 1023px) {
+  .sz-kaart { bottom: calc(100px + env(safe-area-inset-bottom)); }
+  .sz-woord { bottom: calc(268px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 768px) and (max-width: 1023px) { .sz-woord { bottom: calc(100px + env(safe-area-inset-bottom)); } }
+@media (min-width: 1024px) {
+  .sz-kaart, .sz-woord { bottom: calc(128px + env(safe-area-inset-bottom)); }
+}
+
+.ls-hero-na { padding-top: clamp(24px, 4vw, 48px); }
+.ls-hero-na .ls-hero-tekst { padding-top: 0; }
+
+html.stil .sz-beeld, html.stil .sz-balk li { transition: none; }
+html.stil .sz-beeld img { scale: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .sz-beeld, .sz-balk li { transition: none; }
+  .sz-beeld img { scale: 1; }
+}

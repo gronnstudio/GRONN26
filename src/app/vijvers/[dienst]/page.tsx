@@ -1,3 +1,4 @@
+import { BEEKLOOP, POEL, VIJVER_TERRAS, type Beeld as BeeldData } from "@/components/landschap/beelden"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -30,6 +31,10 @@ export async function generateMetadata({ params }: { params: Promise<{ dienst: s
   }
 }
 
+// Het sfeerbeeld over de volle breedte bovenaan (Creative Architect, dec 2026);
+// de eigen projectfoto staat eronder, nooit onder tekst.
+const VOL: Record<string, BeeldData> = { aanleggen: POEL, "renoveren-en-onderhoud": VIJVER_TERRAS, "waterval-en-beekloop": BEEKLOOP }
+
 export default async function VijverDienstPagina({ params }: { params: Promise<{ dienst: string }> }) {
   const p = vijverPagina((await params).dienst)
   if (!p) notFound()
@@ -57,7 +62,7 @@ export default async function VijverDienstPagina({ params }: { params: Promise<{
     <div className="ls">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(schema) }} />
       <Opkomst />
-      <Opening label={p.label} titel={p.titel} zin={<T t={p.zin} />} foto={p.foto} />
+      <Opening vol={VOL[p.slug] ?? POEL} label={p.label} titel={p.titel} zin={<T t={p.zin} />} foto={p.foto} />
 
       <section className="ls-raster ls-sectie ls-twee" aria-labelledby="dienst-wat">
         <div className="ls-twee-kop ls-op">

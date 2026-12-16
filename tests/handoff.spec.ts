@@ -41,10 +41,11 @@ test("telefoon @390: het logo bovenin, het dock onderin, Menu klapt groot uit me
 })
 
 // De opening uit de bouwbrief: de gekozen tuin met label, Kennismaken en Bekijk het werk.
-test("voorpagina: de opening met Kennismaken en Bekijk het werk", async ({ page }) => {
+test("voorpagina: de opening met Start een project en Bekijk het werk", async ({ page }) => {
   await page.goto("/")
-  await expect(page.locator("#ls-titel")).toContainText("Een tuin die met je meegroeit.")
-  await expect(page.locator(".ls-hero").getByRole("link", { name: "Kennismaken" })).toHaveAttribute("href", "/kennismaken")
+  await expect(page.locator("#ls-titel")).toContainText("Natuurlijke tuinen en vijvers in Zuid-Limburg.")
+  // Nicks prompt (15 dec 2026): primaire knop Start een project, tweede link Bekijk het werk
+  await expect(page.locator(".ls-hero").getByRole("link", { name: "Start een project" })).toHaveAttribute("href", "/start-een-project")
   await expect(page.locator(".ls-hero").getByRole("link", { name: "Bekijk het werk" })).toHaveAttribute("href", "/werk")
 })
 
@@ -156,16 +157,13 @@ test("voorpagina: onder de voet staat geen lege strook", async ({ page }) => {
   expect(gat).toBeLessThanOrEqual(0)
 })
 
-test("sneltoetsen: knop links, onder de socials, opent de lijst, ? ook, Esc sluit", async ({ page }) => {
+test("sneltoetsen: geen rand links meer, ? opent de lijst, Esc sluit", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/", { waitUntil: "networkidle" })
-  const lipje = page.getByRole("button", { name: "Sneltoetsen" })
-  const doos = await lipje.boundingBox()
-  // links in de kolom van vijf (eigenaar, 13 dec 2026): vierde knop, midden 60px onder het schermmidden
-  expect(doos && doos.x).toBeLessThanOrEqual(16)
-  expect(doos && Math.abs(doos.y + doos.height / 2 - 510)).toBeLessThanOrEqual(4)
-  await lipje.click()
+  // de rand links is weg (eigenaar, 16 dec 2026)
+  await expect(page.locator(".rand-knop:visible")).toHaveCount(0)
   const paneel = page.getByRole("dialog", { name: "Sneltoetsen" })
+  await page.keyboard.press("?")
   await expect(paneel).toBeVisible()
   await expect(paneel.getByText("Ga naar (G, dan…)")).toBeVisible()
   await page.keyboard.press("Escape")

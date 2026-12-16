@@ -1,3 +1,4 @@
+import { TERRAS_PERGOLA } from "@/components/landschap/beelden"
 import type { Metadata } from "next"
 import { T } from "@/components/taal"
 import { Opening } from "@/components/wereld/opening"
@@ -18,6 +19,7 @@ export default function Cadeaubon() {
   return (
     <>
       <Opening
+        vol={TERRAS_PERGOLA}
         label={{ nl: "Shop · cadeaubon", en: "Shop · gift card" }}
         titel={{ nl: "Cadeaubon", en: "Gift card" }}
         zin={<T t={{ nl: "Geef een vijverbeurt, een voorjaarsbeurt of een nieuwe border cadeau. Kies het bedrag, zet erop voor wie en van wie, en draai de kaart om te zien wat je geeft.", en: "Give a pond service, a spring tidy-up or a new border. Choose the amount, add who it’s for and from, and turn the card to see what you give." }} />}

@@ -1,0 +1,119 @@
+/* Voorpagina-onderdelen van 16 dec 2026 (Kora, Fabrica, Spector, Nouva). */
+
+/* Kop in twee tinten, de tweede regel ingesprongen (Nouva, Spector) */
+.vg-kop { margin: 0; max-width: 18ch; }
+.vg-grijs { color: var(--gedempt); }
+@media (min-width: 1024px) {
+  .vg-kop { max-width: none; }
+  .vg-grijs { display: block; padding-left: 2.2em; }
+}
+
+/* Zonder en met GRØNN naast elkaar */
+.vg { display: grid; gap: 24px; }
+.vg-kolom { padding: 24px; border: 1px solid var(--lijn); border-radius: var(--foto-hoek); }
+.vg-kolom ul { list-style: none; margin: 16px 0 0; padding: 0; }
+.vg-kolom li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; align-items: start; padding-block: 14px; border-top: 1px solid var(--lijn); font: 400 16px/1.5 var(--font-montserrat), sans-serif; }
+.vg-kolom li:first-child { border-top: 0; }
+.vg-teken { margin-top: 2px; }
+.vg-kolom:not(.vg-met) li { color: var(--gedempt); }
+.vg-met { background: #212529; color: #f8f9fa; border-color: #212529; --lijn: rgb(248 249 250 / .16); --gedempt: rgb(248 249 250 / .7); }
+.vg-met .vg-teken { color: #ff5b04; }
+html.donker .vg-met { background: #2b3035; border-color: #2b3035; }
+@media (min-width: 1024px) {
+  .vg { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 40px; }
+  .vg-kop { grid-column: 1 / -1; }
+  .vg-kolom { grid-column: span 6; padding: 32px; }
+  .vg-kolom li { font-size: 17px; }
+}
+
+/* Diensten: een lijst die per regel openklapt (Fabrica) */
+.ls-routes-lijst { border-top: 1px solid var(--lijn); }
+.ls-dienst { border-bottom: 1px solid var(--lijn); }
+.ls-dienst-kop { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding-block: 18px; cursor: pointer; list-style: none; }
+.ls-dienst-kop::-webkit-details-marker { display: none; }
+.ls-dienst-plus { position: relative; flex: none; width: 36px; height: 36px; border: 1px solid var(--lijn); border-radius: 50%; transition: rotate 300ms var(--ls-ease), background-color 200ms; }
+.ls-dienst-plus::before, .ls-dienst-plus::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 1.5px; margin: -.75px 0 0 -6px; background: currentColor; }
+.ls-dienst-plus::after { rotate: 90deg; transition: rotate 300ms var(--ls-ease); }
+.ls-dienst[open] .ls-dienst-plus::after { rotate: 0deg; }
+.ls-dienst-kop:hover .ls-dienst-plus { background: rgb(248 249 250 / .08); }
+.ls-dienst-inhoud { display: grid; gap: 16px; justify-items: start; padding-bottom: 28px; }
+.ls-dienst-inhoud .ls-body { margin: 0; color: var(--gedempt); max-width: 32em; }
+.ls-dienst-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ls-dienst-tags li { padding: 6px 12px; border: 1px solid var(--lijn); border-radius: 999px; font: 500 12px/1.2 var(--font-montserrat), sans-serif; }
+@media (prefers-reduced-motion: reduce) { .ls-dienst-plus, .ls-dienst-plus::after { transition: none; } }
+html.stil .ls-dienst-plus, html.stil .ls-dienst-plus::after { transition: none; }
+
+/* Nick naast de knop in de opening (Fabrica) */
+.sz-acties { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.sz-nick { display: inline-flex; align-items: center; gap: 10px; padding: 4px 16px 4px 4px; border-radius: 999px; background: rgb(20 20 20 / .42); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #f8f9fa; text-decoration: none; }
+.sz-nick-foto { width: 40px; height: 40px; flex: none; border-radius: 50%; overflow: hidden; }
+.sz-nick > span { display: grid; font: 400 13px/1.25 var(--font-montserrat), sans-serif; }
+.sz-nick strong { font-weight: 600; font-size: 14px; }
+.sz-nick:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Het woordmerk groot onderaan de voet (Fabrica, Spector) */
+.ls-voet-merk { width: min(1280px, calc(100% - 2 * var(--g))); margin: clamp(32px, 5vw, 64px) auto 0; }
+.ls-voet-merk img { display: block; width: 100%; height: auto; }
+.vg-met .ls-label { color: rgb(248 249 250 / .7); }
+
+/* De opening als afgeronde kaart met een smalle marge (Kora, Fabrica) */
+.sz-plak { top: 8px; height: calc(100svh - 16px); margin-inline: 8px; border-radius: var(--foto-hoek); isolation: isolate; }
+@media (min-width: 768px) { .sz-plak { top: 12px; height: calc(100svh - 24px); margin-inline: 12px; } }
+.sz-hero { padding-top: 8px; }
+@media (min-width: 768px) { .sz-hero { padding-top: 12px; } }
+/* het woordmerk vrij boven de dock (en op desktop boven de merkenstrook) */
+.ls-voet-merk { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+@media (min-width: 1024px) { .ls-voet-merk { padding-bottom: 140px; } }
+
+/* Werk als panelen: foto en verhaal naast elkaar (Firma) */
+.ls-wpaneel { display: grid; gap: 16px; align-content: start; color: inherit; text-decoration: none; }
+.ls-wpaneel-tekst { display: grid; gap: 10px; justify-items: start; }
+.ls-wpaneel .ls-werknaam { margin: 0; }
+.ls-wpaneel-zin { color: var(--gedempt); max-width: 30em; }
+.ls-wpaneel:hover .ls-wpaneel-link { text-decoration-thickness: 2px; }
+@media (min-width: 1024px) {
+  .ls-galerij-kaart.ls-wpaneel { flex-basis: min(78vw, 1080px); grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 40px; align-items: end; }
+  .ls-galerij-kaart.ls-wpaneel-staand { flex-basis: min(60vw, 820px); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ls-wpaneel .ls-werkbeeld { max-height: 62svh; }
+  .ls-wpaneel-tekst { padding-bottom: 8px; }
+}
+
+/* Kennismaken: routes links, formulier rechts in een kaart met lijnen (Understory, Clearpath) */
+.km { display: grid; gap: 32px; }
+.km-kop { display: grid; gap: 16px; }
+.km-zin { margin: 0; max-width: 34em; color: var(--gedempt); }
+.km-binnen > div { margin-top: 0 !important; }
+.km form { padding: 24px; border-radius: var(--foto-hoek); background: var(--oppervlak, rgb(0 0 0 / .03)); border: 1px solid var(--lijn); }
+.km form input:not([type="checkbox"], [type="radio"], [type="file"]):not(.sr-only), .km form textarea {
+  border-width: 0 0 1px; border-radius: 0; background: transparent; padding-inline: 0; box-shadow: none;
+}
+.km form input:not([type="checkbox"], [type="radio"], [type="file"]):focus, .km form textarea:focus { border-color: var(--inkt); box-shadow: 0 1px 0 0 var(--inkt); }
+.km aside { gap: 0 !important; padding-top: 0 !important; border-top: 1px solid var(--lijn); }
+.km aside > * { margin: 0 !important; padding-block: 14px; border-bottom: 1px solid var(--lijn); }
+.km aside > p:first-child { padding-block: 18px 10px; border-bottom: 0; }
+.km aside > p:last-child { border-bottom: 0; }
+@media (min-width: 1024px) {
+  .km { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 56px; }
+  .km-kop, .km-binnen { grid-column: 1 / -1; }
+  .km form { padding: 40px; }
+}
+
+/* Herken je dit? Drie kaartjes die iets scheef liggen (Quadro) */
+.hk { display: grid; gap: 32px; }
+.hk-kaarten { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.hk-kaart { display: grid; gap: 12px; align-content: start; padding: 24px; border-radius: var(--foto-hoek); background: #212529; color: #f8f9fa; box-shadow: 0 18px 40px -24px rgb(0 0 0 / .45); }
+.hk-kaart p { margin: 0; }
+.hk-kaart .ls-body { color: rgb(248 249 250 / .72); }
+.hk-kaart:nth-child(1) { rotate: -2deg; }
+.hk-kaart:nth-child(2) { rotate: 1.5deg; }
+.hk-kaart:nth-child(3) { rotate: -1deg; }
+html.donker .hk-kaart { background: #2b3035; }
+@media (min-width: 1024px) {
+  .hk { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+  .hk-kop { grid-column: 1 / -1; }
+  .hk-kaarten { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding-block: 24px; }
+  .hk-kaart { padding: 32px; min-height: 260px; align-content: space-between; }
+  .hk-kaart:nth-child(2) { translate: 0 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .hk-kaart { rotate: 0deg !important; } }
+

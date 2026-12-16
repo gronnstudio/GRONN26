@@ -6,6 +6,7 @@ import Link from "next/link"
 import { Foto } from "@/components/foto"
 import { T } from "@/components/taal"
 import type { L } from "@/lib/i18n"
+import "@/components/sneltoetsen.css"
 
 // Het productoverzicht van de shop (eigenaar, 21 okt 2026: "maak 2 kolommen voor de
 // border pakketten ... daaronder een stille laad meer, zonder dat pagina verspringt",
@@ -43,7 +44,9 @@ export function Producten({ producten }: { producten: Product[] }) {
     const s = SOORTEN.find((x) => x.id === vraag)
     if (s) setSoort(s.id)
   }
-  const [lijst, setLijst] = useState(false)
+  // standaard een rustige lijst (architect-lijn, 16 dec 2026); het raster staat in de flap
+  const [lijst, setLijst] = useState(true)
+  const flap = useRef<HTMLDialogElement>(null)
   const [alles, setAlles] = useState(false)
   const eerstNieuw = useRef<HTMLAnchorElement>(null)
 
@@ -59,33 +62,52 @@ export function Producten({ producten }: { producten: Product[] }) {
 
   return (
     <div>
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-inkt pb-4">
-        <div role="group" aria-label="Filter" className="flex flex-wrap gap-2">
-          {SOORTEN.map((s) => {
-            const aan = soort === s.id
-            const lijstje = s.id === "alles" ? producten : producten.filter((p) => p.soort === s.id)
-            const beeld = lijstje.find((p) => p.foto)?.foto
-            return (
-              <button key={s.id} type="button" aria-pressed={aan} onClick={() => setSoort(s.id)} className="group flex min-h-[48px] items-center gap-3 rounded-full border border-lijn py-[6px] pr-[18px] pl-[6px] text-[15px] font-semibold transition-colors hover:border-inkt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-inkt aria-pressed:border-inkt aria-pressed:bg-inkt aria-pressed:text-grond">
-                {beeld ? <Foto foto={{ src: beeld.src, width: 1600, height: 1200, alt: "" }} sizes="36px" className="size-[36px] shrink-0 rounded-full!" /> : <span className="size-[36px] shrink-0" />}
-                <T t={s.naam} />
-                <span className="text-[13px] font-normal tabular-nums opacity-70">{lijstje.length}</span>
-              </button>
-            )
-          })}
-        </div>
-        <div role="group" aria-label="Weergave" className="flex gap-1 rounded-full border border-lijn p-1">
-          {[{ v: false, n: { nl: "Raster", en: "Grid" } }, { v: true, n: { nl: "Lijst", en: "List" } }].map((w) => (
-            <button key={w.n.nl} type="button" aria-pressed={lijst === w.v} onClick={() => setLijst(w.v)} className={`min-h-[36px] rounded-full px-4 text-[14px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-inkt ${lijst === w.v ? "bg-vlak text-inkt" : "text-gedempt hover:text-inkt"}`}>
-              <T t={w.n} />
-            </button>
-          ))}
-        </div>
+      {/* Filters in een zijflap, zoals Sneltoetsen (eigenaar, 15 dec 2026): op de pagina
+          alleen één knop met wat je nu ziet; de keuzes staan in het paneel. */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-lijn pb-4">
+        <p className="m-0 text-[15px] text-gedempt" aria-live="polite"><T t={SOORTEN.find((x) => x.id === soort)!.naam} /> · <T t={{ nl: `${gefilterd.length} producten`, en: `${gefilterd.length} products` }} /></p>
+        <button type="button" aria-haspopup="dialog" onClick={() => flap.current?.showModal()} className="ls-knop border border-lijn hover:border-inkt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-inkt">
+          <svg viewBox="0 0 22 22" width="18" height="18" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M3 6h16M6 11h10M9 16h4" /></svg>
+          <T t={{ nl: "Filter", en: "Filter" }} />
+        </button>
       </div>
 
-      <ul className={`m-0 mt-8 list-none p-0 ${lijst ? "flex flex-col" : "grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-[clamp(16px,2vw,32px)] sm:gap-y-[clamp(36px,4vw,64px)]"}`}>
+      <dialog ref={flap} className="snel-paneel" aria-labelledby="shop-filter-titel" onClick={(e) => e.target === e.currentTarget && flap.current?.close()}>
+        <div className="snel-binnen">
+          <div className="snel-kop">
+            <h2 id="shop-filter-titel" className="snel-titel"><T t={{ nl: "Filter", en: "Filter" }} /></h2>
+            <button type="button" className="snel-sluit" onClick={() => flap.current?.close()} aria-label="Sluiten">
+              <svg viewBox="0 0 22 22" width="20" height="20" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M5 5l12 12M17 5 5 17" /></svg>
+            </button>
+          </div>
+          <div role="group" aria-label="Soort" className="grid gap-2">
+            {SOORTEN.map((s) => {
+              const aan = soort === s.id
+              const lijstje = s.id === "alles" ? producten : producten.filter((p) => p.soort === s.id)
+              return (
+                <button key={s.id} type="button" aria-pressed={aan} onClick={() => setSoort(s.id)} className="flex min-h-[48px] items-center justify-between rounded-full border border-[var(--p-lijn)] px-[18px] text-[15px] font-semibold aria-pressed:border-[var(--p-inkt)] aria-pressed:bg-[var(--p-inkt)] aria-pressed:text-[var(--p-grond)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
+                  <T t={s.naam} />
+                  <span className="text-[13px] font-normal tabular-nums opacity-70">{lijstje.length}</span>
+                </button>
+              )
+            })}
+          </div>
+          <div role="group" aria-label="Weergave" className="flex gap-1 rounded-full border border-[var(--p-lijn)] p-1">
+            {[{ v: true, n: { nl: "Lijst", en: "List" } }, { v: false, n: { nl: "Raster", en: "Grid" } }].map((w) => (
+              <button key={w.n.nl} type="button" aria-pressed={lijst === w.v} onClick={() => setLijst(w.v)} className={`min-h-[40px] flex-1 rounded-full px-4 text-[14px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current ${lijst === w.v ? "bg-[var(--p-lijn)] font-semibold" : "opacity-70"}`}>
+                <T t={w.n} />
+              </button>
+            ))}
+          </div>
+          <button type="button" onClick={() => flap.current?.close()} className="ls-knop ls-knop-actie justify-self-start">
+            <T t={{ nl: `Toon ${gefilterd.length} producten`, en: `Show ${gefilterd.length} products` }} />
+          </button>
+        </div>
+      </dialog>
+
+      <ul className={`m-0 mt-0 list-none p-0 ${lijst ? "flex flex-col" : "grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-[clamp(16px,2vw,32px)] sm:gap-y-[clamp(36px,4vw,64px)]"}`}>
         {zichtbaar.map((p, i) => (
-          <li key={p.id} className={`shop-product ${lijst ? "flex items-center gap-4 border-t border-lijn py-4 first:border-t-0 first:pt-0 sm:gap-6" : "flex flex-col"}`}>
+          <li key={p.id} className={`shop-product ${lijst ? "flex items-center gap-4 border-b border-lijn py-5 sm:gap-6" : "flex flex-col"}`}>
             <Link
               ref={alles && i === EERST ? eerstNieuw : undefined}
               href={p.href}

@@ -27,7 +27,7 @@ export default function JournaalPagina() {
       <ArchOpening
         beeld={BEPLANTING}
         titel={{ nl: "Journaal", en: "Journal" }}
-        zin={{ nl: "Wat ik zie in vijvers en tuinen, en wat jij nu kunt doen", en: "What I see in ponds and gardens, and what you can do now" }}
+        zin={<T t={{ nl: "Wat ik zie in vijvers en tuinen, en wat jij nu kunt doen", en: "What I see in ponds and gardens, and what you can do now" }} />}
       />
 
       {nieuw ? (

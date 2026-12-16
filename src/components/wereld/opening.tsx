@@ -5,6 +5,7 @@ import type { Foto as FotoData } from "@/lib/data/vijverrenovatie"
 import { Kruimelpad } from "@/components/kruimelpad"
 import { Beeld } from "@/components/landschap/beeld"
 import type { Beeld as BeeldData } from "@/components/landschap/beelden"
+import { ArchOpening } from "@/components/architect/architect"
 
 /**
  * De opening van elke pagina behalve de voorpagina, in de taal van de
@@ -21,6 +22,7 @@ export function Opening({
   foto,
   beeld: sfeerbeeld,
   morph,
+  vol,
   children,
 }: {
   label: Tekst
@@ -31,14 +33,29 @@ export function Opening({
   beeld?: BeeldData
   /** Naam van de View Transition: de foto groeit hierheen vanuit de lijst op Werk. */
   morph?: string
+  /** Sfeerbeeld over de volle breedte met de kop erop (Creative Architect, dec 2026). Nooit een eigen foto. */
+  vol?: BeeldData
   children?: ReactNode
 }) {
-  const vlak = (t: string) => t.replace(/\n/g, " ")
+  const vlak = (t: string) => t.replace(/-\n/g, "").replace(/\n/g, " ")
   const beeld = foto ? (
     <Foto foto={foto} priority sizes="(min-width: 1344px) 1280px, 100vw" className="w-beeld" />
   ) : sfeerbeeld ? (
     <Beeld beeld={sfeerbeeld} priority sizes="(min-width: 1344px) 1280px, 100vw" className="w-beeld" />
   ) : null
+  if (vol) {
+    return (
+      <>
+        <ArchOpening beeld={vol} titel={titel} zin={zin} />
+        {children ? <div className="ls ls-raster ls-opening-extra">{children}</div> : null}
+        {beeld ? (
+          <div className="ls ls-raster ca-opening-na">
+            <div className="w-groei ls-opening-beeld">{beeld}</div>
+          </div>
+        ) : null}
+      </>
+    )
+  }
   return (
     <section className="ls ls-opening" aria-labelledby="pagina-titel" data-opening>
       <div className="ls-raster ls-opening-tekst">
