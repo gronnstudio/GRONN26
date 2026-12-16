@@ -68,9 +68,9 @@ test("weergave: donker kiezen zet html.donker en blijft bewaard", async ({ page 
   await zonderIntro(page)
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/over")
-  // desktop: Weergave links aan de rand onder Sneltoetsen (ar/kop.tsx) opent het paneel boven de pil;
-  // sinds 15 dec 2026 staat Weergave ook in het menu van het dock, dus de randknop expliciet
-  await page.locator(".weergave-rand").click()
+  // sinds 16 dec 2026 geen rand meer: Weergave zit in het Menu van het dock
+  await page.locator('button[aria-controls="ar-dock-menu"]:visible').first().click()
+  await page.locator(".ar-rondknop").click()
   await page.click('#ar-dock-menu label:has(input[value="donker"])')
   await expect(page.locator("html")).toHaveClass(/donker/)
   await page.reload()
@@ -351,7 +351,8 @@ test("layout: Weergave in het dock heeft geen Blueprint-keuze", async ({ page })
   await zonderIntro(page)
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/over")
-  await page.locator(".weergave-rand").click()
+  await page.locator('button[aria-controls="ar-dock-menu"]:visible').first().click()
+  await page.locator(".ar-rondknop").click()
   await expect(page.locator('#ar-dock-menu input[value="donker"]')).toBeAttached()
   await expect(page.locator('#ar-dock-menu input[value="plan"]')).toHaveCount(0)
 })

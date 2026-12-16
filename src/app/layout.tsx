@@ -14,7 +14,6 @@ import { Kop } from "@/components/blad/kop"
 import "@/components/blad/blad.css"
 import { Zoek } from "@/components/zoek"
 import { Sneltoetsen } from "@/components/sneltoetsen"
-import { ZijKnoppen } from "@/components/zij-knoppen"
 import { Inkleur } from "@/components/beleving/beleving"
 import { T } from "@/components/taal"
 import { PullToRefresh } from "@/components/vernieuw"
@@ -78,7 +77,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         <Zoek index={zoekIndex()} />
         <Sneltoetsen />
-        <ZijKnoppen />
         <Inkleur />
         {/* Bezoeken en laadsnelheid, zonder cookies (11 okt 2026; zie /privacy).
             Ze tellen pas als ze in het Vercel-dashboard aanstaan. */}

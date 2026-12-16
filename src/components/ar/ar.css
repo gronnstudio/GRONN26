@@ -541,3 +541,7 @@ html:not(.donker) .ar-dock[data-open] .ar-weergave { --inkt: #202020; --grond: #
 @keyframes ar-mega-in { from { opacity: 0; translate: 0 8px; } }
 html.stil .ar-mega { animation: none; }
 @media (prefers-reduced-motion: reduce) { .ar-mega { animation: none; } }
+
+/* De rand links is weg (eigenaar, 16 dec 2026: "deze weghalen"): socials staan in
+   de voet, Weergave in het Menu en Sneltoetsen blijven onder de toets ?. */
+.rand-knop { display: none !important; }

@@ -64,3 +64,36 @@ html.stil .ls-dienst-plus, html.stil .ls-dienst-plus::after { transition: none; 
 /* het woordmerk vrij boven de dock (en op desktop boven de merkenstrook) */
 .ls-voet-merk { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 @media (min-width: 1024px) { .ls-voet-merk { padding-bottom: 140px; } }
+
+/* Werk als panelen: foto en verhaal naast elkaar (Firma) */
+.ls-wpaneel { display: grid; gap: 16px; align-content: start; color: inherit; text-decoration: none; }
+.ls-wpaneel-tekst { display: grid; gap: 10px; justify-items: start; }
+.ls-wpaneel .ls-werknaam { margin: 0; }
+.ls-wpaneel-zin { color: var(--gedempt); max-width: 30em; }
+.ls-wpaneel:hover .ls-wpaneel-link { text-decoration-thickness: 2px; }
+@media (min-width: 1024px) {
+  .ls-galerij-kaart.ls-wpaneel { flex-basis: min(78vw, 1080px); grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 40px; align-items: end; }
+  .ls-galerij-kaart.ls-wpaneel-staand { flex-basis: min(60vw, 820px); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ls-wpaneel .ls-werkbeeld { max-height: 62svh; }
+  .ls-wpaneel-tekst { padding-bottom: 8px; }
+}
+
+/* Kennismaken: routes links, formulier rechts in een kaart met lijnen (Understory, Clearpath) */
+.km { display: grid; gap: 32px; }
+.km-kop { display: grid; gap: 16px; }
+.km-zin { margin: 0; max-width: 34em; color: var(--gedempt); }
+.km-binnen > div { margin-top: 0 !important; }
+.km form { padding: 24px; border-radius: var(--foto-hoek); background: var(--oppervlak, rgb(0 0 0 / .03)); border: 1px solid var(--lijn); }
+.km form input:not([type="checkbox"], [type="radio"], [type="file"]):not(.sr-only), .km form textarea {
+  border-width: 0 0 1px; border-radius: 0; background: transparent; padding-inline: 0; box-shadow: none;
+}
+.km form input:not([type="checkbox"], [type="radio"], [type="file"]):focus, .km form textarea:focus { border-color: var(--inkt); box-shadow: 0 1px 0 0 var(--inkt); }
+.km aside { gap: 0 !important; padding-top: 0 !important; border-top: 1px solid var(--lijn); }
+.km aside > * { margin: 0 !important; padding-block: 14px; border-bottom: 1px solid var(--lijn); }
+.km aside > p:first-child { padding-block: 18px 10px; border-bottom: 0; }
+.km aside > p:last-child { border-bottom: 0; }
+@media (min-width: 1024px) {
+  .km { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 56px; }
+  .km-kop, .km-binnen { grid-column: 1 / -1; }
+  .km form { padding: 40px; }
+}

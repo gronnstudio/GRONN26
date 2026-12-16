@@ -157,16 +157,13 @@ test("voorpagina: onder de voet staat geen lege strook", async ({ page }) => {
   expect(gat).toBeLessThanOrEqual(0)
 })
 
-test("sneltoetsen: knop links, onder de socials, opent de lijst, ? ook, Esc sluit", async ({ page }) => {
+test("sneltoetsen: geen rand links meer, ? opent de lijst, Esc sluit", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/", { waitUntil: "networkidle" })
-  const lipje = page.getByRole("button", { name: "Sneltoetsen" })
-  const doos = await lipje.boundingBox()
-  // links in de kolom van vijf (eigenaar, 13 dec 2026): vierde knop, midden 60px onder het schermmidden
-  expect(doos && doos.x).toBeLessThanOrEqual(16)
-  expect(doos && Math.abs(doos.y + doos.height / 2 - 510)).toBeLessThanOrEqual(4)
-  await lipje.click()
+  // de rand links is weg (eigenaar, 16 dec 2026)
+  await expect(page.locator(".rand-knop:visible")).toHaveCount(0)
   const paneel = page.getByRole("dialog", { name: "Sneltoetsen" })
+  await page.keyboard.press("?")
   await expect(paneel).toBeVisible()
   await expect(paneel.getByText("Ga naar (G, dan…)")).toBeVisible()
   await page.keyboard.press("Escape")

@@ -117,12 +117,18 @@ export function LandschapVoorpagina() {
           {[...WERK].reverse().slice(0, 5).map((p) => {
             const staand = p.foto.height > p.foto.width
             return (
-              <Link key={p.href} href={p.href} className={`ls-werkkaart ls-galerij-kaart ${staand ? "ls-galerij-smal" : ""}`} transitionTypes={["schuif"]}>
+              // Firma (16 dec 2026): elk project een paneel met de foto en het verhaal
+              // naast elkaar; geen tekst over de eigen foto.
+              <Link key={p.href} href={p.href} className={`ls-werkkaart ls-galerij-kaart ls-wpaneel ${staand ? "ls-wpaneel-staand" : ""}`} transitionTypes={["schuif"]}>
                 <ViewTransition name={p.morph} share="morph" default="none">
-                  <Beeld beeld={{ ...p.foto, soort: "project", brandpunt: p.brandpunt }} sizes={staand ? "(min-width: 1024px) 30vw, 70vw" : "(min-width: 1024px) 56vw, 86vw"} className="ls-werkbeeld" decoratief />
+                  <Beeld beeld={{ ...p.foto, soort: "project", brandpunt: p.brandpunt }} sizes={staand ? "(min-width: 1024px) 26vw, 86vw" : "(min-width: 1024px) 44vw, 86vw"} className="ls-werkbeeld" decoratief />
                 </ViewTransition>
-                <span className="ls-h3 ls-werknaam"><T t={p.titel} /> <Pijl richting="e" /></span>
-                <span className="ls-annotatie"><T t={p.type} /> · {p.plaats}</span>
+                <span className="ls-wpaneel-tekst">
+                  <span className="ls-label"><T t={p.type} /> · {p.plaats}</span>
+                  <span className="ls-h3 ls-werknaam"><T t={p.titel} /></span>
+                  <span className="ls-body ls-wpaneel-zin"><T t={p.kort.keuze} /></span>
+                  <span className="ca-link ls-wpaneel-link"><T t={{ nl: "Bekijk het project", en: "View the project" }} /> <Pijl richting="e" /></span>
+                </span>
               </Link>
             )
           })}
