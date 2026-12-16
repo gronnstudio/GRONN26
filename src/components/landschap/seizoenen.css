@@ -15,11 +15,11 @@
 .sz-over .ls-hero-merk { color: #f8f9fa; }
 
 .sz-kaart { position: absolute; z-index: 2; right: var(--g); bottom: calc(76px + env(safe-area-inset-bottom)); width: min(320px, calc(100% - 2 * var(--g))); padding: 16px 18px; border-radius: 16px; background: rgb(20 20 20 / .42); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-.sz-kaart-kop { display: flex; justify-content: space-between; margin: 0 0 10px; padding-bottom: 10px; border-bottom: 1px solid rgb(248 249 250 / .22); font: 500 12px/1 var(--font-geist-mono, ui-monospace), monospace; letter-spacing: .08em; text-transform: uppercase; }
-.sz-kaart-zin { margin: 0; font: 400 15px/1.5 var(--font-montserrat), sans-serif; }
+.sz-kaart-kop { display: flex; justify-content: space-between; margin: 0 0 10px; padding-bottom: 10px; border-bottom: 1px solid rgb(248 249 250 / .22); font: 500 var(--t-label)/1 var(--font-geist-mono, ui-monospace), monospace; letter-spacing: .08em; text-transform: uppercase; }
+.sz-kaart-zin { margin: 0; font: 400 var(--t-klein)/var(--t-klein-r) var(--font-montserrat), sans-serif; }
 
 .sz-balk { display: grid; margin-top: 14px !important; grid-template-columns: repeat(4, 1fr); margin: 0; padding: 0; list-style: none; }
-.sz-balk li { position: relative; padding-top: 10px; font: 500 11px/1 var(--font-geist-mono, ui-monospace), monospace; letter-spacing: .08em; text-transform: uppercase; color: rgb(248 249 250 / .55); transition: color 600ms; }
+.sz-balk li { position: relative; padding-top: 10px; font: 500 var(--t-label)/1 var(--font-geist-mono, ui-monospace), monospace; letter-spacing: .08em; text-transform: uppercase; color: rgb(248 249 250 / .55); transition: color 600ms; }
 .sz-balk li::before { content: ""; position: absolute; top: 0; left: 0; right: 8px; height: 1px; background: rgb(248 249 250 / .28); }
 .sz-balk li[data-aan] { color: #f8f9fa; }
 .sz-balk li[data-aan]::before { background: #f8f9fa; }
@@ -84,7 +84,6 @@ html.donker .hk-glas .hk-kaart { background: rgb(255 255 255 / .1); }
 .hk-glas .hk-kaart .ls-body { color: rgb(248 249 250 / .86); }
 @media (max-width: 767px) {
   .hk-label { top: 30%; }
-  .hk-glas .hk-kaart .ls-body { font-size: 14px; line-height: 1.45; }
 }
 @media (min-width: 1024px) {
   /* als de eerste versie die Nick mooier vond: één blok onder de zin, scheef, de middelste iets lager */
@@ -98,4 +97,4 @@ html.donker .hk-glas .hk-kaart { background: rgb(255 255 255 / .1); }
 @media (prefers-reduced-motion: reduce) {
   .hk-glas *, .sz-over, .sz-woord, .sz-kaart, .sz-waas::after { transition: none !important; }
 }
-.sz-werklink { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: #f8f9fa; font: 600 15px/1.2 var(--font-montserrat), sans-serif; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+.sz-werklink { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: #f8f9fa; font: 600 var(--t-klein)/1.2 var(--font-montserrat), sans-serif; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }

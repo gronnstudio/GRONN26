@@ -23,7 +23,7 @@ html.donker .vg-met { background: #2b3035; border-color: #2b3035; }
   .vg { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 40px; }
   .vg-kop { grid-column: 1 / -1; }
   .vg-kolom { grid-column: span 6; padding: 32px; }
-  .vg-kolom li { font-size: 17px; }
+  .vg-kolom li { font-size: var(--t-tekst); }
 }
 
 /* Diensten: een lijst die per regel openklapt (Fabrica) */
@@ -39,7 +39,7 @@ html.donker .vg-met { background: #2b3035; border-color: #2b3035; }
 .ls-dienst-inhoud { display: grid; gap: 16px; justify-items: start; padding-bottom: 28px; }
 .ls-dienst-inhoud .ls-body { margin: 0; color: var(--gedempt); max-width: 32em; }
 .ls-dienst-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.ls-dienst-tags li { padding: 6px 12px; border: 1px solid var(--lijn); border-radius: 999px; font: 500 12px/1.2 var(--font-montserrat), sans-serif; }
+.ls-dienst-tags li { padding: 6px 12px; border: 1px solid var(--lijn); border-radius: 999px; font: 500 var(--t-label)/1.2 var(--font-montserrat), sans-serif; }
 @media (prefers-reduced-motion: reduce) { .ls-dienst-plus, .ls-dienst-plus::after { transition: none; } }
 html.stil .ls-dienst-plus, html.stil .ls-dienst-plus::after { transition: none; }
 
@@ -47,8 +47,8 @@ html.stil .ls-dienst-plus, html.stil .ls-dienst-plus::after { transition: none; 
 .sz-acties { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
 .sz-nick { display: inline-flex; align-items: center; gap: 10px; padding: 4px 16px 4px 4px; border-radius: 999px; background: rgb(20 20 20 / .42); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #f8f9fa; text-decoration: none; }
 .sz-nick-foto { width: 40px; height: 40px; flex: none; border-radius: 50%; overflow: hidden; }
-.sz-nick > span { display: grid; font: 400 13px/1.25 var(--font-montserrat), sans-serif; }
-.sz-nick strong { font-weight: 600; font-size: 14px; }
+.sz-nick > span { display: grid; font: 400 var(--t-label)/1.3 var(--font-montserrat), sans-serif; }
+.sz-nick strong { font-weight: 600; font-size: var(--t-klein); }
 .sz-nick:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Het woordmerk groot onderaan de voet (Fabrica, Spector) */

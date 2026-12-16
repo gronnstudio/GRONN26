@@ -42,12 +42,16 @@ html:root:not(:has([data-links])) .ar-lbl { font-family: var(--font-montserrat),
   --t-tussen: clamp(21px, 17.93px + .787vw, 28px);   --t-tussen-r: 1.2;
   /* het reuzenwoord (seizoen, dienstnamen): dezelfde vloeiende lijn, 390px → 1440px */
   --t-reus: clamp(80px, 28px + 13.333vw, 220px);
+  /* en de tekst zelf (Nick, 16 dec 2026: "fluid scale voor alle tekst") */
+  --t-tekst: clamp(16px, 15.12px + .2247vw, 18px);  --t-tekst-r: 1.6;
+  --t-klein: clamp(14px, 13.12px + .2247vw, 16px);  --t-klein-r: 1.45;
+  --t-label: clamp(12px, 11.56px + .1124vw, 13px);
 }
 .ls-display { font-size: var(--t-groot); line-height: var(--t-groot-r); letter-spacing: -.035em; }
 .ls-h1, .ls-h2 { font-size: var(--t-kop); line-height: var(--t-kop-r); letter-spacing: -.03em; }
 .ls-h3 { font-size: var(--t-tussen); line-height: var(--t-tussen-r); letter-spacing: -.015em; }
-.ls-body { margin: 0; font-family: var(--font-montserrat), sans-serif; font-weight: 400; font-size: clamp(16px, 15.12px + .2247vw, 18px); line-height: clamp(26px, 24.69px + .337vw, 29px); }
-.ls-annotatie, .ls-label { margin: 0; font-family: var(--font-montserrat), sans-serif; font-size: 12px; line-height: 18px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--gedempt); }
+.ls-body { margin: 0; font-family: var(--font-montserrat), sans-serif; font-weight: 400; font-size: var(--t-tekst); line-height: clamp(26px, 24.69px + .337vw, 29px); }
+.ls-annotatie, .ls-label { margin: 0; font-family: var(--font-montserrat), sans-serif; font-size: var(--t-label); line-height: 1.5; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--gedempt); }
 .ls-label { font-weight: 600; color: var(--inkt); }
 .ls-lees { max-width: 34em; }
 

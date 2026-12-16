@@ -4,21 +4,22 @@
 /* de kop: woorden kleuren in (0–.2), dan gaan de regels uit elkaar (.2–.5) en verdwijnt hij (.55–.7) */
 .vs-kop { position: absolute; z-index: 2; inset: auto var(--g); top: 50%; margin: 0; display: grid; justify-items: center; text-align: center;
   font: 600 var(--t-groot)/var(--t-groot-r) var(--font-syne), sans-serif; letter-spacing: -.045em; color: var(--inkt);
-  --s: clamp(0, (var(--p, 0) - .2) / .3, 1); --u: clamp(0, (var(--p, 0) - .55) / .15, 1);
+  --s: clamp(0, (var(--p, 0) - .2) / .3, 1); --u: clamp(0, (var(--p, 0) - .3) / .15, 1);
   translate: 0 -50%; opacity: calc(1 - var(--u)); pointer-events: none; }
-.vs-kop > span[class] { display: block; white-space: nowrap; }
+.vs-kop > span[class] { display: block; text-wrap: balance; }
 .vs-r1 { translate: calc(var(--s) * -34vw) calc(var(--s) * -8svh); }
-.vs-r2 { translate: calc(var(--s) * 22vw) calc(var(--s) * 10svh); padding-left: 1.2em; }
+.vs-r2 { translate: calc(var(--s) * 22vw) calc(var(--s) * 10svh); }
 .vs-r1 span, .vs-r2 span { opacity: clamp(.25, calc(var(--p, 0) / .18 * var(--nw) - var(--w)), 1); }
 .vs-r2 span { color: var(--gedempt); }
 
-.vs-kaarten { position: relative; width: min(100% - 2 * var(--g), 520px); height: min(68svh, 620px); }
-.vs-kaart { position: absolute; inset: 0; display: grid; grid-template-rows: auto auto 1fr; gap: 12px; padding: clamp(24px, 3vw, 40px); border-radius: var(--foto-hoek); }
+/* de kaarten zo hoog als hun inhoud: geen lege vlakte tussen titel en lijst (Nick, 16 dec) */
+.vs-kaarten { position: relative; display: grid; width: min(100% - 2 * var(--g), 560px); }
+.vs-kaart { position: relative; grid-area: 1 / 1; display: grid; align-content: start; gap: 12px; padding: clamp(24px, 3vw, 40px); border-radius: var(--foto-hoek); }
 .vs-kaart p { margin: 0; }
-.vs-klein { font: 500 13px/1.3 var(--font-montserrat), sans-serif; opacity: .7; }
+.vs-klein { font: 500 var(--t-klein)/1.3 var(--font-montserrat), sans-serif; opacity: .7; }
 .vs-titel { font: 600 var(--t-tussen)/var(--t-tussen-r) var(--font-syne), sans-serif; letter-spacing: -.03em; max-width: 12ch; }
-.vs-kaart ul { list-style: none; margin: 0; padding: 0; align-self: end; display: grid; gap: 12px; }
-.vs-kaart li { display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: start; font: 400 clamp(14px, 1.1vw, 16px)/1.45 var(--font-montserrat), sans-serif; }
+.vs-kaart ul { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 14px; }
+.vs-kaart li { display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: start; font: 400 var(--t-tekst)/1.5 var(--font-montserrat), sans-serif; }
 .vs-kaart svg { margin-top: 1px; }
 .vs-zonder { z-index: 1; background: var(--veld); color: var(--inkt); box-shadow: 0 30px 60px -30px rgb(0 0 0 / .25);
   --a: clamp(0, (var(--p, 0) - .25) / .25, 1); --b: clamp(0, (var(--p, 0) - .6) / .25, 1);
@@ -36,13 +37,12 @@ html.donker .vs-met { background: #f8f9fa; color: #202020; }
   .vs-kop { white-space: normal; }
   .vs-kop > span[class] { white-space: normal; }
   .vs-plak { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
-  .vs-kaarten { height: min(72svh, 600px); }
   .vs-kaart { gap: 8px; padding: 20px; }
-  .vs-kaart ul { gap: 8px; }
-  .vs-kaart li { font-size: 13px; line-height: 1.4; grid-template-columns: 18px 1fr; gap: 10px; }
+  .vs-kaart ul { gap: 10px; margin-top: 12px; }
+  .vs-kaart li { grid-template-columns: 18px 1fr; gap: 10px; }
   .vs-kaart svg { width: 16px; height: 16px; }
   /* telefoon: met GRØNN schuift van onder over de andere kaart heen */
   .vs-zonder { translate: 0 calc((1 - var(--a)) * 70svh); scale: calc(1 - var(--b) * .06); }
   .vs-met { z-index: 2; translate: 0 calc((1 - var(--b)) * 80svh); rotate: 0deg; scale: 1; opacity: calc(var(--b) * 4); }
 }
-@media (min-width: 1024px) { .vs-kaarten { width: min(36vw, 520px); } }
+@media (min-width: 1024px) { .vs-kaarten { width: min(38vw, 560px); } }
