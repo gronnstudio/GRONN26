@@ -52,12 +52,13 @@ test("telefoon @390: het logo bovenin, het dock onderin, Menu klapt groot uit me
 })
 
 // De opening uit de bouwbrief: de gekozen tuin met label, Kennismaken en Bekijk het werk.
-test("voorpagina: de opening met Start een project en Bekijk het werk", async ({ page }) => {
+test("voorpagina: de opening met alleen Start een project", async ({ page }) => {
   await page.goto("/")
   await expect(page.locator("#ls-titel")).toContainText("Natuurlijke tuinen en vijvers in Zuid-Limburg.")
   // Nicks prompt (15 dec 2026): primaire knop Start een project, tweede link Bekijk het werk
   await expect(page.locator(".ls-hero").getByRole("link", { name: "Start een project" })).toHaveAttribute("href", "/start-een-project")
-  await expect(page.locator(".ls-hero").getByRole("link", { name: "Bekijk het werk" })).toHaveAttribute("href", "/werk")
+  // Nick, 16 dec 2026: geen "Bekijk het werk" meer in de opening
+  await expect(page.locator(".ls-hero").getByRole("link", { name: "Bekijk het werk" })).toHaveCount(0)
 })
 
 // Sfeer en AI dragen altijd hun label; een projectkaart nooit (brief §08).

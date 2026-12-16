@@ -109,8 +109,6 @@ export function LandschapVoorpagina() {
               <TelLink href="/start-een-project" gebeurtenis="cta_project" plek="opening" className="ls-knop ls-knop-actie">
                 <T t={{ nl: "Start een project", en: "Start a project" }} /> <Pijl richting="ne" />
               </TelLink>
-              {/* de tweede link uit Nicks prompt; de losse introzin eronder is weg, sectie 2 sluit direct aan */}
-              <Link href="/werk" className="sz-werklink" transitionTypes={["schuif"]}><T t={{ nl: "Bekijk het werk", en: "See the work" }} /> <Pijl richting="e" /></Link>
               {/* Nick zelf naast de knop (Fabrica, 16 dec 2026): wie je spreekt */}
               <Link href="/over" className="sz-nick" transitionTypes={["schuif"]}>
                 <Beeld beeld={NICK} sizes="48px" className="sz-nick-foto" decoratief />
