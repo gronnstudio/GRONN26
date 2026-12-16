@@ -72,7 +72,7 @@ html.dock-later .ar-dock:not(:focus-within):not([data-open]) { translate: -50% c
 .hk-zin { position: absolute; left: var(--g); right: var(--g); top: 50%; margin: 0; text-align: center; color: #f8f9fa;
   font: 600 clamp(34px, 5.4vw, 88px)/1.05 var(--font-syne), sans-serif; letter-spacing: -.035em; text-wrap: balance;
   --t: clamp(0, (var(--sz-q, 0) - .5) / .12, 1);
-  translate: 0 calc(-50% - var(--t) * 30svh); scale: calc(1 - var(--t) * .45); opacity: calc(1 - var(--t) * .15); }
+  translate: 0 calc(-50% - var(--t) * 30svh); scale: calc(1 - var(--t) * .45); opacity: calc(clamp(0, var(--sz-q, 0) * 12, 1) * (1 - var(--t) * .15)); }
 .wvw span { opacity: clamp(.16, calc((var(--sz-q, 0) - .15) / .33 * var(--nw) - var(--w)), 1); }
 .hk-label { position: absolute; left: var(--g); right: var(--g); top: 38%; text-align: center; color: rgb(248 249 250 / .8) !important; opacity: clamp(0, (var(--sz-q, 0) - .55) / .06, 1); }
 .hk-glas .hk-kaarten { position: absolute; left: var(--g); right: var(--g); bottom: calc(104px + env(safe-area-inset-bottom)); display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
@@ -100,3 +100,4 @@ html.donker .hk-glas .hk-kaart { background: rgb(255 255 255 / .1); }
 @media (prefers-reduced-motion: reduce) {
   .hk-glas *, .sz-over, .sz-woord, .sz-kaart, .sz-waas::after { transition: none !important; }
 }
+.sz-werklink { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: #f8f9fa; font: 600 15px/1.2 var(--font-montserrat), sans-serif; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }

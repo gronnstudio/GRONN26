@@ -16,6 +16,7 @@ import {
   PAD_BORDERS, NICK, NICK_WERK, TERRAS_PERGOLA, POEL, ZITMUUR,
   VIJVER_SFEER, VIJVERRENOVATIE, VIJVERRENOVATIE_OVERZICHT,
 } from "./beelden"
+import { VergelijkSchuif } from "./vergelijk-schuif"
 import { ProefKeuze, WerkHorizontaal, WerkCollage, DienstenRegels, DienstenWoorden, type Route } from "./voorpagina-proef"
 import "./landschap.css"
 import "./vergelijk.css"
@@ -108,6 +109,8 @@ export function LandschapVoorpagina() {
               <TelLink href="/start-een-project" gebeurtenis="cta_project" plek="opening" className="ls-knop ls-knop-actie">
                 <T t={{ nl: "Start een project", en: "Start a project" }} /> <Pijl richting="ne" />
               </TelLink>
+              {/* de tweede link uit Nicks prompt; de losse introzin eronder is weg, sectie 2 sluit direct aan */}
+              <Link href="/werk" className="sz-werklink" transitionTypes={["schuif"]}><T t={{ nl: "Bekijk het werk", en: "See the work" }} /> <Pijl richting="e" /></Link>
               {/* Nick zelf naast de knop (Fabrica, 16 dec 2026): wie je spreekt */}
               <Link href="/over" className="sz-nick" transitionTypes={["schuif"]}>
                 <Beeld beeld={NICK} sizes="48px" className="sz-nick-foto" decoratief />
@@ -117,17 +120,14 @@ export function LandschapVoorpagina() {
           </>
         }
       >
-        <div className="ls-raster ls-hero-tekst">
-          <p className="ls-body ls-hero-zin ls-inkleur">
-            <T t={{ nl: "GRØNN Studio ontwerpt en realiseert tuinen en vijvers in Stein en omgeving. Met oog voor hoe water loopt, hoe planten groeien en hoe jij de tuin gebruikt.", en: "GRØNN Studio designs and builds gardens and ponds in and around Stein. With an eye for how water runs, how plants grow and how you use the garden." }} />
-          </p>
-          <CirkelLink href="/werk" voor={{ nl: "Bekijk het", en: "See the" }} woord={{ nl: "werk", en: "work" }} />
-        </div>
       </Seizoenen>
 
       {/* Nieuwe voorpagina, per sectie (Nick, 16 dec 2026: "stukje bij beetje en na
           goedkeuren tussen delen bouwen we een nieuwe"). Sectie 1 de opening (akkoord
           21:02), sectie 2 Herken je dit? in glas over het zomerbeeld (in Seizoenen), sectie 3 Werk als panelen, sectie 4 Diensten. Volgende pas na zijn akkoord. */}
+
+      {/* Sectie 3. Zonder of met GRØNN, zoals Kora (Nick 21:41): de kop splitst, de kaarten schuiven eruit */}
+      <VergelijkSchuif regels={VERGELIJK} />
 
       {/* Sectie 3 en 4 opnieuw, gedurfder (Nick 21:35: "te saai"); twee varianten elk,
           tijdelijk te wisselen met ?s3=a|b en ?s4=a|b */}

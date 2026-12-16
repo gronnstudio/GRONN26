@@ -21,7 +21,7 @@ import "./voorpagina-proef.css"
 /** Zet --p (0..1) op het element terwijl het voorbijscrollt. Bij `plak` loopt p over
  *  de extra hoogte van een sectie met een sticky binnenkant; bij `door` over de hele
  *  doortocht door het scherm. Met `baan` wordt de sectie zo hoog als de baan breed is. */
-function useVoortgang(ref: RefObject<HTMLElement | null>, soort: "plak" | "door", baan?: RefObject<HTMLElement | null>) {
+export function useVoortgang(ref: RefObject<HTMLElement | null>, soort: "plak" | "door", baan?: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = ref.current
     if (!el) return
@@ -81,7 +81,7 @@ export function WerkHorizontaal() {
       <div className="wh-plak">
         <div ref={baan} className="wh-baan">
           <div className="wh-intro">
-            <h2 id="wh-kop" className="wh-kop"><T t={KOP[0]} /> <span><T t={KOP[1]} /></span></h2>
+            <h2 id="wh-kop" className="wh-kop"><T t={KOP[0]} /> <span className="wh-r2"><T t={KOP[1]} /></span></h2>
             <p className="ls-body wh-zin"><T t={{ nl: "Alleen eigen werk, met toestemming van de klant.", en: "Only my own work, with the client's permission." }} /></p>
           </div>
           {lijst.map((p, i) => (
@@ -138,7 +138,7 @@ export function WerkCollage({ extra }: { extra: BeeldData[] }) {
           )
         })}
         <div className="wc-midden">
-          <h2 id="wc-kop" className="wc-kop"><T t={KOP[0]} /> <span><T t={KOP[1]} /></span></h2>
+          <h2 id="wc-kop" className="wc-kop"><T t={KOP[0]} /> <span className="wc-r2"><T t={KOP[1]} /></span></h2>
           <CirkelLink href="/werk" voor={{ nl: "Bekijk alle", en: "See all" }} woord={{ nl: "projecten", en: "projects" }} />
         </div>
       </div>

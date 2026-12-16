@@ -8,7 +8,7 @@ html:not([data-s4="b"]) .s4-b, html[data-s4="b"] .s4-a { display: none; }
 .wh-baan { display: flex; align-items: center; gap: clamp(24px, 4vw, 64px); width: max-content; padding-inline: var(--g); translate: calc(var(--p, 0) * -1 * var(--afstand, 0px)) 0; will-change: translate; }
 .wh-intro { flex: none; width: min(86vw, 560px); display: grid; gap: 20px; }
 .wh-kop { margin: 0; font: 700 clamp(48px, 8vw, 132px)/.92 var(--font-syne), sans-serif; letter-spacing: -.045em; }
-.wh-kop span { display: block; color: var(--gedempt); padding-left: .6em; }
+.wh-r2 { display: block; color: var(--gedempt); padding-left: .6em; }
 .wh-zin { margin: 0; color: var(--gedempt); max-width: 28ch; }
 .wh-paneel { flex: none; display: grid; gap: 16px; width: min(86vw, 1100px); color: inherit; text-decoration: none; }
 .wh-beeld { position: relative; height: min(62svh, 640px); border-radius: var(--foto-hoek); overflow: hidden; }
@@ -41,7 +41,7 @@ html.stil .wh-foto { translate: none; transition: none; }
 /* de regel staat in zijn eigen band: nooit tekst over Nicks foto's */
 .wc-midden { position: absolute; z-index: 1; left: var(--g); right: var(--g); top: 50%; translate: 0 -50%; display: grid; justify-items: center; gap: 24px; text-align: center; }
 .wc-kop { margin: 0; font: 300 clamp(44px, 8.6vw, 156px)/.95 var(--font-montserrat), sans-serif; letter-spacing: -.05em; }
-.wc-kop span { color: var(--gedempt); }
+.wc-r2 { color: var(--gedempt); }
 @media (max-width: 767px) {
   .wc-foto { width: calc(var(--b) * 1.7); }
   .wc-foto:nth-child(2) { left: 52%; }

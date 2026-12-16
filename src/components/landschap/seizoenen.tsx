@@ -29,7 +29,7 @@ const SEIZOENEN: Seizoen[] = [
 // winterbeeld blijft staan, gaat naar de volle breedte en vervaagt; daarna het vervolg erover.
 const SEIZOEN_DEEL = 0.55
 
-export function Seizoenen({ over, vervolg, children }: { over: ReactNode; vervolg?: ReactNode; children: ReactNode }) {
+export function Seizoenen({ over, vervolg, children }: { over: ReactNode; vervolg?: ReactNode; children?: ReactNode }) {
   const heeftVervolg = !!vervolg
   const ref = useRef<HTMLElement>(null)
   const [stap, setStap] = useState(0)
@@ -95,7 +95,7 @@ export function Seizoenen({ over, vervolg, children }: { over: ReactNode; vervol
           {vervolg && <div className="sz-vervolg">{vervolg}</div>}
         </div>
       </section>
-      <div className="ls-hero-na">{children}</div>
+      {children && <div className="ls-hero-na">{children}</div>}
     </div>
   )
 }
