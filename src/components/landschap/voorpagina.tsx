@@ -8,7 +8,7 @@ import { TelLink } from "@/components/handoff/klant"
 import { WERK } from "@/components/werk/projecten"
 import type { L } from "@/lib/i18n"
 import { Beeld } from "./beeld"
-import { HeroLandschap } from "./hero"
+import { Seizoenen } from "./seizoenen"
 import { VijverFilm } from "./vijver-film"
 import { Galerij } from "./galerij"
 import { LabSticky } from "@/components/architect/lab"
@@ -53,7 +53,7 @@ export function LandschapVoorpagina() {
       <Opkomst />
 
       {/* 01 · Opening */}
-      <HeroLandschap
+      <Seizoenen
         over={
           <>
             <p className="ls-hero-merk" lang="en">Designing Living Ecosystems</p>
@@ -71,7 +71,7 @@ export function LandschapVoorpagina() {
           </p>
           <CirkelLink href="/werk" voor={{ nl: "Bekijk het", en: "See the" }} woord={{ nl: "werk", en: "work" }} />
         </div>
-      </HeroLandschap>
+      </Seizoenen>
 
       {/* Scrollfilm: een vijver die ontstaat, in plaats van "Van landschap naar
           detail" (Nick, 11 dec 2026: "alle 5") */}

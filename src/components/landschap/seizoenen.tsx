@@ -1,0 +1,81 @@
+"use client"
+
+import { useEffect, useRef, useState, type ReactNode } from "react"
+import Image from "next/image"
+import { T } from "@/components/taal"
+import type { L } from "@/lib/i18n"
+import { useTaal } from "@/components/taal-klant"
+import "./seizoenen.css"
+
+// De opening als één tuin door de seizoenen (Nick, 16 dec 2026: "iets dat zich kan
+// meten aan Understory"). Dezelfde tuin met vijver van plantdag tot jaar tien; bij
+// het scrollen blijft het beeld staan en wisselt het seizoen. AI-sfeerbeelden,
+// geen eigen werk, dus er mag tekst over. Minder beweging: geen overvloeier, de
+// seizoenen wisselen nog wel bij het scrollen, en alles staat ook als lijst in de
+// kaart rechtsonder.
+
+type Seizoen = { id: string; woord: L; jaar: L; zin: L; alt: L }
+
+const SEIZOENEN: Seizoen[] = [
+  { id: "lente", woord: { nl: "Lente", en: "Spring" }, jaar: { nl: "Jaar 0", en: "Year 0" }, zin: { nl: "Plantdag. Jonge planten, een laag mulch en veel geduld.", en: "Planting day. Young plants, a layer of mulch and a lot of patience." }, alt: { nl: "Een pas aangelegde tuin met vijver, grote keien en een zitmuur in het vroege voorjaar", en: "A newly built garden with a pond, large boulders and a seat wall in early spring" } },
+  { id: "zomer", woord: { nl: "Zomer", en: "Summer" }, jaar: { nl: "Jaar 2", en: "Year 2" }, zin: { nl: "De borders sluiten zich en de vijver vindt zijn evenwicht.", en: "The borders close up and the pond finds its balance." }, alt: { nl: "Dezelfde tuin in de zomer, met volle borders en waterlelies", en: "The same garden in summer, with full borders and water lilies" } },
+  { id: "herfst", woord: { nl: "Herfst", en: "Autumn" }, jaar: { nl: "Jaar 5", en: "Year 5" }, zin: { nl: "Zaadhoofden voor de vogels, helder water, kleur tot laat in het jaar.", en: "Seed heads for the birds, clear water, colour until late in the year." }, alt: { nl: "Dezelfde tuin in de herfst, met gouden grassen en zaadhoofden", en: "The same garden in autumn, with golden grasses and seed heads" } },
+  { id: "winter", woord: { nl: "Winter", en: "Winter" }, jaar: { nl: "Jaar 10", en: "Year 10" }, zin: { nl: "In rust, maar met structuur. En elk jaar een beetje mooier.", en: "At rest, but with structure. And a little better every year." }, alt: { nl: "Dezelfde tuin in de winter, met berijpte grassen en stil water", en: "The same garden in winter, with frosted grasses and still water" } },
+]
+
+export function Seizoenen({ over, children }: { over: ReactNode; children: ReactNode }) {
+  const ref = useRef<HTMLElement>(null)
+  const [stap, setStap] = useState(0)
+  const taal = useTaal()
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    let frame = 0
+    const zet = () => {
+      frame = 0
+      const r = el.getBoundingClientRect()
+      const weg = r.height - innerHeight
+      const p = weg > 0 ? Math.min(1, Math.max(0, -r.top / weg)) : 0
+      el.style.setProperty("--sz-p", p.toFixed(3))
+      setStap(Math.min(SEIZOENEN.length - 1, Math.floor(p * SEIZOENEN.length)))
+    }
+    const vraag = () => { if (!frame) frame = requestAnimationFrame(zet) }
+    zet()
+    addEventListener("scroll", vraag, { passive: true })
+    addEventListener("resize", vraag)
+    return () => {
+      cancelAnimationFrame(frame)
+      removeEventListener("scroll", vraag)
+      removeEventListener("resize", vraag)
+    }
+  }, [])
+
+  const nu = SEIZOENEN[stap]
+  return (
+    <div className="ls-hero sz-hero">
+      <section ref={ref} className="sz" aria-labelledby="ls-titel" data-stap={stap}>
+        <div className="sz-plak">
+          {SEIZOENEN.map((s, i) => (
+            <div key={s.id} className="sz-beeld" data-aan={i === stap || undefined} aria-hidden={i !== stap}>
+              <Image src={`/seizoenen/${s.id}.jpg`} alt={taal === "en" ? s.alt.en : s.alt.nl} fill sizes="100vw" priority={i === 0} quality={80} />
+            </div>
+          ))}
+          <div className="sz-waas" aria-hidden />
+          <p className="sz-woord" aria-hidden><T t={nu.woord} /></p>
+          <div className="sz-over">{over}</div>
+          <div className="sz-kaart" aria-live="polite">
+            <p className="sz-kaart-kop"><span><T t={nu.woord} /></span><span><T t={nu.jaar} /></span></p>
+            <p className="sz-kaart-zin"><T t={nu.zin} /></p>
+            <ul className="sz-balk" aria-label="Seizoenen">
+              {SEIZOENEN.map((s, i) => (
+                <li key={s.id} data-aan={i <= stap || undefined}><T t={s.jaar} /></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+      <div className="ls-hero-na">{children}</div>
+    </div>
+  )
+}
