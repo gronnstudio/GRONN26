@@ -165,7 +165,8 @@ test("voorpagina: onder de voet staat geen lege strook", async ({ page }) => {
   await page.goto("/")
   // op desktop houdt de pagina onderin plaats vrij voor de vaste merkenstrook
   const gat = await page.evaluate(() => Math.round(document.documentElement.scrollHeight - (document.querySelector("footer.ls-voet")!.getBoundingClientRect().bottom + scrollY) - parseFloat(getComputedStyle(document.body).paddingBottom)))
-  expect(gat).toBeLessThanOrEqual(0)
+  // 1px marge: hoogtes in svh geven op de CI-runner een halve pixel afronding
+  expect(gat).toBeLessThanOrEqual(1)
 })
 
 test("sneltoetsen: geen rand links meer, ? opent de lijst, Esc sluit", async ({ page }) => {
