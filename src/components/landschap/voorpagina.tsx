@@ -102,7 +102,7 @@ export function LandschapVoorpagina() {
 
       {/* Nieuwe voorpagina, per sectie (Nick, 16 dec 2026: "stukje bij beetje en na
           goedkeuren tussen delen bouwen we een nieuwe"). Sectie 1 de opening (akkoord
-          21:02), sectie 2 Herken je dit?. Volgende pas na zijn akkoord. */}
+          21:02), sectie 2 Herken je dit?, sectie 3 Werk als panelen. Volgende pas na zijn akkoord. */}
 
       {/* Sectie 2. Herken je dit? Drie losse kaartjes met wat mensen vaak zeggen
           (Quadro). Geen reviews en geen namen: situaties, geen citaten van klanten. */}
@@ -118,6 +118,46 @@ export function LandschapVoorpagina() {
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* Sectie 3. Werk als panelen (Firma, Nick koos 16 dec 2026): alleen eigen werk, met toestemming */}
+      <section className="ls-sectie ls-werk" aria-labelledby="ls-werk">
+        <Galerij
+          kop={
+            <div className="ls-raster ls-sectiekop ls-op">
+              <div>
+                <h2 id="ls-werk" className="ls-h1 vg-kop"><T t={{ nl: "Van eerste idee", en: "From first idea" }} /> <span className="vg-grijs"><T t={{ nl: "naar buiten.", en: "to outside." }} /></span></h2>
+              </div>
+              <CirkelLink href="/werk" voor={{ nl: "Bekijk alle", en: "See all" }} woord={{ nl: "projecten", en: "projects" }} />
+            </div>
+          }
+        >
+          {/* Nieuwste eerst, hooguit vijf (eigenaar, 13 dec 2026); een nieuw project
+              in WERK staat hier vanzelf. De beelden laden pas als ze in beeld komen. */}
+          {[...WERK].reverse().slice(0, 5).map((p) => {
+            const staand = p.foto.height > p.foto.width
+            return (
+              // Firma (16 dec 2026): elk project een paneel met de foto en het verhaal
+              // naast elkaar; geen tekst over de eigen foto.
+              <Link key={p.href} href={p.href} className={`ls-werkkaart ls-galerij-kaart ls-wpaneel ${staand ? "ls-wpaneel-staand" : ""}`} transitionTypes={["schuif"]}>
+                <ViewTransition name={p.morph} share="morph" default="none">
+                  <Beeld beeld={{ ...p.foto, soort: "project", brandpunt: p.brandpunt }} sizes={staand ? "(min-width: 1024px) 26vw, 86vw" : "(min-width: 1024px) 44vw, 86vw"} className="ls-werkbeeld" decoratief />
+                </ViewTransition>
+                <span className="ls-wpaneel-tekst">
+                  <span className="ls-label"><T t={p.type} /> · {p.plaats}</span>
+                  <span className="ls-h3 ls-werknaam"><T t={p.titel} /></span>
+                  <span className="ls-body ls-wpaneel-zin"><T t={p.kort.keuze} /></span>
+                  <span className="ca-link ls-wpaneel-link"><T t={{ nl: "Bekijk het project", en: "View the project" }} /> <Pijl richting="e" /></span>
+                </span>
+              </Link>
+            )
+          })}
+          <Link href="/werk" className="ls-galerij-eind" transitionTypes={["schuif"]}>
+            <span className="ls-h2"><T t={{ nl: "Al het werk", en: "All work" }} /></span>
+            <Pijl richting="e" />
+          </Link>
+        </Galerij>
+        <p className="ls-raster ls-annotatie ls-werk-noot"><T t={{ nl: "Uitsluitend eigen projectfotografie, met toestemming van de klant.", en: "Only my own project photography, with the client's permission." }} /></p>
       </section>
 
       {/* De merkenstrook komt later als eigen sectie terug (Nick, 16 dec 2026) */}
