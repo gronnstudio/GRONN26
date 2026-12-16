@@ -57,9 +57,10 @@ html.stil .wc-foto { translate: none; opacity: 1; }
 .dr-rij { border-bottom: 1px solid var(--lijn); }
 .dr-kop { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 8px var(--g); cursor: pointer; list-style: none; }
 .dr-kop::-webkit-details-marker { display: none; }
-.dr-naam { padding-left: calc(var(--i) * clamp(16px, 7vw, 140px)); font: 700 var(--t-reus)/.9 var(--font-syne), sans-serif; letter-spacing: -.05em; text-transform: uppercase; color: var(--gedempt); transition: color 400ms; }
+/* onder elkaar, één regel per onderwerp (Nick, 16 dec 2026): geen trap, nooit afbreken */
+.dr-naam { white-space: nowrap; font: 700 min(var(--t-reus), 10.5vw)/.9 var(--font-syne), sans-serif; letter-spacing: -.05em; text-transform: uppercase; color: var(--gedempt); transition: color 400ms; }
 .dr-rij[open] .dr-naam, .dr-kop:hover .dr-naam { color: var(--inkt); }
-.dr-inhoud { display: grid; gap: 20px; padding: 8px var(--g) 32px calc(var(--g) + var(--i) * clamp(16px, 7vw, 140px)); }
+.dr-inhoud { display: grid; gap: 20px; padding: 8px var(--g) 32px; }
 .dr-beeld { position: relative; aspect-ratio: 3 / 2; border-radius: var(--foto-hoek); overflow: hidden; }
 .dr-tekst { display: grid; gap: 14px; align-content: start; justify-items: start; }
 .dr-tekst p { margin: 0; }
