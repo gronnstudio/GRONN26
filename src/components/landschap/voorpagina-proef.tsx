@@ -101,7 +101,58 @@ export function Schakelaar() {
   const ref = useRef<HTMLElement>(null)
   const knop = useRef<HTMLButtonElement>(null)
   const lijnen = useRef<SVGSVGElement>(null)
+  const verder = useRef<SVGSVGElement>(null)
   const [aan, setAan] = useState(false)
+  // De lijn gaat verder (Nick, 17 dec 2026: "lijn moet verder gaan"): als de schakelaar aan
+  // is komt hij uit de bol, loopt door de kantlijn langs Wat verandert er en het werk, en
+  // eindigt in de bovenste oranje lijn van Wat ik doe. Hij tekent zich met de scroll; de
+  // punt volgt een vaste hoogte op het scherm. Alle punten komen live uit de pagina.
+  useEffect(() => {
+    const el = ref.current, svg = verder.current, k = knop.current
+    if (!el || !svg || !k) return
+    const paden = Array.from(svg.querySelectorAll("path"))
+    let frame = 0
+    const zet = () => {
+      frame = 0
+      const b = document.documentElement.clientWidth, h = innerHeight
+      const r = el.getBoundingClientRect()
+      const q = -r.top / Math.max(1, r.height - h)
+      const wu = document.querySelector(".wu")?.getBoundingClientRect()
+      const doel = document.querySelector(".dr-oranje-boven")?.getBoundingClientRect()
+      if (q < 0.4 || !wu || !doel) { svg.toggleAttribute("data-weg", true); return }
+      const kr = k.getBoundingClientRect()
+      const kx = kr.left + kr.width / 2, ky = kr.top + kr.height / 2
+      const rand = Math.max(12, (b - Math.min(1280, b - 48)) / 4)
+      const xR = b - rand, xL = rand
+      // tot waar de lijn getekend is: groeit uit de bol zolang de schakelaar vast staat, daarna op 3/4 van het scherm
+      const punt = q < 1 ? ky + ((q - 0.4) / 0.6) * (h * 0.75 - ky) : h * 0.75
+      svg.setAttribute("viewBox", `0 0 ${b} ${h}`)
+      paden.forEach((pad, i) => {
+        const o = i * Math.min(12, rand / 2)
+        const v = (x0: number, y0: number, x1: number, y1: number) => { const d = Math.max(40, (y1 - y0) / 2); return ` C${x0} ${y0 + d} ${x1} ${y1 - d} ${x1} ${y1}` }
+        const kruis = wu.top + 160 // in de lucht boven het werk naar de andere kant
+        let d = `M${kx} ${ky} C${kx + 90} ${ky - 70} ${xR - o} ${ky - 70} ${xR - o} ${ky + 80}`
+        d += ` L${xR - o} ${wu.top - 120}`
+        d += v(xR - o, wu.top - 120, xL + o, kruis)
+        d += ` L${xL + o} ${doel.top - 160}`
+        d += ` C${xL + o} ${doel.top - 40} ${doel.left - 40} ${doel.top + o} ${doel.left} ${doel.top + 1 + o}`
+        pad.setAttribute("d", d)
+        // de lengte tot de punt: zoek het punt op het pad dat op die hoogte ligt
+        const L = pad.getTotalLength()
+        let lo = 0, hi = L
+        if (pad.getPointAtLength(L).y <= punt) lo = L
+        else for (let n = 0; n < 22; n++) { const m = (lo + hi) / 2; if (pad.getPointAtLength(m).y < punt) lo = m; else hi = m }
+        pad.style.strokeDasharray = `${L} ${L}`
+        pad.style.strokeDashoffset = `${L - lo}`
+      })
+      svg.toggleAttribute("data-weg", false)
+    }
+    const vraag = () => { if (!frame) frame = requestAnimationFrame(zet) }
+    zet()
+    addEventListener("scroll", vraag, { passive: true })
+    addEventListener("resize", vraag)
+    return () => { cancelAnimationFrame(frame); removeEventListener("scroll", vraag); removeEventListener("resize", vraag) }
+  }, [])
   // Twee oranje lijnen die zich vanaf het vijfde beeld met de scroll tekenen en daarna
   // in hun eindpunt terugtrekken; dat eindpunt is een bol die precies in de schakelaar valt (Clearpath).
   useEffect(() => {
@@ -110,7 +161,9 @@ export function Schakelaar() {
     const sz = document.querySelector<HTMLElement>(".sz")
     let frame = 0
     const maak = () => {
-      const b = innerWidth, h = innerHeight
+      // clientWidth, niet innerWidth: met een schuifbalk (Windows) schaalde het viewBox en
+      // stond de bol van de lijn naast de bol van de schakelaar (Nick, 17 dec 2026)
+      const b = document.documentElement.clientWidth, h = innerHeight
       // het eindpunt volgt de bol van de schakelaar waar die nu op het scherm staat
       const kr = k.getBoundingClientRect()
       const ex = kr.left + 20, ey = kr.top + kr.height / 2
@@ -171,6 +224,9 @@ export function Schakelaar() {
     <section ref={ref} className="sk" aria-labelledby="sk-kop" data-aan={aan || undefined}>
       <svg ref={lijnen} className="sk-lijnen" aria-hidden fill="none">
         <path pathLength={1} /><path pathLength={1} /><circle r="16" />
+      </svg>
+      <svg ref={verder} className="sk-verder" aria-hidden fill="none" data-weg>
+        <path /><path />
       </svg>
       <div className="sk-plak ls-raster">
         <div className="sk-knop-rij">
