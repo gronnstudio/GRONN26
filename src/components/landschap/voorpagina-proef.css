@@ -3,7 +3,7 @@
 
 /* ── 6 · Werkwijze zoals Clearpath (Nick koos A, 17 dec 2026) ── */
 .wz { position: relative; height: calc(var(--n, 5) * 100svh); }
-.wz-plak { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.wz-plak { position: sticky; top: 0; height: 100svh; overflow: hidden; isolation: isolate; }
 .wz-kader { position: relative; height: 100%; width: var(--kolom); margin-inline: auto; display: grid; grid-template-rows: auto 1fr auto; padding-block: clamp(72px, 12svh, 120px) clamp(88px, 14svh, 136px); }
 .wz-label { margin: 0; }
 .wz-lijst { position: relative; list-style: none; margin: 0; padding: 0; }
@@ -17,7 +17,7 @@
 .wz-stap[data-nu] .wz-zin { transition-delay: 120ms; }
 .wz-stap[data-voorbij] .wz-tekst > * { translate: 0 -24px; }
 /* het cijfer rolt: de huidige staat, de vorige gaat omhoog weg, de volgende komt van onder */
-.wz-cijfer { justify-self: end; align-self: start; font: 700 clamp(160px, 40px + 22vw, 380px)/.8 var(--font-syne), sans-serif; letter-spacing: -.06em; color: var(--inkt); clip-path: inset(0 0 -4% 0); translate: 0 110%; opacity: 0; transition: translate 800ms var(--ls-ease), opacity 800ms; }
+.wz-cijfer { justify-self: end; align-self: start; font: 700 clamp(160px, 40px + 22vw, 380px)/.8 var(--font-syne), sans-serif; letter-spacing: -.06em; color: var(--inkt); translate: 0 110%; opacity: 0; transition: translate 800ms var(--ls-ease), opacity 800ms; }
 .wz-stap[data-nu] .wz-cijfer { translate: 0 0; opacity: 1; }
 .wz-stap[data-voorbij] .wz-cijfer { translate: 0 -110%; opacity: 0; }
 .wz-balk { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
@@ -73,10 +73,12 @@ html.stil .wz-balk { display: none; }
 
 
 /* ── Schakelaar: tegen → met de natuur (Nick, 17 dec 2026, Clearpath) ── */
-.sk { position: relative; height: 320svh; }
+.sk { position: relative; height: 360svh; }
 /* Wat verandert er schuift als licht vlak over de schakelaar heen (Nick, 17 dec 2026): de
    schakelaar blijft staan, het vlak komt met ronde hoeken en een zachte schaduw van onderen */
-.ls-thuis .sk + .vs { z-index: 2; margin-top: -100svh; box-shadow: 0 -24px 64px rgb(20 20 20 / .16); }
+.ls-thuis .sk + .vs { z-index: 2; margin-top: -100svh; box-shadow: 0 -40px 48px -24px rgb(20 20 20 / .2); }
+/* een zachte onderrand: geen schaduwband, het vlak loopt over in wat volgt, met minder lucht (Nick, 17 dec 2026) */
+.ls-thuis .vs + .dr { margin-top: 0; }
 .sk-plak { position: sticky; isolation: isolate; top: 0; height: 100svh; display: grid; place-content: center; justify-items: center; gap: clamp(32px, 5vw, 56px); text-align: center; }
 /* het beeld van Samen achter de schakelaar zolang hij uit staat; schermbreed, donker waas voor de tekst */
 /* Eén doorlopend beeld (Nick, 17 dec 2026: "dit is toch geen overgang"): de schakelaar schuift
@@ -90,14 +92,22 @@ html.stil .wz-balk { display: none; }
   background: var(--grond); opacity: var(--sk-in, 0); transition: opacity 900ms var(--ls-ease); }
 .sk-beeld-kader { position: absolute; inset: 0; --v: var(--sk-vol, 0); clip-path: inset(calc(var(--rand) * (1 - var(--v))) round calc(var(--foto-hoek) * (1 - var(--v)))); }
 /* het beeld zoomt uit tot schermvullend: eerst precies het kader van Samen, dan het hele scherm */
-.sk-beeld img { object-fit: cover; scale: var(--sk-s, 1); }
+.sk-beeld img { object-fit: cover; scale: calc(var(--sk-s, 1) + var(--sk-vol, 0) * .1); filter: blur(calc(var(--sk-vol, 0) * 34px)) saturate(calc(1 + var(--sk-vol, 0) * .15)); }
+/* tweede laag (Clearpath): het beeld vervaagt tot een kleurvlak met korrel en grote dunne cirkels */
+.sk-ringen { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; opacity: calc(var(--sk-vol, 0) * .5); }
+.sk-ringen circle { stroke: #fff; stroke-opacity: .35; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.sk-beeld-kader::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: calc(var(--sk-vol, 0) * .22); mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)'/%3E%3C/svg%3E"); }
 .sk-beeld-kader::after { content: ""; position: absolute; inset: 0; background: rgb(20 20 20 / calc(.18 + var(--sk-in, 0) * .27)); }
 /* de kop kleurt woord voor woord in op de scroll (Clearpath) */
 .sk-w { opacity: calc(.3 + .7 * clamp(0, var(--sk-f, 1) * var(--n) - var(--i), 1)); }
 @media (prefers-reduced-motion: reduce) { .sk-w { opacity: 1; } }
 html.stil .sk-w { opacity: 1; }
 .sk[data-aan] .sk-beeld { opacity: 0; }
-.sk-plak > :not(.sk-beeld) { opacity: var(--sk-in, 0); }
+.sk:not([data-aan]) .sk-zijde { opacity: var(--sk-knop, 1); }
+.sk:not([data-aan]) .sk-knop { background: color-mix(in srgb, var(--lijn) calc(var(--sk-knop, 1) * 100%), transparent); }
+.sk:not([data-aan]) .sk-bol { opacity: var(--sk-bal, 1); }
+.sk-zinnen { opacity: var(--sk-kop, 1); }
 @media (prefers-reduced-motion: reduce) { .sk-beeld { transition: none; } }
 .sk-knop-rij { display: flex; align-items: center; gap: 16px; font: 500 var(--t-klein)/1 var(--font-montserrat), sans-serif; }
 .sk-zijde { color: var(--gedempt); transition: color 400ms; }

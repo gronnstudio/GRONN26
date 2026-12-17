@@ -11,7 +11,7 @@ import type { L } from "@/lib/i18n"
 import { Beeld } from "./beeld"
 import { CirkelLink } from "./cirkel-link"
 import type { Beeld as BeeldData } from "./beelden"
-import { useLiveLijn, type Punt } from "./live-lijn"
+import { useLiveLijn, overgangX, krul, LijnSpel, type Punt } from "./live-lijn"
 import "./voorpagina-proef.css"
 
 // Sectie 3 en 4 opnieuw, gedurfder (Nick, 16 dec 2026: "te saai en zoals we het al
@@ -146,8 +146,8 @@ export function Schakelaar() {
         teken = Math.min(1, Math.max(0, af / Math.max(1, r.top - zr.top - begin)))
       }
       // daarna trekt de staart in de bol terug, tot de schakelaar aangaat (40 % van zijn scroll)
-      const q = -r.top / Math.max(1, r.height - innerHeight)
-      const t = Math.min(1, Math.max(0, q / 0.4))
+      // de lijn trekt zich terug in de eerste 35 % van een scherm, terwijl alleen het beeld uitzoomt
+      const t = Math.min(1, Math.max(0, -r.top / (innerHeight * 0.35)))
       svg.style.setProperty("--t", t.toFixed(4))
       svg.style.setProperty("--teken", teken.toFixed(4))
       svg.toggleAttribute("data-weg", teken <= 0 || t >= 0.999)
@@ -166,9 +166,8 @@ export function Schakelaar() {
     const zet = () => {
       frame = 0
       const r = el.getBoundingClientRect()
-      const q = -r.top / Math.max(1, r.height - innerHeight)
-      // Over het stilstaande beeld van Samen (Nick, 17 dec 2026): eerst komt de schakelaar op,
-      // dan zoomt het beeld uit tot het hele scherm bedekt is, dan kleurt de kop woord voor woord in.
+      // Over het stilstaande beeld van Samen (Nick, 17 dec 2026): eerst zoomt alleen het beeld uit,
+      // tot het hele scherm bedekt is, terwijl de lijn zich in de bol terugtrekt.
       const af = -r.top / innerHeight, tussen = (a: number, b: number) => Math.min(1, Math.max(0, (af - a) / (b - a)))
       const vol = tussen(0.12, 0.45), vw = document.documentElement.clientWidth, h = innerHeight
       const rand = vw < 768 ? 16 : Math.min(40, Math.max(24, vw * 0.026))
@@ -176,8 +175,13 @@ export function Schakelaar() {
       el.style.setProperty("--sk-in", tussen(0, 0.18).toFixed(3))
       el.style.setProperty("--sk-vol", vol.toFixed(3))
       el.style.setProperty("--sk-s", (k + (1 - k) * vol).toFixed(4))
-      el.style.setProperty("--sk-f", tussen(0.25, 0.8).toFixed(3))
-      const voorbij = q > 0.4
+      // pas als de lijn weg is (Nick, 17 dec 2026): de bol is dan de bol van de schakelaar,
+      // daarna de baan en de woorden ernaast, dan de kop, die woord voor woord inkleurt
+      el.style.setProperty("--sk-bal", af >= 0.35 ? "1" : "0")
+      el.style.setProperty("--sk-knop", tussen(0.35, 0.5).toFixed(3))
+      el.style.setProperty("--sk-kop", tussen(0.45, 0.6).toFixed(3))
+      el.style.setProperty("--sk-f", tussen(0.55, 1).toFixed(3))
+      const voorbij = af > 1.1
       // alleen bij het passeren van het punt: een klik daartussen blijft staan
       if (voorbij !== vorige) { vorige = voorbij; setAan(voorbij) }
     }
@@ -197,7 +201,13 @@ export function Schakelaar() {
       <div className="sk-plak ls-raster">
         {/* zolang de schakelaar uit staat loopt het beeld van Samen hier door; aan = licht (Nick, 17 dec 2026) */}
         <div className="sk-beeld" aria-hidden>
-          <div className="sk-beeld-kader"><Image src="/seizoenen/pad.jpg" alt="" fill sizes="100vw" /></div>
+          <div className="sk-beeld-kader">
+            <Image src="/seizoenen/pad.jpg" alt="" fill sizes="100vw" />
+            {/* de tweede laag zoals Clearpath: grote dunne cirkels over het vervaagde beeld */}
+            <svg className="sk-ringen" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" fill="none">
+              <circle cx="14" cy="86" r="52" /><circle cx="96" cy="70" r="44" />
+            </svg>
+          </div>
         </div>
         <div className="sk-knop-rij">
           <span className="sk-zijde" data-nu={!aan || undefined}><T t={{ nl: "Tegen de natuur", en: "Against nature" }} /></span>
@@ -231,7 +241,7 @@ export function DienstenRegels({ routes }: { routes: Route[] }) {
   const ref = useRef<HTMLElement>(null)
   const lijst = useRef<HTMLUListElement>(null)
   const [actief, setActief] = useState(0)
-  // De live lijn loopt langs elk onderwerp, vlak achter het woord, en zo komt de foto
+  // Twee live lijnen komen onder de rand van Wat verandert er vandaan en lopen langs elk onderwerp
   // (Nick, 17 dec 2026: geen streep en geen cirkel). Zijn punt staat bij het actieve onderwerp.
   const lijn = useRef<SVGSVGElement>(null)
   const midden = useRef<number[]>([])
@@ -250,19 +260,31 @@ export function DienstenRegels({ routes }: { routes: Route[] }) {
       midden.current.push(rr.top - sr.top + rr.height / 2)
       rechts.push((naam ? bereik.getBoundingClientRect().right : rr.left) - sr.left + 32)
     }
-    // één grote S langs de rechterkant van de woorden, niet in elk woord
-    const m = midden.current, n = m.length, mid = Math.floor(n / 2)
-    const pt: Punt[] = [[basis + 40, -40], [Math.max(rechts[0], basis - 110), m[0]], [Math.min(basis + 10, Math.max(rechts[mid], basis - 10)), m[mid]], [Math.max(rechts[n - 1], basis - 80), m[n - 1]]]
-    pt.push([basis + 30, sr.height + 40])
+    // organisch, met losse krullen in de lege ruimte rechts van de woorden (Nick, 17 dec 2026:
+    // "je mag best krullen erin maken, maar het moet organisch uitzien zoals bij Clearpath")
+    const m = midden.current, n = m.length
+    const r = sr.width < 768 ? 26 : 54
+    const plek = (a: number, b: number) => Math.min(basis - r - 6, Math.max(rechts[a], rechts[b]) + r + 14)
+    const uit = overgangX() - sr.left
+    const pt: Punt[] = [
+      [basis - 30, -40],
+      [plek(0, 0) + r * 0.6, m[0] - (m[1] - m[0]) * 0.55],
+      ...krul(plek(0, 1), (m[0] + m[1]) / 2, r),
+      [Math.max(rechts[Math.min(2, n - 1)] + 18, basis - r * 3), m[Math.min(2, n - 1)] - 10],
+      ...krul(plek(n - 2, n - 1), (m[n - 2] + m[n - 1]) / 2 + 10, r * 0.85, true),
+      [Math.max(rechts[n - 1] + 30, (basis + uit) / 2), m[n - 1] + (m[1] - m[0]) * 0.8],
+      [uit, sr.height + 40],
+    ]
     return pt
   }, () => {
     const el = ref.current, m = midden.current
     if (!el || !m.length) return -1
     const r = el.getBoundingClientRect()
     if (r.top > 0) return m[0] - r.top
-    const q = -r.top / Math.max(1, r.height - innerHeight)
+    const q = Math.min(1, -r.top / Math.max(1, r.height - innerHeight))
     const stap = m.length > 1 ? (m[m.length - 1] - m[0]) / (m.length - 1) : 100
-    return m[0] + q * m.length * stap
+    // als de sectie loslaat tekent de staart snel door naar onderen, de werkwijze in
+    return m[0] + q * m.length * stap + Math.max(0, innerHeight - r.bottom) * 3
   })
   useEffect(() => {
     const el = ref.current, ul = lijst.current
@@ -285,7 +307,8 @@ export function DienstenRegels({ routes }: { routes: Route[] }) {
     <section ref={ref} className="dr" aria-labelledby="dr-kop" style={{ "--n": routes.length } as CSSProperties}>
       {routes.map((r) => <span key={r.naam.nl} className="dr-stop" aria-hidden />)}
       <div className="dr-plak ls-raster">
-        <svg ref={lijn} className="live-lijn" aria-hidden fill="none"><path /></svg>
+        <LijnSpel />
+        <svg ref={lijn} className="live-lijn" aria-hidden fill="none"><path /><path /></svg>
         <h2 id="dr-kop" className="ls-label dr-label"><T t={{ nl: "Wat ik doe", en: "What I do" }} /></h2>
         <ul ref={lijst} className="dr-lijst">
           {routes.map((r, i) => (
@@ -319,6 +342,24 @@ export function DienstenRegels({ routes }: { routes: Route[] }) {
 export function WerkwijzeLijn({ stappen }: { stappen: [L, L][] }) {
   const sectie = useRef<HTMLElement>(null)
   const [nu, setNu] = useState(0)
+  // de lijn tekent door (Nick, 17 dec 2026): bovenin binnen waar Wat ik doe hem loslaat, met krullen
+  // in de lege kolom tussen tekst en cijfer (telefoon: langs de rand, krul onder het cijfer)
+  const lijn = useRef<SVGSVGElement>(null)
+  useLiveLijn(lijn, (s) => {
+    const sr = s.getBoundingClientRect(), w = sr.width, h = sr.height
+    const x = overgangX() - sr.left
+    if (w >= 1024) {
+      return [[x, -40], [x + 46, h * 0.2], ...krul(x - 16, h * 0.4, 66, true), [x + 44, h * 0.62], ...krul(x + 10, h * 0.78, 52), [x - 20, h * 0.9], [x, h + 40]]
+    }
+    return [[x, -40], [x - 4, h * 0.4], [x - 40, h * 0.52], ...krul(w * 0.45, h * 0.66, 34, true), [x - 30, h * 0.8], [x, h + 40]]
+  }, (s) => {
+    const sec = sectie.current
+    if (!sec) return -1
+    const r = sec.getBoundingClientRect(), h = s.getBoundingClientRect().height
+    if (r.top > 0) return innerHeight * 0.6 - r.top
+    const q = Math.min(1, -r.top / Math.max(1, r.height - innerHeight))
+    return innerHeight * 0.6 + q * (h * 0.4 + 40) + Math.max(0, innerHeight - r.bottom) * 3
+  })
   useEffect(() => {
     const sec = sectie.current
     if (!sec) return
@@ -339,6 +380,8 @@ export function WerkwijzeLijn({ stappen }: { stappen: [L, L][] }) {
   return (
     <section ref={sectie} className="wl wz" aria-labelledby="wl-kop" style={{ "--n": stappen.length } as CSSProperties}>
       <div className="wz-plak">
+        <LijnSpel spiegel />
+        <svg ref={lijn} className="live-lijn" aria-hidden fill="none"><path /><path /></svg>
         <div className="wz-kader">
           <p className="ls-label wz-label"><T t={{ nl: "Zo werk ik", en: "How I work" }} /></p>
           <h2 id="wl-kop" className="sr-only"><T t={{ nl: "Van eerste foto tot een tuin die blijft werken.", en: "From first photo to a garden that keeps working." }} /></h2>
