@@ -75,9 +75,9 @@ html.dock-later .ar-dock:not(:focus-within):not([data-open]) { translate: -50% c
   --t: clamp(0, (var(--sz-q, 0) - .5) / .12, 1);
   translate: 0 calc(-50% - var(--t) * 30svh); scale: calc(1 - var(--t) * .45); opacity: calc(clamp(0, var(--sz-q, 0) * 12, 1) * (1 - var(--t) * .15)); }
 .wvw span { opacity: clamp(.16, calc((var(--sz-q, 0) - .15) / .33 * var(--nw) - var(--w)), 1); }
-/* van drie naar twee regels, woord voor woord in willekeurige volgorde (Nick, 17 dec 2026) */
-.wvw-herschik span { display: inline-block; white-space: pre; opacity: clamp(.16, calc((var(--sz-q, 0) - .12) / .24 * var(--nw) - var(--w)), 1);
-  --h: clamp(0, (var(--sz-q, 0) - .38 - var(--r, 0) * .08) / .04, 1);
+/* van drie naar twee regels: elk woord schuift naar zijn plek terwijl het inkleurt (Nick, 17 dec 2026) */
+.wvw-herschik span { display: inline-block; white-space: pre; opacity: clamp(.16, var(--h), 1);
+  --h: clamp(0, calc((var(--sz-q, 0) - .12) / .24 * var(--nw) - var(--w)), 1); /* elk woord gaat meteen naar zijn plek terwijl het inkleurt (Nick) */
   translate: calc(var(--dx, 0px) * var(--h)) calc(var(--dy, 0px) * var(--h)); }
 .hk-zin.wvw-breed { max-width: none; }
 @media (prefers-reduced-motion: reduce) { .wvw-herschik span { translate: none; } }
