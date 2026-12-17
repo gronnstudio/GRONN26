@@ -30,7 +30,7 @@ export function useVoortgang(ref: RefObject<HTMLElement | null>, soort: "plak" |
     const maat = () => {
       const b = baan?.current
       if (!b) return
-      afstand = Math.max(0, b.scrollWidth - innerWidth)
+      afstand = Math.max(0, b.scrollWidth - (b.parentElement?.clientWidth ?? innerWidth))
       el.style.setProperty("--afstand", `${afstand}px`)
       el.style.height = `calc(100svh + ${afstand}px)`
     }
@@ -67,11 +67,13 @@ export function WerkHorizontaal() {
   return (
     <section ref={ref} className="wh" aria-labelledby="wh-kop" style={{ "--n": lijst.length } as CSSProperties}>
       <div className="wh-plak">
+        {/* de kop blijft staan, alleen het werk schuift erlangs (Nick, 17 dec 2026) */}
+        <div className="wh-intro">
+          <h2 id="wh-kop" className="wh-kop"><T t={KOP[0]} /> <span className="wh-r2"><T t={KOP[1]} /></span></h2>
+          <p className="ls-body wh-zin"><T t={{ nl: "Alleen eigen werk, met toestemming van de klant.", en: "Only my own work, with the client's permission." }} /></p>
+        </div>
+        <div className="wh-venster">
         <div ref={baan} className="wh-baan">
-          <div className="wh-intro">
-            <h2 id="wh-kop" className="wh-kop"><T t={KOP[0]} /> <span className="wh-r2"><T t={KOP[1]} /></span></h2>
-            <p className="ls-body wh-zin"><T t={{ nl: "Alleen eigen werk, met toestemming van de klant.", en: "Only my own work, with the client's permission." }} /></p>
-          </div>
           {lijst.map((p, i) => (
             <Link key={p.href} href={p.href} className="wh-paneel" style={{ "--i": i } as CSSProperties} transitionTypes={["schuif"]}>
               <div className="wh-beeld">
@@ -88,6 +90,7 @@ export function WerkHorizontaal() {
             <span><T t={{ nl: "Al het werk", en: "All work" }} /></span>
             <span className="ls-bol" aria-hidden><Pijl richting="e" /></span>
           </Link>
+        </div>
         </div>
         {/* een dunne lijn die meeloopt (Clearpath) */}
         <div className="wh-lijn" aria-hidden><span /></div>

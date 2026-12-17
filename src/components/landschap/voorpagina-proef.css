@@ -2,10 +2,12 @@
 
 /* ── 3a · Firma: horizontaal door grote beelden ── */
 .wh { position: relative; height: 300svh; }
-.wh-plak { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; align-content: center; }
+.wh-plak { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; align-content: center; gap: 24px; }
+/* kop staat vast links; het werk schuift in een eigen venster dat binnen de marge blijft */
+.wh-intro { display: grid; gap: 16px; justify-items: start; text-align: left; padding-inline: var(--g); }
+.wh-venster { min-width: 0; overflow: hidden; }
 .wh-baan { display: flex; align-items: center; gap: clamp(24px, 4vw, 64px); width: max-content; padding-inline: var(--g); translate: calc(var(--p, 0) * -1 * var(--afstand, 0px)) 0; will-change: translate; }
-.wh-intro { flex: none; width: min(86vw, 640px); display: grid; gap: 20px; justify-items: center; text-align: center; }
-.wh-kop { margin: 0; font: 700 var(--t-groot)/var(--t-groot-r) var(--font-syne), sans-serif; letter-spacing: -.045em; text-wrap: balance; }
+.wh-kop { margin: 0; font: 700 var(--t-kop)/var(--t-kop-r, 1.05) var(--font-syne), sans-serif; letter-spacing: -.04em; text-wrap: balance; }
 .wh-r2 { display: block; color: var(--gedempt); }
 .wh-zin { margin: 0; color: var(--gedempt); max-width: 28ch; }
 .wh-paneel { flex: none; display: grid; gap: 16px; width: min(86vw, 1100px); color: inherit; text-decoration: none; }
@@ -21,8 +23,14 @@
 .wh-eind .ls-bol { font-size: .6em; }
 .wh-lijn { position: absolute; left: var(--g); right: var(--g); top: calc(var(--g) + env(safe-area-inset-top)); height: 1px; background: var(--lijn); }
 .wh-lijn span { position: absolute; inset: 0; background: var(--inkt); transform-origin: left; scale: var(--p, 0) 1; }
+@media (min-width: 1024px) {
+  .wh-plak { grid-template-columns: minmax(260px, 28%) minmax(0, 1fr); align-items: center; column-gap: clamp(32px, 4vw, 64px); padding-inline: var(--g); }
+  .wh-intro { padding-inline: 0; }
+  .wh-baan { padding-inline: 0; }
+  .wh-paneel { width: min(56vw, 900px); }
+}
+@media (max-width: 1023px) { .wh-beeld { height: 44svh; } }
 @media (max-width: 767px) {
-  .wh-beeld { height: 52svh; }
   .wh-tekst { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .wh-foto { translate: none; transition: none; } }
