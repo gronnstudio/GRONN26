@@ -70,7 +70,8 @@ html.dock-later .ar-dock:not(:focus-within):not([data-open]) { translate: -50% c
    binnen (0.55–0.95), zoals de panelen bij Quadro. */
 .hk-glas { position: absolute; inset: 0; padding: inherit; display: block; }
 .hk-zin { position: absolute; left: var(--g); right: var(--g); top: 50%; margin: 0; text-align: center; color: #f8f9fa;
-  font: 600 var(--t-groot)/var(--t-groot-r) var(--font-syne), sans-serif; letter-spacing: -.035em; text-wrap: balance;
+  font: 600 calc(var(--t-groot) * .8)/var(--t-groot-r) var(--font-syne), sans-serif; letter-spacing: -.035em; text-wrap: balance;
+  max-width: 20ch; margin-inline: auto; /* drie regels met lucht links en rechts (Nick, 17 dec 2026) */
   --t: clamp(0, (var(--sz-q, 0) - .5) / .12, 1);
   translate: 0 calc(-50% - var(--t) * 30svh); scale: calc(1 - var(--t) * .45); opacity: calc(clamp(0, var(--sz-q, 0) * 12, 1) * (1 - var(--t) * .15)); }
 .wvw span { opacity: clamp(.16, calc((var(--sz-q, 0) - .15) / .33 * var(--nw) - var(--w)), 1); }
