@@ -142,7 +142,7 @@ export function WerkwijzeLijn({ stappen }: { stappen: [L, L][] }) {
       const r = el.getBoundingClientRect()
       // breed (desktop): de stappen naast elkaar, de lijn loopt horizontaal mee
       const breed = innerWidth >= 1024
-      const p = breed ? (innerHeight * 0.85 - r.top) / (innerHeight * 0.55) : (innerHeight * 0.6 - r.top) / r.height
+      const p = breed ? (innerHeight * 0.75 - r.top) / (innerHeight * 0.45) : (innerHeight * 0.6 - r.top) / r.height
       el.style.setProperty("--p", Math.min(1, Math.max(0, p)).toFixed(4))
       for (const li of el.children) {
         const t = breed ? (li as HTMLElement).offsetLeft / r.width : (li as HTMLElement).offsetTop / r.height

@@ -72,6 +72,8 @@ html.stil .wl-lijst::after { scale: 1 1; }
   .wl-lijst::after { transform-origin: left; scale: var(--p, 0) 1; }
   .wl-punt { left: 0; top: -40px; }
   .wl-stap .ls-body { font-size: var(--t-klein); line-height: var(--t-klein-r); }
-  .wl-stap .ls-h3 { min-height: calc(2em * var(--t-tussen-r)); }
+  /* koppen en teksten op één lijn, hoe vaak een kop ook breekt */
+  .wl-lijst { grid-template-rows: auto auto; row-gap: 16px; }
+  .wl-stap { grid-row: span 2; grid-template-rows: subgrid; row-gap: 16px; }
 }
 @media (min-width: 1024px) and (prefers-reduced-motion: reduce) { .wl-lijst::after { scale: 1 1; } }
