@@ -41,30 +41,33 @@
 @media (prefers-reduced-motion: reduce) { .wh-foto { translate: none; transition: none; } }
 html.stil .wh-foto { translate: none; transition: none; }
 
-/* ── 4a · Spector: grote regels, grijs die zwart worden ── */
+/* ── 4 · Wat ik doe: regels met zin, pijl en een zwevende foto (Nick, optie A) ── */
+.dr { position: relative; }
 .dr-boven { padding-bottom: 24px; }
-.dr-lijst { border-top: 1px solid var(--lijn); }
-.dr-rij { border-bottom: 1px solid var(--lijn); }
-.dr-kop { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 8px var(--g); cursor: pointer; list-style: none; }
-.dr-kop::-webkit-details-marker { display: none; }
-/* onder elkaar, één regel per onderwerp (Nick, 16 dec 2026): geen trap, nooit afbreken */
-.dr-naam { white-space: nowrap; font: 700 min(var(--t-reus), 10.5vw)/.9 var(--font-syne), sans-serif; letter-spacing: -.05em; text-transform: uppercase; color: var(--gedempt); transition: color 400ms; }
-.dr-rij[open] .dr-naam, .dr-kop:hover .dr-naam { color: var(--inkt); }
-.dr-inhoud { display: grid; gap: 20px; padding: 8px var(--g) 32px; }
-.dr-beeld { position: relative; aspect-ratio: 3 / 2; border-radius: var(--foto-hoek); overflow: hidden; }
-.dr-tekst { display: grid; gap: 14px; align-content: start; justify-items: start; }
-.dr-tekst p { margin: 0; }
-.dr-tekst .ls-body { color: var(--gedempt); max-width: 34em; }
+.dr-lijst { list-style: none; margin: 0; padding-block: 0; }
+.dr-rij { border-top: 1px solid var(--lijn); }
+.dr-rij:last-child { border-bottom: 1px solid var(--lijn); }
+.dr-kop { display: grid; grid-template-columns: minmax(0, 1fr) 64px 24px; grid-template-areas: "naam duim pijl" "zin duim pijl"; align-items: center; column-gap: 20px; row-gap: 6px; padding-block: 20px; color: inherit; text-decoration: none; }
+.dr-naam { grid-area: naam; font: 700 clamp(32px, 22px + 3.2vw, 72px)/1 var(--font-syne), sans-serif; letter-spacing: -.04em; }
+.dr-zin { grid-area: zin; font: 400 var(--t-klein)/var(--t-klein-r) var(--font-montserrat), sans-serif; color: var(--gedempt); max-width: 36ch; }
+.dr-duim { grid-area: duim; position: relative; width: 64px; aspect-ratio: 4 / 5; border-radius: 10px; overflow: hidden; }
+.dr-pijl { grid-area: pijl; display: grid; place-items: center; transition: translate 400ms var(--ls-ease); }
+.dr-kop:hover .dr-pijl, .dr-kop:focus-visible .dr-pijl { translate: 6px 0; }
+.dr-zwevend { display: none; }
 @media (min-width: 1024px) {
-  .dr-inhoud { grid-template-columns: minmax(0, 28vw) minmax(0, 1fr); gap: 40px; align-items: start; }
+  .dr-kop { grid-template-columns: minmax(0, 1fr) minmax(0, 34%) 40px; grid-template-areas: "naam zin pijl"; padding-block: 28px; }
+  .dr-duim { display: none; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes dr-kleur { from { color: var(--gedempt); } to { color: var(--inkt); } }
-  @keyframes dr-open { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
-  html:not(.stil) .dr-naam { animation: dr-kleur linear both; animation-timeline: view(); animation-range: cover 25% cover 45%; }
-  html:not(.stil) .dr-rij[open] .dr-inhoud { animation: dr-open 500ms var(--ls-ease) both; }
+/* de zwevende foto alleen met een muis */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .dr-zwevend { display: block; position: absolute; z-index: 2; left: 0; top: 0; width: clamp(200px, 18vw, 280px); aspect-ratio: 4 / 5; pointer-events: none;
+    translate: calc(var(--mx, 0px) - 50%) calc(var(--my, 0px) - 50%); rotate: -3deg; opacity: 0; scale: .9; transition: opacity 300ms, scale 400ms var(--ls-ease); }
+  .dr-zwevend[data-aan] { opacity: 1; scale: 1; }
+  .dr-zw-beeld { position: absolute; inset: 0; border-radius: var(--foto-hoek); overflow: hidden; opacity: 0; transition: opacity 300ms; box-shadow: 0 24px 48px -24px rgb(0 0 0 / .4); }
+  .dr-zw-beeld[data-aan] { opacity: 1; }
+  .dr-zw-beeld > .ls-beeld { position: absolute; inset: 0; }
 }
-
+@media (prefers-reduced-motion: reduce) { .dr-zwevend, .dr-pijl { transition: none !important; } .dr-zwevend { rotate: 0deg; } }
 
 /* ── 6 · Werkwijze met één lijn (Clearpath) ── */
 .wl-boven { display: grid; gap: 16px; justify-items: center; text-align: center; margin: 0 auto clamp(48px, 8vw, 120px); max-width: 900px; }

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, type CSSProperties, type RefObject } from "react"
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react"
 import Link from "next/link"
 import { T } from "@/components/taal"
 import { Pijl } from "@/components/pijl"
@@ -101,30 +101,40 @@ export function WerkHorizontaal() {
 /* ── Sectie 4 ─────────────────────────────────────────────────────────────── */
 export type Route = { href: string; naam: L; kort: L; zin: L; tags: L[]; beeld: BeeldData }
 
-/** 4a · Spector: grote regels in grijs die zwart worden, één klapt open */
+/** 4 · Regels met zin en pijl; bij aanwijzen zweeft een foto van de dienst mee
+ *  (Nick koos optie A, 17 dec 2026). Op de telefoon staat de foto klein in de regel. */
 export function DienstenRegels({ routes }: { routes: Route[] }) {
+  const ref = useRef<HTMLElement>(null)
+  const [actief, setActief] = useState(-1)
+  const volg = (e: React.PointerEvent) => {
+    const el = ref.current
+    if (!el || e.pointerType !== "mouse") return
+    const r = el.getBoundingClientRect()
+    el.style.setProperty("--mx", `${e.clientX - r.left}px`)
+    el.style.setProperty("--my", `${e.clientY - r.top}px`)
+  }
   return (
-    <section className="dr ls-sectie" aria-labelledby="dr-kop">
+    <section ref={ref} className="dr ls-sectie" aria-labelledby="dr-kop" onPointerMove={volg} onPointerLeave={() => setActief(-1)}>
       <div className="ls-raster dr-boven">
         <h2 id="dr-kop" className="ls-label"><T t={{ nl: "Wat ik doe", en: "What I do" }} /></h2>
       </div>
-      <div className="dr-lijst">
+      <ul className="ls-raster dr-lijst">
         {routes.map((r, i) => (
-          <details key={r.naam.nl} name="dr" className="dr-rij" style={{ "--i": i } as CSSProperties}>
-            <summary className="dr-kop">
+          <li key={r.naam.nl} className="dr-rij">
+            <Link href={r.href} className="dr-kop" transitionTypes={["schuif"]} onPointerEnter={() => setActief(i)} onFocus={() => setActief(i)} onBlur={() => setActief(-1)}>
               <span className="dr-naam"><T t={r.kort} /></span>
-              <span className="ls-dienst-plus" aria-hidden />
-            </summary>
-            <div className="dr-inhoud">
-              <Beeld beeld={r.beeld} sizes="(min-width: 1024px) 28vw, 80vw" className="dr-beeld" decoratief />
-              <div className="dr-tekst">
-                <p className="ls-h3"><T t={r.naam} /></p>
-                <p className="ls-body"><T t={r.zin} /></p>
-                <ul className="ls-dienst-tags">{r.tags.map((t) => <li key={t.nl}><T t={t} /></li>)}</ul>
-                <Link href={r.href} className="ca-link" transitionTypes={["schuif"]}><T t={{ nl: "Bekijk", en: "View" }} /> <T t={r.naam} /> <Pijl richting="e" /></Link>
-              </div>
-            </div>
-          </details>
+              <span className="dr-zin"><T t={r.zin} /></span>
+              <Beeld beeld={r.beeld} sizes="80px" className="dr-duim" decoratief />
+              <span className="dr-pijl" aria-hidden><Pijl richting="e" /></span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className="dr-zwevend" aria-hidden data-aan={actief >= 0 || undefined}>
+        {routes.map((r, i) => (
+          <div key={r.naam.nl} className="dr-zw-beeld" data-aan={i === actief || undefined}>
+            <Beeld beeld={r.beeld} sizes="280px" decoratief />
+          </div>
         ))}
       </div>
     </section>
