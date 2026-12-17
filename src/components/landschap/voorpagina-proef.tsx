@@ -122,28 +122,62 @@ export function Schakelaar() {
       if (q < 0.4 || !wu || !doel) { svg.toggleAttribute("data-weg", true); return }
       const kr = k.getBoundingClientRect()
       const kx = kr.left + kr.width / 2, ky = kr.top + kr.height / 2
-      const rand = Math.max(12, (b - Math.min(1280, b - 48)) / 4)
-      const xR = b - rand, xL = rand
       // tot waar de lijn getekend is: groeit uit de bol zolang de schakelaar vast staat, daarna op 3/4 van het scherm
       const punt = q < 1 ? ky + ((q - 0.4) / 0.6) * (h * 0.75 - ky) : h * 0.75
       svg.setAttribute("viewBox", `0 0 ${b} ${h}`)
+      // De lijn loopt door de lege ruimte (Nick, 17 dec 2026: "niet organisch", "ben
+      // creatiever", en geen gekrabbel over tekst): een lus naast de schakelaar, zacht
+      // golvend langs de rand, een grote zwaai met lus in de lucht boven het werk, langs
+      // de andere rand omlaag, en een krul die eindigt bij "Wat ik doe". Nooit door een
+      // kaart of kop; alle punten komen live uit de pagina.
+      type P = [number, number]
+      const vak = (sel: string) => document.querySelector(sel)?.getBoundingClientRect()
+      const wuKop = vak(".wu-kop"), label = vak(".dr-label") ?? doel
+      const rand = Math.max(12, (b - Math.min(1280, b - 48)) / 4)
+      const golf = (x: number, y0: number, y1: number, fase: number): P[] => {
+        const n = Math.max(1, Math.round((y1 - y0) / (h * 0.45)))
+        return Array.from({ length: n }, (_, i) => [x + Math.sin(i * 1.9 + fase) * rand * 0.45, y0 + ((i + 1) / (n + 1)) * (y1 - y0)] as P)
+      }
+      const lus = (cx: number, cy: number, r: number, van: number, mee: boolean): P[] =>
+        Array.from({ length: 10 }, (_, i) => { const t = van + (mee ? 1 : -1) * (i / 8) * Math.PI * 2; return [cx + Math.cos(t) * r, cy + Math.sin(t) * r * 0.85] as P })
+      const rechts = b - rand, links = rand
+      const r1 = Math.min(90, b * 0.07)
+      const gat1 = wu.top + Math.min(160, Math.max(60, ((wuKop?.top ?? wu.top + 200) - wu.top) * 0.45))
+      const gat2 = label.top - 36
+      let route: P[] = [[kx, ky], [kx + 30, ky + 34]] // onder het label door, boven de kop
+      // rechts naast de schakelaar, boven de kop: van onder binnen, één keer rond, en verder
+      // in dezelfde richting (geen knik)
+      if (b >= 768) route = route.concat(lus(b - rand - r1 * 1.6, ky + 40 - r1 * 0.85, r1, Math.PI / 2, false).slice(0, 9)) // op de telefoon is er geen ruimte naast het label
+      route.push([rechts, ky + h * 0.42])
+      route = route.concat(golf(rechts, ky + h * 0.42, gat1 - h * 0.12, 0))
+      // de grote zwaai in de lucht boven het werk, met één lus in het midden
+      route.push([b * 0.72, gat1])
+      route = route.concat(lus(b * 0.5, gat1 - r1 * 0.6, r1 * 0.8, Math.PI * 0.5, false))
+      route.push([b * 0.26, gat1 + 6], [links, gat1 + h * 0.12])
+      route = route.concat(golf(links, gat1 + h * 0.12, gat2 - h * 0.1, 1))
+      // en dan door naar de werkwijze: hij verlaat het scherm links precies waar de lijn
+      // van de werkwijze binnenkomt, zodat het één lijn blijft (Nick: "stopt ergens en komt
+      // uit de middle of nowhere weer uit")
+      const wz = vak(".wz")
+      if (wz) {
+        route.push([links + rand * 0.3, gat2 - 10])
+        route = route.concat(golf(links, gat2, wz.top + h * 0.3, 2))
+        route.push([links * 0.6, wz.top + h * 0.55], [-40, wz.top + h * (0.1 + 0.8 * 520 / 700)])
+      } else route.push([links + rand * 0.2, gat2 - 20], [label.left, label.top + label.height / 2])
       paden.forEach((pad, i) => {
-        const o = i * Math.min(12, rand / 2)
-        const v = (x0: number, y0: number, x1: number, y1: number) => { const d = Math.max(40, (y1 - y0) / 2); return ` C${x0} ${y0 + d} ${x1} ${y1 - d} ${x1} ${y1}` }
-        const kruis = wu.top + 160 // in de lucht boven het werk naar de andere kant
-        let d = `M${kx} ${ky} C${kx + 90} ${ky - 70} ${xR - o} ${ky - 70} ${xR - o} ${ky + 80}`
-        d += ` L${xR - o} ${wu.top - 120}`
-        d += v(xR - o, wu.top - 120, xL + o, kruis)
-        d += ` L${xL + o} ${doel.top - 160}`
-        d += ` C${xL + o} ${doel.top - 40} ${doel.left - 40} ${doel.top + o} ${doel.left} ${doel.top + 1 + o}`
+        const pts: P[] = route.map(([x, y], j) => (i && j > 0 && j < route.length - 1 ? [x + 7 * Math.sin(j * 1.3), y + 9 * Math.cos(j * 0.9)] : [x, y]))
+        let d = `M${pts[0][0]} ${pts[0][1]}`
+        for (let j = 0; j < pts.length - 1; j++) {
+          const p0 = pts[Math.max(0, j - 1)], p1 = pts[j], p2 = pts[j + 1], p3 = pts[Math.min(pts.length - 1, j + 2)]
+          d += ` C${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6} ${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]} ${p2[1]}`
+        }
         pad.setAttribute("d", d)
-        // de lengte tot de punt: zoek het punt op het pad dat op die hoogte ligt
-        const L = pad.getTotalLength()
-        let lo = 0, hi = L
-        if (pad.getPointAtLength(L).y <= punt) lo = L
-        else for (let n = 0; n < 22; n++) { const m = (lo + hi) / 2; if (pad.getPointAtLength(m).y < punt) lo = m; else hi = m }
+        // getekend tot het laatste stuk dat boven de punt ligt: een lus is pas klaar als je er voorbij bent
+        const L = pad.getTotalLength(), N = 240
+        let tot = 0
+        for (let n = N; n >= 0; n--) { if (pad.getPointAtLength((L * n) / N).y <= punt) { tot = (L * n) / N; break } }
         pad.style.strokeDasharray = `${L} ${L}`
-        pad.style.strokeDashoffset = `${L - lo}`
+        pad.style.strokeDashoffset = `${L - tot}`
       })
       svg.toggleAttribute("data-weg", false)
     }
@@ -339,9 +373,10 @@ export function WerkwijzeLijn({ stappen }: { stappen: [L, L][] }) {
   return (
     <section ref={sectie} className="wl wz" aria-labelledby="wl-kop" style={{ "--n": stappen.length } as CSSProperties}>
       <div className="wz-plak">
-        <svg className="wz-lijn" viewBox="0 0 1200 700" preserveAspectRatio="none" aria-hidden fill="none">
-          <path pathLength={1} d="M-40 520 C120 360 230 120 380 150 C520 178 470 470 360 450 C250 430 330 200 560 230 C760 256 700 560 840 560 C980 560 900 300 1020 260 C1120 226 1180 330 1260 300" />
-          <path pathLength={1} d="M-40 548 C130 380 250 150 392 176 C520 200 490 492 366 474 C262 458 350 226 568 254 C770 282 716 588 852 586 C990 584 914 326 1032 290 C1130 260 1190 360 1260 330" />
+        {/* zoals Clearpath: één lange lijn, vijf schermen breed, die met de scroll naar links schuift; de uiteinden liggen altijd buiten beeld (Nick: "komt uit de middle of nowhere") */}
+        <svg className="wz-lijn" viewBox="0 0 6000 700" preserveAspectRatio="none" aria-hidden fill="none">
+          <path d="M-200 520 C-125 527 137 597 250 560 C363 523 426 345 480 300 C534 255 543 279 572 290 C600 301 616 352 649 366 C682 380 733 383 768 374 C803 364 842 336 859 309 C876 282 880 239 868 210 C857 181 824 148 791 134 C758 120 707 117 672 126 C637 136 598 164 581 191 C564 218 560 261 572 290 C583 319 581 344 649 366 C717 387 905 394 980 420 C1055 446 1022 497 1100 520 C1178 543 1353 597 1450 560 C1547 523 1626 345 1680 300 C1734 255 1743 279 1772 290 C1800 301 1816 352 1849 366 C1882 380 1933 383 1968 374 C2003 364 2042 336 2059 309 C2076 282 2080 239 2068 210 C2057 181 2024 148 1991 134 C1958 120 1907 117 1872 126 C1837 136 1798 164 1781 191 C1764 218 1760 261 1772 290 C1783 319 1781 344 1849 366 C1917 387 2105 394 2180 420 C2255 446 2222 497 2300 520 C2378 543 2553 597 2650 560 C2747 523 2826 345 2880 300 C2934 255 2943 279 2972 290 C3000 301 3016 352 3049 366 C3082 380 3133 383 3168 374 C3203 364 3242 336 3259 309 C3276 282 3280 239 3268 210 C3257 181 3224 148 3191 134 C3158 120 3107 117 3072 126 C3037 136 2998 164 2981 191 C2964 218 2960 261 2972 290 C2983 319 2981 344 3049 366 C3117 387 3305 394 3380 420 C3455 446 3422 497 3500 520 C3578 543 3753 597 3850 560 C3947 523 4026 345 4080 300 C4134 255 4143 279 4172 290 C4200 301 4216 352 4249 366 C4282 380 4333 383 4368 374 C4403 364 4442 336 4459 309 C4476 282 4480 239 4468 210 C4457 181 4424 148 4391 134 C4358 120 4307 117 4272 126 C4237 136 4198 164 4181 191 C4164 218 4160 261 4172 290 C4183 319 4181 344 4249 366 C4317 387 4505 394 4580 420 C4655 446 4622 497 4700 520 C4778 543 4953 597 5050 560 C5147 523 5226 345 5280 300 C5334 255 5343 279 5372 290 C5400 301 5416 352 5449 366 C5482 380 5533 383 5568 374 C5603 364 5642 336 5659 309 C5676 282 5680 239 5668 210 C5657 181 5624 148 5591 134 C5558 120 5507 117 5472 126 C5437 136 5398 164 5381 191 C5364 218 5360 261 5372 290 C5383 319 5381 344 5449 366 C5517 387 5705 394 5780 420 C5855 446 5830 510 5900 520 C5970 530 6150 487 6200 480" />
+          <path d="M-200 544 C-125 551 137 623 250 584 C363 545 426 359 480 312 C534 265 543 289 572 300 C600 310 616 362 649 375 C682 389 733 393 768 383 C803 374 842 346 859 319 C876 291 880 249 868 219 C857 190 824 158 791 144 C758 130 707 126 672 136 C637 145 598 173 581 201 C564 228 560 271 572 300 C583 329 581 351 649 375 C717 399 905 416 980 444 C1055 472 1022 521 1100 544 C1178 567 1353 623 1450 584 C1547 545 1626 359 1680 312 C1734 265 1743 289 1772 300 C1800 310 1816 362 1849 375 C1882 389 1933 393 1968 383 C2003 374 2042 346 2059 319 C2076 291 2080 249 2068 219 C2057 190 2024 158 1991 144 C1958 130 1907 126 1872 136 C1837 145 1798 173 1781 201 C1764 228 1760 271 1772 300 C1783 329 1781 351 1849 375 C1917 399 2105 416 2180 444 C2255 472 2222 521 2300 544 C2378 567 2553 623 2650 584 C2747 545 2826 359 2880 312 C2934 265 2943 289 2972 300 C3000 310 3016 362 3049 375 C3082 389 3133 393 3168 383 C3203 374 3242 346 3259 319 C3276 291 3280 249 3268 219 C3257 190 3224 158 3191 144 C3158 130 3107 126 3072 136 C3037 145 2998 173 2981 201 C2964 228 2960 271 2972 300 C2983 329 2981 351 3049 375 C3117 399 3305 416 3380 444 C3455 472 3422 521 3500 544 C3578 567 3753 623 3850 584 C3947 545 4026 359 4080 312 C4134 265 4143 289 4172 300 C4200 310 4216 362 4249 375 C4282 389 4333 393 4368 383 C4403 374 4442 346 4459 319 C4476 291 4480 249 4468 219 C4457 190 4424 158 4391 144 C4358 130 4307 126 4272 136 C4237 145 4198 173 4181 201 C4164 228 4160 271 4172 300 C4183 329 4181 351 4249 375 C4317 399 4505 416 4580 444 C4655 472 4622 521 4700 544 C4778 567 4953 623 5050 584 C5147 545 5226 359 5280 312 C5334 265 5343 289 5372 300 C5400 310 5416 362 5449 375 C5482 389 5533 393 5568 383 C5603 374 5642 346 5659 319 C5676 291 5680 249 5668 219 C5657 190 5624 158 5591 144 C5558 130 5507 126 5472 136 C5437 145 5398 173 5381 201 C5364 228 5360 271 5372 300 C5383 329 5381 351 5449 375 C5517 399 5705 416 5780 444 C5855 472 5830 534 5900 544 C5970 554 6150 511 6200 504" />
         </svg>
         <div className="wz-kader">
           <p className="ls-label wz-label"><T t={{ nl: "Zo werk ik", en: "How I work" }} /></p>

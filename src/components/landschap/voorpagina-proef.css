@@ -4,8 +4,9 @@
 /* ── 6 · Werkwijze zoals Clearpath (Nick koos A, 17 dec 2026) ── */
 .wz { position: relative; height: calc(var(--n, 5) * 100svh); }
 .wz-plak { position: sticky; top: 0; height: 100svh; overflow: hidden; }
-.wz-lijn { position: absolute; inset: 8% 0; width: 100%; height: 84%; pointer-events: none; }
-.wz-lijn path { stroke: var(--oranje); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - min(1, var(--q, 0) * 1.15)); }
+.wz-lijn { position: absolute; top: 10%; left: 0; width: calc(var(--n, 5) * 100vw); height: 80%; pointer-events: none; overflow: visible;
+  translate: calc(var(--q, 0) * (1 - var(--n, 5)) * 100vw) 0; }
+.wz-lijn path { stroke: var(--oranje); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .wz-lijn path + path { stroke-width: 1; opacity: .45; }
 .wz-kader { position: relative; height: 100%; width: var(--kolom); margin-inline: auto; display: grid; grid-template-rows: auto 1fr auto; padding-block: clamp(72px, 12svh, 120px) clamp(88px, 14svh, 136px); }
 .wz-label { margin: 0; }
@@ -38,13 +39,13 @@
   .wz-lijst { display: grid; gap: 64px; }
   .wz-stap { position: static; pointer-events: auto; }
   .wz-tekst > *, .wz-cijfer { opacity: 1 !important; translate: none !important; filter: none !important; transition: none; }
-  .wz-lijn path { stroke-dashoffset: 0; } .wz-balk { display: none; }
+  .wz-lijn { width: 100%; translate: none; } .wz-balk { display: none; }
 }
 html.stil .wz { height: auto; } html.stil .wz-plak { position: static; height: auto; }
 html.stil .wz-kader { padding-block: 0; gap: 48px; } html.stil .wz-lijst { display: grid; gap: 64px; }
 html.stil .wz-stap { position: static; pointer-events: auto; }
 html.stil :is(.wz-tekst > *, .wz-cijfer) { opacity: 1; translate: none; filter: none; transition: none; }
-html.stil .wz-lijn path { stroke-dashoffset: 0; } html.stil .wz-balk { display: none; }
+html.stil .wz-lijn { width: 100%; translate: none; } html.stil .wz-balk { display: none; }
 
 /* Werk (Nick koos C, 17 dec 2026): één groot, twee klein, Al het werk eronder */
 .wu { display: grid; gap: 12px; }
@@ -139,8 +140,9 @@ html.stil .sk-lijnen { display: none; }
 /* de lijn die na de schakelaar doorloopt tot Wat ik doe */
 .sk-verder { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; overflow: visible; }
 .sk-verder[data-weg] { visibility: hidden; }
-.sk-verder path { stroke: var(--oranje); stroke-width: 2; stroke-linecap: round; }
-.sk-verder path + path { stroke-width: 1; opacity: .5; }
+.sk-verder path { stroke: var(--oranje); stroke-width: 1.5; stroke-linecap: round; }
+.sk-verder path + path { stroke-width: 1; opacity: .45; }
+.sk-verder circle { fill: var(--oranje); }
 @media (prefers-reduced-motion: reduce) { .sk-verder { display: none; } }
 html.stil .sk-verder { display: none; }
 
