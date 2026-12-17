@@ -23,24 +23,31 @@ export function vloeiend(p: Punt[]): string {
   return d
 }
 
-/** De lange lijn als ÉÉN formule (een trochoïde met wisselende vaart), dus nergens een naad of knik:
+/** Eén lijn als ÉÉN formule (een trochoïde met wisselende vaart), dus nergens een naad of knik:
  *  x = midden + b·cos t, y = ∫a(t)dt − b·sin t. Waar cos t ≈ 1 loopt de lijn even terug: een ruime
- *  lus. Daartussen is de vaart groot: een lange zwaai naar de andere kant. Twee paden: de tweede loopt
- *  op vaste afstand langs de normaal, dus de lijnen kruisen elkaar nooit (Nick, 17 dec 2026). */
-export function langeLijn(x0: number, breed: number, h: number, n: number): [Punt[], Punt[]] {
-  const b = Math.max(30, Math.min(110, breed * 0.42)), midden = x0 + breed / 2
-  // a(t) = b·(0,22 + K·(1 − cos t)); per omloop komt de lijn 2πb(0,22 + K) lager
+ *  lus. Daartussen is de vaart groot: een lange zwaai naar de andere kant. `drift` laat de lijn
+ *  langzaam opzij schuiven, zodat twee lijnen los van elkaar lopen. */
+function trochoide(midden: number, b: number, h: number, n: number, fase: number, drift: (t: number) => number, start: number): Punt[] {
   const K = Math.max(0.3, h / (2 * Math.PI * b * n) - 0.22)
   const a = (t: number) => b * (0.22 + K * (1 - Math.cos(t)))
-  const STAP = 0.04, AF = 7, een: Punt[] = [], twee: Punt[] = []
-  let t = Math.PI, y = -b * 2.2 // begint boven de sectie, aan de linkerkant van de zwaai
+  const STAP = 0.04, uit: Punt[] = []
+  let t = Math.PI + fase, y = start
   while (y - b < h + 80) {
-    const x = midden + b * Math.cos(t), yy = y - b * Math.sin(t)
-    const dx = -b * Math.sin(t), dy = a(t) - b * Math.cos(t), v = Math.hypot(dx, dy) || 1
-    een.push([x, yy]); twee.push([x - (dy / v) * AF, yy + (dx / v) * AF])
+    uit.push([midden + drift(t) + b * Math.cos(t), y - b * Math.sin(t)])
     y += a(t + STAP / 2) * STAP; t += STAP
   }
-  return [een, twee]
+  return uit
+}
+
+/** De lange lijn zoals Clearpath: twee APART getekende paden (Nick, 17 dec 2026), elk vloeiend,
+ *  met een iets andere lusmaat en fase en een langzame drift, zodat ze uit elkaar lopen en weer
+ *  samenkomen in plaats van als kopie naast elkaar te liggen. */
+export function langeLijn(x0: number, breed: number, h: number, n: number): [Punt[], Punt[]] {
+  const b = Math.max(30, Math.min(110, breed * 0.42)), midden = x0 + breed / 2
+  return [
+    trochoide(midden, b, h, n, 0, (t) => 5 * Math.sin(t * 0.31), -b * 2.2),
+    trochoide(midden + 5, b * 1.04, h, n, 0.07, (t) => 8 * Math.sin(t * 0.43 + 1.3), -b * 2.2),
+  ]
 }
 
 /** Tekent de paden in `svg` (één puntenreeks per pad) tot het deel (0–1 van de lengte) dat `deel` teruggeeft. */
