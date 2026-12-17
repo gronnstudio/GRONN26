@@ -11,7 +11,7 @@ import type { L } from "@/lib/i18n"
 import { Beeld } from "./beeld"
 import { CirkelLink } from "./cirkel-link"
 import type { Beeld as BeeldData } from "./beelden"
-import { useLiveLijn, overgangX, krul, LijnSpel, type Punt } from "./live-lijn"
+import { useLiveLijn, langeLijn, LijnSpel } from "./live-lijn"
 import "./voorpagina-proef.css"
 
 // Sectie 3 en 4 opnieuw, gedurfder (Nick, 16 dec 2026: "te saai en zoals we het al
@@ -241,50 +241,28 @@ export function DienstenRegels({ routes }: { routes: Route[] }) {
   const ref = useRef<HTMLElement>(null)
   const lijst = useRef<HTMLUListElement>(null)
   const [actief, setActief] = useState(0)
-  // Twee live lijnen komen onder de rand van Wat verandert er vandaan en lopen langs elk onderwerp
-  // (Nick, 17 dec 2026: geen streep en geen cirkel). Zijn punt staat bij het actieve onderwerp.
+  // De lange lijn van Clearpath (Nick, 17 dec 2026: "kijk naar de broncode"): de svg ligt in de
+  // hele sectie en schuift mee met de pagina terwijl de inhoud stilstaat; de sectie knipt hem af.
+  // Twee los getekende lijnen met ruime lussen in de lege strook tussen de namen en de foto (op de
+  // telefoon: rechts van de namen); achter de foto verdwijnt hij even, net als bij Clearpath.
   const lijn = useRef<SVGSVGElement>(null)
-  const midden = useRef<number[]>([])
   useLiveLijn(lijn, (s) => {
-    const ul = lijst.current
-    if (!ul) return null
-    const sr = s.getBoundingClientRect(), lr = ul.getBoundingClientRect()
-    const rijen = [...ul.querySelectorAll<HTMLElement>(".dr-rij")]
-    if (!rijen.length) return null
-    const basis = lr.right - sr.left - 28
-    midden.current = []
-    const rechts: number[] = []
-    for (const rij of rijen) {
-      const rr = rij.getBoundingClientRect(), naam = rij.querySelector(".dr-naam"), bereik = document.createRange()
-      if (naam) bereik.selectNodeContents(naam)
-      midden.current.push(rr.top - sr.top + rr.height / 2)
-      rechts.push((naam ? bereik.getBoundingClientRect().right : rr.left) - sr.left + 32)
+    const ul = lijst.current, foto = ref.current?.querySelector(".dr-foto")
+    if (!ul || !foto) return null
+    const sr = s.getBoundingClientRect(), w = sr.width, h = sr.height
+    let naamR = 0
+    for (const naam of ul.querySelectorAll(".dr-naam")) {
+      const bereik = document.createRange()
+      bereik.selectNodeContents(naam)
+      naamR = Math.max(naamR, bereik.getBoundingClientRect().right - sr.left)
     }
-    // organisch, met losse krullen in de lege ruimte rechts van de woorden (Nick, 17 dec 2026:
-    // "je mag best krullen erin maken, maar het moet organisch uitzien zoals bij Clearpath")
-    const m = midden.current, n = m.length
-    const r = sr.width < 768 ? 26 : 54
-    const plek = (a: number, b: number) => Math.min(basis - r - 6, Math.max(rechts[a], rechts[b]) + r + 14)
-    const uit = overgangX() - sr.left
-    const pt: Punt[] = [
-      [basis - 30, -40],
-      [plek(0, 0) + r * 0.6, m[0] - (m[1] - m[0]) * 0.55],
-      ...krul(plek(0, 1), (m[0] + m[1]) / 2, r),
-      [Math.max(rechts[Math.min(2, n - 1)] + 18, basis - r * 3), m[Math.min(2, n - 1)] - 10],
-      ...krul(plek(n - 2, n - 1), (m[n - 2] + m[n - 1]) / 2 + 10, r * 0.85, true),
-      [Math.max(rechts[n - 1] + 30, (basis + uit) / 2), m[n - 1] + (m[1] - m[0]) * 0.8],
-      [uit, sr.height + 40],
-    ]
-    return pt
+    const fr = foto.getBoundingClientRect()
+    const x0 = naamR + 24, x1 = w >= 1024 ? fr.left - sr.left + 60 : Math.min(w - 4, ul.getBoundingClientRect().right - sr.left + 20)
+    const n = Math.max(2, Math.round(h / 1100))
+    return [langeLijn(x0, x1 - x0, h, n), langeLijn(x0, x1 - x0, h, n, 9)]
   }, () => {
-    const el = ref.current, m = midden.current
-    if (!el || !m.length) return -1
-    const r = el.getBoundingClientRect()
-    if (r.top > 0) return m[0] - r.top
-    const q = Math.min(1, -r.top / Math.max(1, r.height - innerHeight))
-    const stap = m.length > 1 ? (m[m.length - 1] - m[0]) / (m.length - 1) : 100
-    // als de sectie loslaat tekent de staart snel door naar onderen, de werkwijze in
-    return m[0] + q * m.length * stap + Math.max(0, innerHeight - r.bottom) * 3
+    const r = ref.current?.getBoundingClientRect()
+    return r ? (innerHeight * 0.55 - r.top) / r.height : 0
   })
   useEffect(() => {
     const el = ref.current, ul = lijst.current
@@ -306,9 +284,9 @@ export function DienstenRegels({ routes }: { routes: Route[] }) {
   return (
     <section ref={ref} className="dr" aria-labelledby="dr-kop" style={{ "--n": routes.length } as CSSProperties}>
       {routes.map((r) => <span key={r.naam.nl} className="dr-stop" aria-hidden />)}
+      <svg ref={lijn} className="live-lijn" aria-hidden fill="none"><path /><path /></svg>
       <div className="dr-plak ls-raster">
         <LijnSpel />
-        <svg ref={lijn} className="live-lijn" aria-hidden fill="none"><path /><path /></svg>
         <h2 id="dr-kop" className="ls-label dr-label"><T t={{ nl: "Wat ik doe", en: "What I do" }} /></h2>
         <ul ref={lijst} className="dr-lijst">
           {routes.map((r, i) => (
@@ -342,24 +320,7 @@ export function DienstenRegels({ routes }: { routes: Route[] }) {
 export function WerkwijzeLijn({ stappen }: { stappen: [L, L][] }) {
   const sectie = useRef<HTMLElement>(null)
   const [nu, setNu] = useState(0)
-  // de lijn tekent door (Nick, 17 dec 2026): bovenin binnen waar Wat ik doe hem loslaat, met krullen
-  // in de lege kolom tussen tekst en cijfer (telefoon: langs de rand, krul onder het cijfer)
-  const lijn = useRef<SVGSVGElement>(null)
-  useLiveLijn(lijn, (s) => {
-    const sr = s.getBoundingClientRect(), w = sr.width, h = sr.height
-    const x = overgangX() - sr.left
-    if (w >= 1024) {
-      return [[x, -40], [x + 46, h * 0.2], ...krul(x - 16, h * 0.4, 66, true), [x + 44, h * 0.62], ...krul(x + 10, h * 0.78, 52), [x - 20, h * 0.9], [x, h + 40]]
-    }
-    return [[x, -40], [x - 4, h * 0.4], [x - 40, h * 0.52], ...krul(w * 0.45, h * 0.66, 34, true), [x - 30, h * 0.8], [x, h + 40]]
-  }, (s) => {
-    const sec = sectie.current
-    if (!sec) return -1
-    const r = sec.getBoundingClientRect(), h = s.getBoundingClientRect().height
-    if (r.top > 0) return innerHeight * 0.6 - r.top
-    const q = Math.min(1, -r.top / Math.max(1, r.height - innerHeight))
-    return innerHeight * 0.6 + q * (h * 0.4 + 40) + Math.max(0, innerHeight - r.bottom) * 3
-  })
+  // Hier geen oranje lijn: bij Clearpath staan op "How it works" alleen stille grijze lijnen.
   useEffect(() => {
     const sec = sectie.current
     if (!sec) return
@@ -381,7 +342,6 @@ export function WerkwijzeLijn({ stappen }: { stappen: [L, L][] }) {
     <section ref={sectie} className="wl wz" aria-labelledby="wl-kop" style={{ "--n": stappen.length } as CSSProperties}>
       <div className="wz-plak">
         <LijnSpel spiegel />
-        <svg ref={lijn} className="live-lijn" aria-hidden fill="none"><path /><path /></svg>
         <div className="wz-kader">
           <p className="ls-label wz-label"><T t={{ nl: "Zo werk ik", en: "How I work" }} /></p>
           <h2 id="wl-kop" className="sr-only"><T t={{ nl: "Van eerste foto tot een tuin die blijft werken.", en: "From first photo to a garden that keeps working." }} /></h2>

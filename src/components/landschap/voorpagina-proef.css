@@ -68,8 +68,8 @@ html.stil .wz-balk { display: none; }
 /* Meer lucht tussen de secties, overal dezelfde maat (Nick: "erg dicht op elkaar gepropt") */
 .ls-thuis { --sectie-lucht: clamp(120px, 8px + 15vw, 280px); }
 .ls-thuis .wu { padding-top: var(--sectie-lucht); }
-.ls-thuis .wl { margin-top: calc(var(--sectie-lucht) * .4); }
-.ls-thuis .wl:last-of-type { margin-bottom: var(--sectie-lucht); }
+/* de werkwijze sluit direct aan op Wat ik doe en op de voet: anders breekt de lijn in de lege strook af */
+.ls-thuis .wl { margin-block: 0; }
 
 
 /* ── Schakelaar: tegen → met de natuur (Nick, 17 dec 2026, Clearpath) ── */

@@ -3,10 +3,12 @@
 import { useEffect, useRef, type RefObject } from "react"
 import "./live-lijn.css"
 
-// De oranje lijn na de schakelaar, zoals Clearpath hem tekent (gemeten 17 dec 2026): losse
-// svg's in de pagina zelf, niet vast in beeld. De vorm wordt één keer berekend (en opnieuw
-// bij een andere maat), nooit per frame; de scroll bepaalt alleen hoe ver hij getekend is.
-// Hij verdwijnt achter "Wat verandert er" en doet niets bij de werkwijze (Nick, 17 dec 2026).
+// De oranje lijn na de schakelaar, zoals Clearpath hem bouwt (broncode gemeten 17 dec 2026):
+// - de lijn hoort bij één sectie: de svg ligt in die sectie, schuift gewoon mee met de pagina en
+//   de sectie knipt alles buiten zichzelf weg. Geen lijn die van sectie naar sectie doorloopt;
+// - twee apart getekende paden die los naast elkaar lopen (geen verschoven kopie);
+// - hij tekent gelijkmatig langs de LENGTE met de scroll, dus ook een lus tekent zich rustig rond.
+// De vorm wordt één keer berekend (en opnieuw bij een andere maat), nooit per frame.
 
 export type Punt = [number, number]
 
@@ -21,39 +23,57 @@ export function vloeiend(p: Punt[]): string {
   return d
 }
 
-/** Tekent het pad in `svg` tot de hoogte die `doel` teruggeeft (in svg-coördinaten). */
-export function useLiveLijn(svgRef: RefObject<SVGSVGElement | null>, bouw: (svg: SVGSVGElement) => Punt[] | null, doel: (svg: SVGSVGElement) => number) {
-  const bouwRef = useRef(bouw), doelRef = useRef(doel)
-  useEffect(() => { bouwRef.current = bouw; doelRef.current = doel })
+/** Eén ruime lus: een gerekte cycloïde. De lijn komt recht van boven binnen op x, slaat één lus
+ *  naar `kant` (1 = rechts, −1 = links, 2b breed) en loopt recht naar beneden verder. Eén formule,
+ *  dus geen knik. Begint op (x, cy − lusHoogte(b)), eindigt op (x, cy + lusHoogte(b)). */
+export function lus(x: number, cy: number, b: number, kant: 1 | -1): Punt[] {
+  const a = b * 0.22, uit: Punt[] = []
+  for (let i = 0; i <= 24; i++) {
+    const t = -Math.PI + (i / 24) * Math.PI * 2
+    uit.push([x + kant * b * (1 + Math.cos(t)), cy + a * t - b * Math.sin(t)])
+  }
+  return uit
+}
+export const lusHoogte = (b: number) => b * 0.22 * Math.PI
+
+/** Een lange lijn met `n` ruime lussen door de strook [x0, x0 + breed], van boven tot onder de
+ *  sectie (hoogte h). `j` verschuift de tweede lijn een paar pixels, zodat ze los naast elkaar lopen. */
+export function langeLijn(x0: number, breed: number, h: number, n: number, j = 0): Punt[] {
+  const midden = x0 + breed / 2, b = Math.max(30, Math.min(120, breed * 0.4)) + j * 0.6, lh = lusHoogte(b)
+  const pt: Punt[] = [[midden + j, -60]]
+  for (let i = 0; i < n; i++) {
+    const kant = i % 2 ? 1 : -1, cy = h * ((i + 0.5) / n) + j
+    const x = midden + j * 0.5 - kant * b // de lus ligt rond het midden van de strook
+    // recht boven de ingang en recht onder de uitgang: zo loopt de lus zonder knik in de lijn over
+    pt.push([x, cy - lh - Math.min(220, h / n / 4)], ...lus(x, cy, b, kant), [x, cy + lh + Math.min(220, h / n / 4)])
+  }
+  pt.push([midden + j, h + 60])
+  return pt
+}
+
+/** Tekent de paden in `svg` (één puntenreeks per pad) tot het deel (0–1 van de lengte) dat `deel` teruggeeft. */
+export function useLiveLijn(svgRef: RefObject<SVGSVGElement | null>, bouw: (svg: SVGSVGElement) => Punt[][] | null, deel: (svg: SVGSVGElement) => number) {
+  const bouwRef = useRef(bouw), deelRef = useRef(deel)
+  useEffect(() => { bouwRef.current = bouw; deelRef.current = deel })
   useEffect(() => {
     const svg = svgRef.current
-    // één of twee paden: het tweede loopt er op een paar pixels naast, zoals bij Clearpath
     const paden = svg ? [...svg.querySelectorAll("path")] : []
     if (!svg || !paden.length) return
-    const STAP = 6
-    let lengtes: number[] = [], ys = new Float32Array(0), frame = 0
+    let lengtes: number[] = [], frame = 0
     const stil = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("stil")
     const zet = () => {
       frame = 0
       if (!lengtes.length) return
-      const y = stil() ? Infinity : doelRef.current(svg)
-      // ys loopt op (hoogste punt tot nu toe): het eerste monster voorbij het doel
-      let lo = 0, hi = ys.length
-      while (lo < hi) { const m = (lo + hi) >> 1; if (ys[m] > y) hi = m; else lo = m + 1 }
-      const deel = Math.min(1, (lo * STAP) / lengtes[0])
-      paden.forEach((pad, i) => { pad.style.strokeDashoffset = String(lengtes[i] * (1 - deel)) })
+      const f = stil() ? 1 : Math.min(1, Math.max(0, deelRef.current(svg)))
+      paden.forEach((pad, i) => { pad.style.strokeDashoffset = String(lengtes[i] * (1 - f)) })
     }
     const maak = () => {
       const p = bouwRef.current(svg)
       if (!p) return
       const r = svg.getBoundingClientRect()
       svg.setAttribute("viewBox", `0 0 ${r.width.toFixed(1)} ${r.height.toFixed(1)}`)
-      paden.forEach((pad, i) => pad.setAttribute("d", vloeiend(i ? p.map(([x, y]) => [x - 9 * i, y + 5 * i] as Punt) : p)))
+      paden.forEach((pad, i) => pad.setAttribute("d", vloeiend(p[i] ?? p[0])))
       lengtes = paden.map((pad) => pad.getTotalLength())
-      const eerste = paden[0], n = Math.ceil(lengtes[0] / STAP) + 1
-      ys = new Float32Array(n)
-      let hoogste = -Infinity
-      for (let i = 0; i < n; i++) { hoogste = Math.max(hoogste, eerste.getPointAtLength(Math.min(lengtes[0], i * STAP)).y); ys[i] = hoogste }
       paden.forEach((pad, i) => { pad.style.strokeDasharray = `${lengtes[i]} ${lengtes[i] + 20}` })
       zet()
     }
@@ -66,47 +86,6 @@ export function useLiveLijn(svgRef: RefObject<SVGSVGElement | null>, bouw: (svg:
     addEventListener("scroll", vraag, { passive: true })
     return () => { cancelAnimationFrame(frame); cancelAnimationFrame(wacht); ro.disconnect(); removeEventListener("scroll", vraag) }
   }, [svgRef])
-}
-
-/** Waar de lijn van de ene sectie naar de volgende overgaat (in schermcoördinaten): vanaf 1024
- *  in de lege kolom tussen tekst en cijfer van de werkwijze, daaronder in de rechtermarge. */
-export function overgangX(): number {
-  const k = document.querySelector(".wz-kader")?.getBoundingClientRect()
-  const vw = document.documentElement.clientWidth
-  if (!k) return vw * 0.6
-  return vw >= 1024 ? k.left + k.width * 0.6 : k.right + (vw - k.right) / 2 + 4
-}
-
-/** Een losse krul (zoals Clearpath): de lijn draait één keer rond (cx, cy) en gaat dan verder. */
-export function krul(cx: number, cy: number, r: number, links = false): Punt[] {
-  // acht punten op een iets ovale cirkel, zodat de lus rond blijft en niet hoekig wordt
-  const d = links ? -1 : 1
-  return Array.from({ length: 9 }, (_, i) => {
-    const a = (i / 8) * Math.PI * 2 * 1.05
-    return [cx + Math.cos(a) * r * 1.08 * d, cy + Math.sin(a) * r * 0.92] as Punt
-  })
-}
-
-const kader = (el: Element, svg: SVGSVGElement) => {
-  const r = el.getBoundingClientRect(), s = svg.getBoundingClientRect()
-  return { l: r.left - s.left, r: r.right - s.left, t: r.top - s.top, b: r.bottom - s.top, cy: r.top - s.top + r.height / 2 }
-}
-
-/** Het laatste stuk, alleen op de voorpagina: van de rand naar de knoppen Kennismaken en WhatsApp. */
-export function VoetLijn() {
-  const svg = useRef<SVGSVGElement>(null)
-  useLiveLijn(svg, (s) => {
-    const sectie = s.parentElement
-    const kop = sectie?.querySelector("h2"), knoppen = sectie?.querySelectorAll(".ls-knop")
-    if (!kop || !knoppen?.length) return null
-    const sr = s.getBoundingClientRect(), w = sr.width
-    const h = kader(kop, s), laatste = kader(knoppen[knoppen.length - 1], s)
-    // komt bovenin binnen waar de werkwijze hem loslaat, buigt om de kop heen naar de knoppen
-    const x0 = overgangX() - sr.left
-    const x = Math.min(w - 12, Math.max(h.r + 64, laatste.r + 72))
-    return [[x0, -40], [(x0 + x) / 2 + 20, h.t * 0.5], [x, h.t + 10], [x - 6, h.b], [(x + laatste.r) / 2 + 10, laatste.cy + 28], [laatste.r + 16, laatste.cy]]
-  }, (s) => (innerHeight - s.getBoundingClientRect().top) * 1.6)
-  return <svg ref={svg} className="live-lijn" aria-hidden fill="none"><path /><path /></svg>
 }
 
 // Stilstaand lijnenspel achter de secties (Nick, 17 dec 2026: "subtiel lijnen spel statisch op

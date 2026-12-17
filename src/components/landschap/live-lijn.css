@@ -1,9 +1,11 @@
 /* De oranje lijn na de schakelaar (Clearpath): dezelfde dikte en kleur als de lijn naar de schakelaar. */
-.live-lijn { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: 0; }
+.live-lijn { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
 .live-lijn path { stroke: var(--oranje); stroke-width: 2; stroke-linecap: round; stroke-dashoffset: 99999; }
-.ls-uitnodiging:has(> .live-lijn) { position: relative; }
-.ls-uitnodiging > :not(.live-lijn) { position: relative; z-index: 1; }
+/* de sectie knipt de lijn af (Clearpath: overflow hidden op de sectie); clip, geen hidden, anders werkt sticky niet */
+.dr:has(> .live-lijn) { overflow: clip; }
 /* het stille lijnenspel: achter alles, heel licht, beweegt niet */
 .lijn-spel { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 .lijn-spel[data-spiegel] { scale: -1 1; }
 .lijn-spel path { stroke: var(--inkt); stroke-opacity: .09; stroke-width: 1; vector-effect: non-scaling-stroke; }
+/* op de telefoon geen lijnen, net als Clearpath (Nick, 17 dec 2026: "telefoon geen lijnen!") */
+@media (max-width: 767px) { .live-lijn, .lijn-spel, .sk-lijnen { display: none; } }
