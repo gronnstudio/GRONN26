@@ -1,7 +1,8 @@
 "use client"
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react"
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { T } from "@/components/taal"
 import { Pijl } from "@/components/pijl"
 import { WERK } from "@/components/werk/projecten"
@@ -91,12 +92,73 @@ export function WerkUitgelicht() {
 
 export type Route = { href: string; naam: L; kort: L; zin: L; tags: L[]; beeld: BeeldData }
 
+/** Het vijfde beeld na de seizoenen (Nick, 17 dec 2026, naar Clearpath): een zacht beeld
+ *  met een grote kop links en een korte tekst met knop rechts. Hier beginnen de lijnen. */
+export function VijfdeBeeld() {
+  return (
+    <section className="hv" aria-labelledby="hv-kop">
+      <div className="hv-kaart">
+        <Image src="/seizoenen/pad.jpg" alt="" fill sizes="100vw" className="hv-foto" />
+        <div className="hv-inhoud">
+          <h2 id="hv-kop" className="hv-kop"><T t={{ nl: "Een tuin die met je meegroeit.", en: "A garden that grows with you." }} /></h2>
+          <div className="hv-rechts">
+            <p className="hv-tekst ink-uit"><T t={{ nl: "Ik ontwerp, leg aan en onderhoud vijvers en natuurlijke tuinen in Stein en omgeving. Samen zetten we de stappen naar een buitenruimte die blijft werken, met een vaste prijs vooraf.", en: "I design, build and maintain ponds and natural gardens in and around Stein. Together we take the steps towards an outdoor space that keeps working, with a fixed price up front." }} /></p>
+            <Link href="/start-een-project" className="ls-knop ls-knop-actie"><T t={{ nl: "Start een project", en: "Start a project" }} /> <Pijl richting="ne" /></Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 /** Na de opening (Nick, 17 dec 2026, naar Clearpath): een schakelaar van "tegen de
  *  natuur" naar "met de natuur". Hij gaat aan als je verder scrolt of als je erop klikt;
  *  dan draaien de kleuren om (ook voor Wat verandert er, via data-om op de voorpagina). */
 export function Schakelaar() {
   const ref = useRef<HTMLElement>(null)
+  const knop = useRef<HTMLButtonElement>(null)
+  const lijnen = useRef<SVGSVGElement>(null)
   const [aan, setAan] = useState(false)
+  // Twee oranje lijnen over de opening die bij het scrollen naar hun eindpunt
+  // terugtrekken; dat eindpunt is een bol die precies in de schakelaar valt (Clearpath).
+  useEffect(() => {
+    const el = ref.current, svg = lijnen.current, k = knop.current
+    if (!el || !svg || !k) return
+    const hv = document.querySelector<HTMLElement>(".hv")
+    let frame = 0, start = 0
+    const maak = () => {
+      const b = innerWidth, h = innerHeight
+      // het eindpunt volgt de bol van de schakelaar waar die nu op het scherm staat
+      const kr = k.getBoundingClientRect()
+      const ex = kr.left + 20, ey = kr.top + kr.height / 2
+      svg.setAttribute("viewBox", `0 0 ${b} ${h}`)
+      const d = (o: number) => `M${b * 0.98 + o} ${-h * 0.08} C${b * 0.5 + o} ${h * 0.02 + o} ${b * 0.22 - o} ${h * 0.5} ${b * 0.42} ${h * 0.86 + o} C${b * 0.56} ${h * 1.06} ${b * 0.7 + o} ${h * 0.62} ${ex} ${ey}`
+      const paden = svg.querySelectorAll("path")
+      paden[0]?.setAttribute("d", d(0)); paden[1]?.setAttribute("d", d(12))
+      const c = svg.querySelector("circle")
+      c?.setAttribute("cx", String(ex)); c?.setAttribute("cy", String(ey))
+    }
+    const zet = () => {
+      frame = 0
+      const r = el.getBoundingClientRect()
+      // 0 zolang de schakelaar onder het scherm is, 1 als hij bovenaan vast staat
+      const t = Math.min(1, Math.max(0, 1 - r.top / innerHeight))
+      // de lijnen beginnen pas in het vijfde beeld (Nick, 17 dec 2026)
+      const hvTop = hv ? hv.getBoundingClientRect().top : 0
+      if (!start && hvTop < innerHeight * 0.5) start = performance.now()
+      const teken = start ? Math.min(1, (performance.now() - start) / 1600) : 0
+      svg.style.setProperty("--t", t.toFixed(4))
+      svg.style.setProperty("--teken", (1 - Math.pow(1 - teken, 3)).toFixed(4))
+      svg.toggleAttribute("data-weg", t >= 0.999 || hvTop > innerHeight * 0.6)
+      maak()
+      if (teken > 0 && teken < 1) frame = requestAnimationFrame(zet)
+    }
+    const vraag = () => { if (!frame) frame = requestAnimationFrame(zet) }
+    maak(); zet()
+    addEventListener("scroll", vraag, { passive: true })
+    addEventListener("resize", maak)
+    return () => { cancelAnimationFrame(frame); removeEventListener("scroll", vraag); removeEventListener("resize", maak) }
+  }, [])
   useEffect(() => {
     const el = ref.current
     if (!el) return
@@ -119,10 +181,13 @@ export function Schakelaar() {
   }, [aan])
   return (
     <section ref={ref} className="sk" aria-labelledby="sk-kop" data-aan={aan || undefined}>
+      <svg ref={lijnen} className="sk-lijnen" aria-hidden fill="none">
+        <path pathLength={1} /><path pathLength={1} /><circle r="16" />
+      </svg>
       <div className="sk-plak ls-raster">
         <div className="sk-knop-rij">
           <span className="sk-zijde" data-nu={!aan || undefined}><T t={{ nl: "Tegen de natuur", en: "Against nature" }} /></span>
-          <button type="button" role="switch" aria-checked={aan} className="sk-knop" onClick={() => setAan((a) => !a)}>
+          <button ref={knop} type="button" role="switch" aria-checked={aan} className="sk-knop" onClick={() => setAan((a) => !a)}>
             <span className="sr-only"><T t={{ nl: "Met de natuur", en: "With nature" }} /></span>
             <span className="sk-bol" aria-hidden />
           </button>
@@ -286,62 +351,5 @@ export function WerkwijzeLijn({ stappen }: { stappen: [L, L][] }) {
         </div>
       </div>
     </section>
-  )
-}
-
-/** Eén dunne lijn met lussen die zich over de hele voorpagina tekent terwijl je scrolt
- *  (Nick, 17 dec 2026, naar Clearpath; koos "door de hele voorpagina"). De lijn wordt
- *  op de echte hoogte van de pagina uitgerekend, zodat de lussen rond blijven. */
-export function PadLijn({ children }: { children: ReactNode }) {
-  const vak = useRef<HTMLDivElement>(null)
-  const [pad, setPad] = useState<{ b: number; h: number; d: string } | null>(null)
-  useEffect(() => {
-    const el = vak.current
-    if (!el) return
-    const maak = () => {
-      const b = el.clientWidth, h = el.offsetHeight
-      // een slingerende lijn naar beneden, met om de zoveel schermhoogtes een lus
-      const n = Math.max(240, Math.round(h / 12))
-      const lussen = Math.max(3, Math.round(h / 950))
-      const pt: [number, number][] = []
-      for (let i = 0; i <= n; i++) {
-        const t = i / n
-        const a = 2 * Math.PI * lussen * t + 0.8
-        const r = Math.min(b * 0.11, 150) * (0.75 + 0.35 * Math.sin(5 * t))
-        const x = b * (0.5 + 0.36 * Math.sin(2 * Math.PI * 1.15 * t + 0.4)) + r * Math.sin(a)
-        const y = h * t + r * 1.3 * Math.cos(a)
-        pt.push([x, y])
-      }
-      const f = (v: number) => v.toFixed(0)
-      let d = `M${f(pt[0][0])} ${f(pt[0][1])}`
-      for (let i = 1; i < pt.length - 1; i++) {
-        const [p0, p1, p2, p3] = [pt[i - 1], pt[i], pt[i + 1], pt[Math.min(i + 2, pt.length - 1)]]
-        d += `C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`
-      }
-      setPad({ b, h, d })
-    }
-    let frame = 0
-    const zet = () => {
-      frame = 0
-      const r = el.getBoundingClientRect()
-      const p = Math.min(1, Math.max(0, (innerHeight * 0.6 - r.top) / r.height))
-      el.style.setProperty("--pl", p.toFixed(4))
-    }
-    const vraag = () => { if (!frame) frame = requestAnimationFrame(zet) }
-    maak(); zet()
-    const ro = new ResizeObserver(maak)
-    ro.observe(el)
-    addEventListener("scroll", vraag, { passive: true })
-    return () => { ro.disconnect(); cancelAnimationFrame(frame); removeEventListener("scroll", vraag) }
-  }, [])
-  return (
-    <div ref={vak} className="padlijn">
-      {children}
-      {pad ? (
-        <svg className="padlijn-svg" viewBox={`0 0 ${pad.b} ${pad.h}`} width={pad.b} height={pad.h} aria-hidden fill="none">
-          <path d={pad.d} pathLength={1} />
-        </svg>
-      ) : null}
-    </div>
   )
 }

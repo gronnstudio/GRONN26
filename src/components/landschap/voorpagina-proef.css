@@ -78,21 +78,12 @@ html.stil .wl-lijst::after { scale: 1 1; }
 }
 @media (prefers-reduced-motion: reduce) { .wu-foto img { transition: none; } }
 
-/* De lijn door de voorpagina (Nick, 17 dec 2026, Clearpath): één haarlijn met lussen,
-   tekent zich met de scroll; bij minder beweging staat hij er gewoon */
-.padlijn { position: relative; display: block; overflow-x: clip; }
-.padlijn-svg { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; overflow: visible; }
-.padlijn-svg path { stroke: var(--inkt); stroke-opacity: .45; stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-linecap: round;
-  stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - var(--pl, 0)); }
-@media (prefers-reduced-motion: reduce) { .padlijn-svg path { stroke-dashoffset: 0; } }
-html.stil .padlijn-svg path { stroke-dashoffset: 0; }
-
 /* Meer lucht tussen de secties, overal dezelfde maat (Nick: "erg dicht op elkaar gepropt") */
 .ls-thuis { --sectie-lucht: clamp(120px, 8px + 15vw, 280px); }
 .ls-thuis .wu { padding-top: var(--sectie-lucht); }
 .ls-thuis .wl { margin-top: calc(var(--sectie-lucht) * .6); }
 .ls-thuis .wl:not(.wl-vast) { padding-top: var(--sectie-lucht); margin-top: 0; }
-.ls-thuis .padlijn .wl:last-of-type { margin-bottom: var(--sectie-lucht); }
+.ls-thuis .wl:last-of-type { margin-bottom: var(--sectie-lucht); }
 
 
 /* ── Schakelaar: tegen → met de natuur (Nick, 17 dec 2026, Clearpath) ── */
@@ -143,3 +134,29 @@ html:has(.dr) { scroll-snap-type: y proximity; }
 @media (max-width: 1023px) { .dr-foto { order: -1; } .dr-foto-beeld { aspect-ratio: 16 / 10; } .dr-plak { gap: 16px; } }
 @media (min-width: 1024px) { .dr-plak { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(40px, 6vw, 96px); align-items: center; } .dr-label { grid-column: 1 / -1; } }
 @media (prefers-reduced-motion: reduce) { .dr-oranje, .dr-foto-beeld { transition: none; } }
+
+/* De twee oranje lijnen van de opening naar de schakelaar (Nick, 17 dec 2026, Clearpath):
+   ze tekenen zich bij het laden, trekken bij het scrollen terug naar hun eindpunt en
+   dat eindpunt, een witte bol, valt in de schakelaar. */
+.sk-lijnen { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; overflow: visible; }
+.sk-lijnen[data-weg] { visibility: hidden; }
+.sk-lijnen path { stroke: var(--oranje); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 1;
+  stroke-dashoffset: calc(1 - var(--teken, 0) - var(--t, 0)); }
+.sk-lijnen circle { fill: #fff; opacity: clamp(0, calc((var(--t, 0) - .5) * 4), 1); transform-box: fill-box; transform-origin: center;
+  scale: calc(.35 + var(--t, 0) * .65); filter: drop-shadow(0 2px 4px rgb(0 0 0 / .25)); }
+.sk:not([data-aan]) .sk-bol { opacity: clamp(0, calc((var(--sk-in, 1))), 1); }
+@media (prefers-reduced-motion: reduce) { .sk-lijnen { display: none; } }
+html.stil .sk-lijnen { display: none; }
+
+/* ── Het vijfde beeld (Clearpath): zachte foto, grote kop linksonder, tekst en knop rechts ── */
+.hv { --rand: 16px; padding: var(--rand); }
+@media (min-width: 768px) { .hv { --rand: clamp(24px, 2.6vw, 40px); } }
+.hv-kaart { position: relative; height: calc(100svh - 2 * var(--rand)); min-height: 560px; border-radius: var(--foto-hoek); overflow: hidden; color: #fff; isolation: isolate; }
+.hv-foto { object-fit: cover; z-index: -2; }
+/* donkere waas onderin zodat de witte tekst op elk deel van het beeld 4,5:1 haalt */
+.hv-kaart::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(16 24 20 / .62), rgb(16 24 20 / .28) 55%, rgb(16 24 20 / .08)); }
+.hv-inhoud { position: absolute; left: var(--in); right: var(--in); bottom: calc(var(--g) + 72px); /* boven de dock */ display: grid; gap: 32px; align-items: end; }
+.hv-kop { margin: 0; max-width: 11ch; font: 700 clamp(44px, 16px + 5.6vw, 120px)/.98 var(--font-syne), sans-serif; letter-spacing: -.05em; text-wrap: balance; }
+.hv-rechts { display: grid; gap: 24px; justify-items: start; max-width: 44ch; }
+.hv-tekst { margin: 0; font: 400 var(--t-tekst)/1.6 var(--font-montserrat), sans-serif; }
+@media (min-width: 1024px) { .hv-inhoud { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } .hv-rechts { justify-self: end; } }

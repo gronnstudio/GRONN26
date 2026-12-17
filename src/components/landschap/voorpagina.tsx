@@ -16,7 +16,7 @@ import {
   PAD_BORDERS, NICK, NICK_WERK, TERRAS_PERGOLA, POEL, ZITMUUR,
 } from "./beelden"
 import { VergelijkSchuif } from "./vergelijk-schuif"
-import { WerkUitgelicht, PadLijn, Schakelaar, DienstenRegels, WerkwijzeLijn, type Route } from "./voorpagina-proef"
+import { WerkUitgelicht, Schakelaar, VijfdeBeeld, DienstenRegels, WerkwijzeLijn, type Route } from "./voorpagina-proef"
 import "./landschap.css"
 import "./vergelijk.css"
 
@@ -99,8 +99,8 @@ export function LandschapVoorpagina() {
           21:02), sectie 2 Herken je dit? in glas over het zomerbeeld (in Seizoenen), sectie 3 Werk als panelen, sectie 4 Diensten. Volgende pas na zijn akkoord. */}
 
       {/* Sectie 3. Zonder of met GRØNN, zoals Kora (Nick 21:41): de kop splitst, de kaarten schuiven eruit */}
-      <PadLijn>
       {/* Na de opening de schakelaar: tegen → met de natuur (Nick, 17 dec 2026, Clearpath) */}
+      <VijfdeBeeld />
       <Schakelaar />
       <VergelijkSchuif regels={VERGELIJK} />
 
@@ -110,7 +110,6 @@ export function LandschapVoorpagina() {
 
       {/* Sectie 6, voorstel: werkwijze met één lijn (Clearpath); wacht op Nicks keuze */}
       <WerkwijzeLijn stappen={STAPPEN} />
-      </PadLijn>
 
       {/* De merkenstrook komt later als eigen sectie terug (Nick, 16 dec 2026) */}
     </div>
