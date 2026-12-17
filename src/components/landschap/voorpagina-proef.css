@@ -76,7 +76,19 @@ html.stil .wz-balk { display: none; }
 .sk { position: relative; height: 360svh; }
 /* Wat verandert er schuift als licht vlak over de schakelaar heen (Nick, 17 dec 2026): de
    schakelaar blijft staan, het vlak komt met ronde hoeken en een zachte schaduw van onderen */
-.ls-thuis .sk + .vs { z-index: 2; margin-top: -100svh; box-shadow: 0 -40px 48px -24px rgb(20 20 20 / .2); }
+/* Geen vlak meer dat eroverheen schuift: elke sectie fadet zacht in en uit met de scroll (Nick, 17 dec 2026:
+   "de sectie hierna niet erover schuiven maar faden", op de hele pagina) */
+.ls-thuis .sk + .vs { margin-top: 0; border-radius: 0; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.stil) .ls-thuis > :is(.vs, .dr, .wz) { view-timeline: --sectie block; }
+    html:not(.stil) .ls-thuis > :is(.vs, .dr, .wz) > * { animation: sectie-in linear backwards, sectie-uit linear forwards; animation-timeline: --sectie, --sectie; animation-range: entry 5% entry 75%, exit 25% exit 95%; }
+    html:not(.stil) .ls-thuis > .sk { view-timeline: --sk-sectie block; }
+    html:not(.stil) .ls-thuis > .sk > * { animation: sectie-uit linear forwards; animation-timeline: --sk-sectie; animation-range: exit 25% exit 95%; }
+  }
+}
+@keyframes sectie-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sectie-uit { from { opacity: 1; } to { opacity: 0; } }
 /* een zachte onderrand: geen schaduwband, het vlak loopt over in wat volgt, met minder lucht (Nick, 17 dec 2026) */
 .ls-thuis .vs + .dr { margin-top: 0; }
 .sk-plak { position: sticky; isolation: isolate; top: 0; height: 100svh; display: grid; place-content: center; justify-items: center; gap: clamp(32px, 5vw, 56px); text-align: center; }

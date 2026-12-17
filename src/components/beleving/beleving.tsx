@@ -24,11 +24,13 @@ export function Inkleur() {
   const pad = usePathname()
   useEffect(() => {
     const id = setTimeout(() => {
-      document.querySelectorAll<HTMLParagraphElement>("main .ls p, main .ls .ls-inkleur").forEach((p) => {
-        if (p.dataset.inkleur || p.closest(NIET)) return
+      // ook de koppen vullen zich (Nick, 17 dec 2026: "tekst invulling op de hele webpagina");
+      // de schakelaar en Wat verandert er vullen hun kop al woord voor woord
+      document.querySelectorAll<HTMLElement>("main .ls p, main .ls .ls-inkleur, main .ls h2, main .ls h3").forEach((p) => {
+        if (p.dataset.inkleur || p.closest(NIET) || p.closest(".sk, .vs, .sr-only")) return
         // alleen zichtbare lopende tekst: geen labels in kapitalen, geen korte regels
-        const st = getComputedStyle(p)
-        if (p.innerText.trim().length < 60 || st.textTransform === "uppercase" || parseFloat(st.fontSize) < 15) return
+        const st = getComputedStyle(p), kop = /^H[23]$/.test(p.tagName)
+        if (p.innerText.trim().length < (kop ? 8 : 60) || st.textTransform === "uppercase" || parseFloat(st.fontSize) < 15) return
         if (p.querySelector("input, button, select, textarea, img")) return
         const r = document.createElement("span")
         r.className = "ink-r"
