@@ -1,0 +1,5 @@
+/* De oranje lijn na de schakelaar (Clearpath): dezelfde dikte en kleur als de lijn naar de schakelaar. */
+.live-lijn { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: 0; }
+.live-lijn path { stroke: var(--oranje); stroke-width: 2; stroke-linecap: round; stroke-dashoffset: 99999; }
+.ls-uitnodiging:has(> .live-lijn) { position: relative; }
+.ls-uitnodiging > :not(.live-lijn) { position: relative; z-index: 1; }

@@ -10,6 +10,7 @@ import type { L } from "@/lib/i18n"
 import { Beeld } from "./beeld"
 import { CirkelLink } from "./cirkel-link"
 import type { Beeld as BeeldData } from "./beelden"
+import { useLiveLijn, type Punt } from "./live-lijn"
 import "./voorpagina-proef.css"
 
 // Sectie 3 en 4 opnieuw, gedurfder (Nick, 16 dec 2026: "te saai en zoals we het al
@@ -96,7 +97,7 @@ export type Route = { href: string; naam: L; kort: L; zin: L; tags: L[]; beeld: 
  *  met een grote kop links en een korte tekst met knop rechts. Hier beginnen de lijnen. */
 /** Na de opening (Nick, 17 dec 2026, naar Clearpath): een schakelaar van "tegen de
  *  natuur" naar "met de natuur". Hij gaat aan als je verder scrolt of als je erop klikt;
- *  dan draaien de kleuren om (ook voor Wat verandert er, via data-om op de voorpagina). */
+ *  dan wordt het licht (ook voor Wat verandert er, via data-om op de voorpagina). */
 export function Schakelaar() {
   const ref = useRef<HTMLElement>(null)
   const knop = useRef<HTMLButtonElement>(null)
@@ -175,6 +176,10 @@ export function Schakelaar() {
         <path pathLength={1} /><path pathLength={1} /><circle r="16" />
       </svg>
       <div className="sk-plak ls-raster">
+        {/* zolang de schakelaar uit staat loopt het beeld van Samen hier door; aan = licht (Nick, 17 dec 2026) */}
+        <div className="sk-beeld" aria-hidden>
+          <Image src="/seizoenen/pad.jpg" alt="" fill sizes="100vw" />
+        </div>
         <div className="sk-knop-rij">
           <span className="sk-zijde" data-nu={!aan || undefined}><T t={{ nl: "Tegen de natuur", en: "Against nature" }} /></span>
           <button ref={knop} type="button" role="switch" aria-checked={aan} className="sk-knop" onClick={() => setAan((a) => !a)}>
@@ -204,6 +209,39 @@ export function DienstenRegels({ routes }: { routes: Route[] }) {
   const ref = useRef<HTMLElement>(null)
   const lijst = useRef<HTMLUListElement>(null)
   const [actief, setActief] = useState(0)
+  // De live lijn loopt langs elk onderwerp, vlak achter het woord, en zo komt de foto
+  // (Nick, 17 dec 2026: geen streep en geen cirkel). Zijn punt staat bij het actieve onderwerp.
+  const lijn = useRef<SVGSVGElement>(null)
+  const midden = useRef<number[]>([])
+  useLiveLijn(lijn, (s) => {
+    const ul = lijst.current
+    if (!ul) return null
+    const sr = s.getBoundingClientRect(), lr = ul.getBoundingClientRect()
+    const rijen = [...ul.querySelectorAll<HTMLElement>(".dr-rij")]
+    if (!rijen.length) return null
+    const basis = lr.right - sr.left - 28
+    midden.current = []
+    const rechts: number[] = []
+    for (const rij of rijen) {
+      const rr = rij.getBoundingClientRect(), naam = rij.querySelector(".dr-naam"), bereik = document.createRange()
+      if (naam) bereik.selectNodeContents(naam)
+      midden.current.push(rr.top - sr.top + rr.height / 2)
+      rechts.push((naam ? bereik.getBoundingClientRect().right : rr.left) - sr.left + 32)
+    }
+    // één grote S langs de rechterkant van de woorden, niet in elk woord
+    const m = midden.current, n = m.length, mid = Math.floor(n / 2)
+    const pt: Punt[] = [[basis + 40, -40], [Math.max(rechts[0], basis - 110), m[0]], [Math.min(basis + 10, Math.max(rechts[mid], basis - 10)), m[mid]], [Math.max(rechts[n - 1], basis - 80), m[n - 1]]]
+    pt.push([basis + 30, sr.height + 40])
+    return pt
+  }, () => {
+    const el = ref.current, m = midden.current
+    if (!el || !m.length) return -1
+    const r = el.getBoundingClientRect()
+    if (r.top > 0) return m[0] - r.top
+    const q = -r.top / Math.max(1, r.height - innerHeight)
+    const stap = m.length > 1 ? (m[m.length - 1] - m[0]) / (m.length - 1) : 100
+    return m[0] + q * m.length * stap
+  })
   useEffect(() => {
     const el = ref.current, ul = lijst.current
     if (!el || !ul) return
@@ -214,11 +252,6 @@ export function DienstenRegels({ routes }: { routes: Route[] }) {
       const q = Math.min(0.999, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)))
       const i = Math.floor(q * routes.length)
       setActief(i)
-      const rij = ul.children[i] as HTMLElement | undefined
-      if (rij) {
-        ul.style.setProperty("--ly", `${rij.offsetTop}px`)
-        ul.style.setProperty("--lh", `${rij.offsetHeight}px`)
-      }
     }
     const vraag = () => { if (!frame) frame = requestAnimationFrame(zet) }
     zet()
@@ -230,6 +263,7 @@ export function DienstenRegels({ routes }: { routes: Route[] }) {
     <section ref={ref} className="dr" aria-labelledby="dr-kop" style={{ "--n": routes.length } as CSSProperties}>
       {routes.map((r) => <span key={r.naam.nl} className="dr-stop" aria-hidden />)}
       <div className="dr-plak ls-raster">
+        <svg ref={lijn} className="live-lijn" aria-hidden fill="none"><path /></svg>
         <h2 id="dr-kop" className="ls-label dr-label"><T t={{ nl: "Wat ik doe", en: "What I do" }} /></h2>
         <ul ref={lijst} className="dr-lijst">
           {routes.map((r, i) => (
@@ -239,8 +273,6 @@ export function DienstenRegels({ routes }: { routes: Route[] }) {
               </Link>
             </li>
           ))}
-          <li className="dr-oranje dr-oranje-boven" aria-hidden />
-          <li className="dr-oranje dr-oranje-onder" aria-hidden />
         </ul>
         <div className="dr-foto">
           {routes.map((r, i) => (

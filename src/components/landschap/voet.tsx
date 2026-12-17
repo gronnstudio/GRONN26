@@ -9,6 +9,7 @@ import { FAMILIE } from "@/lib/familie"
 import { TelLink } from "@/components/handoff/klant"
 import { BUSINESS } from "@/lib/business"
 import type { L } from "@/lib/i18n"
+import { VoetLijn } from "./live-lijn"
 import "./vergelijk.css"
 
 // ContactInvitation en SiteFooter uit de bouwbrief (§10, beelden 12 en 23):
@@ -33,6 +34,7 @@ export function SiteVoet() {
     <footer className="ls ls-voet">
       {uitnodiging ? (
         <section className="ls-raster ls-uitnodiging" aria-labelledby="ls-uitnodiging">
+          {pad === "/" ? <VoetLijn /> : null}
           <p className="ls-label"><T t={{ nl: "Kennismaken", en: "Get in touch" }} /></p>
           <h2 id="ls-uitnodiging" className="ls-display"><T t={{ nl: "Vertel wat je buiten wilt.", en: "Tell me what you want outside." }} /></h2>
           <div className="ls-knoppen">
