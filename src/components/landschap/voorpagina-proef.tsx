@@ -283,7 +283,6 @@ export function DienstenRegels({ routes }: { routes: Route[] }) {
   }, [routes.length])
   return (
     <section ref={ref} className="dr" aria-labelledby="dr-kop" style={{ "--n": routes.length } as CSSProperties}>
-      {routes.map((r) => <span key={r.naam.nl} className="dr-stop" aria-hidden />)}
       <svg ref={lijn} className="live-lijn" aria-hidden fill="none"><path /><path /></svg>
       <div className="dr-plak ls-raster">
         <LijnSpel />

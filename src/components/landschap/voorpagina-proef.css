@@ -133,9 +133,6 @@ html.stil .sk-w { opacity: 1; }
 
 /* ── 4 · Wat ik doe: stilstaand, één scrollstop per onderwerp, twee oranje lijnen (5A) ── */
 .dr { position: relative; height: calc(var(--n) * 90svh + 10svh); margin-top: var(--sectie-lucht, 160px); }
-.dr-stop { display: block; position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; }
-.dr-stop:nth-of-type(1) { top: 0; } .dr-stop:nth-of-type(2) { top: 90svh; } .dr-stop:nth-of-type(3) { top: 180svh; } .dr-stop:nth-of-type(4) { top: 270svh; } .dr-stop:nth-of-type(5) { top: 360svh; }
-html:has(.dr) { scroll-snap-type: y proximity; }
 .dr-plak { position: sticky; isolation: isolate; top: 0; height: 100svh; display: grid; align-content: center; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .dr-label { margin: 0; }
 .dr-lijst { position: relative; list-style: none; margin: 0; padding: 0; }
