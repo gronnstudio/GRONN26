@@ -62,8 +62,14 @@ html.stil .ls-dienst-plus, html.stil .ls-dienst-plus::after { transition: none; 
 .sz-hero { padding-top: 8px; }
 @media (min-width: 768px) { .sz-hero { padding-top: 12px; } }
 /* het woordmerk vrij boven de dock (en op desktop boven de merkenstrook) */
-.ls-voet-merk { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-@media (min-width: 1024px) { .ls-voet-merk { padding-bottom: 140px; } }
+/* footer A (Nick, 17 dec 2026): het woordmerk over de volle rasterbreedte, onderrand
+   afgesneden door de pagina; de dock zweeft eroverheen */
+.ls-voet .ls-voet-merk { overflow: hidden; margin-top: clamp(40px, 6vw, 96px); }
+.ls-voet .ls-voet-merk img { margin-bottom: -6%; }
+.ls-voet-merk-donker, html.donker .ls-voet-merk-licht { display: none !important; }
+html.donker .ls-voet-merk-donker { display: block !important; }
+.ls-voet .ls-voet-onder { padding-bottom: 16px; }
+.ls-uitnodiging .ls-label { color: var(--gedempt); }
 
 /* Werk als panelen: foto en verhaal naast elkaar (Firma) */
 .ls-wpaneel { display: grid; gap: 16px; align-content: start; color: inherit; text-decoration: none; }
