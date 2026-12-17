@@ -14,10 +14,9 @@ import { LabSticky } from "@/components/architect/lab"
 import { Opkomst } from "./opkomst"
 import {
   PAD_BORDERS, NICK, NICK_WERK, TERRAS_PERGOLA, POEL, ZITMUUR,
-  VIJVER_SFEER, VIJVERRENOVATIE, VIJVERRENOVATIE_OVERZICHT,
 } from "./beelden"
 import { VergelijkSchuif } from "./vergelijk-schuif"
-import { ProefKeuze, WerkHorizontaal, WerkCollage, DienstenRegels, DienstenWoorden, type Route } from "./voorpagina-proef"
+import { WerkHorizontaal, DienstenRegels, type Route } from "./voorpagina-proef"
 import "./landschap.css"
 import "./vergelijk.css"
 
@@ -129,11 +128,8 @@ export function LandschapVoorpagina() {
 
       {/* Sectie 3 en 4 opnieuw, gedurfder (Nick 21:35: "te saai"); twee varianten elk,
           tijdelijk te wisselen met ?s3=a|b en ?s4=a|b */}
-      <ProefKeuze />
       <WerkHorizontaal />
-      <WerkCollage extra={[VIJVERRENOVATIE_OVERZICHT, VIJVERRENOVATIE]} />
       <DienstenRegels routes={ROUTES_PROEF} />
-      <DienstenWoorden routes={ROUTES_PROEF} />
 
       {/* De merkenstrook komt later als eigen sectie terug (Nick, 16 dec 2026) */}
     </div>
