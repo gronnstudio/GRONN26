@@ -140,10 +140,12 @@ export function WerkwijzeLijn({ stappen }: { stappen: [L, L][] }) {
     const zet = () => {
       frame = 0
       const r = el.getBoundingClientRect()
-      const p = (innerHeight * 0.6 - r.top) / r.height
+      // breed (desktop): de stappen naast elkaar, de lijn loopt horizontaal mee
+      const breed = innerWidth >= 1024
+      const p = breed ? (innerHeight * 0.85 - r.top) / (innerHeight * 0.55) : (innerHeight * 0.6 - r.top) / r.height
       el.style.setProperty("--p", Math.min(1, Math.max(0, p)).toFixed(4))
       for (const li of el.children) {
-        const t = (li as HTMLElement).offsetTop / r.height
+        const t = breed ? (li as HTMLElement).offsetLeft / r.width : (li as HTMLElement).offsetTop / r.height
         ;(li as HTMLElement).toggleAttribute("data-aan", p >= t)
       }
     }
@@ -154,7 +156,7 @@ export function WerkwijzeLijn({ stappen }: { stappen: [L, L][] }) {
     return () => { cancelAnimationFrame(frame); removeEventListener("scroll", vraag); removeEventListener("resize", vraag) }
   }, [])
   return (
-    <section className="wl ls-sectie" aria-labelledby="wl-kop">
+    <section className="wl ls-raster ls-sectie" aria-labelledby="wl-kop">
       <div className="wl-boven">
         <p className="ls-label"><T t={{ nl: "Zo werk ik", en: "How I work" }} /></p>
         <h2 id="wl-kop" className="wl-kop"><T t={{ nl: "Van eerste foto tot een tuin die blijft werken.", en: "From first photo to a garden that keeps working." }} /></h2>

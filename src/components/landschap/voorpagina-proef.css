@@ -54,7 +54,6 @@ html.stil .wh-foto { translate: none; transition: none; }
 
 
 /* ── 6 · Werkwijze met één lijn (Clearpath) ── */
-.wl { padding-inline: var(--g); }
 .wl-boven { display: grid; gap: 16px; justify-items: center; text-align: center; margin: 0 auto clamp(48px, 8vw, 120px); max-width: 900px; }
 .wl-kop { margin: 0; font: 700 var(--t-groot)/var(--t-groot-r) var(--font-syne), sans-serif; letter-spacing: -.04em; text-wrap: balance; }
 .wl-lijst { position: relative; list-style: none; margin: 0 auto; padding: 0 0 0 clamp(40px, 6vw, 72px); max-width: 760px; display: grid; gap: clamp(48px, 8vw, 96px); }
@@ -66,3 +65,13 @@ html.stil .wh-foto { translate: none; transition: none; }
 .wl-stap .ls-body { color: var(--gedempt); max-width: 34em; }
 @media (prefers-reduced-motion: reduce) { .wl-lijst::after { scale: 1 1; } .wl-punt { transition: none; } }
 html.stil .wl-lijst::after { scale: 1 1; }
+/* breed als de rest van de pagina (Nick, 17 dec 2026): op desktop vijf stappen naast elkaar */
+@media (min-width: 1024px) {
+  .wl-lijst { max-width: none; padding: 40px 0 0; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px; }
+  .wl-lijst::before, .wl-lijst::after { left: 8px; right: 8px; top: 7px; bottom: auto; width: auto; height: 2px; }
+  .wl-lijst::after { transform-origin: left; scale: var(--p, 0) 1; }
+  .wl-punt { left: 0; top: -40px; }
+  .wl-stap .ls-body { font-size: var(--t-klein); line-height: var(--t-klein-r); }
+  .wl-stap .ls-h3 { min-height: calc(2em * var(--t-tussen-r)); }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) { .wl-lijst::after { scale: 1 1; } }
