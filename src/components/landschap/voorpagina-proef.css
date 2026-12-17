@@ -76,14 +76,28 @@ html.stil .wz-balk { display: none; }
 .sk { position: relative; height: 320svh; }
 /* Wat verandert er schuift als licht vlak over de schakelaar heen (Nick, 17 dec 2026): de
    schakelaar blijft staan, het vlak komt met ronde hoeken en een zachte schaduw van onderen */
-.ls-thuis .sk + .vs { margin-top: -100svh; box-shadow: 0 -24px 64px rgb(20 20 20 / .16); }
+.ls-thuis .sk + .vs { z-index: 2; margin-top: -100svh; box-shadow: 0 -24px 64px rgb(20 20 20 / .16); }
 .sk-plak { position: sticky; isolation: isolate; top: 0; height: 100svh; display: grid; place-content: center; justify-items: center; gap: clamp(32px, 5vw, 56px); text-align: center; }
 /* het beeld van Samen achter de schakelaar zolang hij uit staat; schermbreed, donker waas voor de tekst */
-.sk-beeld { position: absolute; top: 0; bottom: 0; left: 50%; width: var(--vw, 100vw); translate: -50% 0; z-index: -1; opacity: 0; transition: opacity 900ms var(--ls-ease); }
-.sk-beeld img { object-fit: cover; }
-.sk-beeld::after { content: ""; position: absolute; inset: 0; background: rgb(20 20 20 / .45); }
+/* Eén doorlopend beeld (Nick, 17 dec 2026: "dit is toch geen overgang"): de schakelaar schuift
+   onder het laatste scherm van de opening en zijn beeld ligt precies op het kader van Samen;
+   de tekst van Samen vervaagt en die van de schakelaar komt op, het beeld blijft staan. */
+.ls-thuis .sz-hero + .sk { margin-top: -130svh; z-index: 1; }
+.sk { --rand: 16px; }
+@media (min-width: 768px) { .sk { --rand: clamp(24px, 2.6vw, 40px); } }
+/* de grond om het kader is dicht, zodat de opening er niet doorheen schuift */
+.sk-beeld { position: absolute; z-index: -1; top: 0; height: 100%; left: calc(50% - var(--vw, 100vw) / 2); width: var(--vw, 100vw); overflow: hidden;
+  background: var(--grond); opacity: var(--sk-in, 0); transition: opacity 900ms var(--ls-ease); }
+.sk-beeld-kader { position: absolute; inset: 0; --v: var(--sk-vol, 0); clip-path: inset(calc(var(--rand) * (1 - var(--v))) round calc(var(--foto-hoek) * (1 - var(--v)))); }
+/* het beeld zoomt uit tot schermvullend: eerst precies het kader van Samen, dan het hele scherm */
+.sk-beeld img { object-fit: cover; scale: var(--sk-s, 1); }
+.sk-beeld-kader::after { content: ""; position: absolute; inset: 0; background: rgb(20 20 20 / calc(.18 + var(--sk-in, 0) * .27)); }
+/* de kop kleurt woord voor woord in op de scroll (Clearpath) */
+.sk-w { opacity: calc(.3 + .7 * clamp(0, var(--sk-f, 1) * var(--n) - var(--i), 1)); }
+@media (prefers-reduced-motion: reduce) { .sk-w { opacity: 1; } }
+html.stil .sk-w { opacity: 1; }
 .sk[data-aan] .sk-beeld { opacity: 0; }
-.sk:not([data-aan]) .sk-beeld { opacity: 1; }
+.sk-plak > :not(.sk-beeld) { opacity: var(--sk-in, 0); }
 @media (prefers-reduced-motion: reduce) { .sk-beeld { transition: none; } }
 .sk-knop-rij { display: flex; align-items: center; gap: 16px; font: 500 var(--t-klein)/1 var(--font-montserrat), sans-serif; }
 .sk-zijde { color: var(--gedempt); transition: color 400ms; }
@@ -138,7 +152,6 @@ html:has(.dr) { scroll-snap-type: y proximity; }
   stroke-dashoffset: calc(1 - var(--teken, 0) - var(--t, 0)); }
 .sk-lijnen circle { fill: #fff; opacity: clamp(0, calc((var(--t, 0) - .5) * 4), 1); transform-box: fill-box; transform-origin: center;
   scale: calc(.35 + min(1, var(--t, 0) * 1.6) * .65); filter: drop-shadow(0 2px 4px rgb(0 0 0 / .25)); }
-.sk:not([data-aan]) .sk-bol { opacity: clamp(0, calc((var(--sk-in, 1))), 1); }
 @media (prefers-reduced-motion: reduce) { .sk-lijnen { display: none; } }
 html.stil .sk-lijnen { display: none; }
 
@@ -160,5 +173,5 @@ html.stil .sk-lijnen { display: none; }
 .sz-hero .sz-waas { background: linear-gradient(to bottom, rgb(16 20 18 / .38), rgb(16 20 18 / .06) 34%, rgb(16 20 18 / .12) 55%, rgb(16 20 18 / .62)); }
 @media (prefers-reduced-motion: reduce) { .sz-koppen > * { transition: none; } }
 html.stil .sz-koppen > * { transition: none; }
-.sz-met-slot { height: 430svh; }
-@media (max-width: 767px) { .sz-met-slot { height: 380svh; } }
+.sz-met-slot { height: 640svh; }
+@media (max-width: 767px) { .sz-met-slot { height: 600svh; } }

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 
 import Link from "next/link"
 import Image from "next/image"
 import { T } from "@/components/taal"
+import { useTaal } from "@/components/taal-klant"
 import { Pijl } from "@/components/pijl"
 import { WERK } from "@/components/werk/projecten"
 import type { L } from "@/lib/i18n"
@@ -103,6 +104,8 @@ export function Schakelaar() {
   const knop = useRef<HTMLButtonElement>(null)
   const lijnen = useRef<SVGSVGElement>(null)
   const [aan, setAan] = useState(false)
+  const taal = useTaal()
+  const vraag = { nl: "Wat als een tuin geen gevecht tegen de natuur hoefde te zijn?", en: "What if a garden didn't have to be a fight against nature?" }
   // Twee oranje lijnen die zich vanaf het vijfde beeld met de scroll tekenen en daarna
   // in hun eindpunt terugtrekken; dat eindpunt is een bol die precies in de schakelaar valt (Clearpath).
   useEffect(() => {
@@ -118,7 +121,13 @@ export function Schakelaar() {
       const kr = k.getBoundingClientRect()
       const ex = kr.left + 20, ey = kr.top + kr.height / 2
       svg.setAttribute("viewBox", `0 0 ${b} ${h}`)
-      const d = (o: number) => `M${b * 0.98 + o} ${-h * 0.08} C${b * 0.5 + o} ${h * 0.02 + o} ${b * 0.22 - o} ${h * 0.5} ${b * 0.42} ${h * 0.86 + o} C${b * 0.56} ${h * 1.06} ${b * 0.7 + o} ${h * 0.62} ${ex} ${ey}`
+      // Op het aansluitpunt ligt het volgende stuurpunt in het verlengde van het vorige, zodat
+      // de boog daar niet knikt (Nick, 17 dec 2026: "waarom is die curve weer hoekig?").
+      const d = (o: number) => {
+        const c1x = b * 0.22 - o, c1y = h * 0.5, px = b * 0.42, py = h * 0.86 + o
+        const c2x = px + (px - c1x) * 0.6, c2y = py + (py - c1y) * 0.6
+        return `M${b * 0.98 + o} ${-h * 0.08} C${b * 0.5 + o} ${h * 0.02 + o} ${c1x} ${c1y} ${px} ${py} C${c2x} ${c2y} ${b * 0.7 + o} ${h * 0.62} ${ex} ${ey}`
+      }
       const paden = svg.querySelectorAll("path")
       paden[0]?.setAttribute("d", d(0)); paden[1]?.setAttribute("d", d(12))
       const c = svg.querySelector("circle")
@@ -158,6 +167,16 @@ export function Schakelaar() {
       frame = 0
       const r = el.getBoundingClientRect()
       const q = -r.top / Math.max(1, r.height - innerHeight)
+      // Over het stilstaande beeld van Samen (Nick, 17 dec 2026): eerst komt de schakelaar op,
+      // dan zoomt het beeld uit tot het hele scherm bedekt is, dan kleurt de kop woord voor woord in.
+      const af = -r.top / innerHeight, tussen = (a: number, b: number) => Math.min(1, Math.max(0, (af - a) / (b - a)))
+      const vol = tussen(0.12, 0.45), vw = document.documentElement.clientWidth, h = innerHeight
+      const rand = vw < 768 ? 16 : Math.min(40, Math.max(24, vw * 0.026))
+      const k = Math.max((vw - 2 * rand) / vw, (h - 2 * rand) / h)
+      el.style.setProperty("--sk-in", tussen(0, 0.18).toFixed(3))
+      el.style.setProperty("--sk-vol", vol.toFixed(3))
+      el.style.setProperty("--sk-s", (k + (1 - k) * vol).toFixed(4))
+      el.style.setProperty("--sk-f", tussen(0.25, 0.8).toFixed(3))
       const voorbij = q > 0.4
       // alleen bij het passeren van het punt: een klik daartussen blijft staan
       if (voorbij !== vorige) { vorige = voorbij; setAan(voorbij) }
@@ -178,7 +197,7 @@ export function Schakelaar() {
       <div className="sk-plak ls-raster">
         {/* zolang de schakelaar uit staat loopt het beeld van Samen hier door; aan = licht (Nick, 17 dec 2026) */}
         <div className="sk-beeld" aria-hidden>
-          <Image src="/seizoenen/pad.jpg" alt="" fill sizes="100vw" />
+          <div className="sk-beeld-kader"><Image src="/seizoenen/pad.jpg" alt="" fill sizes="100vw" /></div>
         </div>
         <div className="sk-knop-rij">
           <span className="sk-zijde" data-nu={!aan || undefined}><T t={{ nl: "Tegen de natuur", en: "Against nature" }} /></span>
@@ -190,7 +209,10 @@ export function Schakelaar() {
         </div>
         <div className="sk-zinnen">
           <div className="sk-zin" aria-hidden={aan}>
-            <h2 id="sk-kop" className="sk-kop"><T t={{ nl: "Wat als een tuin geen gevecht tegen de natuur hoefde te zijn?", en: "What if a garden didn't have to be a fight against nature?" }} /></h2>
+            <h2 id="sk-kop" className="sk-kop" style={{ "--n": vraag[taal].split(" ").length } as CSSProperties}>
+              <span className="sr-only">{vraag[taal]}</span>
+              <span aria-hidden>{vraag[taal].split(" ").map((w, i) => <span key={i} className="sk-w" style={{ "--i": i } as CSSProperties}>{w} </span>)}</span>
+            </h2>
           </div>
           <div className="sk-zin" aria-hidden={!aan}>
             <p className="sk-kop"><T t={{ nl: "Werk mét de natuur, niet ertegenin.", en: "Work with nature, not against it." }} /></p>
