@@ -138,8 +138,9 @@ export function WerkwijzeLijn({ stappen }: { stappen: [L, L][] }) {
   const sectie = useRef<HTMLElement>(null)
   const boven = useRef<HTMLDivElement>(null)
   const ref = useRef<HTMLOListElement>(null)
+  const podium = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const el = ref.current, sec = sectie.current, kop = boven.current
+    const el = ref.current, sec = sectie.current, kop = boven.current, pod = podium.current
     if (!el || !sec || !kop) return
     // Desktop met beweging (Nick, 17 dec 2026): de sectie staat vast in beeld, de kop
     // dooft weg en de tijdlijn schuift naar het midden; daarna vijf scrollpunten,
@@ -167,9 +168,23 @@ export function WerkwijzeLijn({ stappen }: { stappen: [L, L][] }) {
       p = Math.min(1, Math.max(0, p))
       el.style.setProperty("--p", p.toFixed(4))
       const breed = innerWidth >= 1024
-      for (const li of el.children) {
+      let actief = 0
+      Array.from(el.children).forEach((li, i) => {
         const t = breed ? (li as HTMLElement).offsetLeft / r.width : (li as HTMLElement).offsetTop / r.height
-        ;(li as HTMLElement).toggleAttribute("data-aan", p >= t)
+        const aan = p >= t
+        ;(li as HTMLElement).toggleAttribute("data-aan", aan)
+        if (aan) actief = i
+      })
+      // Variant B (Nick, 17 dec 2026): de actieve stap groot, de volgende grijs eronder
+      // met de korte uitleg ernaast; bij elke stap schuift het rijtje één omhoog.
+      if (pod && vast) {
+        const woorden = pod.querySelectorAll<HTMLElement>(".wl-woord")
+        const uitleg = pod.querySelectorAll<HTMLElement>(".wl-uitleg")
+        const a = woorden[actief], b = woorden[actief + 1]
+        pod.style.setProperty("--y", `${-a.offsetTop}px`)
+        pod.style.setProperty("--u", `${(b ? b.offsetTop : a.offsetTop + a.offsetHeight) - a.offsetTop}px`)
+        woorden.forEach((w, i) => { w.toggleAttribute("data-nu", i === actief); w.toggleAttribute("data-zicht", i === actief || i === actief + 1) })
+        uitleg.forEach((u, i) => u.toggleAttribute("data-nu", i === actief))
       }
     }
     const vraag = () => { if (!frame) frame = requestAnimationFrame(zet) }
@@ -194,6 +209,13 @@ export function WerkwijzeLijn({ stappen }: { stappen: [L, L][] }) {
             </li>
           ))}
         </ol>
+        {/* alleen zichtbaar als de sectie vast staat; de lijst hierboven blijft de inhoud */}
+        <div ref={podium} className="wl-podium" aria-hidden>
+          <div className="wl-woorden">
+            {stappen.map(([kop]) => <p key={kop.nl} className="wl-woord"><T t={kop} />.</p>)}
+          </div>
+          {stappen.map(([kop, zin]) => <p key={kop.nl} className="wl-uitleg ls-body"><T t={zin} /></p>)}
+        </div>
       </div>
     </section>
   )

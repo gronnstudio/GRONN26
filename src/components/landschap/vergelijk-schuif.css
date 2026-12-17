@@ -23,11 +23,11 @@
 .vs-kaart svg { margin-top: 1px; }
 .vs-zonder { z-index: 1; background: var(--veld); color: var(--inkt); box-shadow: 0 30px 60px -30px rgb(0 0 0 / .25);
   --a: clamp(0, (var(--p, 0) - .25) / .25, 1); --b: clamp(0, (var(--p, 0) - .6) / .25, 1);
-  translate: calc(var(--b) * -54%) calc((1 - var(--a)) * 70svh); opacity: calc(var(--a) * 1.4); }
+  translate: calc(var(--b) * -52%) calc((1 - var(--a)) * 70svh); opacity: calc(var(--a) * 1.4); }
 .vs-zonder svg { color: var(--gedempt); }
 .vs-met { background: #212529; color: #f8f9fa;
   --b: clamp(0, (var(--p, 0) - .6) / .25, 1);
-  translate: calc(var(--b) * 54%) calc(4% - var(--b) * 4%); rotate: calc((1 - var(--b)) * 3deg); scale: calc(.94 + var(--b) * .06); opacity: calc(var(--b) * 3); }
+  translate: calc(var(--b) * 52%) calc(4% - var(--b) * 4%); rotate: calc((1 - var(--b)) * 3deg); scale: calc(.94 + var(--b) * .06); opacity: calc(var(--b) * 3); }
 .vs-met svg { color: var(--oranje); }
 html.donker .vs-met { background: #f8f9fa; color: #202020; }
 
@@ -45,7 +45,17 @@ html.donker .vs-met { background: #f8f9fa; color: #202020; }
   .vs-zonder { translate: 0 calc((1 - var(--a)) * 70svh); scale: calc(1 - var(--b) * .06); }
   .vs-met { z-index: 2; translate: 0 calc((1 - var(--b)) * 80svh); rotate: 0deg; scale: 1; opacity: calc(var(--b) * 4); }
 }
-@media (min-width: 1024px) { .vs-kaarten { width: min(38vw, 560px); } }
+/* groter, en de regels van beide kaarten op dezelfde hoogte (Nick, 17 dec 2026):
+   vaste regelhoogte per punt; vanaf 1280 elk punt op één regel */
+@media (min-width: 1024px) {
+  .vs-kaarten { width: min(46vw, 700px); }
+  .vs-kaart { padding: clamp(28px, 2.6vw, 44px); }
+  .vs-titel { min-height: calc(2 * var(--t-tussen-r) * 1em); }
+  .vs-kaart li { min-height: 3em; align-items: start; }
+}
+@media (min-width: 1280px) {
+  .vs-kaart li { min-height: 0; white-space: nowrap; font-size: clamp(15px, 1.2vw, 18px); }
+}
 
 /* Sectie 3 schuift over sectie 2 heen (Nick, 17 dec 2026): het glasbeeld blijft staan
    terwijl het lichte vlak er van onderen overheen komt. */

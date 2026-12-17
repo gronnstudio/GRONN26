@@ -24,10 +24,15 @@
 .wh-lijn { position: absolute; left: var(--g); right: var(--g); top: calc(var(--g) + env(safe-area-inset-top)); height: 1px; background: var(--lijn); }
 .wh-lijn span { position: absolute; inset: 0; background: var(--inkt); transform-origin: left; scale: var(--p, 0) 1; }
 @media (min-width: 1024px) {
-  .wh-plak { grid-template-columns: minmax(260px, 28%) minmax(0, 1fr); align-items: center; column-gap: clamp(32px, 4vw, 64px); padding-inline: var(--g); }
+  .wh-plak { grid-template-columns: minmax(260px, 28%) minmax(0, 1fr); align-items: center; column-gap: 0; padding-inline: var(--g); }
   .wh-intro { padding-inline: 0; }
-  .wh-baan { padding-inline: 0; }
+  .wh-baan { padding-inline: clamp(64px, 7vw, 120px) 0; }
   .wh-paneel { width: min(56vw, 900px); }
+  /* geen harde snede naast de kop (Nick, 17 dec 2026): de foto blurt en vervaagt weg */
+  .wh-venster { position: relative; -webkit-mask-image: linear-gradient(90deg, transparent, #000 clamp(80px, 9vw, 160px)); mask-image: linear-gradient(90deg, transparent, #000 clamp(80px, 9vw, 160px)); }
+  .wh-venster::before { content: ""; position: absolute; z-index: 1; inset: 0 auto 0 0; width: clamp(120px, 14vw, 240px); pointer-events: none;
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    -webkit-mask-image: linear-gradient(90deg, #000 20%, transparent); mask-image: linear-gradient(90deg, #000 20%, transparent); }
 }
 @media (max-width: 1023px) { .wh-beeld { height: 44svh; } }
 @media (max-width: 767px) {
@@ -101,5 +106,17 @@ html.stil .wl-lijst::after { scale: 1 1; }
 .wl-vast .wl-boven { opacity: calc(1 - var(--k, 0)); translate: 0 var(--schuif, 0px); }
 .wl-vast .wl-lijst { width: 100%; translate: 0 var(--schuif, 0px); }
 .wl-vast .wl-stap .ls-h3 { margin: 0; }
+/* Variant B: in vaste stand alleen lijn en punten, de stap zelf groot eronder */
+.wl-podium { display: none; }
+.wl-vast .wl-stap > :not(.wl-punt) { display: none; }
+.wl-vast .wl-lijst { padding-top: 0; }
+.wl-vast .wl-punt { top: -1px; }
+.wl-vast .wl-podium { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 26%); column-gap: clamp(32px, 4vw, 64px); position: relative; height: calc(clamp(48px, 6.4vw, 112px) * 2.6); margin-top: clamp(40px, 6svh, 72px); overflow: hidden; translate: 0 var(--schuif, 0px); }
+.wl-woorden { grid-column: 1; translate: 0 var(--y, 0px); transition: translate 700ms var(--ls-ease); }
+.wl-woord { margin: 0; padding-bottom: .12em; font: 700 clamp(48px, 6.4vw, 112px)/1 var(--font-syne), sans-serif; letter-spacing: -.045em; color: color-mix(in srgb, var(--inkt) 26%, var(--grond)); opacity: 0; transition: color 500ms, opacity 500ms; text-wrap: balance; }
+.wl-woord[data-zicht] { opacity: 1; }
+.wl-woord[data-nu] { color: var(--inkt); }
+.wl-uitleg { grid-column: 2; grid-row: 1; align-self: start; margin: 0; padding-top: .9em; max-width: 30ch; color: var(--gedempt); translate: 0 var(--u, 0px); opacity: 0; transition: opacity 400ms, translate 700ms var(--ls-ease); }
+.wl-uitleg[data-nu] { opacity: 1; transition-delay: 150ms, 0ms; }
 /* kop van de werkwijze in twee regels op desktop (Nick, 17 dec 2026) */
 @media (min-width: 1024px) { .wl-boven { max-width: none; } }
