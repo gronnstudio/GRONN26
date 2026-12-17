@@ -1,34 +1,6 @@
 /* Werk (Firma, horizontaal) en Diensten (Spector, regels), door Nick gekozen 17 dec 2026 */
 
 
-/* ── 4 · Wat ik doe: regels met zin, pijl en een zwevende foto (Nick, optie A) ── */
-.dr { position: relative; }
-.dr-boven { padding-bottom: 24px; }
-.dr-lijst { list-style: none; margin-block: 0; padding-block: 0; }
-.dr-rij { border-top: 1px solid var(--lijn); }
-.dr-rij:last-child { border-bottom: 1px solid var(--lijn); }
-.dr-kop { display: grid; grid-template-columns: minmax(0, 1fr) 64px 24px; grid-template-areas: "naam duim pijl" "zin duim pijl"; align-items: center; column-gap: 20px; row-gap: 6px; padding-block: 20px; color: inherit; text-decoration: none; }
-.dr-naam { grid-area: naam; font: 700 clamp(32px, 22px + 3.2vw, 72px)/1 var(--font-syne), sans-serif; letter-spacing: -.04em; }
-.dr-zin { grid-area: zin; font: 400 var(--t-klein)/var(--t-klein-r) var(--font-montserrat), sans-serif; color: var(--gedempt); max-width: 36ch; }
-.dr-duim { grid-area: duim; position: relative; width: 64px; aspect-ratio: 4 / 5; border-radius: 10px; overflow: hidden; }
-.dr-pijl { grid-area: pijl; display: grid; place-items: center; transition: translate 400ms var(--ls-ease); }
-.dr-kop:hover .dr-pijl, .dr-kop:focus-visible .dr-pijl { translate: 6px 0; }
-.dr-zwevend { display: none; }
-@media (min-width: 1024px) {
-  .dr-kop { grid-template-columns: minmax(0, 1fr) minmax(0, 34%) 40px; grid-template-areas: "naam zin pijl"; padding-block: 28px; }
-  .dr-duim { display: none; }
-}
-/* de zwevende foto alleen met een muis */
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  .dr-zwevend { display: block; position: absolute; z-index: 2; left: 0; top: 0; width: clamp(200px, 18vw, 280px); aspect-ratio: 4 / 5; pointer-events: none;
-    translate: calc(var(--mx, 0px) - 50%) calc(var(--my, 0px) - 50%); rotate: -3deg; opacity: 0; scale: .9; transition: opacity 300ms, scale 400ms var(--ls-ease); }
-  .dr-zwevend[data-aan] { opacity: 1; scale: 1; }
-  .dr-zw-beeld { position: absolute; inset: 0; border-radius: var(--foto-hoek); overflow: hidden; opacity: 0; transition: opacity 300ms; box-shadow: 0 24px 48px -24px rgb(0 0 0 / .4); }
-  .dr-zw-beeld[data-aan] { opacity: 1; }
-  .dr-zw-beeld > .ls-beeld { position: absolute; inset: 0; }
-}
-@media (prefers-reduced-motion: reduce) { .dr-zwevend, .dr-pijl { transition: none !important; } .dr-zwevend { rotate: 0deg; } }
-
 /* ── 6 · Werkwijze met één lijn (Clearpath) ── */
 .wl-boven { display: grid; gap: 16px; justify-items: center; text-align: center; margin: 0 auto clamp(48px, 8vw, 120px); max-width: 900px; }
 .wl-kop { margin: 0; font: 700 var(--t-groot)/var(--t-groot-r) var(--font-syne), sans-serif; letter-spacing: -.04em; text-wrap: balance; }
@@ -117,7 +89,57 @@ html.stil .padlijn-svg path { stroke-dashoffset: 0; }
 
 /* Meer lucht tussen de secties, overal dezelfde maat (Nick: "erg dicht op elkaar gepropt") */
 .ls-thuis { --sectie-lucht: clamp(120px, 8px + 15vw, 280px); }
-.ls-thuis .wu, .ls-thuis .dr { padding-top: var(--sectie-lucht); }
+.ls-thuis .wu { padding-top: var(--sectie-lucht); }
 .ls-thuis .wl { margin-top: calc(var(--sectie-lucht) * .6); }
 .ls-thuis .wl:not(.wl-vast) { padding-top: var(--sectie-lucht); margin-top: 0; }
 .ls-thuis .padlijn .wl:last-of-type { margin-bottom: var(--sectie-lucht); }
+
+
+/* ── Schakelaar: tegen → met de natuur (Nick, 17 dec 2026, Clearpath) ── */
+.sk { position: relative; height: 220svh; }
+.sk-plak { position: sticky; top: 0; height: 100svh; display: grid; place-content: center; justify-items: center; gap: clamp(32px, 5vw, 56px); text-align: center; }
+.sk-knop-rij { display: flex; align-items: center; gap: 16px; font: 500 var(--t-klein)/1 var(--font-montserrat), sans-serif; }
+.sk-zijde { color: var(--gedempt); transition: color 400ms; }
+.sk-zijde[data-nu] { color: var(--inkt); }
+.sk-knop { position: relative; width: 72px; height: 40px; border-radius: 999px; border: 0; padding: 0; background: var(--lijn); cursor: pointer; transition: background 500ms; }
+.sk-knop:focus-visible { outline: 2px solid var(--oranje); outline-offset: 4px; }
+.sk-bol { position: absolute; top: 4px; left: 4px; width: 32px; height: 32px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / .25); transition: translate 500ms var(--ls-ease); }
+.sk[data-aan] .sk-knop { background: var(--oranje); }
+.sk[data-aan] .sk-bol { translate: 32px 0; }
+.sk-zinnen { display: grid; }
+.sk-zin { grid-area: 1 / 1; display: grid; gap: 20px; justify-items: center; transition: opacity 600ms, filter 600ms, translate 600ms var(--ls-ease); }
+.sk-zin[aria-hidden="true"] { opacity: 0; filter: blur(8px); translate: 0 16px; pointer-events: none; }
+.sk-kop { margin: 0; max-width: 18ch; font: 700 var(--t-groot)/var(--t-groot-r) var(--font-syne), sans-serif; letter-spacing: -.04em; text-wrap: balance; }
+.sk-onder { color: var(--gedempt); max-width: 40ch; }
+/* de kleuren draaien om, met een rustige overgang */
+.ls-thuis .sk, .ls-thuis .vs { transition: background-color 700ms, color 700ms; }
+.ls-thuis[data-om] .sk, .ls-thuis[data-om] .vs { --grond: #202020; --inkt: #efeeea; --gedempt: rgb(239 238 234 / .72); --lijn: rgb(239 238 234 / .22); --veld: #2e2e2e; background: var(--grond); color: var(--inkt); }
+html.donker .ls-thuis[data-om] .sk, html.donker .ls-thuis[data-om] .vs { --grond: #efeeea; --inkt: #202020; --gedempt: rgb(32 32 32 / .7); --lijn: rgb(32 32 32 / .2); --veld: #e4e3de; }
+.ls-thuis[data-om] .vs-met { background: #efeeea; color: #202020; }
+html.donker .ls-thuis[data-om] .vs-met { background: #212529; color: #f8f9fa; }
+@media (prefers-reduced-motion: reduce) { .sk-zin, .sk-bol, .ls-thuis .sk, .ls-thuis .vs { transition: none; } }
+
+/* ── 4 · Wat ik doe: stilstaand, één scrollstop per onderwerp, twee oranje lijnen (5A) ── */
+.dr { position: relative; height: calc(var(--n) * 90svh + 10svh); margin-top: var(--sectie-lucht, 160px); }
+.dr-stop { display: block; position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; }
+.dr-stop:nth-of-type(1) { top: 0; } .dr-stop:nth-of-type(2) { top: 90svh; } .dr-stop:nth-of-type(3) { top: 180svh; } .dr-stop:nth-of-type(4) { top: 270svh; } .dr-stop:nth-of-type(5) { top: 360svh; }
+html:has(.dr) { scroll-snap-type: y proximity; }
+.dr-plak { position: sticky; top: 0; height: 100svh; display: grid; align-content: center; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.dr-label { margin: 0; }
+.dr-lijst { position: relative; list-style: none; margin: 0; padding: 0; }
+.dr-rij { border-bottom: 1px solid var(--lijn); }
+.dr-kop { display: block; padding-block: clamp(14px, 1.8vw, 26px); color: inherit; text-decoration: none; }
+.dr-naam { display: block; font: 700 clamp(36px, 22px + 3.6vw, 88px)/1 var(--font-syne), sans-serif; letter-spacing: -.04em; color: color-mix(in srgb, var(--inkt) 28%, var(--grond)); transition: color 400ms; }
+.dr-rij[data-nu] .dr-naam, .dr-kop:hover .dr-naam, .dr-kop:focus-visible .dr-naam { color: var(--inkt); }
+.dr-oranje { position: absolute; left: 0; right: 0; height: 3px; background: var(--oranje); pointer-events: none; transition: translate 600ms var(--ls-ease); }
+.dr-oranje-boven { top: -1px; translate: 0 var(--ly, 0px); }
+.dr-oranje-onder { top: -2px; translate: 0 calc(var(--ly, 0px) + var(--lh, 0px)); }
+.dr-foto { position: relative; display: grid; gap: 14px; }
+.dr-foto-beeld { grid-area: 1 / 1; position: relative; aspect-ratio: 3 / 2; border-radius: var(--foto-hoek); overflow: hidden; opacity: 0; scale: 1.04; transition: opacity 600ms, scale 900ms var(--ls-ease); }
+.dr-foto-beeld[data-nu] { opacity: 1; scale: 1; }
+.dr-foto-beeld > * { position: absolute; inset: 0; }
+.dr-zin { grid-row: 2; display: flex; justify-content: space-between; align-items: start; gap: 24px; color: var(--gedempt); }
+.dr-pijl { display: grid; place-items: center; min-width: 44px; min-height: 44px; color: var(--inkt); }
+@media (max-width: 1023px) { .dr-foto { order: -1; } .dr-foto-beeld { aspect-ratio: 16 / 10; } .dr-plak { gap: 16px; } }
+@media (min-width: 1024px) { .dr-plak { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(40px, 6vw, 96px); align-items: center; } .dr-label { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: reduce) { .dr-oranje, .dr-foto-beeld { transition: none; } }

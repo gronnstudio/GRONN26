@@ -91,41 +91,110 @@ export function WerkUitgelicht() {
 
 export type Route = { href: string; naam: L; kort: L; zin: L; tags: L[]; beeld: BeeldData }
 
-/** 4 · Regels met zin en pijl; bij aanwijzen zweeft een foto van de dienst mee
- *  (Nick koos optie A, 17 dec 2026). Op de telefoon staat de foto klein in de regel. */
+/** Na de opening (Nick, 17 dec 2026, naar Clearpath): een schakelaar van "tegen de
+ *  natuur" naar "met de natuur". Hij gaat aan als je verder scrolt of als je erop klikt;
+ *  dan draaien de kleuren om (ook voor Wat verandert er, via data-om op de voorpagina). */
+export function Schakelaar() {
+  const ref = useRef<HTMLElement>(null)
+  const [aan, setAan] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    let vorige = false, frame = 0
+    const zet = () => {
+      frame = 0
+      const r = el.getBoundingClientRect()
+      const q = -r.top / Math.max(1, r.height - innerHeight)
+      const voorbij = q > 0.4
+      // alleen bij het passeren van het punt: een klik daartussen blijft staan
+      if (voorbij !== vorige) { vorige = voorbij; setAan(voorbij) }
+    }
+    const vraag = () => { if (!frame) frame = requestAnimationFrame(zet) }
+    zet()
+    addEventListener("scroll", vraag, { passive: true })
+    return () => { cancelAnimationFrame(frame); removeEventListener("scroll", vraag) }
+  }, [])
+  useEffect(() => {
+    ref.current?.closest(".ls-thuis")?.toggleAttribute("data-om", aan)
+  }, [aan])
+  return (
+    <section ref={ref} className="sk" aria-labelledby="sk-kop" data-aan={aan || undefined}>
+      <div className="sk-plak ls-raster">
+        <div className="sk-knop-rij">
+          <span className="sk-zijde" data-nu={!aan || undefined}><T t={{ nl: "Tegen de natuur", en: "Against nature" }} /></span>
+          <button type="button" role="switch" aria-checked={aan} className="sk-knop" onClick={() => setAan((a) => !a)}>
+            <span className="sr-only"><T t={{ nl: "Met de natuur", en: "With nature" }} /></span>
+            <span className="sk-bol" aria-hidden />
+          </button>
+          <span className="sk-zijde" data-nu={aan || undefined}><T t={{ nl: "Met de natuur", en: "With nature" }} /></span>
+        </div>
+        <div className="sk-zinnen">
+          <div className="sk-zin" aria-hidden={aan}>
+            <h2 id="sk-kop" className="sk-kop"><T t={{ nl: "Wat als een tuin geen gevecht tegen de natuur hoefde te zijn?", en: "What if a garden didn't have to be a fight against nature?" }} /></h2>
+          </div>
+          <div className="sk-zin" aria-hidden={!aan}>
+            <p className="sk-kop"><T t={{ nl: "Werk mét de natuur, niet ertegenin.", en: "Work with nature, not against it." }} /></p>
+            <p className="ls-body sk-onder ink-uit"><T t={{ nl: "Beplanting die past bij grond en zon, en een vijver die zichzelf in balans houdt.", en: "Planting that suits soil and sun, and a pond that keeps itself in balance." }} /></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** 4 · Wat ik doe (Nick koos 5A, 17 dec 2026): de sectie staat stil, per onderwerp één
+ *  scrollstop; twee oranje lijnen schuiven om het actieve onderwerp en zijn foto staat
+ *  groot ernaast. */
 export function DienstenRegels({ routes }: { routes: Route[] }) {
   const ref = useRef<HTMLElement>(null)
-  const [actief, setActief] = useState(-1)
-  const volg = (e: React.PointerEvent) => {
-    const el = ref.current
-    if (!el || e.pointerType !== "mouse") return
-    const r = el.getBoundingClientRect()
-    el.style.setProperty("--mx", `${e.clientX - r.left}px`)
-    el.style.setProperty("--my", `${e.clientY - r.top}px`)
-  }
+  const lijst = useRef<HTMLUListElement>(null)
+  const [actief, setActief] = useState(0)
+  useEffect(() => {
+    const el = ref.current, ul = lijst.current
+    if (!el || !ul) return
+    let frame = 0
+    const zet = () => {
+      frame = 0
+      const r = el.getBoundingClientRect()
+      const q = Math.min(0.999, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)))
+      const i = Math.floor(q * routes.length)
+      setActief(i)
+      const rij = ul.children[i] as HTMLElement | undefined
+      if (rij) {
+        ul.style.setProperty("--ly", `${rij.offsetTop}px`)
+        ul.style.setProperty("--lh", `${rij.offsetHeight}px`)
+      }
+    }
+    const vraag = () => { if (!frame) frame = requestAnimationFrame(zet) }
+    zet()
+    addEventListener("scroll", vraag, { passive: true })
+    addEventListener("resize", vraag)
+    return () => { cancelAnimationFrame(frame); removeEventListener("scroll", vraag); removeEventListener("resize", vraag) }
+  }, [routes.length])
   return (
-    <section ref={ref} className="dr ls-sectie" aria-labelledby="dr-kop" onPointerMove={volg} onPointerLeave={() => setActief(-1)}>
-      <div className="ls-raster dr-boven">
-        <h2 id="dr-kop" className="ls-label"><T t={{ nl: "Wat ik doe", en: "What I do" }} /></h2>
-      </div>
-      <ul className="ls-raster dr-lijst">
-        {routes.map((r, i) => (
-          <li key={r.naam.nl} className="dr-rij">
-            <Link href={r.href} className="dr-kop" transitionTypes={["schuif"]} onPointerEnter={() => setActief(i)} onFocus={() => setActief(i)} onBlur={() => setActief(-1)}>
-              <span className="dr-naam"><T t={r.kort} /></span>
-              <span className="dr-zin"><T t={r.zin} /></span>
-              <Beeld beeld={r.beeld} sizes="80px" className="dr-duim" decoratief />
-              <span className="dr-pijl" aria-hidden><Pijl richting="e" /></span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <div className="dr-zwevend" aria-hidden data-aan={actief >= 0 || undefined}>
-        {routes.map((r, i) => (
-          <div key={r.naam.nl} className="dr-zw-beeld" data-aan={i === actief || undefined}>
-            <Beeld beeld={r.beeld} sizes="280px" decoratief />
-          </div>
-        ))}
+    <section ref={ref} className="dr" aria-labelledby="dr-kop" style={{ "--n": routes.length } as CSSProperties}>
+      {routes.map((r) => <span key={r.naam.nl} className="dr-stop" aria-hidden />)}
+      <div className="dr-plak ls-raster">
+        <h2 id="dr-kop" className="ls-label dr-label"><T t={{ nl: "Wat ik doe", en: "What I do" }} /></h2>
+        <ul ref={lijst} className="dr-lijst">
+          {routes.map((r, i) => (
+            <li key={r.naam.nl} className="dr-rij" data-nu={i === actief || undefined}>
+              <Link href={r.href} className="dr-kop" transitionTypes={["schuif"]}>
+                <span className="dr-naam"><T t={r.kort} /></span>
+              </Link>
+            </li>
+          ))}
+          <li className="dr-oranje dr-oranje-boven" aria-hidden />
+          <li className="dr-oranje dr-oranje-onder" aria-hidden />
+        </ul>
+        <div className="dr-foto">
+          {routes.map((r, i) => (
+            <div key={r.naam.nl} className="dr-foto-beeld" data-nu={i === actief || undefined} aria-hidden>
+              <Beeld beeld={r.beeld} sizes="(min-width: 1024px) 560px, 90vw" decoratief />
+            </div>
+          ))}
+          <p className="ls-body dr-zin ink-uit"><T t={routes[actief].zin} /> <Link href={routes[actief].href} className="dr-pijl" transitionTypes={["schuif"]}><span className="sr-only"><T t={routes[actief].naam} /></span><Pijl richting="e" /></Link></p>
+        </div>
       </div>
     </section>
   )

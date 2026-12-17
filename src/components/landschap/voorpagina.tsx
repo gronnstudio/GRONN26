@@ -16,7 +16,7 @@ import {
   PAD_BORDERS, NICK, NICK_WERK, TERRAS_PERGOLA, POEL, ZITMUUR,
 } from "./beelden"
 import { VergelijkSchuif } from "./vergelijk-schuif"
-import { WerkUitgelicht, PadLijn, DienstenRegels, WerkwijzeLijn, type Route } from "./voorpagina-proef"
+import { WerkUitgelicht, PadLijn, Schakelaar, DienstenRegels, WerkwijzeLijn, type Route } from "./voorpagina-proef"
 import "./landschap.css"
 import "./vergelijk.css"
 
@@ -79,26 +79,6 @@ export function LandschapVoorpagina() {
 
       {/* 01 · Opening */}
       <Seizoenen
-        vervolg={
-          // Sectie 2. Herken je dit? in glas over het doorlopende zomerbeeld (Kora + Quadro).
-          // Geen reviews en geen namen: situaties, geen citaten van klanten.
-          // Sectie 2 (Nick, 16 dec 2026, Kora + Quadro): vanuit winter een grote zin die
-          // woord voor woord inkleurt, daarna komen de drie vragen als kaarten binnen.
-          <section className="hk hk-glas" aria-labelledby="hk-kop">
-            <h2 id="hk-kop" className="hk-zin">
-              <WoordVoorWoord herschik t={{ nl: "Een goede tuin wordt elk jaar mooier. Daar begint mijn ontwerp.", en: "A good garden gets better every year. That's where my design starts." }} />
-            </h2>
-            <p className="ls-label hk-label"><T t={{ nl: "Herken je dit?", en: "Sound familiar?" }} /></p>
-            <ul className="hk-kaarten">
-              {HERKEN.map(([zin, uitleg], i) => (
-                <li key={zin.nl} className="hk-kaart" style={{ "--i": i } as CSSProperties}>
-                  <p className="ls-h3"><T t={zin} /></p>
-                  <p className="ls-body"><T t={uitleg} /></p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        }
         over={
           <>
             {/* rustig, linksonder (Nick koos optie A, 17 dec 2026): label, kop, één knop */}
@@ -120,6 +100,8 @@ export function LandschapVoorpagina() {
 
       {/* Sectie 3. Zonder of met GRØNN, zoals Kora (Nick 21:41): de kop splitst, de kaarten schuiven eruit */}
       <PadLijn>
+      {/* Na de opening de schakelaar: tegen → met de natuur (Nick, 17 dec 2026, Clearpath) */}
+      <Schakelaar />
       <VergelijkSchuif regels={VERGELIJK} />
 
       {/* Sectie 4 Werk horizontaal (Firma) en sectie 5 Diensten als regels (Spector); Nick akkoord 17 dec */}
