@@ -23,32 +23,24 @@ export function vloeiend(p: Punt[]): string {
   return d
 }
 
-/** Eén ruime lus: een gerekte cycloïde. De lijn komt recht van boven binnen op x, slaat één lus
- *  naar `kant` (1 = rechts, −1 = links, 2b breed) en loopt recht naar beneden verder. Eén formule,
- *  dus geen knik. Begint op (x, cy − lusHoogte(b)), eindigt op (x, cy + lusHoogte(b)). */
-export function lus(x: number, cy: number, b: number, kant: 1 | -1): Punt[] {
-  const a = b * 0.22, uit: Punt[] = []
-  for (let i = 0; i <= 24; i++) {
-    const t = -Math.PI + (i / 24) * Math.PI * 2
-    uit.push([x + kant * b * (1 + Math.cos(t)), cy + a * t - b * Math.sin(t)])
+/** De lange lijn als ÉÉN formule (een trochoïde met wisselende vaart), dus nergens een naad of knik:
+ *  x = midden + b·cos t, y = ∫a(t)dt − b·sin t. Waar cos t ≈ 1 loopt de lijn even terug: een ruime
+ *  lus. Daartussen is de vaart groot: een lange zwaai naar de andere kant. Twee paden: de tweede loopt
+ *  op vaste afstand langs de normaal, dus de lijnen kruisen elkaar nooit (Nick, 17 dec 2026). */
+export function langeLijn(x0: number, breed: number, h: number, n: number): [Punt[], Punt[]] {
+  const b = Math.max(30, Math.min(110, breed * 0.42)), midden = x0 + breed / 2
+  // a(t) = b·(0,22 + K·(1 − cos t)); per omloop komt de lijn 2πb(0,22 + K) lager
+  const K = Math.max(0.3, h / (2 * Math.PI * b * n) - 0.22)
+  const a = (t: number) => b * (0.22 + K * (1 - Math.cos(t)))
+  const STAP = 0.04, AF = 7, een: Punt[] = [], twee: Punt[] = []
+  let t = Math.PI, y = -b * 2.2 // begint boven de sectie, aan de linkerkant van de zwaai
+  while (y - b < h + 80) {
+    const x = midden + b * Math.cos(t), yy = y - b * Math.sin(t)
+    const dx = -b * Math.sin(t), dy = a(t) - b * Math.cos(t), v = Math.hypot(dx, dy) || 1
+    een.push([x, yy]); twee.push([x - (dy / v) * AF, yy + (dx / v) * AF])
+    y += a(t + STAP / 2) * STAP; t += STAP
   }
-  return uit
-}
-export const lusHoogte = (b: number) => b * 0.22 * Math.PI
-
-/** Een lange lijn met `n` ruime lussen door de strook [x0, x0 + breed], van boven tot onder de
- *  sectie (hoogte h). `j` verschuift de tweede lijn een paar pixels, zodat ze los naast elkaar lopen. */
-export function langeLijn(x0: number, breed: number, h: number, n: number, j = 0): Punt[] {
-  const midden = x0 + breed / 2, b = Math.max(30, Math.min(120, breed * 0.4)) + j * 0.6, lh = lusHoogte(b)
-  const pt: Punt[] = [[midden + j, -60]]
-  for (let i = 0; i < n; i++) {
-    const kant = i % 2 ? 1 : -1, cy = h * ((i + 0.5) / n) + j
-    const x = midden + j * 0.5 - kant * b // de lus ligt rond het midden van de strook
-    // recht boven de ingang en recht onder de uitgang: zo loopt de lus zonder knik in de lijn over
-    pt.push([x, cy - lh - Math.min(220, h / n / 4)], ...lus(x, cy, b, kant), [x, cy + lh + Math.min(220, h / n / 4)])
-  }
-  pt.push([midden + j, h + 60])
-  return pt
+  return [een, twee]
 }
 
 /** Tekent de paden in `svg` (één puntenreeks per pad) tot het deel (0–1 van de lengte) dat `deel` teruggeeft. */

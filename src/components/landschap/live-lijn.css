@@ -9,3 +9,5 @@
 .lijn-spel path { stroke: var(--inkt); stroke-opacity: .09; stroke-width: 1; vector-effect: non-scaling-stroke; }
 /* op de telefoon geen lijnen, net als Clearpath (Nick, 17 dec 2026: "telefoon geen lijnen!") */
 @media (max-width: 767px) { .live-lijn, .lijn-spel, .sk-lijnen { display: none; } }
+/* onderaan Wat ik doe vervaagt de lijn zacht in plaats van hard afgesneden (Nick koos dit, 17 dec 2026) */
+.dr > .live-lijn { mask-image: linear-gradient(to bottom, #000 calc(100% - 200px), transparent); }

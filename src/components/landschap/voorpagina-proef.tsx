@@ -259,7 +259,7 @@ export function DienstenRegels({ routes }: { routes: Route[] }) {
     const fr = foto.getBoundingClientRect()
     const x0 = naamR + 24, x1 = w >= 1024 ? fr.left - sr.left + 60 : Math.min(w - 4, ul.getBoundingClientRect().right - sr.left + 20)
     const n = Math.max(2, Math.round(h / 1100))
-    return [langeLijn(x0, x1 - x0, h, n), langeLijn(x0, x1 - x0, h, n, 9)]
+    return langeLijn(x0, x1 - x0, h, n)
   }, () => {
     const r = ref.current?.getBoundingClientRect()
     return r ? (innerHeight * 0.55 - r.top) / r.height : 0
