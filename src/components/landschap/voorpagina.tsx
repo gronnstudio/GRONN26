@@ -101,18 +101,13 @@ export function LandschapVoorpagina() {
         }
         over={
           <>
-            <p className="ls-hero-merk" lang="en">Designing Living Ecosystems</p>
-            {/* kop, intro en knoppen uit Nicks prompt (15 dec 2026) */}
+            {/* rustig, linksonder (Nick koos optie A, 17 dec 2026): label, kop, één knop */}
+            <p className="ls-label sz-label"><T t={{ nl: "Ontwerp, aanleg en onderhoud", en: "Design, build and care" }} /></p>
             <h1 id="ls-titel" className="ls-display"><T t={{ nl: "Natuurlijke tuinen en vijvers in Zuid-Limburg.", en: "Natural gardens and ponds in South Limburg." }} /></h1>
             <div className="sz-acties">
               <TelLink href="/start-een-project" gebeurtenis="cta_project" plek="opening" className="ls-knop ls-knop-actie">
                 <T t={{ nl: "Start een project", en: "Start a project" }} /> <Pijl richting="ne" />
               </TelLink>
-              {/* Nick zelf naast de knop (Fabrica, 16 dec 2026): wie je spreekt */}
-              <Link href="/over" className="sz-nick" transitionTypes={["schuif"]}>
-                <Beeld beeld={NICK} sizes="48px" className="sz-nick-foto" decoratief />
-                <span><strong>Nick Peters</strong><span><T t={{ nl: "Ontwerper en hovenier", en: "Designer and gardener" }} /></span></span>
-              </Link>
             </div>
           </>
         }

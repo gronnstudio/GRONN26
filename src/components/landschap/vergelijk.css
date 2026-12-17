@@ -154,3 +154,10 @@ html.stil .sz-met-vervolg .sz-beeld img { filter: none; }
 @media (min-width: 1024px) { .sz-hero .sz-woord { bottom: calc(var(--binnen) + env(safe-area-inset-bottom)); } }
 @media (min-width: 768px) and (max-width: 1023px) { .sz-hero .sz-woord { bottom: calc(var(--binnen) + env(safe-area-inset-bottom)); } }
 @media (max-width: 767px) { .sz-hero .sz-kaart { left: var(--binnen); } .sz-hero .sz-woord { bottom: calc(var(--binnen) + 168px + env(safe-area-inset-bottom)); } }
+
+/* Opening optie A (Nick, 17 dec 2026): label, kop en één knop linksonder; het seizoen
+   staat alleen nog in de kaart rechtsonder. Het dock is hier nog verborgen. */
+.sz-hero .sz-over { top: auto; bottom: calc(var(--binnen) + env(safe-area-inset-bottom)); right: auto; max-width: min(960px, 64%); }
+.sz-hero .sz-over .ls-display { max-width: 22ch; }
+.sz-hero .sz-label { color: rgb(248 249 250 / .85); }
+@media (max-width: 767px) { .sz-hero .sz-over { max-width: none; right: var(--binnen); bottom: calc(var(--binnen) + 176px + env(safe-area-inset-bottom)); } }
