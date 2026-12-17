@@ -119,9 +119,12 @@ export function WoordVoorWoord({ t, herschik = false }: { t: L; herschik?: boole
       const spans = Array.from(el.children) as HTMLElement[]
       spans.forEach((w) => { w.style.removeProperty("--dx"); w.style.removeProperty("--dy") })
       if (innerWidth < 1024) return
-      const a = spans.map((w) => [w.offsetLeft, w.offsetTop])
+      // in paginacoördinaten van de kop: zijn breedte en hoogte veranderen mee, en hij
+      // staat gecentreerd (left) en met translate -50% (top), dus beide meetellen
+      const plek = () => spans.map((w) => [kop.offsetLeft + w.offsetLeft, w.offsetTop - kop.offsetHeight / 2])
+      const a = plek()
       kop.classList.add("wvw-breed")
-      const b = spans.map((w) => [w.offsetLeft, w.offsetTop])
+      const b = plek()
       kop.classList.remove("wvw-breed")
       spans.forEach((w, i) => {
         w.style.setProperty("--dx", `${b[i][0] - a[i][0]}px`)

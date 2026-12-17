@@ -223,9 +223,8 @@ export function WerkwijzeLijn({ stappen }: { stappen: [L, L][] }) {
       if (pod && vast) {
         const woorden = pod.querySelectorAll<HTMLElement>(".wl-woord")
         const uitleg = pod.querySelectorAll<HTMLElement>(".wl-uitleg")
-        const a = woorden[actief], b = woorden[actief + 1]
+        const a = woorden[actief]
         pod.style.setProperty("--y", `${-a.offsetTop}px`)
-        pod.style.setProperty("--u", `${(b ? b.offsetTop : a.offsetTop + a.offsetHeight) - a.offsetTop}px`)
         woorden.forEach((w, i) => { w.toggleAttribute("data-nu", i === actief); w.toggleAttribute("data-zicht", i === actief || i === actief + 1) })
         uitleg.forEach((u, i) => u.toggleAttribute("data-nu", i === actief))
       }
@@ -253,7 +252,7 @@ export function WerkwijzeLijn({ stappen }: { stappen: [L, L][] }) {
           ))}
         </ol>
         {/* alleen zichtbaar als de sectie vast staat; de lijst hierboven blijft de inhoud */}
-        <div ref={podium} className="wl-podium" aria-hidden>
+        <div ref={podium} className="wl-podium ink-uit" aria-hidden>
           <div className="wl-woorden">
             {stappen.map(([kop]) => <p key={kop.nl} className="wl-woord"><T t={kop} />.</p>)}
           </div>
