@@ -62,76 +62,33 @@ const projecten = () => [...WERK].reverse().slice(0, 5)
    Eén project groot, het volgende piept aan de rand. Bladeren met de knoppen of
    vegen; gewone horizontale scroll met snap, de pagina zelf schuift nooit zijwaarts.
    Een dunne lijn onderaan toont waar je bent, zonder nummers. */
-export function WerkCarousel() {
-  const baan = useRef<HTMLUListElement>(null)
-  const lijn = useRef<HTMLSpanElement>(null)
-  const [rand, setRand] = useState<[boolean, boolean]>([true, false])
-  const lijst = projecten()
-  useEffect(() => {
-    const el = baan.current
-    if (!el) return
-    const zet = () => {
-      const max = el.scrollWidth - el.clientWidth
-      const p = max > 0 ? el.scrollLeft / max : 0
-      lijn.current?.style.setProperty("--p", String(Math.max(1 / (lijst.length + 1), p)))
-      setRand([el.scrollLeft < 8, el.scrollLeft > max - 8])
-    }
-    zet()
-    el.addEventListener("scroll", zet, { passive: true })
-    addEventListener("resize", zet)
-    return () => { el.removeEventListener("scroll", zet); removeEventListener("resize", zet) }
-  }, [lijst.length])
-  const blader = (r: 1 | -1) => {
-    const el = baan.current
-    const kaart = el?.querySelector<HTMLElement>(".wc-kaart")
-    if (!el || !kaart) return
-    const stap = kaart.offsetWidth + parseFloat(getComputedStyle(el).columnGap || "0")
-    const stil = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("stil")
-    el.scrollBy({ left: r * stap, behavior: stil ? "auto" : "smooth" })
-  }
+export function WerkUitgelicht() {
+  // Werk (Nick koos C, 17 dec 2026): het nieuwste project groot, twee klein ernaast,
+  // daaronder Al het werk. Geen knoppen, geen schuiven.
+  const [groot, ...klein] = projecten().slice(0, 3)
+  const kaart = (p: typeof groot, g: boolean) => (
+    <li key={p.href} className={g ? "wu-kaart wu-groot" : "wu-kaart"}>
+      <Link href={p.href} className="wu-link" transitionTypes={["schuif"]}>
+        <div className="wu-beeld">
+          <Beeld beeld={{ ...p.foto, soort: "project", brandpunt: p.brandpunt }} sizes={g ? "(min-width: 1024px) 840px, 100vw" : "(min-width: 1024px) 400px, 100vw"} className="wu-foto" decoratief />
+        </div>
+        <span className="wu-tekst"><span className="wu-titel"><T t={p.titel} /></span> <span className="wu-plaats">· {p.plaats}</span></span>
+      </Link>
+    </li>
+  )
   return (
-    <section className="wc ls-sectie" aria-labelledby="wc-kop">
-      <div className="ls-raster wc-boven">
-        <div className="wc-intro">
-          <p className="ls-label"><T t={{ nl: "Werk", en: "Work" }} /></p>
-          <h2 id="wc-kop" className="wc-kop"><T t={KOP[0]} /> <span className="wc-r2"><T t={KOP[1]} /></span></h2>
-        </div>
-        <div className="wc-knoppen">
-          <button type="button" className="wc-knop" onClick={() => blader(-1)} disabled={rand[0]}>
-            <Pijl richting="w" /><span className="sr-only"><T t={{ nl: "Vorige project", en: "Previous project" }} /></span>
-          </button>
-          <button type="button" className="wc-knop wc-knop-vol" onClick={() => blader(1)} disabled={rand[1]}>
-            <Pijl richting="e" /><span className="sr-only"><T t={{ nl: "Volgende project", en: "Next project" }} /></span>
-          </button>
-        </div>
-      </div>
-      <ul ref={baan} className="wc-baan">
-        {lijst.map((p) => (
-          <li key={p.href} className="wc-kaart">
-            <Link href={p.href} className="wc-link" transitionTypes={["schuif"]}>
-              <div className="wc-beeld">
-                <Beeld beeld={{ ...p.foto, soort: "project", brandpunt: p.brandpunt }} sizes="(min-width: 1024px) 64vw, 86vw" className="wc-foto" decoratief />
-              </div>
-              <span className="wc-tekst">
-                <span className="ls-label"><T t={p.type} /> · {p.plaats}</span>
-                <span className="wc-titel"><T t={p.titel} /></span>
-                <span className="ca-link"><T t={{ nl: "Bekijk het project", en: "View the project" }} /> <Pijl richting="e" /></span>
-              </span>
-            </Link>
-          </li>
-        ))}
-        <li className="wc-kaart wc-eind">
-          <Link href="/werk" className="wc-eind-link" transitionTypes={["schuif"]}>
-            <span><T t={{ nl: "Al het werk", en: "All work" }} /></span>
-            <span className="ls-bol" aria-hidden><Pijl richting="e" /></span>
-          </Link>
-        </li>
+    <section className="wu ls-raster ls-sectie" aria-labelledby="wu-kop">
+      <p className="ls-label"><T t={{ nl: "Werk", en: "Work" }} /></p>
+      <h2 id="wu-kop" className="wu-kop"><T t={KOP[0]} /> <T t={KOP[1]} /></h2>
+      <ul className="wu-raster">
+        {groot ? kaart(groot, true) : null}
+        {klein.map((p) => kaart(p, false))}
       </ul>
-      <div className="ls-raster"><div className="wc-lijn" aria-hidden><span ref={lijn} /></div></div>
+      <Link href="/werk" className="ca-link wu-alles" transitionTypes={["schuif"]}><T t={{ nl: "Al het werk", en: "All work" }} /> <Pijl richting="e" /></Link>
     </section>
   )
 }
-/* ── Sectie 4 ─────────────────────────────────────────────────────────────── */
+
 export type Route = { href: string; naam: L; kort: L; zin: L; tags: L[]; beeld: BeeldData }
 
 /** 4 · Regels met zin en pijl; bij aanwijzen zweeft een foto van de dienst mee
