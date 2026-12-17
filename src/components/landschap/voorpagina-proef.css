@@ -105,3 +105,19 @@ html.stil .wl-lijst::after { scale: 1 1; }
   .wu-alles { justify-self: end; grid-column: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .wu-foto img { transition: none; } }
+
+/* De lijn door de voorpagina (Nick, 17 dec 2026, Clearpath): één haarlijn met lussen,
+   tekent zich met de scroll; bij minder beweging staat hij er gewoon */
+.padlijn { position: relative; display: block; overflow-x: clip; }
+.padlijn-svg { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; overflow: visible; }
+.padlijn-svg path { stroke: var(--inkt); stroke-opacity: .45; stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-linecap: round;
+  stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - var(--pl, 0)); }
+@media (prefers-reduced-motion: reduce) { .padlijn-svg path { stroke-dashoffset: 0; } }
+html.stil .padlijn-svg path { stroke-dashoffset: 0; }
+
+/* Meer lucht tussen de secties, overal dezelfde maat (Nick: "erg dicht op elkaar gepropt") */
+.ls-thuis { --sectie-lucht: clamp(120px, 8px + 15vw, 280px); }
+.ls-thuis .wu, .ls-thuis .dr { padding-top: var(--sectie-lucht); }
+.ls-thuis .wl { margin-top: calc(var(--sectie-lucht) * .6); }
+.ls-thuis .wl:not(.wl-vast) { padding-top: var(--sectie-lucht); margin-top: 0; }
+.ls-thuis .padlijn .wl:last-of-type { margin-bottom: var(--sectie-lucht); }

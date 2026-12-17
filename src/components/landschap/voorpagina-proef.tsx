@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react"
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react"
 import Link from "next/link"
 import { T } from "@/components/taal"
 import { Pijl } from "@/components/pijl"
@@ -217,5 +217,62 @@ export function WerkwijzeLijn({ stappen }: { stappen: [L, L][] }) {
         </div>
       </div>
     </section>
+  )
+}
+
+/** Eén dunne lijn met lussen die zich over de hele voorpagina tekent terwijl je scrolt
+ *  (Nick, 17 dec 2026, naar Clearpath; koos "door de hele voorpagina"). De lijn wordt
+ *  op de echte hoogte van de pagina uitgerekend, zodat de lussen rond blijven. */
+export function PadLijn({ children }: { children: ReactNode }) {
+  const vak = useRef<HTMLDivElement>(null)
+  const [pad, setPad] = useState<{ b: number; h: number; d: string } | null>(null)
+  useEffect(() => {
+    const el = vak.current
+    if (!el) return
+    const maak = () => {
+      const b = el.clientWidth, h = el.offsetHeight
+      // een slingerende lijn naar beneden, met om de zoveel schermhoogtes een lus
+      const n = Math.max(240, Math.round(h / 12))
+      const lussen = Math.max(3, Math.round(h / 950))
+      const pt: [number, number][] = []
+      for (let i = 0; i <= n; i++) {
+        const t = i / n
+        const a = 2 * Math.PI * lussen * t + 0.8
+        const r = Math.min(b * 0.11, 150) * (0.75 + 0.35 * Math.sin(5 * t))
+        const x = b * (0.5 + 0.36 * Math.sin(2 * Math.PI * 1.15 * t + 0.4)) + r * Math.sin(a)
+        const y = h * t + r * 1.3 * Math.cos(a)
+        pt.push([x, y])
+      }
+      const f = (v: number) => v.toFixed(0)
+      let d = `M${f(pt[0][0])} ${f(pt[0][1])}`
+      for (let i = 1; i < pt.length - 1; i++) {
+        const [p0, p1, p2, p3] = [pt[i - 1], pt[i], pt[i + 1], pt[Math.min(i + 2, pt.length - 1)]]
+        d += `C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`
+      }
+      setPad({ b, h, d })
+    }
+    let frame = 0
+    const zet = () => {
+      frame = 0
+      const r = el.getBoundingClientRect()
+      const p = Math.min(1, Math.max(0, (innerHeight * 0.6 - r.top) / r.height))
+      el.style.setProperty("--pl", p.toFixed(4))
+    }
+    const vraag = () => { if (!frame) frame = requestAnimationFrame(zet) }
+    maak(); zet()
+    const ro = new ResizeObserver(maak)
+    ro.observe(el)
+    addEventListener("scroll", vraag, { passive: true })
+    return () => { ro.disconnect(); cancelAnimationFrame(frame); removeEventListener("scroll", vraag) }
+  }, [])
+  return (
+    <div ref={vak} className="padlijn">
+      {children}
+      {pad ? (
+        <svg className="padlijn-svg" viewBox={`0 0 ${pad.b} ${pad.h}`} width={pad.b} height={pad.h} aria-hidden fill="none">
+          <path d={pad.d} pathLength={1} />
+        </svg>
+      ) : null}
+    </div>
   )
 }
