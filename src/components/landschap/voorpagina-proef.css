@@ -1,60 +1,50 @@
 /* Werk (Firma, horizontaal) en Diensten (Spector, regels), door Nick gekozen 17 dec 2026 */
 
 
-/* ── 6 · Werkwijze met één lijn (Clearpath) ── */
-.wl-boven { display: grid; gap: 16px; justify-items: center; text-align: center; margin: 0 auto clamp(48px, 8vw, 120px); max-width: 900px; }
-.wl-kop { margin: 0; font: 700 var(--t-groot)/var(--t-groot-r) var(--font-syne), sans-serif; letter-spacing: -.04em; text-wrap: balance; }
-.wl-lijst { position: relative; list-style: none; margin: 0 auto; padding: 0 0 0 clamp(40px, 6vw, 72px); max-width: 760px; display: grid; gap: clamp(48px, 8vw, 96px); }
-.wl-lijst::before, .wl-lijst::after { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: var(--lijn); }
-.wl-lijst::after { background: var(--inkt); transform-origin: top; scale: 1 var(--p, 0); }
-.wl-stap { position: relative; display: grid; gap: 10px; }
-.wl-punt { position: absolute; left: calc(-1 * clamp(40px, 6vw, 72px)); top: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--grond); border: 2px solid var(--lijn); transition: background-color 400ms, border-color 400ms; }
-.wl-stap[data-aan] .wl-punt { background: var(--oranje); border-color: var(--oranje); }
-.wl-stap .ls-body { color: var(--gedempt); max-width: 34em; }
-@media (prefers-reduced-motion: reduce) { .wl-lijst::after { scale: 1 1; } .wl-punt { transition: none; } }
-html.stil .wl-lijst::after { scale: 1 1; }
-/* breed als de rest van de pagina (Nick, 17 dec 2026): op desktop vijf stappen naast elkaar */
+/* ── 6 · Werkwijze zoals Clearpath (Nick koos A, 17 dec 2026) ── */
+.wz { position: relative; height: calc(var(--n, 5) * 100svh); }
+.wz-plak { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.wz-lijn { position: absolute; inset: 8% 0; width: 100%; height: 84%; pointer-events: none; }
+.wz-lijn path { stroke: var(--oranje); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - min(1, var(--q, 0) * 1.15)); }
+.wz-lijn path + path { stroke-width: 1; opacity: .45; }
+.wz-kader { position: relative; height: 100%; width: var(--kolom); margin-inline: auto; display: grid; grid-template-rows: auto 1fr auto; padding-block: clamp(72px, 12svh, 120px) clamp(88px, 14svh, 136px); }
+.wz-label { margin: 0; }
+.wz-lijst { position: relative; list-style: none; margin: 0; padding: 0; }
+.wz-stap { position: absolute; inset: 0; display: grid; align-items: center; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 24px; pointer-events: none; }
+.wz-stap[data-nu] { pointer-events: auto; }
+.wz-tekst { display: grid; gap: 20px; max-width: 34ch; align-self: end; }
+.wz-kop { margin: 0; font: 700 var(--t-groot)/var(--t-groot-r) var(--font-syne), sans-serif; letter-spacing: -.04em; text-wrap: balance; }
+.wz-zin { margin: 0; font: 400 var(--t-tekst)/1.6 var(--font-montserrat), sans-serif; color: var(--gedempt); }
+.wz-tekst > * { opacity: 0; translate: 0 24px; filter: blur(6px); transition: opacity 600ms var(--ls-ease), translate 600ms var(--ls-ease), filter 600ms var(--ls-ease); }
+.wz-stap[data-nu] .wz-tekst > * { opacity: 1; translate: 0 0; filter: none; }
+.wz-stap[data-nu] .wz-zin { transition-delay: 120ms; }
+.wz-stap[data-voorbij] .wz-tekst > * { translate: 0 -24px; }
+/* het cijfer rolt: de huidige staat, de vorige gaat omhoog weg, de volgende komt van onder */
+.wz-cijfer { justify-self: end; align-self: start; font: 700 clamp(160px, 40px + 22vw, 380px)/.8 var(--font-syne), sans-serif; letter-spacing: -.06em; color: var(--inkt); clip-path: inset(0 0 -4% 0); translate: 0 110%; opacity: 0; transition: translate 800ms var(--ls-ease), opacity 800ms; }
+.wz-stap[data-nu] .wz-cijfer { translate: 0 0; opacity: 1; }
+.wz-stap[data-voorbij] .wz-cijfer { translate: 0 -110%; opacity: 0; }
+.wz-balk { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.wz-balk li { width: 32px; height: 2px; background: var(--lijn); transition: background-color 400ms; }
+.wz-balk li[data-aan] { background: var(--oranje); }
 @media (min-width: 1024px) {
-  .wl-lijst { max-width: none; padding: 40px 0 0; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px; }
-  .wl-lijst::before, .wl-lijst::after { left: 8px; right: 8px; top: 7px; bottom: auto; width: auto; height: 2px; }
-  .wl-lijst::after { transform-origin: left; scale: var(--p, 0) 1; }
-  .wl-punt { left: 0; top: -40px; }
-  .wl-stap .ls-body { font-size: var(--t-klein); line-height: var(--t-klein-r); }
-  /* koppen en teksten op één lijn, hoe vaak een kop ook breekt */
-  .wl-lijst { grid-template-rows: auto auto; row-gap: 16px; }
-  .wl-stap { grid-row: span 2; grid-template-rows: subgrid; row-gap: 16px; }
+  .wz-stap { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr; }
+  .wz-tekst { align-self: center; }
+  .wz-cijfer { align-self: center; }
 }
-@media (min-width: 1024px) and (prefers-reduced-motion: reduce) { .wl-lijst::after { scale: 1 1; } }
-/* elke stap verschijnt pas als de lijn zijn punt bereikt (Nick, 17 dec 2026) */
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.stil) .wl-stap > :not(.wl-punt) { opacity: 0; translate: 0 16px; transition: opacity 600ms var(--ls-ease), translate 600ms var(--ls-ease); }
-  html:not(.stil) .wl-stap > p { transition-delay: 120ms; }
-  html:not(.stil) .wl-stap[data-aan] > :not(.wl-punt) { opacity: 1; translate: 0 0; }
-  html:not(.stil) .wl-punt { scale: .6; transition: background-color 400ms, border-color 400ms, scale 400ms var(--ls-ease); }
-  html:not(.stil) .wl-stap[data-aan] .wl-punt { scale: 1; }
+/* zonder beweging: geen vaste sectie, alle stappen onder elkaar, de lijn staat er gewoon */
+@media (prefers-reduced-motion: reduce) {
+  .wz { height: auto; } .wz-plak { position: static; height: auto; }
+  .wz-kader { padding-block: 0; gap: 48px; }
+  .wz-lijst { display: grid; gap: 64px; }
+  .wz-stap { position: static; pointer-events: auto; }
+  .wz-tekst > *, .wz-cijfer { opacity: 1 !important; translate: none !important; filter: none !important; transition: none; }
+  .wz-lijn path { stroke-dashoffset: 0; } .wz-balk { display: none; }
 }
-/* Werkwijze vast in beeld (Nick, 17 dec 2026): op desktop staat de sectie stil,
-   de kop dooft weg, de tijdlijn schuift naar het midden en loopt op de scroll
-   langs vijf punten. Klasse wl-vast zet de JS alleen bij ≥1024 en beweging. */
-.wl.wl-vast { height: 360svh; padding-block: 0; }
-.wl-vast .wl-plak { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; }
-.wl-vast .wl-boven { opacity: calc(1 - var(--k, 0)); translate: 0 var(--schuif, 0px); }
-.wl-vast .wl-lijst { width: 100%; translate: 0 var(--schuif, 0px); }
-.wl-vast .wl-stap .ls-h3 { margin: 0; }
-/* Variant B: in vaste stand alleen lijn en punten, de stap zelf groot eronder */
-.wl-podium { display: none; }
-.wl-vast .wl-stap > :not(.wl-punt) { display: none; }
-.wl-vast .wl-lijst { padding-top: 0; }
-.wl-vast .wl-punt { top: -1px; }
-.wl-vast .wl-podium { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 32%); column-gap: clamp(32px, 4vw, 64px); position: relative; height: calc(clamp(48px, 6.4vw, 112px) * 2.6); margin-top: clamp(40px, 6svh, 72px); overflow: visible; /* nooit een stap afsnijden (Nick); stappen buiten beeld zijn onzichtbaar */ translate: 0 var(--schuif, 0px); }
-.wl-woorden { grid-column: 1; translate: 0 var(--y, 0px); transition: translate 700ms var(--ls-ease); }
-.wl-woord { margin: 0; padding-bottom: .12em; font: 700 clamp(48px, 6.4vw, 112px)/1 var(--font-syne), sans-serif; letter-spacing: -.045em; color: color-mix(in srgb, var(--inkt) 26%, var(--grond)); opacity: 0; transition: color 500ms, opacity 500ms; text-wrap: balance; }
-.wl-woord[data-zicht] { opacity: 1; }
-.wl-woord[data-nu] { color: var(--inkt); }
-.wl-uitleg { grid-column: 2; grid-row: 1; align-self: start; margin: 0; padding-top: .5em; max-width: 24ch; /* vaste plek naast de actieve stap (Nick: "uitlijning vastzetten") */ font-size: var(--t-tussen); line-height: 1.35; color: var(--gedempt); opacity: 0; transition: opacity 400ms; }
-.wl-uitleg[data-nu] { opacity: 1; transition-delay: 150ms, 0ms; }
-/* kop van de werkwijze in twee regels op desktop (Nick, 17 dec 2026) */
-@media (min-width: 1024px) { .wl-boven { max-width: none; } }
+html.stil .wz { height: auto; } html.stil .wz-plak { position: static; height: auto; }
+html.stil .wz-kader { padding-block: 0; gap: 48px; } html.stil .wz-lijst { display: grid; gap: 64px; }
+html.stil .wz-stap { position: static; pointer-events: auto; }
+html.stil :is(.wz-tekst > *, .wz-cijfer) { opacity: 1; translate: none; filter: none; transition: none; }
+html.stil .wz-lijn path { stroke-dashoffset: 0; } html.stil .wz-balk { display: none; }
 
 /* Werk (Nick koos C, 17 dec 2026): één groot, twee klein, Al het werk eronder */
 .wu { display: grid; gap: 12px; }
@@ -81,8 +71,7 @@ html.stil .wl-lijst::after { scale: 1 1; }
 /* Meer lucht tussen de secties, overal dezelfde maat (Nick: "erg dicht op elkaar gepropt") */
 .ls-thuis { --sectie-lucht: clamp(120px, 8px + 15vw, 280px); }
 .ls-thuis .wu { padding-top: var(--sectie-lucht); }
-.ls-thuis .wl { margin-top: calc(var(--sectie-lucht) * .6); }
-.ls-thuis .wl:not(.wl-vast) { padding-top: var(--sectie-lucht); margin-top: 0; }
+.ls-thuis .wl { margin-top: calc(var(--sectie-lucht) * .4); }
 .ls-thuis .wl:last-of-type { margin-bottom: var(--sectie-lucht); }
 
 

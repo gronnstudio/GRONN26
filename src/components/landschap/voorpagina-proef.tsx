@@ -256,86 +256,54 @@ export function DienstenRegels({ routes }: { routes: Route[] }) {
 /* ── Sectie 6 · Werkwijze met één lijn (Clearpath) ────────────────────────────
    De lijn tekent zich mee met de scroll: zijn punt volgt het midden van het scherm.
    Elke stap licht op als de lijn hem bereikt. Geen nummers (Nick). */
+/** Werkwijze zoals Clearpath (Nick koos A, 17 dec 2026; het grote cijfer is een bewuste
+ *  uitzondering op "geen nummering"). De sectie staat vast; per stap één scherm: kop en
+ *  uitleg links, een groot cijfer rechts dat omhoog rolt, en achter alles tekent een losse
+ *  oranje lijn zich mee met de scroll. Zonder beweging: gewoon een lijst. */
 export function WerkwijzeLijn({ stappen }: { stappen: [L, L][] }) {
   const sectie = useRef<HTMLElement>(null)
-  const boven = useRef<HTMLDivElement>(null)
-  const ref = useRef<HTMLOListElement>(null)
-  const podium = useRef<HTMLDivElement>(null)
+  const [nu, setNu] = useState(0)
   useEffect(() => {
-    const el = ref.current, sec = sectie.current, kop = boven.current, pod = podium.current
-    if (!el || !sec || !kop) return
-    // Desktop met beweging (Nick, 17 dec 2026): de sectie staat vast in beeld, de kop
-    // dooft weg en de tijdlijn schuift naar het midden; daarna vijf scrollpunten,
-    // de lijn loopt op de scroll van punt naar punt.
-    const vastMq = matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)")
+    const sec = sectie.current
+    if (!sec) return
     let frame = 0
     const zet = () => {
       frame = 0
-      const vast = vastMq.matches && !document.documentElement.classList.contains("stil")
-      sec.classList.toggle("wl-vast", vast)
-      const r = el.getBoundingClientRect()
-      let p: number
-      if (vast) {
-        const s = sec.getBoundingClientRect()
-        const q = Math.min(1, Math.max(0, -s.top / (s.height - innerHeight)))
-        const k = Math.min(1, q / 0.15)
-        sec.style.setProperty("--k", k.toFixed(4))
-        sec.style.setProperty("--schuif", `${(-(kop.offsetHeight + parseFloat(getComputedStyle(kop).marginBottom)) / 2 * k).toFixed(1)}px`)
-        p = (q - 0.2) / 0.7
-      } else {
-        sec.style.removeProperty("--k"); sec.style.removeProperty("--schuif")
-        const breed = innerWidth >= 1024
-        p = breed ? (innerHeight * 0.75 - r.top) / (innerHeight * 0.45) : (innerHeight * 0.6 - r.top) / r.height
-      }
-      p = Math.min(1, Math.max(0, p))
-      el.style.setProperty("--p", p.toFixed(4))
-      const breed = innerWidth >= 1024
-      let actief = 0
-      Array.from(el.children).forEach((li, i) => {
-        const t = breed ? (li as HTMLElement).offsetLeft / r.width : (li as HTMLElement).offsetTop / r.height
-        const aan = p >= t
-        ;(li as HTMLElement).toggleAttribute("data-aan", aan)
-        if (aan) actief = i
-      })
-      // Variant B (Nick, 17 dec 2026): de actieve stap groot, de volgende grijs eronder
-      // met de korte uitleg ernaast; bij elke stap schuift het rijtje één omhoog.
-      if (pod && vast) {
-        const woorden = pod.querySelectorAll<HTMLElement>(".wl-woord")
-        const uitleg = pod.querySelectorAll<HTMLElement>(".wl-uitleg")
-        const a = woorden[actief]
-        pod.style.setProperty("--y", `${-a.offsetTop}px`)
-        woorden.forEach((w, i) => { w.toggleAttribute("data-nu", i === actief); w.toggleAttribute("data-zicht", i === actief || i === actief + 1) })
-        uitleg.forEach((u, i) => u.toggleAttribute("data-nu", i === actief))
-      }
+      const r = sec.getBoundingClientRect()
+      const q = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)))
+      sec.style.setProperty("--q", q.toFixed(4))
+      setNu(Math.min(stappen.length - 1, Math.floor(q * stappen.length)))
     }
     const vraag = () => { if (!frame) frame = requestAnimationFrame(zet) }
     zet()
     addEventListener("scroll", vraag, { passive: true })
     addEventListener("resize", vraag)
     return () => { cancelAnimationFrame(frame); removeEventListener("scroll", vraag); removeEventListener("resize", vraag) }
-  }, [])
+  }, [stappen.length])
   return (
-    <section ref={sectie} className="wl ls-raster ls-sectie" aria-labelledby="wl-kop">
-      <div className="wl-plak">
-        <div ref={boven} className="wl-boven">
-          <p className="ls-label"><T t={{ nl: "Zo werk ik", en: "How I work" }} /></p>
-          <h2 id="wl-kop" className="wl-kop"><T t={{ nl: "Van eerste foto tot een tuin die blijft werken.", en: "From first photo to a garden that keeps working." }} /></h2>
-        </div>
-        <ol ref={ref} className="wl-lijst">
-          {stappen.map(([kop, zin]) => (
-            <li key={kop.nl} className="wl-stap">
-              <span className="wl-punt" aria-hidden />
-              <h3 className="ls-h3"><T t={kop} /></h3>
-              <p className="ls-body"><T t={zin} /></p>
-            </li>
-          ))}
-        </ol>
-        {/* alleen zichtbaar als de sectie vast staat; de lijst hierboven blijft de inhoud */}
-        <div ref={podium} className="wl-podium ink-uit" aria-hidden>
-          <div className="wl-woorden">
-            {stappen.map(([kop]) => <p key={kop.nl} className="wl-woord"><T t={kop} />.</p>)}
-          </div>
-          {stappen.map(([kop, zin]) => <p key={kop.nl} className="wl-uitleg ls-body"><T t={zin} /></p>)}
+    <section ref={sectie} className="wl wz" aria-labelledby="wl-kop" style={{ "--n": stappen.length } as CSSProperties}>
+      <div className="wz-plak">
+        <svg className="wz-lijn" viewBox="0 0 1200 700" preserveAspectRatio="none" aria-hidden fill="none">
+          <path pathLength={1} d="M-40 520 C120 360 230 120 380 150 C520 178 470 470 360 450 C250 430 330 200 560 230 C760 256 700 560 840 560 C980 560 900 300 1020 260 C1120 226 1180 330 1260 300" />
+          <path pathLength={1} d="M-40 548 C130 380 250 150 392 176 C520 200 490 492 366 474 C262 458 350 226 568 254 C770 282 716 588 852 586 C990 584 914 326 1032 290 C1130 260 1190 360 1260 330" />
+        </svg>
+        <div className="wz-kader">
+          <p className="ls-label wz-label"><T t={{ nl: "Zo werk ik", en: "How I work" }} /></p>
+          <h2 id="wl-kop" className="sr-only"><T t={{ nl: "Van eerste foto tot een tuin die blijft werken.", en: "From first photo to a garden that keeps working." }} /></h2>
+          <ol className="wz-lijst">
+            {stappen.map(([kop, zin], i) => (
+              <li key={kop.nl} className="wz-stap" data-nu={i === nu || undefined} data-voorbij={i < nu || undefined}>
+                <div className="wz-tekst">
+                  <h3 className="wz-kop"><T t={kop} /></h3>
+                  <p className="wz-zin ink-uit"><T t={zin} /></p>
+                </div>
+                <span className="wz-cijfer" aria-hidden>{String(i + 1).padStart(2, "0")}</span>
+              </li>
+            ))}
+          </ol>
+          <ul className="wz-balk" aria-hidden>
+            {stappen.map(([kop], i) => <li key={kop.nl} data-aan={i <= nu || undefined} />)}
+          </ul>
         </div>
       </div>
     </section>
