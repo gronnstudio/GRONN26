@@ -16,7 +16,7 @@ import {
   PAD_BORDERS, NICK, NICK_WERK, TERRAS_PERGOLA, POEL, ZITMUUR,
 } from "./beelden"
 import { VergelijkSchuif } from "./vergelijk-schuif"
-import { WerkUitgelicht, Schakelaar, DienstenRegels, WerkwijzeLijn, type Route } from "./voorpagina-proef"
+import { Schakelaar, DienstenRegels, WerkwijzeLijn, type Route } from "./voorpagina-proef"
 import "./landschap.css"
 import "./vergelijk.css"
 
@@ -114,7 +114,6 @@ export function LandschapVoorpagina() {
       <VergelijkSchuif regels={VERGELIJK} />
 
       {/* Sectie 4 Werk horizontaal (Firma) en sectie 5 Diensten als regels (Spector); Nick akkoord 17 dec */}
-      <WerkUitgelicht />
       <DienstenRegels routes={ROUTES_PROEF} />
 
       {/* Sectie 6, voorstel: werkwijze met één lijn (Clearpath); wacht op Nicks keuze */}
