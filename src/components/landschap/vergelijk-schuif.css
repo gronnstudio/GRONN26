@@ -23,11 +23,11 @@
 .vs-kaart svg { margin-top: 1px; }
 .vs-zonder { z-index: 1; background: var(--veld); color: var(--inkt); box-shadow: 0 30px 60px -30px rgb(0 0 0 / .25);
   --a: clamp(0, (var(--p, 0) - .25) / .25, 1); --b: clamp(0, (var(--p, 0) - .6) / .25, 1);
-  translate: calc(var(--b) * -52%) calc((1 - var(--a)) * 70svh); opacity: calc(var(--a) * 1.4); }
+  translate: calc(var(--b) * (-50% - 16px)) calc((1 - var(--a)) * 70svh); opacity: calc(var(--a) * 1.4); }
 .vs-zonder svg { color: var(--gedempt); }
 .vs-met { background: #212529; color: #f8f9fa;
   --b: clamp(0, (var(--p, 0) - .6) / .25, 1);
-  translate: calc(var(--b) * 52%) calc(4% - var(--b) * 4%); rotate: calc((1 - var(--b)) * 3deg); scale: calc(.94 + var(--b) * .06); opacity: calc(var(--b) * 3); }
+  translate: calc(var(--b) * (50% + 16px)) calc(4% - var(--b) * 4%); rotate: calc((1 - var(--b)) * 3deg); scale: calc(.94 + var(--b) * .06); opacity: calc(var(--b) * 3); }
 .vs-met svg { color: var(--oranje); }
 html.donker .vs-met { background: #f8f9fa; color: #202020; }
 
@@ -48,7 +48,7 @@ html.donker .vs-met { background: #f8f9fa; color: #202020; }
 /* groter, en de regels van beide kaarten op dezelfde hoogte (Nick, 17 dec 2026):
    vaste regelhoogte per punt; vanaf 1280 elk punt op één regel */
 @media (min-width: 1024px) {
-  .vs-kaarten { width: min(46vw, 700px); }
+  .vs-kaarten { width: calc((var(--kolom) - 32px) / 2); } /* samen precies de kolom */
   .vs-kaart { padding: clamp(28px, 2.6vw, 44px); }
   .vs-titel { min-height: calc(2 * var(--t-tussen-r) * 1em); }
   .vs-kaart li { min-height: 3em; align-items: start; }
@@ -63,4 +63,9 @@ html.donker .vs-met { background: #f8f9fa; color: #202020; }
 
 /* botanisch watermerk: fijne grijze lijn, achter alles, beweegt niet */
 .vs-watermerk { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: var(--inkt); opacity: .14;
-  -webkit-mask: url(/tekening/oever.webp) center bottom / cover no-repeat; mask: url(/tekening/oever.webp) center bottom / cover no-repeat; }
+  -webkit-mask: url(/tekening/oever.webp) center bottom / cover no-repeat; mask: url(/tekening/oever.webp) center bottom / cover no-repeat;
+  transform-origin: 50% 100%; animation: vs-wind 9s ease-in-out infinite alternate; }
+/* een lichte bries door het riet (Nick, 17 dec 2026); stil bij minder beweging */
+@keyframes vs-wind { from { transform: skewX(-1.2deg); } to { transform: skewX(1.2deg); } }
+@media (prefers-reduced-motion: reduce) { .vs-watermerk { animation: none; } }
+html.stil .vs-watermerk { animation: none; }

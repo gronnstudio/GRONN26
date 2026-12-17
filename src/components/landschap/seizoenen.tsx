@@ -30,6 +30,13 @@ const SEIZOENEN: Seizoen[] = [
 const SEIZOEN_DEEL = 0.55
 
 export function Seizoenen({ over, vervolg, children }: { over: ReactNode; vervolg?: ReactNode; children?: ReactNode }) {
+  // breedte zonder schuifbalk, zodat --kolom precies gelijk is aan het raster
+  useEffect(() => {
+    const zet = () => document.documentElement.style.setProperty("--vw", `${document.documentElement.clientWidth}px`)
+    zet()
+    addEventListener("resize", zet)
+    return () => removeEventListener("resize", zet)
+  }, [])
   const heeftVervolg = !!vervolg
   const ref = useRef<HTMLElement>(null)
   const [stap, setStap] = useState(0)

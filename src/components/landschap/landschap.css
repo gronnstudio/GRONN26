@@ -16,6 +16,12 @@ html:root:not(:has([data-links])) {
   --veld: #e4e3de;
   --foto-hoek: 24px;
   --g: 24px;
+  /* één kolom voor elke sectie (Nick, 17 dec 2026: "alle secties dezelfde breedtes en
+     binnenbreedtes"): 1280 breed, of het scherm min de marge. --vw is de breedte zonder
+     schuifbalk (gezet in Seizoenen). --in is de afstand van de rand van een vlak dat
+     midden op de pagina staat tot die kolom, voor absoluut geplaatste inhoud. */
+  --kolom: min(1280px, var(--vw, 100vw) - 2 * var(--g));
+  --in: calc((100% - var(--kolom)) / 2);
   --ls-ease: cubic-bezier(.2, .7, .2, 1);
   --ls-donker-vlak: #2b2b2b;
 }
@@ -322,8 +328,8 @@ a.ls-werkkaart:hover .ls-werkbeeld img { scale: 1.03; }
 }
 
 /* ── 07 · kennismaken en voet (altijd antraciet) ─────────────────── */
-/* sinds footer A (Nick, 17 dec 2026) volgt de voet het thema: licht op Licht, donker op Donker */
-.ls-voet { background: var(--grond); color: var(--inkt); border-top: 1px solid var(--lijn); }
+/* footer A altijd antraciet, zodat het oranje-witte logo erop kan (Nick, 17 dec 2026) */
+.ls-voet { --grond: #202020; --inkt: #efeeea; --oranje-tekst: var(--oranje); --gedempt: rgb(239 238 234 / .72); --lijn: rgb(239 238 234 / .18); background: var(--grond); color: var(--inkt); }
 html.donker .ls-voet { border-top: 1px solid var(--lijn); }
 .ls-uitnodiging { display: grid; gap: 24px; justify-items: start; padding-block: clamp(64px, 22px + 10.79vw, 144px) clamp(48px, 6vw, 96px); }
 .ls-uitnodiging-tekst { display: grid; gap: 20px; justify-items: start; }

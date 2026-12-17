@@ -8,13 +8,13 @@
 .sz-waas { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, rgb(20 20 20 / .5), rgb(20 20 20 / .05) 38%, rgb(20 20 20 / .05) 55%, rgb(20 20 20 / .6)); }
 
 /* het seizoen groot, half achter de horizon, zoals een woord in het landschap */
-.sz-woord { position: absolute; z-index: 1; left: var(--g); bottom: calc(76px + env(safe-area-inset-bottom)); margin: 0; font-family: var(--font-syne), sans-serif; font-weight: 700; font-size: var(--t-reus); line-height: .8; letter-spacing: -.05em; color: rgb(248 249 250 / .92); pointer-events: none; }
+.sz-woord { position: absolute; z-index: 1; left: var(--in); bottom: calc(76px + env(safe-area-inset-bottom)); margin: 0; font-family: var(--font-syne), sans-serif; font-weight: 700; font-size: var(--t-reus); line-height: .8; letter-spacing: -.05em; color: rgb(248 249 250 / .92); pointer-events: none; }
 
-.sz-over { position: absolute; z-index: 2; top: calc(96px + env(safe-area-inset-top)); left: var(--g); right: var(--g); display: grid; gap: 16px; justify-items: start; }
+.sz-over { position: absolute; z-index: 2; top: calc(96px + env(safe-area-inset-top)); left: var(--in); right: var(--in); display: grid; gap: 16px; justify-items: start; }
 .sz-over .ls-display { color: #f8f9fa; max-width: 13ch; margin: 0; }
 .sz-over .ls-hero-merk { color: #f8f9fa; }
 
-.sz-kaart { position: absolute; z-index: 2; right: var(--g); bottom: calc(76px + env(safe-area-inset-bottom)); width: min(320px, calc(100% - 2 * var(--g))); padding: 16px 18px; border-radius: 16px; background: rgb(20 20 20 / .42); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.sz-kaart { position: absolute; z-index: 2; right: var(--in); bottom: calc(76px + env(safe-area-inset-bottom)); width: min(320px, calc(100% - 2 * var(--g))); padding: 16px 18px; border-radius: 16px; background: rgb(20 20 20 / .42); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 .sz-kaart-kop { display: flex; justify-content: space-between; margin: 0 0 10px; padding-bottom: 10px; border-bottom: 1px solid rgb(248 249 250 / .22); font: 500 var(--t-label)/1 var(--font-geist-mono, ui-monospace), monospace; letter-spacing: .08em; text-transform: uppercase; }
 .sz-kaart-zin { margin: 0; font: 400 var(--t-klein)/var(--t-klein-r) var(--font-montserrat), sans-serif; }
 
@@ -27,7 +27,7 @@
 /* telefoon: het woord boven de kaart, de kaart over de volle breedte; alles boven de dock */
 @media (max-width: 767px) {
   .sz { height: 300svh; }
-  .sz-kaart { left: var(--g); right: var(--g); width: auto; }
+  .sz-kaart { left: var(--in); right: var(--in); width: auto; }
   .sz-over .ls-display { max-width: 11ch; }
 }
 @media (max-width: 1023px) {
@@ -62,28 +62,29 @@ html.dock-later .ar-dock:not(:focus-within):not([data-open]) { translate: -50% c
    en schuiven de drie vragen er in glas overheen (Kora + Quadro). */
 .sz-met-vervolg { height: 720svh; }
 @media (max-width: 767px) { .sz-met-vervolg { height: 660svh; } }
-.sz-vervolg { position: absolute; z-index: 3; inset: 0; padding: calc(32px + env(safe-area-inset-top)) var(--g) calc(104px + env(safe-area-inset-bottom)); }
+.sz-vervolg { position: absolute; z-index: 3; inset: 0; padding: calc(32px + env(safe-area-inset-top)) var(--in) calc(104px + env(safe-area-inset-bottom)); }
 @media (min-width: 1024px) { .sz-vervolg { padding-bottom: calc(136px + env(safe-area-inset-bottom)); } }
 
 /* Alles op de scroll (--sz-q 0..1 over het vervolg). De zin kleurt woord voor woord in
    (0.15–0.5), schuift dan omhoog en wordt klein; de kaarten komen trapsgewijs van onder
    binnen (0.55–0.95), zoals de panelen bij Quadro. */
 .hk-glas { position: absolute; inset: 0; padding: inherit; display: block; }
-.hk-zin { position: absolute; left: var(--g); right: var(--g); top: 50%; margin: 0; text-align: center; color: #f8f9fa;
+.hk-zin { position: absolute; left: var(--in); right: var(--in); top: 50%; margin: 0; text-align: center; color: #f8f9fa;
   font: 600 calc(var(--t-groot) * .8)/var(--t-groot-r) var(--font-syne), sans-serif; letter-spacing: -.035em; text-wrap: balance;
   max-width: 20ch; margin-inline: auto; /* drie regels met lucht links en rechts (Nick, 17 dec 2026) */
   --t: clamp(0, (var(--sz-q, 0) - .5) / .12, 1);
   translate: 0 calc(-50% - var(--t) * 30svh); scale: calc(1 - var(--t) * .45); opacity: calc(clamp(0, var(--sz-q, 0) * 12, 1) * (1 - var(--t) * .15)); }
 .wvw span { opacity: clamp(.16, calc((var(--sz-q, 0) - .15) / .33 * var(--nw) - var(--w)), 1); }
-/* van drie naar twee regels: elk woord schuift naar zijn plek terwijl het inkleurt (Nick, 17 dec 2026) */
-.wvw-herschik span { display: inline-block; white-space: pre; opacity: clamp(.16, var(--h), 1);
-  --h: clamp(0, calc((var(--sz-q, 0) - .12) / .24 * var(--nw) - var(--w)), 1); /* elk woord gaat meteen naar zijn plek terwijl het inkleurt (Nick) */
+/* van drie naar twee regels: elk woord los en in willekeurige volgorde naar zijn plek (Nick, 17 dec 2026) */
+.wvw-herschik span { display: inline-block; white-space: pre; opacity: clamp(.16, calc((var(--sz-q, 0) - .12) / .24 * var(--nw) - var(--w)), 1);
+  /* elk woord vliegt los, in willekeurige volgorde (--r), naar zijn plek terwijl de zin inkleurt (Nick) */
+  --h: clamp(0, calc(((var(--sz-q, 0) - .12) / .24 - var(--r, 0) * .75) / .25), 1);
   translate: calc(var(--dx, 0px) * var(--h)) calc(var(--dy, 0px) * var(--h)); }
 .hk-zin.wvw-breed { max-width: none; }
 @media (prefers-reduced-motion: reduce) { .wvw-herschik span { translate: none; } }
 html.stil .wvw-herschik span { translate: none; }
-.hk-label { position: absolute; left: var(--g); right: var(--g); top: 38%; text-align: center; color: rgb(248 249 250 / .8) !important; opacity: clamp(0, (var(--sz-q, 0) - .55) / .06, 1); }
-.hk-glas .hk-kaarten { position: absolute; left: var(--g); right: var(--g); bottom: calc(104px + env(safe-area-inset-bottom)); display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.hk-label { position: absolute; left: var(--in); right: var(--in); top: 38%; text-align: center; color: rgb(248 249 250 / .8) !important; opacity: clamp(0, (var(--sz-q, 0) - .55) / .06, 1); }
+.hk-glas .hk-kaarten { position: absolute; left: var(--in); right: var(--in); bottom: calc(104px + env(safe-area-inset-bottom)); display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .hk-glas .hk-kaart { --k: clamp(0, (var(--sz-q, 0) - .55 - var(--i) * .1) / .16, 1);
   translate: 0 calc((1 - var(--k)) * 110svh + var(--dy, 0px)); opacity: 1; transition: none;
   background: rgb(255 255 255 / .13); -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3); border: 1px solid rgb(255 255 255 / .26);
@@ -95,7 +96,7 @@ html.donker .hk-glas .hk-kaart { background: rgb(255 255 255 / .1); }
 }
 @media (min-width: 1024px) {
   /* als de eerste versie die Nick mooier vond: één blok onder de zin, scheef, de middelste iets lager */
-  .hk-glas .hk-kaarten { top: 39%; bottom: auto; left: 50%; right: auto; width: min(100% - 2 * var(--g), 1120px); translate: -50% 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
+  .hk-glas .hk-kaarten { top: 39%; bottom: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
   .hk-glas .hk-kaart { padding: 32px; min-height: 240px; align-content: space-between; }
   .hk-glas .hk-kaart:nth-child(2) { --dy: 40px; }
   .hk-label { top: 33%; }

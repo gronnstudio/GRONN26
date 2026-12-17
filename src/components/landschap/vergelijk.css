@@ -66,8 +66,6 @@ html.stil .ls-dienst-plus, html.stil .ls-dienst-plus::after { transition: none; 
    afgesneden door de pagina; de dock zweeft eroverheen */
 .ls-voet .ls-voet-merk { overflow: hidden; margin-top: clamp(40px, 6vw, 96px); }
 .ls-voet .ls-voet-merk img { margin-bottom: -6%; }
-.ls-voet-merk-donker, html.donker .ls-voet-merk-licht { display: none !important; }
-html.donker .ls-voet-merk-donker { display: block !important; }
 .ls-voet .ls-voet-onder { padding-bottom: 16px; }
 .ls-uitnodiging .ls-label { color: var(--gedempt); }
 
@@ -149,25 +147,25 @@ html.stil .sz-met-vervolg .sz-beeld img { filter: none; }
 /* De omlijsting gelijk rondom (Nick, 16 dec 2026, naar Kora): de rand om de kaart is
    overal even breed, en binnen de kaart staat alles even ver van boven, opzij en onder.
    Het dock is tijdens de opening weg, dus onderin hoeft geen ruimte voor hem. */
-.sz-hero { --rand: 16px; --binnen: var(--g); }
+.sz-hero { --rand: 16px; --binnen: var(--g); } /* --binnen is boven en onder; links en rechts volgt de inhoud de kolom (--in) */
 @media (min-width: 768px) { .sz-hero { --rand: clamp(24px, 2.6vw, 40px); } } /* meer lucht rond het beeld (Nick, 17 dec 2026) */
 .sz-hero .sz-plak { top: var(--rand); height: calc(100svh - 2 * var(--rand)); margin-inline: var(--rand); }
 /* lijst en ronde hoeken blijven ook in het glasbeeld staan (Nick, 17 dec 2026) */
 .sz-hero .sz-met-vervolg .sz-plak { top: var(--rand); height: calc(100svh - 2 * var(--rand)); margin-inline: var(--rand); border-radius: var(--foto-hoek); clip-path: inset(0 round var(--foto-hoek)); }
 .sz-hero { padding-top: var(--rand); }
-.sz-hero .sz-over { top: calc(var(--binnen) + env(safe-area-inset-top)); left: var(--binnen); right: var(--binnen); }
-.sz-hero .sz-woord { left: var(--binnen); }
-.sz-hero .sz-kaart { right: var(--binnen); bottom: calc(var(--binnen) + env(safe-area-inset-bottom)); }
+.sz-hero .sz-over { top: calc(var(--binnen) + env(safe-area-inset-top)); left: var(--in); right: var(--in); }
+.sz-hero .sz-woord { left: var(--in); }
+.sz-hero .sz-kaart { right: var(--in); bottom: calc(var(--binnen) + env(safe-area-inset-bottom)); }
 @media (min-width: 1024px) { .sz-hero .sz-woord { bottom: calc(var(--binnen) + env(safe-area-inset-bottom)); } }
 @media (min-width: 768px) and (max-width: 1023px) { .sz-hero .sz-woord { bottom: calc(var(--binnen) + env(safe-area-inset-bottom)); } }
-@media (max-width: 767px) { .sz-hero .sz-kaart { left: var(--binnen); } .sz-hero .sz-woord { bottom: calc(var(--binnen) + 168px + env(safe-area-inset-bottom)); } }
+@media (max-width: 767px) { .sz-hero .sz-kaart { left: var(--in); } .sz-hero .sz-woord { bottom: calc(var(--binnen) + 168px + env(safe-area-inset-bottom)); } }
 
 /* Opening optie A (Nick, 17 dec 2026): label, kop en één knop linksonder; het seizoen
    staat alleen nog in de kaart rechtsonder. Het dock is hier nog verborgen. */
 .sz-hero .sz-over { top: auto; bottom: calc(var(--binnen) + env(safe-area-inset-bottom)); right: auto; max-width: min(960px, 64%); }
 .sz-hero .sz-over .ls-display { max-width: 22ch; }
 .sz-hero .sz-label { color: rgb(248 249 250 / .85); }
-@media (max-width: 767px) { .sz-hero .sz-over { max-width: none; right: var(--binnen); bottom: calc(var(--binnen) + 176px + env(safe-area-inset-bottom)); } }
+@media (max-width: 767px) { .sz-hero .sz-over { max-width: none; right: var(--in); bottom: calc(var(--binnen) + 176px + env(safe-area-inset-bottom)); } }
 /* Het grote seizoenswoord terug (Nick, 17 dec 2026: "dat wil ik behouden"). De kop
    staat sinds optie A linksonder, dus het woord staat linksboven in de omlijsting. */
-.sz-hero .sz-woord { top: calc(var(--binnen) + env(safe-area-inset-top)); bottom: auto !important; left: var(--binnen); }
+.sz-hero .sz-woord { top: calc(var(--binnen) + env(safe-area-inset-top)); bottom: auto !important; left: var(--in); }

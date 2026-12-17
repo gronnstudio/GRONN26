@@ -82,8 +82,7 @@ export function SiteVoet() {
       </div>
       {/* het woordmerk groot onderaan, onderrand afgesneden; het bestaande merk, nooit nagetekend */}
       <div className="ls-voet-merk" aria-hidden>
-        <img className="ls-voet-merk-licht" src="/brand/woordmerk-primair-antraciet.svg" alt="" />
-        <img className="ls-voet-merk-donker" src="/brand/woordmerk-primair.svg" alt="" />
+        <img src="/brand/woordmerk-primair.svg" alt="" />
       </div>
     </footer>
   )
