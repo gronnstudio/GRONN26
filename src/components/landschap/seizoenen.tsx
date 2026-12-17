@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import Image from "next/image"
 import { T } from "@/components/taal"
 import type { L } from "@/lib/i18n"
@@ -101,13 +101,41 @@ export function Seizoenen({ over, vervolg, children }: { over: ReactNode; vervol
   )
 }
 
-/** Een zin met elk woord apart, zodat de scroll ze één voor één laat inkleuren (Kora). */
-export function WoordVoorWoord({ t }: { t: L }) {
+/** Een zin met elk woord apart, zodat de scroll ze één voor één laat inkleuren (Kora).
+ *  Met `herschik` (Nick, 17 dec 2026) gaat de zin daarna van drie naar twee regels:
+ *  elk woord schuift in willekeurige volgorde naar zijn nieuwe plek. De eindplek wordt
+ *  gemeten door de zin even breed te zetten (klasse wvw-breed op de kop). */
+export function WoordVoorWoord({ t, herschik = false }: { t: L; herschik?: boolean }) {
   const taal = useTaal()
   const woorden = (taal === "en" ? t.en : t.nl).split(" ")
+  const ref = useRef<HTMLSpanElement>(null)
+  // vaste "willekeurige" volgorde, gelijk op server en browser
+  const volgorde = woorden.map((_, i) => ((i * 7 + 3) % woorden.length) / woorden.length)
+  useLayoutEffect(() => {
+    const el = ref.current
+    const kop = el?.parentElement
+    if (!herschik || !el || !kop) return
+    const meet = () => {
+      const spans = Array.from(el.children) as HTMLElement[]
+      spans.forEach((w) => { w.style.removeProperty("--dx"); w.style.removeProperty("--dy") })
+      if (innerWidth < 1024) return
+      const a = spans.map((w) => [w.offsetLeft, w.offsetTop])
+      kop.classList.add("wvw-breed")
+      const b = spans.map((w) => [w.offsetLeft, w.offsetTop])
+      kop.classList.remove("wvw-breed")
+      spans.forEach((w, i) => {
+        w.style.setProperty("--dx", `${b[i][0] - a[i][0]}px`)
+        w.style.setProperty("--dy", `${b[i][1] - a[i][1]}px`)
+      })
+    }
+    meet()
+    document.fonts?.ready.then(meet)
+    addEventListener("resize", meet)
+    return () => removeEventListener("resize", meet)
+  }, [herschik, taal])
   return (
-    <span className="wvw" style={{ "--nw": woorden.length } as CSSProperties}>
-      {woorden.map((w, i) => <span key={i} style={{ "--w": i } as CSSProperties}>{w} </span>)}
+    <span ref={ref} className={herschik ? "wvw wvw-herschik" : "wvw"} style={{ "--nw": woorden.length } as CSSProperties}>
+      {woorden.map((w, i) => <span key={i} style={{ "--w": i, "--r": volgorde[i] } as CSSProperties}>{w} </span>)}
     </span>
   )
 }

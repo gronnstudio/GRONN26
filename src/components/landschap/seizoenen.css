@@ -75,6 +75,13 @@ html.dock-later .ar-dock:not(:focus-within):not([data-open]) { translate: -50% c
   --t: clamp(0, (var(--sz-q, 0) - .5) / .12, 1);
   translate: 0 calc(-50% - var(--t) * 30svh); scale: calc(1 - var(--t) * .45); opacity: calc(clamp(0, var(--sz-q, 0) * 12, 1) * (1 - var(--t) * .15)); }
 .wvw span { opacity: clamp(.16, calc((var(--sz-q, 0) - .15) / .33 * var(--nw) - var(--w)), 1); }
+/* van drie naar twee regels, woord voor woord in willekeurige volgorde (Nick, 17 dec 2026) */
+.wvw-herschik span { display: inline-block; white-space: pre; opacity: clamp(.16, calc((var(--sz-q, 0) - .12) / .24 * var(--nw) - var(--w)), 1);
+  --h: clamp(0, (var(--sz-q, 0) - .38 - var(--r, 0) * .08) / .04, 1);
+  translate: calc(var(--dx, 0px) * var(--h)) calc(var(--dy, 0px) * var(--h)); }
+.hk-zin.wvw-breed { max-width: none; }
+@media (prefers-reduced-motion: reduce) { .wvw-herschik span { translate: none; } }
+html.stil .wvw-herschik span { translate: none; }
 .hk-label { position: absolute; left: var(--g); right: var(--g); top: 38%; text-align: center; color: rgb(248 249 250 / .8) !important; opacity: clamp(0, (var(--sz-q, 0) - .55) / .06, 1); }
 .hk-glas .hk-kaarten { position: absolute; left: var(--g); right: var(--g); bottom: calc(104px + env(safe-area-inset-bottom)); display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .hk-glas .hk-kaart { --k: clamp(0, (var(--sz-q, 0) - .55 - var(--i) * .1) / .16, 1);

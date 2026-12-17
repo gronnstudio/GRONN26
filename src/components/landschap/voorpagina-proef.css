@@ -1,45 +1,34 @@
 /* Werk (Firma, horizontaal) en Diensten (Spector, regels), door Nick gekozen 17 dec 2026 */
 
-/* ── 3a · Firma: horizontaal door grote beelden ── */
-.wh { position: relative; height: 300svh; }
-.wh-plak { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; align-content: center; gap: 24px; }
-/* kop staat vast links; het werk schuift in een eigen venster dat binnen de marge blijft */
-.wh-intro { display: grid; gap: 16px; justify-items: start; text-align: left; padding-inline: var(--g); }
-.wh-venster { min-width: 0; overflow: hidden; }
-.wh-baan { display: flex; align-items: center; gap: clamp(24px, 4vw, 64px); width: max-content; padding-inline: var(--g); translate: calc(var(--p, 0) * -1 * var(--afstand, 0px)) 0; will-change: translate; }
-.wh-kop { margin: 0; font: 700 var(--t-kop)/var(--t-kop-r, 1.05) var(--font-syne), sans-serif; letter-spacing: -.04em; text-wrap: balance; }
-.wh-r2 { display: block; color: var(--gedempt); }
-.wh-zin { margin: 0; color: var(--gedempt); max-width: 28ch; }
-.wh-paneel { flex: none; display: grid; gap: 16px; width: min(86vw, 1100px); color: inherit; text-decoration: none; }
-.wh-beeld { position: relative; height: min(62svh, 640px); border-radius: var(--foto-hoek); overflow: hidden; }
-/* het beeld schuift langzamer dan de baan: diepte zonder tekst op de foto */
-.wh-foto { position: absolute; inset: 0 -8%; translate: calc((var(--p, 0) * (var(--n) - 1) - var(--i)) * -4%) 0; scale: 1.04; }
-.wh-paneel:hover .wh-foto { scale: 1.08; }
-.wh-foto { transition: scale 900ms var(--ls-ease); }
-.wh-tekst { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 4px 24px; }
-.wh-tekst .ls-label { grid-column: 1 / -1; }
-.wh-titel { font: 700 var(--t-tussen)/var(--t-tussen-r) var(--font-syne), sans-serif; letter-spacing: -.02em; max-width: 24ch; }
-.wh-eind { flex: none; display: inline-flex; align-items: center; gap: 16px; margin-right: 8vw; color: inherit; text-decoration: none; font: 700 var(--t-groot)/1 var(--font-syne), sans-serif; letter-spacing: -.04em; white-space: nowrap; }
-.wh-eind .ls-bol { font-size: .6em; }
-.wh-lijn { position: absolute; left: var(--g); right: var(--g); top: calc(var(--g) + env(safe-area-inset-top)); height: 1px; background: var(--lijn); }
-.wh-lijn span { position: absolute; inset: 0; background: var(--inkt); transform-origin: left; scale: var(--p, 0) 1; }
-@media (min-width: 1024px) {
-  .wh-plak { grid-template-columns: minmax(260px, 28%) minmax(0, 1fr); align-items: center; column-gap: 0; padding-inline: var(--g); }
-  .wh-intro { padding-inline: 0; }
-  .wh-baan { padding-inline: clamp(64px, 7vw, 120px) 0; }
-  .wh-paneel { width: min(56vw, 900px); }
-  /* geen harde snede naast de kop (Nick, 17 dec 2026): de foto blurt en vervaagt weg */
-  .wh-venster { position: relative; -webkit-mask-image: linear-gradient(90deg, transparent, #000 clamp(80px, 9vw, 160px)); mask-image: linear-gradient(90deg, transparent, #000 clamp(80px, 9vw, 160px)); }
-  .wh-venster::before { content: ""; position: absolute; z-index: 1; inset: 0 auto 0 0; width: clamp(120px, 14vw, 240px); pointer-events: none;
-    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-    -webkit-mask-image: linear-gradient(90deg, #000 20%, transparent); mask-image: linear-gradient(90deg, #000 20%, transparent); }
-}
-@media (max-width: 1023px) { .wh-beeld { height: 44svh; } }
-@media (max-width: 767px) {
-  .wh-tekst { grid-template-columns: 1fr; }
-}
-@media (prefers-reduced-motion: reduce) { .wh-foto { translate: none; transition: none; } }
-html.stil .wh-foto { translate: none; transition: none; }
+/* ── 3 · Werk als carousel (Nick, optie D) ── */
+.wc-boven { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding-bottom: clamp(24px, 3vw, 40px); }
+.wc-intro { display: grid; gap: 12px; }
+.wc-kop { margin: 0; font: 700 var(--t-kop)/var(--t-kop-r) var(--font-syne), sans-serif; letter-spacing: -.035em; }
+.wc-r2 { color: var(--gedempt); }
+.wc-knoppen { display: flex; gap: 10px; flex: none; }
+.wc-knop { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 999px; border: 1px solid var(--lijn); background: transparent; color: var(--inkt); cursor: pointer; transition: background-color 300ms, opacity 300ms; }
+.wc-knop-vol { background: var(--inkt); color: var(--grond); border-color: var(--inkt); }
+.wc-knop:disabled { opacity: .35; cursor: default; }
+.wc-knop:focus-visible { outline: 2px solid var(--oranje); outline-offset: 3px; }
+/* de baan begint op de marge van het raster en loopt rechts door tot de schermrand */
+.wc-baan { --links: max(var(--g), (100% - 1280px) / 2); display: flex; gap: clamp(16px, 2vw, 28px); margin: 0; padding: 0 var(--links); list-style: none;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--links); scrollbar-width: none; overscroll-behavior-x: contain; }
+.wc-baan::-webkit-scrollbar { display: none; }
+.wc-kaart { flex: none; width: min(86vw, 900px); scroll-snap-align: start; }
+.wc-link { display: grid; gap: 16px; color: inherit; text-decoration: none; }
+.wc-beeld { position: relative; height: min(58svh, 600px); border-radius: var(--foto-hoek); overflow: hidden; }
+.wc-foto { position: absolute; inset: 0; transition: scale 900ms var(--ls-ease); }
+.wc-link:hover .wc-foto { scale: 1.04; }
+.wc-tekst { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 4px 24px; }
+.wc-tekst .ls-label { grid-column: 1 / -1; }
+.wc-titel { font: 700 var(--t-tussen)/var(--t-tussen-r) var(--font-syne), sans-serif; letter-spacing: -.02em; max-width: 26ch; }
+.wc-eind { width: auto; display: grid; align-items: center; padding-right: var(--links); }
+.wc-eind-link { display: inline-flex; align-items: center; gap: 16px; color: inherit; text-decoration: none; font: 700 var(--t-kop)/1 var(--font-syne), sans-serif; letter-spacing: -.035em; white-space: nowrap; }
+.wc-lijn { position: relative; height: 1px; margin-top: clamp(24px, 3vw, 40px); background: var(--lijn); }
+.wc-lijn span { position: absolute; inset: -.5px 0; background: var(--inkt); transform-origin: left; scale: var(--p, .2) 1; transition: scale 300ms; }
+@media (min-width: 1024px) { .wc-kaart { width: min(64vw, 900px); } }
+@media (max-width: 767px) { .wc-tekst { grid-template-columns: 1fr; } .wc-knop { width: 44px; height: 44px; } .wc-beeld { height: 50svh; } }
+@media (prefers-reduced-motion: reduce) { .wc-foto, .wc-lijn span { transition: none; } }
 
 /* ── 4 · Wat ik doe: regels met zin, pijl en een zwevende foto (Nick, optie A) ── */
 .dr { position: relative; }

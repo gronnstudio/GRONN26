@@ -16,7 +16,7 @@ import {
   PAD_BORDERS, NICK, NICK_WERK, TERRAS_PERGOLA, POEL, ZITMUUR,
 } from "./beelden"
 import { VergelijkSchuif } from "./vergelijk-schuif"
-import { WerkHorizontaal, DienstenRegels, WerkwijzeLijn, type Route } from "./voorpagina-proef"
+import { WerkCarousel, DienstenRegels, WerkwijzeLijn, type Route } from "./voorpagina-proef"
 import "./landschap.css"
 import "./vergelijk.css"
 
@@ -86,7 +86,7 @@ export function LandschapVoorpagina() {
           // woord voor woord inkleurt, daarna komen de drie vragen als kaarten binnen.
           <section className="hk hk-glas" aria-labelledby="hk-kop">
             <h2 id="hk-kop" className="hk-zin">
-              <WoordVoorWoord t={{ nl: "Een goede tuin wordt elk jaar mooier. Daar begint mijn ontwerp.", en: "A good garden gets better every year. That's where my design starts." }} />
+              <WoordVoorWoord herschik t={{ nl: "Een goede tuin wordt elk jaar mooier. Daar begint mijn ontwerp.", en: "A good garden gets better every year. That's where my design starts." }} />
             </h2>
             <p className="ls-label hk-label"><T t={{ nl: "Herken je dit?", en: "Sound familiar?" }} /></p>
             <ul className="hk-kaarten">
@@ -122,7 +122,7 @@ export function LandschapVoorpagina() {
       <VergelijkSchuif regels={VERGELIJK} />
 
       {/* Sectie 4 Werk horizontaal (Firma) en sectie 5 Diensten als regels (Spector); Nick akkoord 17 dec */}
-      <WerkHorizontaal />
+      <WerkCarousel />
       <DienstenRegels routes={ROUTES_PROEF} />
 
       {/* Sectie 6, voorstel: werkwijze met één lijn (Clearpath); wacht op Nicks keuze */}
