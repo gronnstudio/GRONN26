@@ -4,9 +4,6 @@
 /* ── 6 · Werkwijze zoals Clearpath (Nick koos A, 17 dec 2026) ── */
 .wz { position: relative; height: calc(var(--n, 5) * 100svh); }
 .wz-plak { position: sticky; top: 0; height: 100svh; overflow: hidden; }
-.wz-lijn { position: absolute; top: 10%; left: 0; width: 100%; height: 80%; pointer-events: none; overflow: visible; }
-.wz-lijn path { stroke: color-mix(in srgb, var(--inkt) 16%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.wz-lijn path + path { opacity: .6; }
 .wz-kader { position: relative; height: 100%; width: var(--kolom); margin-inline: auto; display: grid; grid-template-rows: auto 1fr auto; padding-block: clamp(72px, 12svh, 120px) clamp(88px, 14svh, 136px); }
 .wz-label { margin: 0; }
 .wz-lijst { position: relative; list-style: none; margin: 0; padding: 0; }
@@ -136,14 +133,6 @@ html:has(.dr) { scroll-snap-type: y proximity; }
 .sk:not([data-aan]) .sk-bol { opacity: clamp(0, calc((var(--sk-in, 1))), 1); }
 @media (prefers-reduced-motion: reduce) { .sk-lijnen { display: none; } }
 html.stil .sk-lijnen { display: none; }
-/* de lijn die na de schakelaar doorloopt tot Wat ik doe */
-.sk-verder { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; overflow: visible; }
-.sk-verder[data-weg] { visibility: hidden; }
-.sk-verder path { stroke: var(--oranje); stroke-width: 1.5; stroke-linecap: round; }
-.sk-verder path + path { stroke-width: 1; opacity: .45; }
-.sk-verder circle { fill: var(--oranje); }
-@media (prefers-reduced-motion: reduce) { .sk-verder { display: none; } }
-html.stil .sk-verder { display: none; }
 
 /* ── De opening rustig (Nick, 17 dec 2026 21:56: "seizoenen erg druk, glazen tegeltje voegt
    weinig toe ... dezelfde rust maar wel met een groot woord"): alle vijf stappen dezelfde opbouw.
