@@ -146,7 +146,8 @@ html.stil .sz-met-vervolg .sz-beeld img { filter: none; }
 .sz-hero { --rand: 16px; --binnen: var(--g); }
 @media (min-width: 768px) { .sz-hero { --rand: clamp(24px, 2.6vw, 40px); } } /* meer lucht rond het beeld (Nick, 17 dec 2026) */
 .sz-hero .sz-plak { top: var(--rand); height: calc(100svh - 2 * var(--rand)); margin-inline: var(--rand); }
-.sz-hero.sz-met-vervolg .sz-plak { top: calc(var(--rand) * (1 - var(--o))); height: calc(100svh - 2 * var(--rand) * (1 - var(--o))); margin-inline: calc(var(--rand) * (1 - var(--o))); }
+/* lijst en ronde hoeken blijven ook in het glasbeeld staan (Nick, 17 dec 2026) */
+.sz-hero .sz-met-vervolg .sz-plak { top: var(--rand); height: calc(100svh - 2 * var(--rand)); margin-inline: var(--rand); border-radius: var(--foto-hoek); clip-path: inset(0 round var(--foto-hoek)); }
 .sz-hero { padding-top: var(--rand); }
 .sz-hero .sz-over { top: calc(var(--binnen) + env(safe-area-inset-top)); left: var(--binnen); right: var(--binnen); }
 .sz-hero .sz-woord { left: var(--binnen); }
