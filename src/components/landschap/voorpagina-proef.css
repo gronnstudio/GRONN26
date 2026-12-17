@@ -114,7 +114,7 @@ html.stil .wl-lijst::after { scale: 1 1; }
 .wl-vast .wl-stap > :not(.wl-punt) { display: none; }
 .wl-vast .wl-lijst { padding-top: 0; }
 .wl-vast .wl-punt { top: -1px; }
-.wl-vast .wl-podium { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 26%); column-gap: clamp(32px, 4vw, 64px); position: relative; height: calc(clamp(48px, 6.4vw, 112px) * 2.6); margin-top: clamp(40px, 6svh, 72px); overflow: hidden; translate: 0 var(--schuif, 0px); }
+.wl-vast .wl-podium { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 26%); column-gap: clamp(32px, 4vw, 64px); position: relative; height: calc(clamp(48px, 6.4vw, 112px) * 2.6); margin-top: clamp(40px, 6svh, 72px); overflow: visible; /* nooit een stap afsnijden (Nick); stappen buiten beeld zijn onzichtbaar */ translate: 0 var(--schuif, 0px); }
 .wl-woorden { grid-column: 1; translate: 0 var(--y, 0px); transition: translate 700ms var(--ls-ease); }
 .wl-woord { margin: 0; padding-bottom: .12em; font: 700 clamp(48px, 6.4vw, 112px)/1 var(--font-syne), sans-serif; letter-spacing: -.045em; color: color-mix(in srgb, var(--inkt) 26%, var(--grond)); opacity: 0; transition: color 500ms, opacity 500ms; text-wrap: balance; }
 .wl-woord[data-zicht] { opacity: 1; }
