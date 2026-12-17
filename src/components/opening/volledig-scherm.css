@@ -1,0 +1,21 @@
+/* Openingsscherm: rustig, donker, label → kop → knoppen, binnen het raster */
+.vol-scherm { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; background: #212529; color: #f8f9fa; }
+html.opening .vol-scherm { display: grid; }
+html.opening { overflow: hidden; }
+.vol-binnen { display: grid; gap: 24px; justify-items: center; text-align: center; }
+.vol-binnen .ls-label { color: rgb(248 249 250 / .8); }
+.vol-kop { margin: 0; max-width: 20ch; font: 700 var(--t-groot)/1.02 var(--font-syne), sans-serif; letter-spacing: -.04em; text-wrap: balance; }
+.vol-knoppen { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 16px; }
+.vol-knop { min-height: 48px; padding: 0 28px; border-radius: 999px; border: 1px solid rgb(248 249 250 / .5); background: transparent; color: #f8f9fa; font: 500 var(--t-tekst)/1 var(--font-montserrat), sans-serif; cursor: pointer; transition: background-color 200ms, border-color 200ms; }
+.vol-knop:hover { border-color: #f8f9fa; }
+.vol-knop-vol { background: #ff5b04; border-color: #ff5b04; color: #212529; }
+.vol-knop-vol:hover { background: #ff7a33; border-color: #ff7a33; }
+.vol-knop:focus-visible, .vol-sluit:focus-visible { outline: 2px solid #f8f9fa; outline-offset: 3px; }
+/* in volledig scherm: één knop om terug te gaan, rechtsboven, klein en vlak */
+.vol-sluit { position: fixed; z-index: 190; top: calc(12px + env(safe-area-inset-top)); right: 12px; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 0; background: #212529; color: #f8f9fa; box-shadow: 0 0 0 1px rgb(248 249 250 / .25); font: 500 var(--t-label)/1 var(--font-montserrat), sans-serif; cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  html.opening .vol-binnen > * { animation: volin 700ms cubic-bezier(.2, .7, .2, 1) both; }
+  html.opening .vol-binnen > :nth-child(2) { animation-delay: 80ms; }
+  html.opening .vol-binnen > :nth-child(3) { animation-delay: 160ms; }
+}
+@keyframes volin { from { opacity: 0; translate: 0 16px; } }

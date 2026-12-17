@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./fixtures"
 
 // Eén prijspagina (eigenaar, 11 dec 2026: "Bouw 1 prijspagina en haal prijzen
 // van andere pagina's af"). Dienstprijzen staan alleen op /prijzen; de shop

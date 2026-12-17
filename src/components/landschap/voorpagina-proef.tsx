@@ -132,18 +132,38 @@ export function DienstenRegels({ routes }: { routes: Route[] }) {
    De lijn tekent zich mee met de scroll: zijn punt volgt het midden van het scherm.
    Elke stap licht op als de lijn hem bereikt. Geen nummers (Nick). */
 export function WerkwijzeLijn({ stappen }: { stappen: [L, L][] }) {
+  const sectie = useRef<HTMLElement>(null)
+  const boven = useRef<HTMLDivElement>(null)
   const ref = useRef<HTMLOListElement>(null)
   useEffect(() => {
-    const el = ref.current
-    if (!el) return
+    const el = ref.current, sec = sectie.current, kop = boven.current
+    if (!el || !sec || !kop) return
+    // Desktop met beweging (Nick, 17 dec 2026): de sectie staat vast in beeld, de kop
+    // dooft weg en de tijdlijn schuift naar het midden; daarna vijf scrollpunten,
+    // de lijn loopt op de scroll van punt naar punt.
+    const vastMq = matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)")
     let frame = 0
     const zet = () => {
       frame = 0
+      const vast = vastMq.matches && !document.documentElement.classList.contains("stil")
+      sec.classList.toggle("wl-vast", vast)
       const r = el.getBoundingClientRect()
-      // breed (desktop): de stappen naast elkaar, de lijn loopt horizontaal mee
+      let p: number
+      if (vast) {
+        const s = sec.getBoundingClientRect()
+        const q = Math.min(1, Math.max(0, -s.top / (s.height - innerHeight)))
+        const k = Math.min(1, q / 0.15)
+        sec.style.setProperty("--k", k.toFixed(4))
+        sec.style.setProperty("--schuif", `${(-(kop.offsetHeight + parseFloat(getComputedStyle(kop).marginBottom)) / 2 * k).toFixed(1)}px`)
+        p = (q - 0.2) / 0.7
+      } else {
+        sec.style.removeProperty("--k"); sec.style.removeProperty("--schuif")
+        const breed = innerWidth >= 1024
+        p = breed ? (innerHeight * 0.75 - r.top) / (innerHeight * 0.45) : (innerHeight * 0.6 - r.top) / r.height
+      }
+      p = Math.min(1, Math.max(0, p))
+      el.style.setProperty("--p", p.toFixed(4))
       const breed = innerWidth >= 1024
-      const p = breed ? (innerHeight * 0.75 - r.top) / (innerHeight * 0.45) : (innerHeight * 0.6 - r.top) / r.height
-      el.style.setProperty("--p", Math.min(1, Math.max(0, p)).toFixed(4))
       for (const li of el.children) {
         const t = breed ? (li as HTMLElement).offsetLeft / r.width : (li as HTMLElement).offsetTop / r.height
         ;(li as HTMLElement).toggleAttribute("data-aan", p >= t)
@@ -156,20 +176,22 @@ export function WerkwijzeLijn({ stappen }: { stappen: [L, L][] }) {
     return () => { cancelAnimationFrame(frame); removeEventListener("scroll", vraag); removeEventListener("resize", vraag) }
   }, [])
   return (
-    <section className="wl ls-raster ls-sectie" aria-labelledby="wl-kop">
-      <div className="wl-boven">
-        <p className="ls-label"><T t={{ nl: "Zo werk ik", en: "How I work" }} /></p>
-        <h2 id="wl-kop" className="wl-kop"><T t={{ nl: "Van eerste foto tot een tuin die blijft werken.", en: "From first photo to a garden that keeps working." }} /></h2>
+    <section ref={sectie} className="wl ls-raster ls-sectie" aria-labelledby="wl-kop">
+      <div className="wl-plak">
+        <div ref={boven} className="wl-boven">
+          <p className="ls-label"><T t={{ nl: "Zo werk ik", en: "How I work" }} /></p>
+          <h2 id="wl-kop" className="wl-kop"><T t={{ nl: "Van eerste foto tot een tuin die blijft werken.", en: "From first photo to a garden that keeps working." }} /></h2>
+        </div>
+        <ol ref={ref} className="wl-lijst">
+          {stappen.map(([kop, zin]) => (
+            <li key={kop.nl} className="wl-stap">
+              <span className="wl-punt" aria-hidden />
+              <h3 className="ls-h3"><T t={kop} /></h3>
+              <p className="ls-body"><T t={zin} /></p>
+            </li>
+          ))}
+        </ol>
       </div>
-      <ol ref={ref} className="wl-lijst">
-        {stappen.map(([kop, zin]) => (
-          <li key={kop.nl} className="wl-stap">
-            <span className="wl-punt" aria-hidden />
-            <h3 className="ls-h3"><T t={kop} /></h3>
-            <p className="ls-body"><T t={zin} /></p>
-          </li>
-        ))}
-      </ol>
     </section>
   )
 }

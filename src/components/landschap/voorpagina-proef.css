@@ -85,3 +85,13 @@ html.stil .wl-lijst::after { scale: 1 1; }
   html:not(.stil) .wl-punt { scale: .6; transition: background-color 400ms, border-color 400ms, scale 400ms var(--ls-ease); }
   html:not(.stil) .wl-stap[data-aan] .wl-punt { scale: 1; }
 }
+/* Werkwijze vast in beeld (Nick, 17 dec 2026): op desktop staat de sectie stil,
+   de kop dooft weg, de tijdlijn schuift naar het midden en loopt op de scroll
+   langs vijf punten. Klasse wl-vast zet de JS alleen bij ≥1024 en beweging. */
+.wl.wl-vast { height: 360svh; padding-block: 0; }
+.wl-vast .wl-plak { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; }
+.wl-vast .wl-boven { opacity: calc(1 - var(--k, 0)); translate: 0 var(--schuif, 0px); }
+.wl-vast .wl-lijst { width: 100%; translate: 0 var(--schuif, 0px); }
+.wl-vast .wl-stap .ls-h3 { margin: 0; }
+/* kop van de werkwijze in twee regels op desktop (Nick, 17 dec 2026) */
+@media (min-width: 1024px) { .wl-boven { max-width: none; } }

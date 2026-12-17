@@ -6,6 +6,7 @@ import { Pijl } from "@/components/pijl"
 import { CirkelWoord } from "@/components/landschap/cirkel-link"
 import { Opening } from "@/components/wereld/opening"
 import { WERK } from "@/components/werk/projecten"
+import { ProjectIndex } from "@/components/werk/project-index"
 import { Beeld } from "@/components/landschap/beeld"
 import { Opkomst } from "@/components/landschap/opkomst"
 import { ArchBlok } from "@/components/architect/architect"
@@ -77,13 +78,8 @@ export default function WerkPagina() {
   return (
     <div className="ls">
       <Opkomst />
-      <Opening
-        vol={VIJVER_SFEER}
-        label={{ nl: "Werk", en: "Work" }}
-        titel={{ nl: "Vijvers, tuinen en wat ik maakte.", en: "Ponds, gardens and what I made." }}
-        zin={<T t={{ nl: "Vijvers en natuurlijke tuinen in Stein en omgeving", en: "Ponds and natural gardens in and around Stein" }} />}
-      />
-      <LabTekst alineas={[{ nl: "Ik maak en onderhoud vijvers en natuurlijke tuinen voor huiseigenaren in Stein en omgeving. Hieronder wat ik doe, en het werk zelf.", en: "I build and maintain ponds and natural gardens for homeowners in and around Stein. Below: what I do, and the work itself." }]} />
+      {/* Sectie 1: de projectindex (Nick koos optie A, 17 dec 2026). De rest van de pagina volgt per sectie. */}
+      <ProjectIndex />
 
       {BLOKKEN.map((b, i) => (
         <ArchBlok key={b.id} id={b.id} donker={i === 1} label={{ nl: "Wat ik doe", en: "What I do" }} kop={b.naam} zin={b.zin}>

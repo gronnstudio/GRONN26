@@ -82,6 +82,7 @@ export function Seizoenen({ over, vervolg, children }: { over: ReactNode; vervol
             </div>
           ))}
           <div className="sz-waas" aria-hidden />
+          <p className="sz-woord" aria-hidden><T t={nu.woord} /></p>
           <div className="sz-over">{over}</div>
           <div className="sz-kaart" aria-live="polite">
             <p className="sz-kaart-kop"><span><T t={nu.woord} /></span><span><T t={nu.jaar} /></span></p>

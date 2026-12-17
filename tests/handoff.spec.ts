@@ -200,3 +200,14 @@ test("WCAG: Naar de inhoud is de eerste Tab-stop en focus komt niet onder de doc
     expect(r).toBeLessThanOrEqual(dockTop + 1)
   }
 })
+
+test("openingsscherm: volledig scherm aanbieden, verder zonder sluit het voor dit bezoek", async ({ page }) => {
+  await page.goto("/?opening=test")
+  const scherm = page.getByRole("dialog", { name: /volledig scherm/i })
+  await expect(scherm).toBeVisible()
+  await expect(scherm.getByRole("button", { name: "Volledig scherm" })).toBeFocused()
+  await scherm.getByRole("button", { name: "Verder zonder" }).click()
+  await expect(scherm).toBeHidden()
+  await page.reload()
+  await expect(page.getByRole("dialog", { name: /volledig scherm/i })).toBeHidden()
+})

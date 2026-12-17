@@ -1,0 +1,22 @@
+/* Projectindex (Werk, sectie 1) */
+.pi { display: grid; gap: 16px; padding-top: calc(var(--g) + 64px); padding-bottom: clamp(48px, 8vw, 120px); }
+.pi-kop { margin: 0 0 clamp(24px, 4vw, 56px); font: 700 var(--t-groot)/var(--t-groot-r) var(--font-syne), sans-serif; letter-spacing: -.04em; max-width: 18ch; text-wrap: balance; }
+.pi-lijst { list-style: none; margin: 0; padding: 0; }
+.pi-rij { position: relative; display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1.2fr) 64px; gap: 24px; align-items: baseline; padding-block: 20px; border-bottom: 1px solid var(--lijn); color: inherit; text-decoration: none; font: 400 var(--t-tekst)/1.4 var(--font-montserrat), sans-serif; }
+.pi-jaar { text-align: right; }
+.pi-hoofd { margin: 0; padding-block: 0 12px; border-bottom: 1px solid var(--inkt); font: 500 var(--t-label)/1.4 var(--font-montserrat), sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--gedempt); }
+.pi-naam { font: 700 var(--t-tussen)/var(--t-tussen-r) var(--font-syne), sans-serif; letter-spacing: -.02em; }
+.pi-lijst .pi-rij > span:not(.pi-naam):not(.pi-foto) { color: var(--gedempt); }
+.pi-lijst .pi-rij:hover .pi-naam, .pi-lijst .pi-rij:focus-visible .pi-naam { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+/* de foto: klein, licht scheef, naast de naam bij hover of focus */
+.pi-foto { position: absolute; z-index: 2; left: 38%; top: 50%; width: 200px; aspect-ratio: 4 / 3; border-radius: var(--foto-hoek); overflow: hidden; pointer-events: none; opacity: 0; translate: 0 -40%; rotate: -2deg; transition: opacity 300ms, translate 400ms var(--ls-ease); }
+.pi-rij:hover .pi-foto, .pi-rij:focus-visible .pi-foto { opacity: 1; translate: 0 -50%; }
+/* telefoon: naam en foto op één regel, plaats, soort en jaar eronder klein */
+@media (max-width: 767px) {
+  .pi-hoofd { display: none; }
+  .pi-lijst .pi-rij { grid-template-columns: minmax(0, 1fr) 72px; gap: 4px 16px; align-items: center; }
+  .pi-naam { grid-column: 1; }
+  .pi-lijst .pi-rij > span:not(.pi-naam):not(.pi-foto) { grid-column: 1; font-size: var(--t-klein); text-align: left; }
+  .pi-foto { position: relative; left: auto; top: auto; grid-column: 2; grid-row: 1 / span 4; width: 72px; opacity: 1; translate: none; rotate: none; }
+}
+@media (prefers-reduced-motion: reduce) { .pi-foto { transition: none; } }

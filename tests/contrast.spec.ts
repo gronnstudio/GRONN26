@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./fixtures";
 
 /* Contrastcheck naast elke ontwerpronde (Nick, 16 dec 2026: "hou contrast checker en
    toegankelijkheid ernaast! altijd!"). Zonder extra pakket: per zichtbaar tekstelement
@@ -10,7 +10,11 @@ type Fout = { tekst: string; ratio: number; nodig: number; kleur: string; grond:
 
 async function meet(page: Page): Promise<Fout[]> {
   return page.evaluate(() => {
-    const rgb = (s: string) => (s.match(/[\d.]+/g) ?? []).map(Number);
+    // color-mix() geeft "color(srgb r g b / a)" met kanalen van 0 tot 1
+    const rgb = (s: string) => {
+      const n = (s.match(/[\d.]+/g) ?? []).map(Number);
+      return s.startsWith("color(srgb") ? n.map((v, i) => (i < 3 ? v * 255 : v)) : n;
+    };
     const lum = ([r, g, b]: number[]) => {
       const f = (c: number) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
       return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
