@@ -127,3 +127,47 @@ export function DienstenRegels({ routes }: { routes: Route[] }) {
     </section>
   )
 }
+
+/* ── Sectie 6 · Werkwijze met één lijn (Clearpath) ────────────────────────────
+   De lijn tekent zich mee met de scroll: zijn punt volgt het midden van het scherm.
+   Elke stap licht op als de lijn hem bereikt. Geen nummers (Nick). */
+export function WerkwijzeLijn({ stappen }: { stappen: [L, L][] }) {
+  const ref = useRef<HTMLOListElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    let frame = 0
+    const zet = () => {
+      frame = 0
+      const r = el.getBoundingClientRect()
+      const p = (innerHeight * 0.6 - r.top) / r.height
+      el.style.setProperty("--p", Math.min(1, Math.max(0, p)).toFixed(4))
+      for (const li of el.children) {
+        const t = (li as HTMLElement).offsetTop / r.height
+        ;(li as HTMLElement).toggleAttribute("data-aan", p >= t)
+      }
+    }
+    const vraag = () => { if (!frame) frame = requestAnimationFrame(zet) }
+    zet()
+    addEventListener("scroll", vraag, { passive: true })
+    addEventListener("resize", vraag)
+    return () => { cancelAnimationFrame(frame); removeEventListener("scroll", vraag); removeEventListener("resize", vraag) }
+  }, [])
+  return (
+    <section className="wl ls-sectie" aria-labelledby="wl-kop">
+      <div className="wl-boven">
+        <p className="ls-label"><T t={{ nl: "Zo werk ik", en: "How I work" }} /></p>
+        <h2 id="wl-kop" className="wl-kop"><T t={{ nl: "Van eerste foto tot een tuin die blijft werken.", en: "From first photo to a garden that keeps working." }} /></h2>
+      </div>
+      <ol ref={ref} className="wl-lijst">
+        {stappen.map(([kop, zin]) => (
+          <li key={kop.nl} className="wl-stap">
+            <span className="wl-punt" aria-hidden />
+            <h3 className="ls-h3"><T t={kop} /></h3>
+            <p className="ls-body"><T t={zin} /></p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
