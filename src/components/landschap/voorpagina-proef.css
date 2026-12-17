@@ -148,18 +148,23 @@ html:has(.dr) { scroll-snap-type: y proximity; }
 @media (prefers-reduced-motion: reduce) { .sk-lijnen { display: none; } }
 html.stil .sk-lijnen { display: none; }
 
-/* ── Het vijfde beeld, de laatste stap in de seizoenen (Clearpath): grote kop links, tekst en knop rechts ── */
-.sz-slot { position: absolute; z-index: 3; inset: 0; color: #fff; opacity: 0; visibility: hidden; transition: opacity 900ms cubic-bezier(.4, 0, .2, 1), visibility 0s 900ms; }
-.sz[data-slot] .sz-slot { opacity: 1; visibility: visible; transition: opacity 900ms cubic-bezier(.4, 0, .2, 1) 200ms, visibility 0s; }
-.sz-over, .sz-woord, .sz-kaart { transition: opacity 600ms, visibility 0s; }
-.sz[data-slot] :is(.sz-over, .sz-woord, .sz-kaart) { opacity: 0; visibility: hidden; transition: opacity 600ms, visibility 0s 600ms; }
-/* donkere waas onderin zodat de witte tekst op elk deel van het beeld 4,5:1 haalt */
-.sz-slot::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(16 24 20 / .62), rgb(16 24 20 / .28) 55%, rgb(16 24 20 / .08)); }
-.hv-inhoud { position: absolute; left: var(--in); right: var(--in); bottom: calc(var(--binnen, var(--g)) + env(safe-area-inset-bottom)); display: grid; gap: 32px; align-items: end; }
-.hv-kop { margin: 0; max-width: 11ch; font: 700 clamp(44px, 16px + 5.6vw, 120px)/.98 var(--font-syne), sans-serif; letter-spacing: -.05em; text-wrap: balance; }
-.hv-rechts { display: grid; gap: 24px; justify-items: start; max-width: 44ch; }
-.hv-tekst { margin: 0; font: 400 var(--t-tekst)/1.6 var(--font-montserrat), sans-serif; }
-@media (min-width: 1024px) { .hv-inhoud { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } .hv-rechts { justify-self: end; } }
+/* ── De opening rustig (Nick, 17 dec 2026 21:56: "seizoenen erg druk, glazen tegeltje voegt
+   weinig toe ... dezelfde rust maar wel met een groot woord"): alle vijf stappen dezelfde opbouw.
+   Eén groot woord linksboven, een kleinere kop linksonder, rechtsonder gewone tekst zonder glas. */
+.sz-hero .sz-over .ls-display { font-size: var(--t-kop); line-height: var(--t-kop-r); max-width: 18ch; }
+.sz-koppen { display: grid; }
+.sz-koppen > * { grid-area: 1 / 1; margin: 0; transition: opacity 700ms cubic-bezier(.4, 0, .2, 1), translate 700ms cubic-bezier(.4, 0, .2, 1); }
+.sz-kop-slot { opacity: 0; translate: 0 12px; }
+.sz[data-slot] .sz-kop-seizoen { opacity: 0; translate: 0 -12px; }
+.sz[data-slot] .sz-kop-slot { opacity: 1; translate: 0 0; }
+.sz-hero .sz-kaart { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0; border-radius: 0; width: min(300px, calc(100% - 2 * var(--g))); }
+.sz-hero .sz-kaart-kop { border-bottom: 0; padding-bottom: 0; margin-bottom: 8px; color: rgb(248 249 250 / .8); }
+.sz-hero .sz-balk { grid-template-columns: repeat(var(--n, 4), 1fr); }
+.sz-hero .sz-balk li { font-size: 0; padding-top: 0; height: 12px; }
+.sz-hero .sz-balk li[data-aan]::before { background: var(--oranje); }
+/* donkere waas onderin zodat de witte tekst op elk beeld 4,5:1 haalt */
+.sz-hero .sz-waas { background: linear-gradient(to bottom, rgb(16 20 18 / .38), rgb(16 20 18 / .06) 34%, rgb(16 20 18 / .12) 55%, rgb(16 20 18 / .62)); }
+@media (prefers-reduced-motion: reduce) { .sz-koppen > * { transition: none; } }
+html.stil .sz-koppen > * { transition: none; }
 .sz-met-slot { height: 430svh; }
 @media (max-width: 767px) { .sz-met-slot { height: 380svh; } }
-@media (prefers-reduced-motion: reduce) { .sz-slot, .sz[data-slot] .sz-slot, .sz-over, .sz-woord, .sz-kaart { transition: none !important; } }

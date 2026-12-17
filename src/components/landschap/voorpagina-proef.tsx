@@ -94,19 +94,6 @@ export type Route = { href: string; naam: L; kort: L; zin: L; tags: L[]; beeld: 
 
 /** Het vijfde beeld na de seizoenen (Nick, 17 dec 2026, naar Clearpath): een zacht beeld
  *  met een grote kop links en een korte tekst met knop rechts. Hier beginnen de lijnen. */
-/** De inhoud van het vijfde beeld, als laatste stap in de seizoenen (Nick, 17 dec 2026). */
-export function VijfdeBeeld() {
-  return (
-    <div className="hv-inhoud">
-      <h2 className="hv-kop"><T t={{ nl: "Een tuin die met je meegroeit.", en: "A garden that grows with you." }} /></h2>
-      <div className="hv-rechts">
-        <p className="hv-tekst ink-uit"><T t={{ nl: "Ik ontwerp, leg aan en onderhoud vijvers en natuurlijke tuinen in Stein en omgeving. Samen zetten we de stappen naar een buitenruimte die blijft werken, met een vaste prijs vooraf.", en: "I design, build and maintain ponds and natural gardens in and around Stein. Together we take the steps towards an outdoor space that keeps working, with a fixed price up front." }} /></p>
-        <Link href="/start-een-project" className="ls-knop ls-knop-actie"><T t={{ nl: "Start een project", en: "Start a project" }} /> <Pijl richting="ne" /></Link>
-      </div>
-    </div>
-  )
-}
-
 /** Na de opening (Nick, 17 dec 2026, naar Clearpath): een schakelaar van "tegen de
  *  natuur" naar "met de natuur". Hij gaat aan als je verder scrolt of als je erop klikt;
  *  dan draaien de kleuren om (ook voor Wat verandert er, via data-om op de voorpagina). */

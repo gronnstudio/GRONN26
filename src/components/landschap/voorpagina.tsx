@@ -16,7 +16,7 @@ import {
   PAD_BORDERS, NICK, NICK_WERK, TERRAS_PERGOLA, POEL, ZITMUUR,
 } from "./beelden"
 import { VergelijkSchuif } from "./vergelijk-schuif"
-import { WerkUitgelicht, Schakelaar, VijfdeBeeld, DienstenRegels, WerkwijzeLijn, type Route } from "./voorpagina-proef"
+import { WerkUitgelicht, Schakelaar, DienstenRegels, WerkwijzeLijn, type Route } from "./voorpagina-proef"
 import "./landschap.css"
 import "./vergelijk.css"
 
@@ -83,7 +83,11 @@ export function LandschapVoorpagina() {
           <>
             {/* rustig, linksonder (Nick koos optie A, 17 dec 2026): label, kop, één knop */}
             <p className="ls-label sz-label"><T t={{ nl: "Ontwerp, aanleg en onderhoud", en: "Design, build and care" }} /></p>
-            <h1 id="ls-titel" className="ls-display"><T t={{ nl: "Natuurlijke tuinen en vijvers in Zuid-Limburg.", en: "Natural gardens and ponds in South Limburg." }} /></h1>
+            <div className="sz-koppen">
+              <h1 id="ls-titel" className="ls-display sz-kop-seizoen"><T t={{ nl: "Natuurlijke tuinen en vijvers in Zuid-Limburg.", en: "Natural gardens and ponds in South Limburg." }} /></h1>
+              {/* de vijfde stap (Nick, 17 dec 2026): zelfde plek, andere kop */}
+              <p className="ls-display sz-kop-slot"><T t={{ nl: "Een tuin die met je meegroeit.", en: "A garden that grows with you." }} /></p>
+            </div>
             <div className="sz-acties">
               <TelLink href="/start-een-project" gebeurtenis="cta_project" plek="opening" className="ls-knop ls-knop-actie">
                 <T t={{ nl: "Start een project", en: "Start a project" }} /> <Pijl richting="ne" />
@@ -91,8 +95,12 @@ export function LandschapVoorpagina() {
             </div>
           </>
         }
-        slot={<VijfdeBeeld />}
-        slotBeeld="/seizoenen/pad.jpg"
+        slot={{
+          woord: { nl: "Samen", en: "Together" },
+          jaar: { nl: "Elk jaar", en: "Every year" },
+          zin: { nl: "Ik ontwerp, leg aan en onderhoud, met een vaste prijs vooraf. Zo groeit je tuin met je mee.", en: "I design, build and maintain, with a fixed price up front. So your garden grows with you." },
+          beeld: "/seizoenen/pad.jpg",
+        }}
       >
       </Seizoenen>
 

@@ -31,7 +31,11 @@ const SEIZOEN_DEEL = 0.55
 
 // Het vijfde beeld hoort ín de reeks, direct na winter (Nick, 17 dec 2026: "dat vijfde
 // beeld moet dan na winter, niet eronder"): `slot` is de inhoud, `slotBeeld` het beeld.
-export function Seizoenen({ over, vervolg, slot, slotBeeld, children }: { over: ReactNode; vervolg?: ReactNode; slot?: ReactNode; slotBeeld?: string; children?: ReactNode }) {
+// Sinds 17 dec 21:56 (Nick: "dezelfde rust maar wel met een groot woord") heeft die stap
+// dezelfde opbouw als de seizoenen: groot woord, kop linksonder, klein blok rechtsonder.
+// De kop zelf wisselt via data-slot (.sz-kop-slot in de `over`).
+export type Slot = { woord: L; jaar: L; zin: L; beeld: string }
+export function Seizoenen({ over, vervolg, slot, children }: { over: ReactNode; vervolg?: ReactNode; slot?: Slot; children?: ReactNode }) {
   // breedte zonder schuifbalk, zodat --kolom precies gelijk is aan het raster
   useEffect(() => {
     const zet = () => document.documentElement.style.setProperty("--vw", `${document.documentElement.clientWidth}px`)
@@ -83,7 +87,8 @@ export function Seizoenen({ over, vervolg, slot, slotBeeld, children }: { over: 
   }, [heeftVervolg, heeftSlot])
 
   const inSlot = heeftSlot && stap >= SEIZOENEN.length
-  const nu = SEIZOENEN[Math.min(stap, SEIZOENEN.length - 1)]
+  const alle: { id: string; woord: L; jaar: L; zin: L }[] = slot ? [...SEIZOENEN, { id: "samen", ...slot }] : SEIZOENEN
+  const nu = alle[Math.min(stap, alle.length - 1)]
   return (
     <div className="ls-hero sz-hero">
       <section ref={ref} className={vervolg ? "sz sz-met-vervolg" : slot ? "sz sz-met-slot" : "sz"} aria-labelledby="ls-titel" data-stap={stap} data-slot={inSlot || undefined} data-verder={verder >= 0 ? verder : undefined}>
@@ -93,9 +98,9 @@ export function Seizoenen({ over, vervolg, slot, slotBeeld, children }: { over: 
               <Image src={`/seizoenen/${s.id}.jpg`} alt={taal === "en" ? s.alt.en : s.alt.nl} fill sizes="100vw" priority={i === 0} quality={80} />
             </div>
           ))}
-          {slotBeeld && (
+          {slot && (
             <div className="sz-beeld" data-aan={inSlot || undefined} aria-hidden>
-              <Image src={slotBeeld} alt="" fill sizes="100vw" quality={80} />
+              <Image src={slot.beeld} alt="" fill sizes="100vw" quality={80} />
             </div>
           )}
           <div className="sz-waas" aria-hidden />
@@ -104,14 +109,13 @@ export function Seizoenen({ over, vervolg, slot, slotBeeld, children }: { over: 
           <div className="sz-kaart" aria-live="polite">
             <p className="sz-kaart-kop"><span><T t={nu.woord} /></span><span><T t={nu.jaar} /></span></p>
             <p className="sz-kaart-zin"><T t={nu.zin} /></p>
-            <ul className="sz-balk" aria-label="Seizoenen">
-              {SEIZOENEN.map((s, i) => (
+            <ul className="sz-balk" aria-label="Seizoenen" style={{ "--n": alle.length } as CSSProperties}>
+              {alle.map((s, i) => (
                 <li key={s.id} data-aan={i <= stap || undefined}><T t={s.jaar} /></li>
               ))}
             </ul>
           </div>
           {vervolg && <div className="sz-vervolg">{vervolg}</div>}
-          {slot && <div className="sz-slot" aria-hidden={!inSlot} inert={!inSlot}>{slot}</div>}
         </div>
       </section>
       {children && <div className="ls-hero-na">{children}</div>}
