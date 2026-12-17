@@ -60,8 +60,8 @@ html.dock-later .ar-dock:not(:focus-within):not([data-open]) { translate: -50% c
 
 /* Sectie 2 in hetzelfde beeld (Nick, 16 dec 2026): na de winter komt de zomer terug
    en schuiven de drie vragen er in glas overheen (Kora + Quadro). */
-.sz-met-vervolg { height: 620svh; }
-@media (max-width: 767px) { .sz-met-vervolg { height: 560svh; } }
+.sz-met-vervolg { height: 720svh; }
+@media (max-width: 767px) { .sz-met-vervolg { height: 660svh; } }
 .sz-vervolg { position: absolute; z-index: 3; inset: 0; padding: calc(32px + env(safe-area-inset-top)) var(--g) calc(104px + env(safe-area-inset-bottom)); }
 @media (min-width: 1024px) { .sz-vervolg { padding-bottom: calc(136px + env(safe-area-inset-bottom)); } }
 

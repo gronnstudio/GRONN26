@@ -77,3 +77,11 @@ html.stil .wl-lijst::after { scale: 1 1; }
   .wl-stap { grid-row: span 2; grid-template-rows: subgrid; row-gap: 16px; }
 }
 @media (min-width: 1024px) and (prefers-reduced-motion: reduce) { .wl-lijst::after { scale: 1 1; } }
+/* elke stap verschijnt pas als de lijn zijn punt bereikt (Nick, 17 dec 2026) */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.stil) .wl-stap > :not(.wl-punt) { opacity: 0; translate: 0 16px; transition: opacity 600ms var(--ls-ease), translate 600ms var(--ls-ease); }
+  html:not(.stil) .wl-stap > p { transition-delay: 120ms; }
+  html:not(.stil) .wl-stap[data-aan] > :not(.wl-punt) { opacity: 1; translate: 0 0; }
+  html:not(.stil) .wl-punt { scale: .6; transition: background-color 400ms, border-color 400ms, scale 400ms var(--ls-ease); }
+  html:not(.stil) .wl-stap[data-aan] .wl-punt { scale: 1; }
+}

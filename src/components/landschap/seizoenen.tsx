@@ -43,7 +43,8 @@ export function Seizoenen({ over, vervolg, children }: { over: ReactNode; vervol
     const zet = () => {
       frame = 0
       const r = el.getBoundingClientRect()
-      const weg = r.height - innerHeight
+      // met vervolg schuift sectie 3 het laatste scherm over het beeld heen: daar staat alles al stil
+      const weg = r.height - innerHeight * (heeftVervolg ? 2 : 1)
       const p = weg > 0 ? Math.min(1, Math.max(0, -r.top / weg)) : 0
       const deel = heeftVervolg ? SEIZOEN_DEEL : 1
       const ps = Math.min(1, p / deel)

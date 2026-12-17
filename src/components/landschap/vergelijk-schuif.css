@@ -46,3 +46,7 @@ html.donker .vs-met { background: #f8f9fa; color: #202020; }
   .vs-met { z-index: 2; translate: 0 calc((1 - var(--b)) * 80svh); rotate: 0deg; scale: 1; opacity: calc(var(--b) * 4); }
 }
 @media (min-width: 1024px) { .vs-kaarten { width: min(38vw, 560px); } }
+
+/* Sectie 3 schuift over sectie 2 heen (Nick, 17 dec 2026): het glasbeeld blijft staan
+   terwijl het lichte vlak er van onderen overheen komt. */
+.vs { margin-top: -100svh; box-shadow: 0 -30px 60px -20px rgb(0 0 0 / .35); }
