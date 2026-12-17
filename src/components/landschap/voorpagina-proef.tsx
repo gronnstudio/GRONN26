@@ -115,13 +115,13 @@ export function Schakelaar() {
   const knop = useRef<HTMLButtonElement>(null)
   const lijnen = useRef<SVGSVGElement>(null)
   const [aan, setAan] = useState(false)
-  // Twee oranje lijnen over de opening die bij het scrollen naar hun eindpunt
-  // terugtrekken; dat eindpunt is een bol die precies in de schakelaar valt (Clearpath).
+  // Twee oranje lijnen die zich vanaf het vijfde beeld met de scroll tekenen en daarna
+  // in hun eindpunt terugtrekken; dat eindpunt is een bol die precies in de schakelaar valt (Clearpath).
   useEffect(() => {
     const el = ref.current, svg = lijnen.current, k = knop.current
     if (!el || !svg || !k) return
     const sz = document.querySelector<HTMLElement>(".sz")
-    let frame = 0, start = 0
+    let frame = 0
     const maak = () => {
       const b = innerWidth, h = innerHeight
       // het eindpunt volgt de bol van de schakelaar waar die nu op het scherm staat
@@ -137,17 +137,22 @@ export function Schakelaar() {
     const zet = () => {
       frame = 0
       const r = el.getBoundingClientRect()
-      // 0 zolang de schakelaar onder het scherm is, 1 als hij bovenaan vast staat
-      const t = Math.min(1, Math.max(0, 1 - r.top / innerHeight))
-      // de lijnen beginnen pas in het vijfde beeld (Nick, 17 dec 2026)
-      const inSlot = !!sz?.hasAttribute("data-slot")
-      if (!start && inSlot) start = performance.now()
-      const teken = start ? Math.min(1, (performance.now() - start) / 1600) : 0
+      // De lijn tekent zich mee met de scroll (Nick, 17 dec 2026: "bij clearpath tekent de
+      // lijn"): 0 bij het begin van het vijfde beeld, 1 als de schakelaar bovenaan vast staat.
+      let teken = 1
+      if (sz) {
+        const zr = sz.getBoundingClientRect()
+        const begin = (zr.height - innerHeight) * 0.8 // daar begint de vijfde stap
+        const af = -zr.top - begin
+        teken = Math.min(1, Math.max(0, af / Math.max(1, r.top - zr.top - begin)))
+      }
+      // daarna trekt de staart in de bol terug, tot de schakelaar aangaat (40 % van zijn scroll)
+      const q = -r.top / Math.max(1, r.height - innerHeight)
+      const t = Math.min(1, Math.max(0, q / 0.4))
       svg.style.setProperty("--t", t.toFixed(4))
-      svg.style.setProperty("--teken", (1 - Math.pow(1 - teken, 3)).toFixed(4))
-      svg.toggleAttribute("data-weg", t >= 0.999 || !inSlot)
+      svg.style.setProperty("--teken", teken.toFixed(4))
+      svg.toggleAttribute("data-weg", teken <= 0 || t >= 0.999)
       maak()
-      if (teken > 0 && teken < 1) frame = requestAnimationFrame(zet)
     }
     const vraag = () => { if (!frame) frame = requestAnimationFrame(zet) }
     maak(); zet()
