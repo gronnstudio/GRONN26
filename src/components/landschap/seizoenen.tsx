@@ -29,7 +29,9 @@ const SEIZOENEN: Seizoen[] = [
 // winterbeeld blijft staan, gaat naar de volle breedte en vervaagt; daarna het vervolg erover.
 const SEIZOEN_DEEL = 0.55
 
-export function Seizoenen({ over, vervolg, children }: { over: ReactNode; vervolg?: ReactNode; children?: ReactNode }) {
+// Het vijfde beeld hoort ín de reeks, direct na winter (Nick, 17 dec 2026: "dat vijfde
+// beeld moet dan na winter, niet eronder"): `slot` is de inhoud, `slotBeeld` het beeld.
+export function Seizoenen({ over, vervolg, slot, slotBeeld, children }: { over: ReactNode; vervolg?: ReactNode; slot?: ReactNode; slotBeeld?: string; children?: ReactNode }) {
   // breedte zonder schuifbalk, zodat --kolom precies gelijk is aan het raster
   useEffect(() => {
     const zet = () => document.documentElement.style.setProperty("--vw", `${document.documentElement.clientWidth}px`)
@@ -38,6 +40,7 @@ export function Seizoenen({ over, vervolg, children }: { over: ReactNode; vervol
     return () => removeEventListener("resize", zet)
   }, [])
   const heeftVervolg = !!vervolg
+  const heeftSlot = !!slot
   const ref = useRef<HTMLElement>(null)
   const [stap, setStap] = useState(0)
   const [verder, setVerder] = useState(-1)
@@ -56,7 +59,8 @@ export function Seizoenen({ over, vervolg, children }: { over: ReactNode; vervol
       const deel = heeftVervolg ? SEIZOEN_DEEL : 1
       const ps = Math.min(1, p / deel)
       el.style.setProperty("--sz-p", ps.toFixed(3))
-      setStap(Math.min(SEIZOENEN.length - 1, Math.floor(ps * SEIZOENEN.length)))
+      const n = SEIZOENEN.length + (heeftSlot ? 1 : 0)
+      setStap(Math.min(n - 1, Math.floor(ps * n)))
       const q = heeftVervolg && p > deel ? (p - deel) / (1 - deel) : -1
       // Kora (Nick, 16 dec 2026): de kaart gaat naar de volle breedte en het winterbeeld vervaagt
       el.style.setProperty("--sz-o", (q < 0 ? 0 : Math.min(1, q / 0.2)).toFixed(3))
@@ -76,18 +80,24 @@ export function Seizoenen({ over, vervolg, children }: { over: ReactNode; vervol
       removeEventListener("scroll", vraag)
       removeEventListener("resize", vraag)
     }
-  }, [heeftVervolg])
+  }, [heeftVervolg, heeftSlot])
 
-  const nu = SEIZOENEN[stap]
+  const inSlot = heeftSlot && stap >= SEIZOENEN.length
+  const nu = SEIZOENEN[Math.min(stap, SEIZOENEN.length - 1)]
   return (
     <div className="ls-hero sz-hero">
-      <section ref={ref} className={vervolg ? "sz sz-met-vervolg" : "sz"} aria-labelledby="ls-titel" data-stap={stap} data-verder={verder >= 0 ? verder : undefined}>
+      <section ref={ref} className={vervolg ? "sz sz-met-vervolg" : slot ? "sz sz-met-slot" : "sz"} aria-labelledby="ls-titel" data-stap={stap} data-slot={inSlot || undefined} data-verder={verder >= 0 ? verder : undefined}>
         <div className="sz-plak">
           {SEIZOENEN.map((s, i) => (
             <div key={s.id} className="sz-beeld" data-aan={i === stap || undefined} aria-hidden={i !== stap}>
               <Image src={`/seizoenen/${s.id}.jpg`} alt={taal === "en" ? s.alt.en : s.alt.nl} fill sizes="100vw" priority={i === 0} quality={80} />
             </div>
           ))}
+          {slotBeeld && (
+            <div className="sz-beeld" data-aan={inSlot || undefined} aria-hidden>
+              <Image src={slotBeeld} alt="" fill sizes="100vw" quality={80} />
+            </div>
+          )}
           <div className="sz-waas" aria-hidden />
           <p className="sz-woord" aria-hidden><T t={nu.woord} /></p>
           <div className="sz-over">{over}</div>
@@ -101,6 +111,7 @@ export function Seizoenen({ over, vervolg, children }: { over: ReactNode; vervol
             </ul>
           </div>
           {vervolg && <div className="sz-vervolg">{vervolg}</div>}
+          {slot && <div className="sz-slot" aria-hidden={!inSlot} inert={!inSlot}>{slot}</div>}
         </div>
       </section>
       {children && <div className="ls-hero-na">{children}</div>}

@@ -94,20 +94,16 @@ export type Route = { href: string; naam: L; kort: L; zin: L; tags: L[]; beeld: 
 
 /** Het vijfde beeld na de seizoenen (Nick, 17 dec 2026, naar Clearpath): een zacht beeld
  *  met een grote kop links en een korte tekst met knop rechts. Hier beginnen de lijnen. */
+/** De inhoud van het vijfde beeld, als laatste stap in de seizoenen (Nick, 17 dec 2026). */
 export function VijfdeBeeld() {
   return (
-    <section className="hv" aria-labelledby="hv-kop">
-      <div className="hv-kaart">
-        <Image src="/seizoenen/pad.jpg" alt="" fill sizes="100vw" className="hv-foto" />
-        <div className="hv-inhoud">
-          <h2 id="hv-kop" className="hv-kop"><T t={{ nl: "Een tuin die met je meegroeit.", en: "A garden that grows with you." }} /></h2>
-          <div className="hv-rechts">
-            <p className="hv-tekst ink-uit"><T t={{ nl: "Ik ontwerp, leg aan en onderhoud vijvers en natuurlijke tuinen in Stein en omgeving. Samen zetten we de stappen naar een buitenruimte die blijft werken, met een vaste prijs vooraf.", en: "I design, build and maintain ponds and natural gardens in and around Stein. Together we take the steps towards an outdoor space that keeps working, with a fixed price up front." }} /></p>
-            <Link href="/start-een-project" className="ls-knop ls-knop-actie"><T t={{ nl: "Start een project", en: "Start a project" }} /> <Pijl richting="ne" /></Link>
-          </div>
-        </div>
+    <div className="hv-inhoud">
+      <h2 className="hv-kop"><T t={{ nl: "Een tuin die met je meegroeit.", en: "A garden that grows with you." }} /></h2>
+      <div className="hv-rechts">
+        <p className="hv-tekst ink-uit"><T t={{ nl: "Ik ontwerp, leg aan en onderhoud vijvers en natuurlijke tuinen in Stein en omgeving. Samen zetten we de stappen naar een buitenruimte die blijft werken, met een vaste prijs vooraf.", en: "I design, build and maintain ponds and natural gardens in and around Stein. Together we take the steps towards an outdoor space that keeps working, with a fixed price up front." }} /></p>
+        <Link href="/start-een-project" className="ls-knop ls-knop-actie"><T t={{ nl: "Start een project", en: "Start a project" }} /> <Pijl richting="ne" /></Link>
       </div>
-    </section>
+    </div>
   )
 }
 
@@ -124,7 +120,7 @@ export function Schakelaar() {
   useEffect(() => {
     const el = ref.current, svg = lijnen.current, k = knop.current
     if (!el || !svg || !k) return
-    const hv = document.querySelector<HTMLElement>(".hv")
+    const sz = document.querySelector<HTMLElement>(".sz")
     let frame = 0, start = 0
     const maak = () => {
       const b = innerWidth, h = innerHeight
@@ -144,12 +140,12 @@ export function Schakelaar() {
       // 0 zolang de schakelaar onder het scherm is, 1 als hij bovenaan vast staat
       const t = Math.min(1, Math.max(0, 1 - r.top / innerHeight))
       // de lijnen beginnen pas in het vijfde beeld (Nick, 17 dec 2026)
-      const hvTop = hv ? hv.getBoundingClientRect().top : 0
-      if (!start && hvTop < innerHeight * 0.5) start = performance.now()
+      const inSlot = !!sz?.hasAttribute("data-slot")
+      if (!start && inSlot) start = performance.now()
       const teken = start ? Math.min(1, (performance.now() - start) / 1600) : 0
       svg.style.setProperty("--t", t.toFixed(4))
       svg.style.setProperty("--teken", (1 - Math.pow(1 - teken, 3)).toFixed(4))
-      svg.toggleAttribute("data-weg", t >= 0.999 || hvTop > innerHeight * 0.6)
+      svg.toggleAttribute("data-weg", t >= 0.999 || !inSlot)
       maak()
       if (teken > 0 && teken < 1) frame = requestAnimationFrame(zet)
     }

@@ -91,6 +91,8 @@ export function LandschapVoorpagina() {
             </div>
           </>
         }
+        slot={<VijfdeBeeld />}
+        slotBeeld="/seizoenen/pad.jpg"
       >
       </Seizoenen>
 
@@ -100,7 +102,6 @@ export function LandschapVoorpagina() {
 
       {/* Sectie 3. Zonder of met GRØNN, zoals Kora (Nick 21:41): de kop splitst, de kaarten schuiven eruit */}
       {/* Na de opening de schakelaar: tegen → met de natuur (Nick, 17 dec 2026, Clearpath) */}
-      <VijfdeBeeld />
       <Schakelaar />
       <VergelijkSchuif regels={VERGELIJK} />
 
