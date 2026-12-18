@@ -16,6 +16,7 @@ import {
   PAD_BORDERS, NICK, NICK_WERK, TERRAS_PERGOLA, POEL, ZITMUUR,
 } from "./beelden"
 import { VergelijkSchuif } from "./vergelijk-schuif"
+import { TraagScrollen } from "./traag-scrollen"
 import { Schakelaar, DienstenRegels, WerkwijzeLijn, type Route } from "./voorpagina-proef"
 import "./landschap.css"
 import "./vergelijk.css"
@@ -110,6 +111,7 @@ export function LandschapVoorpagina() {
 
       {/* Sectie 3. Zonder of met GRØNN, zoals Kora (Nick 21:41): de kop splitst, de kaarten schuiven eruit */}
       {/* Na de opening de schakelaar: tegen → met de natuur (Nick, 17 dec 2026, Clearpath) */}
+      <TraagScrollen />
       <Schakelaar />
       <VergelijkSchuif regels={VERGELIJK} />
 

@@ -99,6 +99,9 @@ export type Route = { href: string; naam: L; kort: L; zin: L; tags: L[]; beeld: 
 /** Na de opening (Nick, 17 dec 2026, naar Clearpath): een schakelaar van "tegen de
  *  natuur" naar "met de natuur". Hij gaat aan als je verder scrolt of als je erop klikt;
  *  dan wordt het licht (ook voor Wat verandert er, via data-om op de voorpagina). */
+/** Op de telefoon is de scrollweg langer (--traag in de css, Nick 18 dec 2026); de schakelaar rekent mee. */
+const traag = () => (innerWidth < 768 ? 1.5 : 1)
+
 export function Schakelaar() {
   const ref = useRef<HTMLElement>(null)
   const knop = useRef<HTMLButtonElement>(null)
@@ -147,7 +150,7 @@ export function Schakelaar() {
       }
       // daarna trekt de staart in de bol terug, tot de schakelaar aangaat (40 % van zijn scroll)
       // de lijn trekt zich terug in de eerste 35 % van een scherm, terwijl alleen het beeld uitzoomt
-      const t = Math.min(1, Math.max(0, -r.top / (innerHeight * 0.35)))
+      const t = Math.min(1, Math.max(0, -r.top / (innerHeight * 0.35 * traag())))
       svg.style.setProperty("--t", t.toFixed(4))
       svg.style.setProperty("--teken", teken.toFixed(4))
       svg.toggleAttribute("data-weg", teken <= 0 || t >= 0.999)
@@ -168,7 +171,7 @@ export function Schakelaar() {
       const r = el.getBoundingClientRect()
       // Over het stilstaande beeld van Samen (Nick, 17 dec 2026): eerst zoomt alleen het beeld uit,
       // tot het hele scherm bedekt is, terwijl de lijn zich in de bol terugtrekt.
-      const af = -r.top / innerHeight, tussen = (a: number, b: number) => Math.min(1, Math.max(0, (af - a) / (b - a)))
+      const af = -r.top / (innerHeight * traag()), tussen = (a: number, b: number) => Math.min(1, Math.max(0, (af - a) / (b - a)))
       const vol = tussen(0.12, 0.45), vw = document.documentElement.clientWidth, h = innerHeight
       const rand = vw < 768 ? 16 : Math.min(40, Math.max(24, vw * 0.026))
       const k = Math.max((vw - 2 * rand) / vw, (h - 2 * rand) / h)

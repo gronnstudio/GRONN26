@@ -2,7 +2,10 @@
 
 
 /* ── 6 · Werkwijze zoals Clearpath (Nick koos A, 17 dec 2026) ── */
-.wz { position: relative; height: calc(var(--n, 5) * 100svh); }
+/* op de telefoon is de scrollweg 1,5 keer zo lang, zodat je de overgangen niet mist (Nick, 18 dec 2026) */
+.ls-thuis { --traag: 1; }
+@media (max-width: 767px) { .ls-thuis { --traag: 1.5; } }
+.wz { position: relative; height: calc(var(--n, 5) * 100svh * var(--traag, 1)); }
 .wz-plak { position: sticky; top: 0; height: 100svh; overflow: hidden; isolation: isolate; }
 .wz-kader { position: relative; height: 100%; width: var(--kolom); margin-inline: auto; display: grid; grid-template-rows: auto 1fr auto; padding-block: clamp(72px, 12svh, 120px) clamp(88px, 14svh, 136px); }
 .wz-label { margin: 0; }
@@ -73,7 +76,7 @@ html.stil .wz-balk { display: none; }
 
 
 /* ── Schakelaar: tegen → met de natuur (Nick, 17 dec 2026, Clearpath) ── */
-.sk { position: relative; height: 360svh; }
+.sk { position: relative; height: calc(360svh * var(--traag, 1)); }
 /* Wat verandert er schuift als licht vlak over de schakelaar heen (Nick, 17 dec 2026): de
    schakelaar blijft staan, het vlak komt met ronde hoeken en een zachte schaduw van onderen */
 /* Geen vlak meer dat eroverheen schuift: elke sectie fadet zacht in en uit met de scroll (Nick, 17 dec 2026:
@@ -96,7 +99,7 @@ html.stil .wz-balk { display: none; }
 /* Eén doorlopend beeld (Nick, 17 dec 2026: "dit is toch geen overgang"): de schakelaar schuift
    onder het laatste scherm van de opening en zijn beeld ligt precies op het kader van Samen;
    de tekst van Samen vervaagt en die van de schakelaar komt op, het beeld blijft staan. */
-.ls-thuis .sz-hero + .sk { margin-top: -130svh; z-index: 1; }
+.ls-thuis .sz-hero + .sk { margin-top: calc(-130svh * var(--traag, 1)); z-index: 1; }
 .sk { --rand: 0px; } /* telefoon: zonder rand, gelijk aan de opening */
 @media (min-width: 768px) { .sk { --rand: clamp(24px, 2.6vw, 40px); } }
 /* de grond om het kader is dicht, zodat de opening er niet doorheen schuift */
@@ -144,7 +147,7 @@ html.stil .sk-w { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .sk-zin, .sk-bol, .ls-thuis .sk, .ls-thuis .vs { transition: none; } }
 
 /* ── 4 · Wat ik doe: stilstaand, één scrollstop per onderwerp, twee oranje lijnen (5A) ── */
-.dr { position: relative; height: calc(var(--n) * 90svh + 10svh); margin-top: var(--sectie-lucht, 160px); }
+.dr { position: relative; height: calc((var(--n) * 90svh + 10svh) * var(--traag, 1)); margin-top: var(--sectie-lucht, 160px); }
 .dr-plak { position: sticky; isolation: isolate; top: 0; height: 100svh; display: grid; align-content: center; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .dr-label { margin: 0; }
 .dr-lijst { position: relative; list-style: none; margin: 0; padding: 0; }
@@ -192,8 +195,8 @@ html.stil .sk-lijnen { display: none; }
 .sz-hero .sz-waas { background: linear-gradient(to bottom, rgb(16 20 18 / .38), rgb(16 20 18 / .06) 34%, rgb(16 20 18 / .12) 55%, rgb(16 20 18 / .62)); }
 @media (prefers-reduced-motion: reduce) { .sz-koppen > * { transition: none; } }
 html.stil .sz-koppen > * { transition: none; }
-.sz-met-slot { height: 640svh; }
-@media (max-width: 767px) { .sz-met-slot { height: 600svh; } }
+.sz-met-slot { height: calc(640svh * var(--traag, 1)); }
+@media (max-width: 767px) { .sz-met-slot { height: calc(600svh * var(--traag, 1)); } }
 @media (max-width: 767px) { .sk-beeld-kader { clip-path: none; } }
 /* zonder lijn op de telefoon komt de bol samen met de baan, niet los in beeld */
 @media (max-width: 767px) { .sk:not([data-aan]) .sk-bol { opacity: var(--sk-knop, 1); } }
