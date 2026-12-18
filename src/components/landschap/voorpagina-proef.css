@@ -97,7 +97,7 @@ html.stil .wz-balk { display: none; }
    onder het laatste scherm van de opening en zijn beeld ligt precies op het kader van Samen;
    de tekst van Samen vervaagt en die van de schakelaar komt op, het beeld blijft staan. */
 .ls-thuis .sz-hero + .sk { margin-top: -130svh; z-index: 1; }
-.sk { --rand: 16px; }
+.sk { --rand: 0px; } /* telefoon: zonder rand, gelijk aan de opening */
 @media (min-width: 768px) { .sk { --rand: clamp(24px, 2.6vw, 40px); } }
 /* de grond om het kader is dicht, zodat de opening er niet doorheen schuift */
 .sk-beeld { position: absolute; z-index: -1; top: 0; height: 100%; left: calc(50% - var(--vw, 100vw) / 2); width: var(--vw, 100vw); overflow: hidden;
@@ -194,3 +194,6 @@ html.stil .sk-lijnen { display: none; }
 html.stil .sz-koppen > * { transition: none; }
 .sz-met-slot { height: 640svh; }
 @media (max-width: 767px) { .sz-met-slot { height: 600svh; } }
+@media (max-width: 767px) { .sk-beeld-kader { clip-path: none; } }
+/* zonder lijn op de telefoon komt de bol samen met de baan, niet los in beeld */
+@media (max-width: 767px) { .sk:not([data-aan]) .sk-bol { opacity: var(--sk-knop, 1); } }

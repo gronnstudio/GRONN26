@@ -8,6 +8,7 @@
 .lijn-spel[data-spiegel] { scale: -1 1; }
 .lijn-spel path { stroke: var(--inkt); stroke-opacity: .09; stroke-width: 1; vector-effect: non-scaling-stroke; }
 /* op de telefoon geen lijnen, net als Clearpath (Nick, 17 dec 2026: "telefoon geen lijnen!") */
-@media (max-width: 767px) { .live-lijn, .lijn-spel, .sk-lijnen { display: none; } }
+@media (max-width: 767px) { .live-lijn, .sk-lijnen { display: none; } }
+/* de stille grijze lijnen wel (Nick, 18 dec 2026: "still lijnen wel") */
 /* onderaan Wat ik doe vervaagt de lijn zacht in plaats van hard afgesneden (Nick koos dit, 17 dec 2026) */
 .dr > .live-lijn, .vs > .live-lijn { mask-image: linear-gradient(to bottom, #000 calc(100% - 200px), transparent); }

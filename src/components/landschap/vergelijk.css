@@ -147,7 +147,7 @@ html.stil .sz-met-vervolg .sz-beeld img { filter: none; }
 /* De omlijsting gelijk rondom (Nick, 16 dec 2026, naar Kora): de rand om de kaart is
    overal even breed, en binnen de kaart staat alles even ver van boven, opzij en onder.
    Het dock is tijdens de opening weg, dus onderin hoeft geen ruimte voor hem. */
-.sz-hero { --rand: 16px; --binnen: var(--g); } /* --binnen is boven en onder; links en rechts volgt de inhoud de kolom (--in) */
+.sz-hero { --rand: 0px; --binnen: var(--g); } /* --binnen is boven en onder; links en rechts volgt de inhoud de kolom (--in) */
 @media (min-width: 768px) { .sz-hero { --rand: clamp(24px, 2.6vw, 40px); } } /* meer lucht rond het beeld (Nick, 17 dec 2026) */
 .sz-hero .sz-plak { top: var(--rand); height: calc(100svh - 2 * var(--rand)); margin-inline: var(--rand); }
 /* lijst en ronde hoeken blijven ook in het glasbeeld staan (Nick, 17 dec 2026) */
@@ -169,3 +169,6 @@ html.stil .sz-met-vervolg .sz-beeld img { filter: none; }
 /* Het grote seizoenswoord terug (Nick, 17 dec 2026: "dat wil ik behouden"). De kop
    staat sinds optie A linksonder, dus het woord staat linksboven in de omlijsting. */
 .sz-hero .sz-woord { top: calc(var(--binnen) + env(safe-area-inset-top)); bottom: auto !important; left: var(--in); }
+
+/* op de telefoon geen rand om de opening: het beeld loopt schermvullend (Nick, 18 dec 2026) */
+@media (max-width: 767px) { .sz-hero .sz-plak, .sz-hero .sz-met-vervolg .sz-plak { border-radius: 0; clip-path: none; } }
