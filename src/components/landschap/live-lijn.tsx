@@ -88,9 +88,9 @@ export function useLiveLijn(svgRef: RefObject<SVGSVGElement | null>, bouw: (svg:
 }
 
 // Stilstaand lijnenspel achter de secties (Nick, 17 dec 2026: "subtiel lijnen spel statisch op
-// andere secties maar wel lijnen", zoals Clearpath): twee heel lichte grijze lijnen met grote lussen.
-const SPEL: Punt[] = [[-60, 520], [120, 610], [300, 330], [470, 110], [620, 170], [640, 420], [520, 640], [470, 520], [620, 330], [880, 300], [1020, 430], [960, 560], [860, 500], [960, 410], [1150, 460], [1270, 300]]
-const SPEL_D = [vloeiend(SPEL), vloeiend(SPEL.map(([x, y]) => [x + 16, y + 24] as Punt))]
+// andere secties maar wel lijnen", zoals Clearpath). Dezelfde formule als de oranje lijn (Nick vond
+// losse handgezette punten slordig), groot en heel licht: twee los getekende lijnen, één ruime lus.
+const SPEL_D = langeLijn(380, 520, 800, 1).map(vloeiend)
 
 export function LijnSpel({ spiegel = false }: { spiegel?: boolean }) {
   return (
