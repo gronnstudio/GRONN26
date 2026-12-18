@@ -23,40 +23,61 @@ export function vloeiend(p: Punt[]): string {
   return d
 }
 
-/** Eén lijn als ÉÉN formule (een trochoïde met wisselende vaart), dus nergens een naad of knik:
- *  x = midden + zwaai + b·cos t, y = ∫vaart − b·sin t. Elke omloop krijgt een eigen maat en vaart
- *  (uit `zaad`): een ruime of kleine lus, of alleen een golf zonder lus, zodat geen twee bochten
- *  hetzelfde zijn (Nick, 18 dec 2026: "steeds dezelfde krullen, dat ziet generiek uit"). De overgang
- *  tussen twee omlopen valt op de wijde zwaai, nooit op de lus zelf: zo ontstaat er geen punt. */
-function trochoide(midden: number, breed: number, b0: number, h: number, zaad: number, fase: number, mee: number): Punt[] {
+/** Eén lijn zoals Clearpath hem tekent (hun hele pad gemeten op 18 dec 2026): platte lussen, nu
+ *  links dan rechts, verbonden door één lange zwaai over de hele breedte, nergens een knik.
+ *  - een reeks van één of twee lussen (een omloop van een plat, iets gekanteld ovaal dat zakt);
+ *    elke lus heeft een eigen maat, platheid en kanteling uit `zaad`, dus geen twee dezelfde
+ *    (Nick, 18 dec 2026: "steeds dezelfde krullen, dat ziet generiek uit");
+ *  - daarna één zwaai naar de andere kant als kubische Hermite-boog: begint en eindigt precies met
+ *    de richting en vaart van de lus ervoor en erna, dus geen naad en geen gewiebel;
+ *  - `tweede` tekent dezelfde gang met een iets andere hand (maat, kanteling): de twee lijnen lopen
+ *    uit elkaar en komen weer samen, nooit een verschoven kopie (Nick, 17 dec 2026). */
+function zwierlijn(x0: number, breed: number, h: number, zaad: number, tweede: boolean): Punt[] {
   const rnd = (i: number, k: number) => { const v = Math.sin(i * 12.9898 + k * 4.1414 + zaad * 78.233) * 43758.5453; return v - Math.floor(v) }
-  const omloop = (i: number) => {
-    const lus = i % 3 === 1 ? rnd(i, 1) < 0.35 : rnd(i, 1) < 0.8 // af en toe een golf zonder lus
-    return { b: b0 * (0.55 + 0.9 * rnd(i, 2)), c: lus ? 0.12 + 0.3 * rnd(i, 3) : 2.3 + 0.8 * rnd(i, 3) }
+  const b0 = Math.max(24, Math.min(120, breed * 0.18)), mee = tweede ? 1.07 : 1, dA = tweede ? 0.05 : 0, STAP = 0.03
+  const rand = Math.max(0, 0.5 - (1.45 * b0) / breed - 0.02) // de lussen blijven binnen de strook
+  type Lus = { b: number; k: number; a: number; p: number }
+  const lus = (i: number): Lus => ({ b: b0 * (0.55 + 0.9 * rnd(i, 2)), k: 0.15 + 0.3 * rnd(i, 3), a: (rnd(i, 4) - 0.5) * 0.7, p: 0.95 + 0.35 * rnd(i, 9) })
+  let kant = rnd(0, 5) < 0.5 ? 1 : -1, mid = (rnd(0, 6) - 0.5) * rand * 2, Y = -b0 * 2, r = 0
+  const punt = (L: Lus, T: number, Yb: number, cx: number): Punt => {
+    const bb = L.b * mee, ex = kant * bb * Math.cos(T), ey = L.p * bb * (0.575 - 0.125 * Math.cos(T)) * Math.sin(T), a = L.a + dA
+    return [cx + ex * Math.cos(a) - ey * Math.sin(a), Yb + ex * Math.sin(a) + ey * Math.cos(a)]
   }
-  const glad = (u: number) => { // per omloop een eigen waarde; de overgang naar de volgende valt op de wijde zwaai
-    const i = Math.floor(u), f = u - i, a = omloop(i), z = omloop(i + 1)
-    const w = f < 0.75 ? 0 : (f - 0.75) / 0.25, m = w * w * (3 - 2 * w)
-    return { b: (a.b + (z.b - a.b) * m) * mee, c: a.c + (z.c - a.c) * m }
+  const uit: Punt[] = []
+  for (;;) {
+    const n = rnd(r, 1) < 0.45 ? 2 : 1, cx = x0 + breed / 2 + breed * mid
+    for (let q = 0; q < n; q++) {
+      const A = lus(r * 3 + q), Z = q < n - 1 ? lus(r * 3 + q + 1) : A
+      let zak = 0
+      for (let T = 0; T < 2 * Math.PI - 1e-9; T += STAP) {
+        const f = T / (2 * Math.PI), w = f < 0.8 ? 0 : (f - 0.8) / 0.2, m = w * w * (3 - 2 * w)
+        const L = { b: A.b + (Z.b - A.b) * m, k: A.k + (Z.k - A.k) * m, a: A.a + (Z.a - A.a) * m, p: A.p + (Z.p - A.p) * m }
+        uit.push(punt(L, T, Y + zak, cx)); zak += L.k * 0.5 * L.b * STAP
+      }
+      Y += zak
+    }
+    if (Y - b0 * 2 > h + 80) return uit
+    // de zwaai naar de andere kant
+    const P0 = punt(lus(r * 3 + n - 1), 0, Y, cx), Pv = uit[uit.length - 1]
+    r++; kant = -kant
+    mid = Math.max(-rand, Math.min(rand, mid + kant * (0.2 + 0.25 * rnd(r, 6))))
+    const B = lus(r * 3), cx2 = x0 + breed / 2 + breed * mid, val = b0 * (3.2 + 1.6 * rnd(r, 8))
+    const Yb = P0[1] + val - punt(B, 0, 0, cx2)[1], P1 = punt(B, 0, Yb, cx2), P1n = punt(B, STAP, Yb, cx2)
+    const s = (2 * Math.PI * 0.9) / STAP, V0 = [(P0[0] - Pv[0]) * s, (P0[1] - Pv[1]) * s], V1 = [(P1n[0] - P1[0]) * s, (P1n[1] - P1[1]) * s]
+    const N = Math.round((2 * Math.PI) / STAP)
+    for (let i = 1; i < N; i++) {
+      const f = i / N, h00 = 2 * f ** 3 - 3 * f ** 2 + 1, h10 = f ** 3 - 2 * f ** 2 + f, h01 = -2 * f ** 3 + 3 * f ** 2, h11 = f ** 3 - f ** 2
+      uit.push([h00 * P0[0] + h10 * V0[0] + h01 * P1[0] + h11 * V1[0], h00 * P0[1] + h10 * V0[1] + h01 * P1[1] + h11 * V1[1]])
+    }
+    Y = Yb
   }
-  const zwaai = (t: number) => breed * 0.2 * Math.sin(t * 0.17 + 0.8 + zaad)
-  const STAP = 0.03, uit: Punt[] = []
-  let t = Math.PI + fase, y = -b0 * 2.5
-  while (y - b0 * 2 < h + 80) {
-    const { b, c } = glad((t - Math.PI) / (2 * Math.PI))
-    uit.push([midden + zwaai(t) + b * Math.cos(t), y - b * Math.sin(t)])
-    y += b * (c + 0.5 * (1 - Math.cos(t))) * STAP; t += STAP
-  }
-  return uit
 }
 
-/** De lange lijn zoals Clearpath: twee APART getekende paden (Nick, 17 dec 2026), elk vloeiend,
- *  met een iets andere lusmaat en fase, zodat ze uit elkaar lopen en weer samenkomen. `zaad` maakt
- *  elke sectie anders. */
+/** De lange lijn: twee apart getekende paden in de strook x0…x0+breed, `h` hoog. `zaad` maakt elke
+ *  sectie anders. */
 export function langeLijn(x0: number, breed: number, h: number, n: number, zaad = 0): [Punt[], Punt[]] {
-  const b = Math.max(26, Math.min(100, breed * 0.36)), midden = x0 + breed / 2
   void n
-  return [trochoide(midden, breed, b, h, zaad, 0, 1), trochoide(midden + 5, breed, b, h, zaad, 0.06, 1.05)]
+  return [zwierlijn(x0, breed, h, zaad, false), zwierlijn(x0, breed, h, zaad, true)]
 }
 
 /** Tekent de paden in `svg` (één puntenreeks per pad) tot het deel (0–1 van de lengte) dat `deel` teruggeeft. */
