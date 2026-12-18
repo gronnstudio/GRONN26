@@ -24,30 +24,39 @@ export function vloeiend(p: Punt[]): string {
 }
 
 /** Eén lijn als ÉÉN formule (een trochoïde met wisselende vaart), dus nergens een naad of knik:
- *  x = midden + b·cos t, y = ∫a(t)dt − b·sin t. Waar cos t ≈ 1 loopt de lijn even terug: een ruime
- *  lus. Daartussen is de vaart groot: een lange zwaai naar de andere kant. `drift` laat de lijn
- *  langzaam opzij schuiven, zodat twee lijnen los van elkaar lopen. */
-function trochoide(midden: number, b: number, h: number, n: number, fase: number, drift: (t: number) => number, start: number): Punt[] {
-  const K = Math.max(0.3, h / (2 * Math.PI * b * n) - 0.22)
-  const a = (t: number) => b * (0.22 + K * (1 - Math.cos(t)))
-  const STAP = 0.04, uit: Punt[] = []
-  let t = Math.PI + fase, y = start
-  while (y - b < h + 80) {
-    uit.push([midden + drift(t) + b * Math.cos(t), y - b * Math.sin(t)])
-    y += a(t + STAP / 2) * STAP; t += STAP
+ *  x = midden + zwaai + b·cos t, y = ∫vaart − b·sin t. Elke omloop krijgt een eigen maat en vaart
+ *  (uit `zaad`): een ruime of kleine lus, of alleen een golf zonder lus, zodat geen twee bochten
+ *  hetzelfde zijn (Nick, 18 dec 2026: "steeds dezelfde krullen, dat ziet generiek uit"). De overgang
+ *  tussen twee omlopen valt op de wijde zwaai, nooit op de lus zelf: zo ontstaat er geen punt. */
+function trochoide(midden: number, breed: number, b0: number, h: number, zaad: number, fase: number, mee: number): Punt[] {
+  const rnd = (i: number, k: number) => { const v = Math.sin(i * 12.9898 + k * 4.1414 + zaad * 78.233) * 43758.5453; return v - Math.floor(v) }
+  const omloop = (i: number) => {
+    const lus = i % 3 === 1 ? rnd(i, 1) < 0.35 : rnd(i, 1) < 0.8 // af en toe een golf zonder lus
+    return { b: b0 * (0.55 + 0.9 * rnd(i, 2)), c: lus ? 0.12 + 0.3 * rnd(i, 3) : 2.3 + 0.8 * rnd(i, 3) }
+  }
+  const glad = (u: number) => { // per omloop een eigen waarde; de overgang naar de volgende valt op de wijde zwaai
+    const i = Math.floor(u), f = u - i, a = omloop(i), z = omloop(i + 1)
+    const w = f < 0.75 ? 0 : (f - 0.75) / 0.25, m = w * w * (3 - 2 * w)
+    return { b: (a.b + (z.b - a.b) * m) * mee, c: a.c + (z.c - a.c) * m }
+  }
+  const zwaai = (t: number) => breed * 0.2 * Math.sin(t * 0.17 + 0.8 + zaad)
+  const STAP = 0.03, uit: Punt[] = []
+  let t = Math.PI + fase, y = -b0 * 2.5
+  while (y - b0 * 2 < h + 80) {
+    const { b, c } = glad((t - Math.PI) / (2 * Math.PI))
+    uit.push([midden + zwaai(t) + b * Math.cos(t), y - b * Math.sin(t)])
+    y += b * (c + 0.5 * (1 - Math.cos(t))) * STAP; t += STAP
   }
   return uit
 }
 
 /** De lange lijn zoals Clearpath: twee APART getekende paden (Nick, 17 dec 2026), elk vloeiend,
- *  met een iets andere lusmaat en fase en een langzame drift, zodat ze uit elkaar lopen en weer
- *  samenkomen in plaats van als kopie naast elkaar te liggen. */
-export function langeLijn(x0: number, breed: number, h: number, n: number): [Punt[], Punt[]] {
-  const b = Math.max(30, Math.min(110, breed * 0.42)), midden = x0 + breed / 2
-  return [
-    trochoide(midden, b, h, n, 0, (t) => 5 * Math.sin(t * 0.31), -b * 2.2),
-    trochoide(midden + 5, b * 1.04, h, n, 0.07, (t) => 8 * Math.sin(t * 0.43 + 1.3), -b * 2.2),
-  ]
+ *  met een iets andere lusmaat en fase, zodat ze uit elkaar lopen en weer samenkomen. `zaad` maakt
+ *  elke sectie anders. */
+export function langeLijn(x0: number, breed: number, h: number, n: number, zaad = 0): [Punt[], Punt[]] {
+  const b = Math.max(26, Math.min(100, breed * 0.36)), midden = x0 + breed / 2
+  void n
+  return [trochoide(midden, breed, b, h, zaad, 0, 1), trochoide(midden + 5, breed, b, h, zaad, 0.06, 1.05)]
 }
 
 /** Tekent de paden in `svg` (één puntenreeks per pad) tot het deel (0–1 van de lengte) dat `deel` teruggeeft. */
@@ -90,7 +99,7 @@ export function useLiveLijn(svgRef: RefObject<SVGSVGElement | null>, bouw: (svg:
 // Stilstaand lijnenspel achter de secties (Nick, 17 dec 2026: "subtiel lijnen spel statisch op
 // andere secties maar wel lijnen", zoals Clearpath). Dezelfde formule als de oranje lijn (Nick vond
 // losse handgezette punten slordig), groot en heel licht: twee los getekende lijnen, één ruime lus.
-const SPEL_D = langeLijn(380, 520, 800, 1).map(vloeiend)
+const SPEL_D = langeLijn(380, 520, 800, 1, 5.1).map(vloeiend)
 
 export function LijnSpel({ spiegel = false }: { spiegel?: boolean }) {
   return (

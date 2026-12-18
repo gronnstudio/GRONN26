@@ -37,7 +37,7 @@ export function VergelijkSchuif({ regels }: { regels: [L, L][] }) {
   useLiveLijn(lijn, (s) => {
     const { width: w, height: h } = s.getBoundingClientRect()
     const x0 = Math.min(w / 2 + 300, w - 260)
-    return langeLijn(x0, w - 40 - x0, h, Math.max(2, Math.round(h / 1100)))
+    return langeLijn(x0, w - 40 - x0, h, Math.max(3, Math.round(h / 900)))
   }, () => {
     const r = ref.current?.getBoundingClientRect()
     return r ? (innerHeight * 0.55 - r.top) / r.height : 0
