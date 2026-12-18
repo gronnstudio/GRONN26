@@ -6,13 +6,24 @@ import { expect, test } from "./fixtures"
 
 test("desktop @1440: het logo bovenaan, het dock onderin, Werk gaat naar /werk", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto("/")
+  await page.goto("/over")
   await expect(page.getByRole("link", { name: /GRØNN Studio, naar de voorpagina/ }).first()).toBeVisible()
   const nav = page.getByRole("navigation", { name: "Hoofdmenu" })
   const box = (await nav.boundingBox())!
   expect(box.y + box.height).toBeGreaterThan(900 - 120)
   await nav.getByRole("link", { name: "Werk", exact: true }).click()
   await expect(page).toHaveURL(/\/werk$/)
+})
+
+// Voorpagina sinds 16 dec 2026 (Nick): geen logo linksboven, het dock pas na de opening
+test("voorpagina: geen logo, het dock verschijnt pas na de opening", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/", { waitUntil: "networkidle" })
+  await expect(page.locator(".ls-logo")).toBeHidden()
+  await expect(page.locator("html")).toHaveClass(/dock-later/)
+  await page.evaluate(() => scrollTo(0, document.querySelector(".sz")!.getBoundingClientRect().bottom + scrollY))
+  await expect(page.locator("html")).not.toHaveClass(/dock-later/)
+  await expect(page.getByRole("navigation", { name: "Hoofdmenu" }).getByRole("link", { name: "Werk", exact: true })).toBeInViewport()
 })
 
 test("donker thema werkt op de voorpagina", async ({ page }) => {
@@ -24,7 +35,7 @@ test("donker thema werkt op de voorpagina", async ({ page }) => {
 // Het dock van de live site (eigenaar, 22 nov 2026), met een groot uitklappend menu waarin ook Shop staat.
 test("telefoon @390: het logo bovenin, het dock onderin, Menu klapt groot uit met Shop", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto("/")
+  await page.goto("/over")
   await expect(page.getByRole("link", { name: /GRØNN Studio, naar de voorpagina/ }).first()).toBeVisible()
   const nav = page.getByRole("navigation", { name: "Hoofdmenu" })
   const menu = nav.getByRole("button", { name: "Menu" })
@@ -41,11 +52,13 @@ test("telefoon @390: het logo bovenin, het dock onderin, Menu klapt groot uit me
 })
 
 // De opening uit de bouwbrief: de gekozen tuin met label, Kennismaken en Bekijk het werk.
-test("voorpagina: de opening met Kennismaken en Bekijk het werk", async ({ page }) => {
+test("voorpagina: de opening met alleen Start een project", async ({ page }) => {
   await page.goto("/")
-  await expect(page.locator("#ls-titel")).toContainText("Een tuin die met je meegroeit.")
-  await expect(page.locator(".ls-hero").getByRole("link", { name: "Kennismaken" })).toHaveAttribute("href", "/kennismaken")
-  await expect(page.locator(".ls-hero").getByRole("link", { name: "Bekijk het werk" })).toHaveAttribute("href", "/werk")
+  await expect(page.locator("#ls-titel")).toContainText("Natuurlijke tuinen en vijvers in Zuid-Limburg.")
+  // Nicks prompt (15 dec 2026): primaire knop Start een project, tweede link Bekijk het werk
+  await expect(page.locator(".ls-hero").getByRole("link", { name: "Start een project" })).toHaveAttribute("href", "/start-een-project")
+  // Nick, 16 dec 2026: geen "Bekijk het werk" meer in de opening
+  await expect(page.locator(".ls-hero").getByRole("link", { name: "Bekijk het werk" })).toHaveCount(0)
 })
 
 // Sfeer en AI dragen altijd hun label; een projectkaart nooit (brief §08).
@@ -127,7 +140,7 @@ test("Werk in de kop: de pagina schuift binnen met een view transition van het t
     }) as typeof document.startViewTransition
   })
   // pas klikken na hydratatie: anders is het een gewone paginalading zonder view transition
-  await page.goto("/", { waitUntil: "networkidle" })
+  await page.goto("/over", { waitUntil: "networkidle" })
   // Werk is een gewone link (Vijvers en Tuinen zijn er sinds 13 dec 2026 in opgegaan)
   const nav = page.getByRole("navigation", { name: "Hoofdmenu" })
   await nav.locator(".ar-dock-rij").getByRole("link", { name: "Werk", exact: true }).click()
@@ -153,19 +166,17 @@ test("voorpagina: onder de voet staat geen lege strook", async ({ page }) => {
   await page.goto("/")
   // op desktop houdt de pagina onderin plaats vrij voor de vaste merkenstrook
   const gat = await page.evaluate(() => Math.round(document.documentElement.scrollHeight - (document.querySelector("footer.ls-voet")!.getBoundingClientRect().bottom + scrollY) - parseFloat(getComputedStyle(document.body).paddingBottom)))
-  expect(gat).toBeLessThanOrEqual(0)
+  // 1px marge: hoogtes in svh geven op de CI-runner een halve pixel afronding
+  expect(gat).toBeLessThanOrEqual(1)
 })
 
-test("sneltoetsen: knop links, onder de socials, opent de lijst, ? ook, Esc sluit", async ({ page }) => {
+test("sneltoetsen: geen rand links meer, ? opent de lijst, Esc sluit", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/", { waitUntil: "networkidle" })
-  const lipje = page.getByRole("button", { name: "Sneltoetsen" })
-  const doos = await lipje.boundingBox()
-  // links in de kolom van vijf (eigenaar, 13 dec 2026): vierde knop, midden 60px onder het schermmidden
-  expect(doos && doos.x).toBeLessThanOrEqual(16)
-  expect(doos && Math.abs(doos.y + doos.height / 2 - 510)).toBeLessThanOrEqual(4)
-  await lipje.click()
+  // de rand links is weg (eigenaar, 16 dec 2026)
+  await expect(page.locator(".rand-knop:visible")).toHaveCount(0)
   const paneel = page.getByRole("dialog", { name: "Sneltoetsen" })
+  await page.keyboard.press("?")
   await expect(paneel).toBeVisible()
   await expect(paneel.getByText("Ga naar (G, dan…)")).toBeVisible()
   await page.keyboard.press("Escape")
@@ -188,4 +199,15 @@ test("WCAG: Naar de inhoud is de eerste Tab-stop en focus komt niet onder de doc
     })
     expect(r).toBeLessThanOrEqual(dockTop + 1)
   }
+})
+
+test("openingsscherm: volledig scherm aanbieden, verder zonder sluit het voor dit bezoek", async ({ page }) => {
+  await page.goto("/?opening=test")
+  const scherm = page.getByRole("dialog", { name: /volledig scherm/i })
+  await expect(scherm).toBeVisible()
+  await expect(scherm.getByRole("button", { name: "Volledig scherm" })).toBeFocused()
+  await scherm.getByRole("button", { name: "Verder zonder" }).click()
+  await expect(scherm).toBeHidden()
+  await page.reload()
+  await expect(page.getByRole("dialog", { name: /volledig scherm/i })).toBeHidden()
 })

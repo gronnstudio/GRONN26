@@ -1,8 +1,10 @@
+import { REGENTUIN } from "@/components/landschap/beelden"
 import type { Metadata } from "next"
 import { faqSchema, faqVragen } from "@/components/faq/vragen"
 import { VraagRegel } from "@/components/faq/vraag-regel"
 import { Opening } from "@/components/wereld/opening"
 import { T } from "@/components/taal"
+import { ArchBlok } from "@/components/architect/architect"
 
 export const metadata: Metadata = {
   title: "Veelgestelde vragen",
@@ -24,7 +26,8 @@ export default function FaqPagina() {
       {/* Eén lang woord per regel: op de telefoon iets kleiner, zodat het past. */}
       <div>
       <Opening
-        label={{ nl: `Vragen · ${lijst.length}`, en: `Questions · ${lijst.length}` }}
+        vol={REGENTUIN}
+        label={{ nl: "Vragen", en: "Questions" }}
         titel={{ nl: "Veelgestelde\nvragen", en: "Frequently\nasked\nquestions" }}
         zin={
           <T
@@ -37,13 +40,15 @@ export default function FaqPagina() {
       />
       </div>
 
-      <div className="wrap mt-[clamp(64px,8vw,120px)]">
-        <div>
-          {lijst.map((v, i) => (
-            <VraagRegel key={v.id} vraag={v} en={lijstEn[i]} nummer={i + 1} open={i === 0} />
-          ))}
-        </div>
-        <p className="lbl mt-4 max-w-[60ch] text-gedempt"><T t={{ nl: "Alle prijzen inclusief btw", en: "All prices include VAT" }} /></p>
+      <div className="ls">
+        <ArchBlok id="vragen" breed label={{ nl: "Vragen", en: "Questions" }} kop={{ nl: "Wat mensen vaak vragen.", en: "What people often ask." }}>
+          <div>
+            {lijst.map((v, i) => (
+              <VraagRegel key={v.id} vraag={v} en={lijstEn[i]} open={i === 0} />
+            ))}
+          </div>
+          <p className="lbl mt-4 max-w-[60ch] text-gedempt"><T t={{ nl: "Alle prijzen inclusief btw", en: "All prices include VAT" }} /></p>
+        </ArchBlok>
       </div>
 
     </>

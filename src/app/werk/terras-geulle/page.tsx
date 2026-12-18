@@ -6,6 +6,7 @@ import { Citaat, Fiche, Figuur, Kopregel, Lees, Slot, Tijdlijn, Volgende, VoorNa
 import { Fotostrip } from "@/components/werk/fotostrip"
 import { Galerij } from "@/components/werk/diashow"
 import "@/components/werk/werk.css"
+import { ProjectKort } from "@/components/werk/kort"
 import { TERRAS, TERRAS_CITAAT, TERRAS_FOTOS, TERRAS_SLOT, TERRAS_TIJDLIJN } from "@/lib/data/terras-geulle"
 
 // WF-030: het terras in Geulle. Korter dan de vijver, zelfde systeem: opening
@@ -70,6 +71,7 @@ export default function TerrasGeulle() {
             ...(INVESTERING ? [[nlEn("Investering", "Investment"), nlEn(`rond € ${INVESTERING}`, `around €${INVESTERING.replace(/\./g, ",")}`)] as [Tekst, Tekst]] : []),
           ]}
         />
+        <ProjectKort href="/werk/terras-geulle" />
 
         <section aria-labelledby="inleiding-kop" className="w-sectie">
           <span id="inleiding-kop" className="sr-only"><T t={nlEn("Inleiding", "Introduction")} /></span>

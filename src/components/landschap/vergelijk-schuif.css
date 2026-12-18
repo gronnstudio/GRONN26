@@ -1,0 +1,71 @@
+/* Sectie 3, Kora: kop splitst, kaarten schuiven eruit. Alles op --p (0..1). */
+.vs { position: relative; height: calc(420svh * var(--traag, 1)); background: var(--grond); border-radius: var(--foto-hoek) var(--foto-hoek) 0 0; margin-top: -24px; z-index: 1; }
+.vs-plak { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; place-items: center; }
+/* de kop: woorden kleuren in (0–.2), dan gaan de regels uit elkaar (.2–.5) en verdwijnt hij (.55–.7) */
+.vs-kop { position: absolute; z-index: 2; inset: auto var(--g); top: 50%; margin: 0; display: grid; justify-items: center; text-align: center;
+  font: 600 var(--t-groot)/var(--t-groot-r) var(--font-syne), sans-serif; letter-spacing: -.045em; color: var(--inkt);
+  --s: clamp(0, (var(--p, 0) - .2) / .3, 1); --u: clamp(0, (var(--p, 0) - .3) / .15, 1);
+  translate: 0 -50%; opacity: calc(1 - var(--u)); pointer-events: none; }
+.vs-kop > span[class] { display: block; text-wrap: balance; }
+.vs-r1 { translate: calc(var(--s) * -34vw) calc(var(--s) * -8svh); }
+.vs-r2 { translate: calc(var(--s) * 22vw) calc(var(--s) * 10svh); }
+.vs-r1 span, .vs-r2 span { opacity: clamp(.25, calc(var(--p, 0) / .18 * var(--nw) - var(--w)), 1); }
+.vs-r2 span { color: var(--gedempt); }
+
+/* de kaarten zo hoog als hun inhoud: geen lege vlakte tussen titel en lijst (Nick, 16 dec) */
+.vs-kaarten { position: relative; display: grid; width: min(100% - 2 * var(--g), 560px); }
+.vs-kaart { position: relative; grid-area: 1 / 1; display: grid; align-content: start; gap: 12px; padding: clamp(24px, 3vw, 40px); border-radius: var(--foto-hoek); }
+.vs-kaart p { margin: 0; }
+.vs-klein { font: 500 var(--t-klein)/1.3 var(--font-montserrat), sans-serif; opacity: .7; }
+.vs-titel { font: 600 var(--t-tussen)/var(--t-tussen-r) var(--font-syne), sans-serif; letter-spacing: -.03em; max-width: 12ch; }
+.vs-kaart ul { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 14px; }
+.vs-kaart li { display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: start; font: 400 var(--t-tekst)/1.5 var(--font-montserrat), sans-serif; }
+.vs-kaart svg { margin-top: 1px; }
+.vs-zonder { z-index: 1; background: var(--veld); color: var(--inkt); box-shadow: 0 30px 60px -30px rgb(0 0 0 / .25);
+  --a: clamp(0, (var(--p, 0) - .25) / .25, 1); --b: clamp(0, (var(--p, 0) - .6) / .25, 1);
+  translate: calc(var(--b) * (-50% - 16px)) calc((1 - var(--a)) * 70svh); opacity: calc(var(--a) * 1.4); }
+.vs-zonder svg { color: var(--gedempt); }
+.vs-met { background: #212529; color: #f8f9fa;
+  --b: clamp(0, (var(--p, 0) - .6) / .25, 1);
+  translate: calc(var(--b) * (50% + 16px)) calc(4% - var(--b) * 4%); rotate: calc((1 - var(--b)) * 3deg); scale: calc(.94 + var(--b) * .06); opacity: calc(var(--b) * 3); }
+.vs-met svg { color: var(--oranje); }
+html.donker .vs-met { background: #f8f9fa; color: #202020; }
+
+@media (max-width: 1023px) {
+  .vs-r1 { translate: 0 calc(var(--s) * -30svh); }
+  .vs-r2 { translate: 0 calc(var(--s) * 30svh); padding-left: 0; }
+  .vs-kop { white-space: normal; }
+  .vs-kop > span[class] { white-space: normal; }
+  .vs-plak { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .vs-kaart { gap: 8px; padding: 20px; }
+  .vs-kaart ul { gap: 10px; margin-top: 12px; }
+  .vs-kaart li { grid-template-columns: 18px 1fr; gap: 10px; }
+  .vs-kaart svg { width: 16px; height: 16px; }
+  /* telefoon: met GRØNN schuift van onder over de andere kaart heen */
+  .vs-zonder { translate: 0 calc((1 - var(--a)) * 70svh); scale: calc(1 - var(--b) * .06); }
+  .vs-met { z-index: 2; translate: 0 calc((1 - var(--b)) * 80svh); rotate: 0deg; scale: 1; opacity: calc(var(--b) * 4); }
+}
+/* groter, en de regels van beide kaarten op dezelfde hoogte (Nick, 17 dec 2026):
+   vaste regelhoogte per punt; vanaf 1280 elk punt op één regel */
+@media (min-width: 1024px) {
+  .vs-kaarten { width: calc((var(--kolom) - 32px) / 2); } /* samen precies de kolom */
+  .vs-kaart { padding: clamp(28px, 2.6vw, 44px); }
+  .vs-titel { min-height: calc(2 * var(--t-tussen-r) * 1em); }
+  .vs-kaart li { min-height: 3em; align-items: start; }
+}
+@media (min-width: 1280px) {
+  .vs-kaart li { min-height: 0; white-space: nowrap; font-size: clamp(15px, 1.2vw, 18px); }
+}
+
+/* Sectie 3 schuift over sectie 2 heen (Nick, 17 dec 2026): het glasbeeld blijft staan
+   terwijl het lichte vlak er van onderen overheen komt. */
+/* (sinds de schakelaar, 17 dec 2026, volgt Wat verandert er gewoon na de schakelaar) */
+
+/* botanisch watermerk: fijne grijze lijn, achter alles, beweegt niet */
+.vs-watermerk { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: var(--inkt); opacity: .14;
+  -webkit-mask: url(/tekening/oever.webp) center bottom / cover no-repeat; mask: url(/tekening/oever.webp) center bottom / cover no-repeat;
+  transform-origin: 50% 100%; animation: vs-wind 9s ease-in-out infinite alternate; }
+/* een lichte bries door het riet (Nick, 17 dec 2026); stil bij minder beweging */
+@keyframes vs-wind { from { transform: skewX(-1.2deg); } to { transform: skewX(1.2deg); } }
+@media (prefers-reduced-motion: reduce) { .vs-watermerk { animation: none; } }
+html.stil .vs-watermerk { animation: none; }
