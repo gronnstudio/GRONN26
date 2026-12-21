@@ -36,6 +36,11 @@ export function JuridischDocument({ doc, titel, downloads = false }: { doc: Lega
                 </a>
               </li>
             ))}
+            <li>
+              <a className="lnk" href="/documenten/GRONN-fototoestemming.pdf" download>
+                Toestemming foto&apos;s en video&apos;s (PDF) <Pijl richting="s" />
+              </a>
+            </li>
           </ul>
         )}
         {/* Alleen in het Engels: het document zelf blijft Nederlands. */}

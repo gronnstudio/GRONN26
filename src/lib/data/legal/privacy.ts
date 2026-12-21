@@ -38,7 +38,7 @@ export const PRIVACY: LegalDocument = {
   title: "Privacyverklaring",
   kind: "privacy",
   audience: "iedereen",
-  updated: "2026-11-11",
+  updated: "2026-12-21",
   status: "vastgesteld",
   intro:
     "Korte versie: wij gebruiken wat je ons stuurt om je te antwoorden en je project uit te voeren, wij volgen je niet over het web, en wij verkopen niets door. De lange versie staat hieronder, per soort gegeven.",
@@ -75,7 +75,7 @@ export const PRIVACY: LegalDocument = {
         "Waarvoor: om te kunnen offreren, factureren en onze boekhouding te voeren.",
         "Grondslag: uitvoering van de overeenkomst, en voor de boekhouding een wettelijke verplichting (art. 6 lid 1 sub c AVG).",
         "Hoe lang: de fiscale bewaarplicht is zeven jaar. Die termijn kunnen wij niet verkorten op verzoek — ook niet op jouw verzoek.",
-        "Bestel je een borderpakket online, dan bewaren wij je naam, e-mail, telefoon, adres en de bestelling in onze afgeschermde opslag bij Vercel. Je betaalt op de betaalpagina van Mollie; wij zien je bank- of kaartgegevens niet.",
+        "Bestel je een borderpakket online, dan bewaren wij je naam, e-mail, telefoon, adres en de bestelling in onze afgeschermde opslag bij Vercel. Betaal je een bestelling of een factuur via de betaallink, dan betaal je op de betaalpagina van Mollie; wij zien je bank- of kaartgegevens niet.",
       ],
     },
 
@@ -96,9 +96,9 @@ export const PRIVACY: LegalDocument = {
       body: [
         "Wij verkopen je gegevens niet en delen ze niet voor commerciële doelen van anderen. Wij schakelen wel partijen in die voor ons gegevens verwerken:",
         "· **Vercel Inc.** — hosting van de website, afgeschermde opslag van aanvragen en foto's, en de bezoekers- en snelheidsmeting zonder cookies.",
-        "· **Anthropic PBC** — de eerste inschatting van een foto die je bij het formulier meestuurt.",
+        "· **Anthropic PBC** — de eerste inschatting van een foto die je bij het formulier meestuurt, en hulp bij het uitwerken van onze eigen opnames en werkomschrijvingen. Wij sturen daarbij geen e-mailadres, telefoonnummer of adres mee.",
         "· **FormSubmit (formsubmit.co)** — bezorgt de ingevulde formuliervelden per e-mail bij ons. Het formulier post rechtstreeks vanuit je browser naar deze dienst.",
-        "· **Mollie B.V.** — de betaling als je een borderpakket online bestelt (iDEAL, Wero, creditcard).",
+        "· **Mollie B.V.** — betalingen via een betaallink, voor een online bestelling of een factuur (iDEAL, Wero, creditcard).",
         "· **Google (Google Workspace)** — onze mailbox, agenda en bestandsopslag.",
         "· **DigiBoox** — offertes, facturen en boekhouding.",
         "Deze partijen verwerken gegevens alleen in onze opdracht. Sommige zijn in de Verenigde Staten gevestigd of kunnen daar gegevens verwerken; voor die doorgifte gelden de standaardbepalingen van de Europese Commissie of het EU-VS Data Privacy Framework.",
