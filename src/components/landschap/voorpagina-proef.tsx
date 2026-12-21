@@ -11,7 +11,7 @@ import type { L } from "@/lib/i18n"
 import { Beeld } from "./beeld"
 import { CirkelLink } from "./cirkel-link"
 import type { Beeld as BeeldData } from "./beelden"
-import { useLiveLijn, langeLijn, LijnSpel } from "./live-lijn"
+import { LijnSpel } from "./live-lijn"
 import "./voorpagina-proef.css"
 
 // Sectie 3 en 4 opnieuw, gedurfder (Nick, 16 dec 2026: "te saai en zoals we het al
@@ -244,29 +244,7 @@ export function DienstenRegels({ routes }: { routes: Route[] }) {
   const ref = useRef<HTMLElement>(null)
   const lijst = useRef<HTMLUListElement>(null)
   const [actief, setActief] = useState(0)
-  // De lange lijn van Clearpath (Nick, 17 dec 2026: "kijk naar de broncode"): de svg ligt in de
-  // hele sectie en schuift mee met de pagina terwijl de inhoud stilstaat; de sectie knipt hem af.
-  // Twee los getekende lijnen met ruime lussen in de lege strook tussen de namen en de foto (op de
-  // telefoon: rechts van de namen); achter de foto verdwijnt hij even, net als bij Clearpath.
-  const lijn = useRef<SVGSVGElement>(null)
-  useLiveLijn(lijn, (s) => {
-    const ul = lijst.current, foto = ref.current?.querySelector(".dr-foto")
-    if (!ul || !foto) return null
-    const sr = s.getBoundingClientRect(), w = sr.width, h = sr.height
-    let naamR = 0
-    for (const naam of ul.querySelectorAll(".dr-naam")) {
-      const bereik = document.createRange()
-      bereik.selectNodeContents(naam)
-      naamR = Math.max(naamR, bereik.getBoundingClientRect().right - sr.left)
-    }
-    const fr = foto.getBoundingClientRect()
-    const x0 = naamR + 24, x1 = w >= 1024 ? fr.left - sr.left + 60 : Math.min(w - 4, ul.getBoundingClientRect().right - sr.left + 20)
-    const n = Math.max(3, Math.round(h / 900))
-    return langeLijn(x0, x1 - x0, h, n, 2.7)
-  }, () => {
-    const r = ref.current?.getBoundingClientRect()
-    return r ? (innerHeight * 0.55 - r.top) / r.height : 0
-  })
+  // Geen oranje lijn in Wat ik doe (Nick, 21 dec 2026: "desktop tot sectie 4 lijn zoals hij is").
   useEffect(() => {
     const el = ref.current, ul = lijst.current
     if (!el || !ul) return
@@ -286,7 +264,6 @@ export function DienstenRegels({ routes }: { routes: Route[] }) {
   }, [routes.length])
   return (
     <section ref={ref} className="dr" aria-labelledby="dr-kop" style={{ "--n": routes.length } as CSSProperties}>
-      <svg ref={lijn} className="live-lijn" aria-hidden fill="none"><path /><path /></svg>
       <div className="dr-plak ls-raster">
         <LijnSpel />
         <h2 id="dr-kop" className="ls-label dr-label"><T t={{ nl: "Wat ik doe", en: "What I do" }} /></h2>
