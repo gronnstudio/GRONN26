@@ -53,7 +53,7 @@ export const VOORWAARDEN_CONSUMENT: LegalDocument = {
   title: "Algemene voorwaarden voor particuliere opdrachtgevers",
   kind: "voorwaarden",
   audience: "consument",
-  updated: "2026-11-11",
+  updated: "2026-12-21",
   status: "vastgesteld",
   intro:
     `Deze voorwaarden gelden voor alle offertes, opdrachten en overeenkomsten tussen ${BUSINESS.name} en particuliere opdrachtgevers. Ze zijn geschreven om leesbaar te zijn. Waar de wet de klant meer rechten geeft dan hieronder staat, geldt de wet — een voorwaarde kan een wettelijk consumentenrecht niet wegnemen.`,
@@ -86,7 +86,7 @@ export const VOORWAARDEN_CONSUMENT: LegalDocument = {
         "Dit artikel gaat over een recht dat de wet de opdrachtgever geeft. Lees het, ook als de rest van deze voorwaarden ongelezen blijft.",
         "Komt de overeenkomst tot stand bij de opdrachtgever thuis, op een andere plek buiten onze bedrijfsruimte, of volledig op afstand — per e-mail, telefoon of via de website — dan heeft de opdrachtgever veertien dagen bedenktijd. Binnen die veertien dagen kan de overeenkomst zonder opgave van redenen worden herroepen. Onze intake vindt in de regel bij de opdrachtgever thuis plaats, dus in de meeste gevallen geldt dit recht.",
         "De bedenktijd begint op de dag nadat de overeenkomst is gesloten.",
-        "Herroepen kan met een ondubbelzinnige mededeling per e-mail of brief, of met het modelformulier voor herroeping. Dat formulier krijgt de opdrachtgever bij de opdrachtbevestiging mee en is ook op de website te vinden.",
+        "Herroepen kan met een ondubbelzinnige mededeling per e-mail of brief, of met het modelformulier voor herroeping. Dat formulier krijgt de opdrachtgever bij de offerte mee, dus vóór de overeenkomst, en het is ook op de website te vinden.",
         "Wil de opdrachtgever dat wij al binnen de bedenktijd beginnen — met werkvoorbereiding, het bestellen van materiaal of de uitvoering zelf — dan kan dat alleen als daar uitdrukkelijk om wordt verzocht. Wij leggen dat verzoek vast en bevestigen het schriftelijk.",
         "Wordt daarna alsnog binnen de bedenktijd herroepen, dan is de opdrachtgever een evenredig deel verschuldigd van wat er op dat moment al is geleverd, afgezet tegen de volledige opdracht. Is het werk op verzoek van de opdrachtgever binnen de bedenktijd volledig uitgevoerd, dan vervalt het herroepingsrecht — de opdrachtgever verklaart dat te weten op het moment dat om die uitvoering wordt gevraagd.",
         "Wij betalen na een herroeping binnen veertien dagen terug wat de opdrachtgever heeft betaald, verminderd met het hierboven bedoelde evenredige deel.",
@@ -190,6 +190,7 @@ export const VOORWAARDEN_CONSUMENT: LegalDocument = {
       body: [
         "Tenzij in de offerte anders staat, factureren wij in termijnen die aan het werk zijn gekoppeld, bijvoorbeeld een deel vóór aanvang, een deel wanneer een fase klaar is en het laatste deel bij oplevering. Welke termijnen dat zijn, staat in de offerte; de opdrachtgever weet dus vóór akkoord wanneer wat betaald moet worden.",
         "De betaaltermijn is veertien dagen na factuurdatum.",
+        "Betalen kan via de betaallink bij de factuur, of door het bedrag over te maken op het rekeningnummer dat op de factuur staat, onder vermelding van het factuurnummer.",
         "Is de opdrachtgever het met een deel van een factuur niet eens, dan laat hij dat binnen de betaaltermijn weten en zeggen wij welk deel ter discussie staat. Het deel waarover geen verschil van mening is, wordt op tijd betaald.",
         "Een aanbetaling bij opdrachtbevestiging dekt werkvoorbereiding, het reserveren van uitvoeringscapaciteit en het bestellen van projectspecifieke materialen.",
         "Bij niet-tijdige betaling kunnen wij verdere werkzaamheden en materiaalbestellingen opschorten totdat de betreffende termijn is voldaan. Aantoonbare extra kosten of vertraging die daardoor ontstaat kunnen wij doorberekenen.",
@@ -201,7 +202,7 @@ export const VOORWAARDEN_CONSUMENT: LegalDocument = {
       heading: "Oplevering",
       body: [
         "Na afronding lopen wij het werk samen na. Kleine opleverpunten herstellen wij binnen een redelijke termijn.",
-        "Het werk geldt als opgeleverd wanneer de opdrachtgever het heeft aanvaard, of wanneer wij hebben laten weten dat het klaar is en de opdrachtgever niet binnen een redelijke termijn reageert.",
+        "Het werk geldt als opgeleverd wanneer de opdrachtgever het heeft aanvaard, of wanneer wij hebben laten weten dat het klaar is en de opdrachtgever het werk niet binnen acht dagen daarna heeft gekeurd of afgekeurd (art. 7:758 BW). Neemt de opdrachtgever het werk in gebruik, dan geldt het ook als opgeleverd.",
         "Het werkgebied wordt bezemschoon opgeleverd. Dieptereiniging of het reinigen van bestaande tuinonderdelen is niet inbegrepen.",
         "Schade die na oplevering ontstaat door gebruik, door derden of door werk van andere partijen valt buiten onze herstelverplichting.",
       ],

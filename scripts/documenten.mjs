@@ -1,3 +1,6 @@
+// LET OP (21 dec 2026): de drie PDF's in public/documenten komen nu uit de papierwinkel
+// in GRØNN-briefpapierstijl (zonder straatadres), niet meer uit dit script. Draai dit
+// script alleen als je bewust terug wilt naar de drukversies van /drukwerk.
 // Maakt de PDF's in public/documenten opnieuw uit de drukversies (/drukwerk/…)
 // en pakt de bijlagen voor een particuliere klant in één zip.
 // Gebruik: npx next build && npx next start -p 3399 & ; node scripts/documenten.mjs

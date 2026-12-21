@@ -35,3 +35,17 @@ test("visitekaartje: pagina met contactknop, vCard met foto", async ({ page, req
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /contactfoto\.jpg$/)
   expect(await page.locator("body").innerText()).not.toMatch(POSTCODE)
 })
+
+// Nick, 21 dec 2026: de juridische papieren vrij te downloaden op /voorwaarden.
+// De PDF's zelf zijn de versie zonder straatadres.
+test("/voorwaarden: alle formulieren als PDF te downloaden", async ({ page, request }) => {
+  await page.addInitScript(() => sessionStorage.setItem("gronn-intro", "1"))
+  await page.goto("/voorwaarden")
+  const links = page.getByRole("list", { name: "Downloaden" }).getByRole("link")
+  await expect(links).toHaveCount(4)
+  for (const href of await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")))) {
+    const res = await request.get(href!)
+    expect(res.status()).toBe(200)
+    expect(res.headers()["content-type"]).toContain("pdf")
+  }
+})
