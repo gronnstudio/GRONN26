@@ -10,16 +10,17 @@ export type Scene = {
   doel: [number, number]
   /** hoe ver hij vliegt */
   vlucht: number
-  /** nummer van het beeld in /reis; zonder nummer de plek in de rij */
-  beeld?: number
+  /** nummer van het beeld in /reis, of de naam van een beeld in /scroll-reis; zonder beeld de plek in de rij */
+  beeld?: number | string
 }
 /**
  * Hoe de scène overgaat in de volgende. "vijver": vanuit het water naar buiten, voor hetzelfde
  * standpunt. "stijgt" en "zakt": de waterlijn loopt door het beeld. "zacht": de camera loopt door naar voren, het beeld gaat even uit scherpte en komt
- * scherp terug op het volgende standpunt (Nick, 22 dec 2026: "iets heel soepels").
+ * scherp terug op het volgende standpunt (Nick, 22 dec 2026: "iets heel soepels"). "vult": het water
+ * loopt vanuit het diepste punt (het doel van de camera) de kuil in; beide beelden zijn verder gelijk.
  */
-export type Overgang = "vijver" | "stijgt" | "zakt" | "zacht"
-const SOORT: Record<Overgang, number> = { vijver: 0, stijgt: 1, zakt: 2, zacht: 3 }
+export type Overgang = "vijver" | "stijgt" | "zakt" | "zacht" | "vult"
+const SOORT: Record<Overgang, number> = { vijver: 0, stijgt: 1, zakt: 2, zacht: 3, vult: 4 }
 /** de telefoonbeelden zijn dit deel van de breedte */
 const TELEFOONDEEL = 0.36
 
@@ -102,7 +103,16 @@ void main(){
     vec3 kl=mix(a,b,m);
     kl=mix(kl,water*1.25+.10,rand*.55);
     gl_FragColor=vec4(kl,1.);return;
-  }else m=mix_;
+  }else if(soort<3.5)m=mix_;
+  else{
+    vec2 s=plek(ua.xy+q*ua.zw,ca,.4);
+    float e=length((s-ca.xy)*vec2(ca.w,1.)/vec2(.17,.15))+(ruis(s*vec2(ca.w,1.)*22.)-.5)*.16+sin(t*1.7+s.x*40.*ca.w)*.012;
+    float peil=mix(-.1,1.75,mix_);
+    m=1.-smoothstep(-.05,.02,e-peil);
+    // een natte rand waar het water net komt
+    a*=1.-.35*smoothstep(.22,.0,e-peil)*texture2D(mb,s).g;
+    b+=.10*smoothstep(.09,.0,abs(e-peil+.05))*texture2D(mb,s).g;
+  }
   gl_FragColor=vec4(mix(a,b,m),1.);
 }`
 
@@ -159,7 +169,8 @@ export function maakReis(doek: HTMLCanvasElement, scenes: Scene[], overgangen: O
   const set = telefoon ? "t" : "b"
   const laad = async (i: number) => {
     const n = scenes[i].beeld ?? i
-    const [k, m] = await Promise.all([textuur(`/reis/${set}${n}.webp`, !!gl2), textuur(`/reis/${set}${n}m.webp`, false)])
+    const basis = typeof n === "string" ? `/scroll-reis/${n}${telefoon ? "-t" : ""}` : `/reis/${set}${n}`
+    const [k, m] = await Promise.all([textuur(`${basis}.webp`, !!gl2), textuur(`${basis}${typeof n === "string" ? "-m" : "m"}.webp`, false)])
     if (k && m) lagen[i] = { k, m }
   }
 
