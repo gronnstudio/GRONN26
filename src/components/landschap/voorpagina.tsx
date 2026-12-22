@@ -8,7 +8,7 @@ import { TelLink } from "@/components/handoff/klant"
 import { WERK } from "@/components/werk/projecten"
 import type { L } from "@/lib/i18n"
 import { Beeld } from "./beeld"
-import { Seizoenen, WoordVoorWoord } from "./seizoenen"
+import { Openingsfilm } from "./openingsfilm"
 import { Galerij } from "./galerij"
 import { LabSticky } from "@/components/architect/lab"
 import { Opkomst } from "./opkomst"
@@ -79,15 +79,15 @@ export function LandschapVoorpagina() {
     <div className="ls ls-thuis">
       <Opkomst />
 
-      {/* 01 · Opening */}
-      <Seizoenen
+      {/* 01 · Opening: van tekening naar tuin (Nick, 22 dec 2026), in plaats van de seizoenen */}
+      <Openingsfilm
         over={
           <>
             {/* rustig, linksonder (Nick koos optie A, 17 dec 2026): label, kop, één knop */}
             <p className="ls-label sz-label"><T t={{ nl: "Ontwerp, aanleg en onderhoud", en: "Design, build and care" }} /></p>
             <div className="sz-koppen">
               <h1 id="ls-titel" className="ls-display sz-kop-seizoen"><T t={{ nl: "Natuurlijke tuinen en vijvers in Zuid-Limburg.", en: "Natural gardens and ponds in South Limburg." }} /></h1>
-              {/* de vijfde stap (Nick, 17 dec 2026): zelfde plek, andere kop */}
+              {/* zodra de tuin af is: zelfde plek, andere kop */}
               <p className="ls-display sz-kop-slot"><T t={{ nl: "Een tuin die met je meegroeit.", en: "A garden that grows with you." }} /></p>
             </div>
             <div className="sz-acties">
@@ -97,14 +97,7 @@ export function LandschapVoorpagina() {
             </div>
           </>
         }
-        slot={{
-          woord: { nl: "Samen", en: "Together" },
-          jaar: { nl: "Elk jaar", en: "Every year" },
-          zin: { nl: "Ik ontwerp, leg aan en onderhoud, met een vaste prijs vooraf. Zo groeit je tuin met je mee.", en: "I design, build and maintain, with a fixed price up front. So your garden grows with you." },
-          beeld: "/seizoenen/pad.jpg",
-        }}
-      >
-      </Seizoenen>
+      />
 
       {/* Nieuwe voorpagina, per sectie (Nick, 16 dec 2026: "stukje bij beetje en na
           goedkeuren tussen delen bouwen we een nieuwe"). Sectie 1 de opening (akkoord

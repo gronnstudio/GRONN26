@@ -7,6 +7,7 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Nog niet uitgebracht
 
+- **22 dec 2026 · Openingsfilm op de voorpagina** (preview): bij het scrollen wordt een tekening een wit model en daarna een echte tuin, in plaats van de vier seizoenen. Losse beelden op een canvas (`openingsfilm.tsx`, `public/opening/`): 6,5 MB op desktop, 2,1 MB op de telefoon. Minder beweging toont alleen de tuin.
 - **13 dec 2026 · Randknoppen, fotohoeken, vijverfilm, voet**:
   - Links aan de rand één kolom van vijf ronde knoppen van 48px met gelijke ruimte: Instagram, LinkedIn en WhatsApp in hun eigen merkkleur, daaronder Sneltoetsen en Weergave in huisstijl. Rechts is leeg.
   - Fotohoeken: kaders rond foto's volgen nu dezelfde hoek als de foto (24px), dus geen grijze randjes meer in de hoeken.

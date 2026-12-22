@@ -1,0 +1,37 @@
+/* De opening als scrollfilm (22 dec 2026). Kader, tekstplek en knoppen komen uit de
+   seizoenen-opening (.sz-hero); hier alleen wat de film anders doet. */
+.sz.of { height: calc(560svh * var(--traag, 1)); }
+.of .sz-plak { background: #f1f0ee; }
+.of-beeld { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 54% 50%; }
+.of-tuin { display: none; }
+
+/* licht waas onder de tekst op de tekening, donker waas onder de tekst op de tuin */
+.of-waas, .of-waas::after { position: absolute; inset: 0; pointer-events: none; transition: opacity 500ms cubic-bezier(.4, 0, .2, 1); }
+.of-waas { z-index: 1; }
+.of-waas::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(244 243 240 / .94), rgb(244 243 240 / .8) 28%, rgb(244 243 240 / 0) 58%); transition: opacity 500ms cubic-bezier(.4, 0, .2, 1); }
+.of-waas::after { content: ""; background: linear-gradient(to top, rgb(16 20 18 / .78), rgb(16 20 18 / .5) 28%, rgb(16 20 18 / 0) 60%); opacity: 0; }
+.of:not([data-fase="begin"]) .of-waas::before { opacity: 0; }
+.of[data-fase="eind"] .of-waas::after { opacity: 1; }
+
+.of .sz-over { transition: opacity 500ms cubic-bezier(.4, 0, .2, 1), visibility 500ms; }
+.of[data-fase="midden"] .sz-over { opacity: 0; visibility: hidden; }
+.sz-hero .of[data-fase="begin"] :is(.sz-label, .ls-display) { color: #212529; }
+.sz-hero .of .sz-over { bottom: calc(var(--binnen) + env(safe-area-inset-bottom)); }
+
+/* de donkere rand boven hoort bij foto's, niet bij de tekening */
+html:has(.of) .ls-kop { background: none; }
+
+/* de Schakelaar neemt het laatste beeld over, op dezelfde uitsnede */
+.sk-beeld img { object-position: 54% 50%; }
+
+/* minder beweging: geen film, alleen de tuin met de kop */
+@media (prefers-reduced-motion: reduce) {
+  .sz.of { height: calc(240svh * var(--traag, 1)); }
+  .of-tuin { display: block; }
+  .of canvas { display: none; }
+  .of .sz-over, .of-waas::before, .of-waas::after { transition: none; }
+}
+html.stil .sz.of { height: calc(240svh * var(--traag, 1)); }
+html.stil .of-tuin { display: block; }
+html.stil .of canvas { display: none; }
+html.stil :is(.of .sz-over, .of-waas::before, .of-waas::after) { transition: none; }

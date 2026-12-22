@@ -133,7 +133,7 @@ export function Schakelaar() {
       // tot het hele scherm bedekt is, terwijl de lijn zich in de bol terugtrekt.
       const af = -r.top / (innerHeight * traag()), tussen = (a: number, b: number) => Math.min(1, Math.max(0, (af - a) / (b - a)))
       const vol = tussen(0.12, 0.45), vw = document.documentElement.clientWidth, h = innerHeight
-      const rand = vw < 768 ? 16 : Math.min(40, Math.max(24, vw * 0.026))
+      const rand = vw < 768 ? 0 : Math.min(40, Math.max(24, vw * 0.026))
       const k = Math.max((vw - 2 * rand) / vw, (h - 2 * rand) / h)
       el.style.setProperty("--sk-in", tussen(0, 0.18).toFixed(3))
       el.style.setProperty("--sk-vol", vol.toFixed(3))
@@ -160,10 +160,10 @@ export function Schakelaar() {
   return (
     <section ref={ref} className="sk" aria-labelledby="sk-kop" data-aan={aan || undefined}>
       <div className="sk-plak ls-raster">
-        {/* zolang de schakelaar uit staat loopt het beeld van Samen hier door; aan = licht (Nick, 17 dec 2026) */}
+        {/* zolang de schakelaar uit staat loopt het laatste beeld van de openingsfilm hier door; aan = licht (Nick, 17 dec 2026) */}
         <div className="sk-beeld" aria-hidden>
           <div className="sk-beeld-kader">
-            <Image src="/seizoenen/pad.jpg" alt="" fill sizes="100vw" />
+            <Image src="/opening/tuin.jpg" alt="" fill sizes="100vw" />
             {/* de tweede laag zoals Clearpath: grote dunne cirkels over het vervaagde beeld */}
             <svg className="sk-ringen" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" fill="none">
               <circle cx="14" cy="86" r="52" /><circle cx="96" cy="70" r="44" />
