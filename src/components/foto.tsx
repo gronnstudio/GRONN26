@@ -42,7 +42,7 @@ export function GeenFoto({ wat, className = "" }: { wat: string; className?: str
   // Alleen tijdens het bouwen zichtbaar; bezoekers zien een lege plek niet (audit 5 okt 2026).
   if (process.env.NODE_ENV === "production") return null
   return (
-    <div className={`flex items-end bg-vlak p-3 text-[11px] font-semibold tracking-[.08em] text-gedempt uppercase ${className}`}>
+    <div className={`flex items-end bg-vlak p-3 text-[11px] font-semibold text-gedempt ${className}`}>
       [NOG AANLEVEREN: {wat}]
     </div>
   )

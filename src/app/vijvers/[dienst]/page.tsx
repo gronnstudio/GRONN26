@@ -3,7 +3,6 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { T } from "@/components/taal"
-import { Pijl } from "@/components/pijl"
 import { TelLink } from "@/components/handoff/klant"
 import { Opening } from "@/components/wereld/opening"
 import { Opkomst } from "@/components/landschap/opkomst"
@@ -116,12 +115,12 @@ export default async function VijverDienstPagina({ params }: { params: Promise<{
           <ul className="ls-lijnlijst">
             {p.links.map((l) => (
               <li key={l.href}>
-                <Link href={l.href}><T t={l.naam} /> <Pijl richting="e" /></Link>
+                <Link href={l.href}><T t={l.naam} /></Link>
               </li>
             ))}
           </ul>
           <TelLink href="/kennismaken" gebeurtenis="cta_kennismaken" plek={`vijvers-${p.slug}`} className="ls-knop ls-knop-actie">
-            <T t={{ nl: "Kennismaken", en: "Get in touch" }} /> <Pijl richting="ne" />
+            <T t={{ nl: "Kennismaken", en: "Get in touch" }} />
           </TelLink>
         </div>
       </section>

@@ -37,7 +37,7 @@ export function SiteVoet() {
           <h2 id="ls-uitnodiging" className="ls-display"><T t={{ nl: "Vertel wat je buiten wilt.", en: "Tell me what you want outside." }} /></h2>
           <div className="ls-knoppen">
             <TelLink href="/kennismaken" gebeurtenis="cta_kennismaken" plek="slot" className="ls-knop ls-knop-actie">
-              <T t={{ nl: "Kennismaken", en: "Get in touch" }} /> <Pijl richting="ne" />
+              <T t={{ nl: "Kennismaken", en: "Get in touch" }} />
             </TelLink>
             <a href={BUSINESS.whatsapp} className="ls-knop ls-knop-lijn">WhatsApp</a>
           </div>
@@ -71,7 +71,7 @@ export function SiteVoet() {
       </nav>
 
       <div className="ls-raster ls-voet-onder">
-        <p className="ls-annotatie">© {new Date().getFullYear()} {BUSINESS.name} · <T t={{ nl: "Stein en omgeving", en: "Stein and surroundings" }} /></p>
+        <p className="ls-annotatie">© {new Date().getFullYear()} {BUSINESS.name}, <T t={{ nl: "Stein en omgeving", en: "Stein and surroundings" }} /></p>
         <div className="ls-voet-kopie">
           <Kopieer label="KVK" waarde={BUSINESS.kvk} kaal />
           <Kopieer label="BTW" waarde={BUSINESS.btw} kaal />

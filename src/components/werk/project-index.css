@@ -4,7 +4,7 @@
 .pi-lijst { list-style: none; margin: 0; padding: 0; }
 .pi-rij { position: relative; display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1.2fr) 64px; gap: 24px; align-items: baseline; padding-block: 20px; border-bottom: 1px solid var(--lijn); color: inherit; text-decoration: none; font: 400 var(--t-tekst)/1.4 var(--font-montserrat), sans-serif; }
 .pi-jaar { text-align: right; }
-.pi-hoofd { margin: 0; padding-block: 0 12px; border-bottom: 1px solid var(--inkt); font: 500 var(--t-label)/1.4 var(--font-montserrat), sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--gedempt); }
+.pi-hoofd { margin: 0; padding-block: 0 12px; border-bottom: 1px solid var(--inkt); font: 500 var(--t-label)/1.4 var(--font-montserrat), sans-serif; letter-spacing: 0;  color: var(--gedempt); }
 .pi-naam { font: 700 var(--t-tussen)/var(--t-tussen-r) var(--font-syne), sans-serif; letter-spacing: -.02em; }
 .pi-lijst .pi-rij > span:not(.pi-naam):not(.pi-foto) { color: var(--gedempt); }
 .pi-lijst .pi-rij:hover .pi-naam, .pi-lijst .pi-rij:focus-visible .pi-naam { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }

@@ -2,7 +2,6 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { diensten } from "@/components/diensten/kies"
 import { T } from "@/components/taal"
-import { Pijl } from "@/components/pijl"
 import { TelLink } from "@/components/handoff/klant"
 import { ArchBlok, ArchIntro, ArchOpening, ArchPrijslijst } from "@/components/architect/architect"
 import { NICK_WERK, VIJVER_TERRAS } from "@/components/landschap/beelden"
@@ -60,10 +59,10 @@ export default function PrijzenPagina() {
         ]}
       >
         <TelLink href="/kennismaken" gebeurtenis="cta_kennismaken" plek="prijzen" className="ls-knop ls-knop-actie">
-          <T t={{ nl: "Kennismaken", en: "Get in touch" }} /> <Pijl richting="ne" />
+          <T t={{ nl: "Kennismaken", en: "Get in touch" }} />
         </TelLink>
         <Link href="/shop" transitionTypes={["schuif"]} className="ca-link">
-          <T t={{ nl: "Borderpakketten en cadeaubon in de shop", en: "Border packages and gift card in the shop" }} /> <Pijl richting="e" />
+          <T t={{ nl: "Borderpakketten en cadeaubon in de shop", en: "Border packages and gift card in the shop" }} />
         </Link>
       </ArchIntro>
 

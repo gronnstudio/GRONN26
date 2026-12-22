@@ -3,7 +3,7 @@
    voor de paginakop en de namen, dunne lijnen, geen nummers. */
 
 .ca-punt { display: inline-block; width: 6px; height: 6px; border-radius: 9999px; background: var(--oranje); vertical-align: middle; translate: 0 -1px; }
-.ca-label { margin: 0; font: 600 12px/18px var(--font-montserrat), sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--inkt); }
+.ca-label { margin: 0; font: 600 12px/18px var(--font-montserrat), sans-serif; letter-spacing: 0;  color: var(--inkt); }
 
 /* ── opening ─────────────────────────────────────────────────────────── */
 .ca-opening { position: relative; height: 100svh; min-height: 560px; max-height: 1100px; overflow: hidden; color: #f8f9fa; background: #212529; }

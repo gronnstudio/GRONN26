@@ -10,7 +10,6 @@ import { BON_BEDRAGEN } from "@/lib/data/cadeaubon"
 import { priceLabel } from "@/lib/format"
 import { opslagAan } from "@/lib/beheer/stand"
 import { mollieAan } from "@/lib/mollie"
-import { Pijl } from "@/components/pijl"
 import { ArchBlok } from "@/components/architect/architect"
 import "@/components/landschap/landschap.css"
 import { Producten, type Product } from "./producten"
@@ -34,7 +33,7 @@ export default function Shop() {
       id: p.slug,
       soort: "border",
       naam: p.naam,
-      sub: { nl: `${p.tags[0].nl} · ${p.tags[1].nl}`, en: `${p.tags[0].en} · ${p.tags[1].en}` },
+      sub: { nl: `${p.tags[0].nl}, ${p.tags[1].nl}`, en: `${p.tags[0].en}, ${p.tags[1].en}` },
       foto: { src: `/borderpakketten/${p.slug}.jpg`, alt: p.alt },
       prijs: { nl: `vanaf ${vanaf}`, en: `from ${vanaf}` },
       href: `/tuinen/borderpakketten#open-${p.slug}`,
@@ -46,7 +45,7 @@ export default function Shop() {
       id: b.slug,
       soort: "bodem",
       naam: b.naam,
-      sub: { nl: "Bodempakket · compost met schors", en: "Soil package · compost with bark" },
+      sub: { nl: "Bodempakket, compost met schors", en: "Soil package, compost with bark" },
       foto: { src: `/borderpakketten/${b.slug}.jpg`, alt: b.alt },
       prijs: { nl: "Prijs op aanvraag", en: "Price on request" },
       href: "/tuinen/borderpakketten#bodem",
@@ -66,7 +65,7 @@ export default function Shop() {
     <div className="ls">
       <Opening
         vol={BORDER}
-        label={{ nl: "GRØNN · shop", en: "GRØNN · shop" }}
+        label={{ nl: "Shop", en: "Shop" }}
         titel={{ nl: "Shop", en: "Shop" }}
         zin={<T t={{ nl: "Planten, bodem en cadeaus, opgestuurd of door mij aangeplant", en: "Plants, soil and gifts, shipped or planted by me" }} />}
       />
@@ -85,7 +84,7 @@ export default function Shop() {
             <Voorkant bedrag={BON_BEDRAGEN[1]} voor="jou" />
           </div>
         </div>
-        <Link href="/tuinen/cadeaubon" className="ls-knop ls-knop-actie mt-[32px]"><T t={{ nl: "Cadeaubon samenstellen", en: "Make a gift card" }} /> <Pijl richting="e" /></Link>
+        <Link href="/tuinen/cadeaubon" className="ls-knop ls-knop-actie mt-[32px]"><T t={{ nl: "Cadeaubon samenstellen", en: "Make a gift card" }} /></Link>
       </ArchBlok>
 
       <ArchBlok id="bestellen" label={{ nl: "Bestellen", en: "Ordering" }} kop={{ nl: "Zo werkt het.", en: "How it works." }}>

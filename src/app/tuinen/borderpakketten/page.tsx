@@ -4,7 +4,6 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { Foto } from "@/components/foto"
 import { ArchBlok } from "@/components/architect/architect"
-import { Pijl } from "@/components/pijl"
 import "@/components/architect/lab.css"
 import "@/components/landschap/landschap.css"
 import { T } from "@/components/taal"
@@ -74,7 +73,7 @@ function Inhoud({ p }: { p: BorderPakket }) {
               href={`/tuinen/borderpakketten/bestellen?pakket=${p.slug}`}
               className="ls-knop ls-knop-actie"
             >
-              <T t={{ nl: "Bestellen", en: "Order" }} /> <Pijl richting="e" />
+              <T t={{ nl: "Bestellen", en: "Order" }} />
             </Link>
             <Link href={`/kennismaken?pakket=${p.slug}`} className="lnk text-[15px]">
               <T t={{ nl: "Eerst een vraag?", en: "A question first?" }} />
@@ -85,7 +84,7 @@ function Inhoud({ p }: { p: BorderPakket }) {
             href={`/kennismaken?pakket=${p.slug}`}
             className="ls-knop ls-knop-actie mt-2 self-start"
           >
-            <T t={{ nl: `Vraag ${p.naam.nl.toLowerCase()} aan`, en: `Ask about the ${p.naam.en.toLowerCase()}` }} /> <Pijl richting="e" />
+            <T t={{ nl: `Vraag ${p.naam.nl.toLowerCase()} aan`, en: `Ask about the ${p.naam.en.toLowerCase()}` }} />
           </Link>
         )}
       </div>
@@ -149,7 +148,7 @@ export default function BorderpakkettenPagina() {
               />
               <p className="ca-stap-kop"><T t={b.naam} /></p>
               <p className="ca-stap-zin"><T t={b.zin} /> <T t={{ nl: "Prijs op aanvraag.", en: "Price on request." }} /></p>
-              <Link href={`/kennismaken?pakket=${b.slug}`} className="ca-link mt-[12px] inline-flex"><T t={{ nl: "Vraag aan", en: "Ask about it" }} /> <Pijl richting="e" /></Link>
+              <Link href={`/kennismaken?pakket=${b.slug}`} className="ca-link mt-[12px] inline-flex"><T t={{ nl: "Vraag aan", en: "Ask about it" }} /></Link>
             </li>
           ))}
         </ul>
@@ -157,7 +156,7 @@ export default function BorderpakkettenPagina() {
 
       <ArchBlok id="op-maat" label={{ nl: "Op maat", en: "Made to measure" }} kop={{ nl: "Border op maat", en: "A border made to measure" }} zin={{ nl: "Een lange smalle strook, een hoek met wortels van de buurboom, of alleen blauw? Ik kom kijken, meet op en stel een border samen die op die plek past.", en: "A long narrow strip, a corner full of the neighbour’s tree roots, or only blue? I come and look, measure up and put together a border that suits that spot." }}>
         <div className="flex flex-wrap items-center gap-x-[32px] gap-y-[24px]">
-          <Link href="/kennismaken?pakket=op-maat" className="ls-knop ls-knop-actie"><T t={{ nl: "Vraag een border op maat aan", en: "Ask for a custom border" }} /> <Pijl richting="e" /></Link>
+          <Link href="/kennismaken?pakket=op-maat" className="ls-knop ls-knop-actie"><T t={{ nl: "Vraag een border op maat aan", en: "Ask for a custom border" }} /></Link>
           <CirkelLink href="/tuinen/cadeaubon" voor={{ nl: "Of geef een", en: "Or give a" }} woord={{ nl: "cadeaubon", en: "gift card" }} />
         </div>
       </ArchBlok>

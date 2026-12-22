@@ -20,7 +20,8 @@
 .wz-stap[data-nu] .wz-zin { transition-delay: 120ms; }
 .wz-stap[data-voorbij] .wz-tekst > * { translate: 0 -24px; }
 /* het cijfer rolt: de huidige staat, de vorige gaat omhoog weg, de volgende komt van onder */
-.wz-cijfer { justify-self: end; align-self: start; font: 700 clamp(160px, 40px + 22vw, 380px)/.8 var(--font-syne), sans-serif; letter-spacing: -.06em; color: var(--inkt); translate: 0 110%; opacity: 0; transition: translate 800ms var(--ls-ease), opacity 800ms; }
+/* rustiger (Nick koos "Alles, ook rust", 22 dec 2026: de seizoenen zijn het ene grote moment) */
+.wz-cijfer { justify-self: end; align-self: start; font: 700 clamp(80px, 40px + 8vw, 160px)/.8 var(--font-syne), sans-serif; letter-spacing: -.06em; color: var(--inkt); translate: 0 110%; opacity: 0; transition: translate 800ms var(--ls-ease), opacity 800ms; }
 .wz-stap[data-nu] .wz-cijfer { translate: 0 0; opacity: 1; }
 .wz-stap[data-voorbij] .wz-cijfer { translate: 0 -110%; opacity: 0; }
 .wz-balk { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
@@ -87,7 +88,9 @@ html.stil .wz-balk { display: none; }
 .ls-thuis .sk + .vs, .ls-thuis[data-om] .sk + .vs { margin-top: -100svh; border-radius: 0; background: transparent; pointer-events: none; }
 .ls-thuis .sk + .vs .vs-plak { background: var(--grond); opacity: clamp(0, var(--p, 0) * 100000, 1); }
 /* de vijverfilm sluit zonder witruimte aan, met dezelfde tragere scrollweg op de telefoon (22 dec 2026) */
-.ls-thuis > .ls-film { margin-block: 0; height: calc(420svh * var(--traag, 1)); }
+.ls-thuis > .ls-film { margin-block: 0; }
+/* alleen met beweging: bij minder beweging staat de film stil en is hij één scherm hoog */
+@media (prefers-reduced-motion: no-preference) { html:not(.stil) .ls-thuis > .ls-film { height: calc(420svh * var(--traag, 1)); } }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     html:not(.stil) .ls-thuis > :is(.ls-film, .dr, .wz) { view-timeline: --sectie block; }

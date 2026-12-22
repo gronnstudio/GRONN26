@@ -50,7 +50,7 @@
   --knop-groot: 64px;        /* alleen de omlijnde pijl onderaan een pagina */
   --knop-tekst: 13px;
   --knop-tekst-klein: 11px;
-  --knop-letter: 0.06em;
+  --knop-letter: 0;
   --knop-binnen: 24px;       /* ruimte links en rechts van de tekst */
   --knop-binnen-klein: 14px;
   --raak: 44px;              /* minimale tikhoogte van elke link en knop; kleiner oogt, groter raakt (11 okt 2026) */
@@ -231,23 +231,23 @@ body:not(:has([data-links])) :is(img, video, svg) { -webkit-user-drag: none; }
 
 /* Bouwstenen uit de wireframes (wf.css), één keer gedefinieerd */
 @utility wrap { max-width: var(--breedte); margin-inline: auto; padding-inline: var(--goot); }
-@utility lbl { font-family: var(--font-sans); font-weight: 600; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+@utility lbl { font-family: var(--font-sans); font-weight: 600; font-size: 11px; letter-spacing: 0;  }
 @utility syne { font-family: var(--font-syne); font-weight: 700; }
 @utility lnk {
-  font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+  font-size: 12px; font-weight: 600; letter-spacing: 0; 
   text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 4px;
 }
 @utility knop {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   min-height: var(--knop); max-width: 100%; flex-shrink: 0; padding: 8px var(--knop-binnen); border-radius: 9999px;
   font-family: var(--font-sans); font-size: var(--knop-tekst); font-weight: 700;
-  letter-spacing: var(--knop-letter); line-height: 1.2; text-align: center; text-transform: uppercase; text-decoration: none; cursor: pointer;
+  letter-spacing: var(--knop-letter); line-height: 1.2; text-align: center;  text-decoration: none; cursor: pointer;
 }
 @utility knop-klein {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: var(--knop-klein); max-width: 100%; flex-shrink: 0; padding: 6px var(--knop-binnen-klein); border-radius: 9999px;
   font-family: var(--font-sans); font-size: var(--knop-tekst-klein); font-weight: 700;
-  letter-spacing: var(--knop-letter); line-height: 1.2; text-align: center; text-transform: uppercase; text-decoration: none; cursor: pointer;
+  letter-spacing: var(--knop-letter); line-height: 1.2; text-align: center;  text-decoration: none; cursor: pointer;
 }
 /* Tikvlak (11 okt 2026): tekstlinks, kleine knoppen en de links in de voet
    ogen klein maar raken op var(--raak) hoog. Een onzichtbare laag erachter

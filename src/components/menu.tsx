@@ -196,7 +196,7 @@ export function Menu({ paneel = false }: { paneel?: boolean }) {
           <li className="hidden lg:ml-auto lg:flex lg:pl-3">
     <Link
       href="/kennismaken"
-      className="group knop inline-flex h-[var(--knop)] items-center gap-4 rounded-full bg-oranje px-[var(--knop-binnen)] text-[var(--knop-tekst)] font-semibold tracking-[var(--knop-letter)] text-antraciet uppercase no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gebroken-wit"
+      className="group knop inline-flex h-[var(--knop)] items-center gap-4 rounded-full bg-oranje px-[var(--knop-binnen)] text-[var(--knop-tekst)] font-semibold tracking-[var(--knop-letter)] text-antraciet no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gebroken-wit"
     >
       <span className="block h-4 overflow-hidden leading-4">
         <span className="block transition-transform duration-[450ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-full group-focus-visible:-translate-y-full"><T t={{ nl: "Kennismaken", en: "Get in touch" }} /></span>

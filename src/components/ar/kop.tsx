@@ -148,13 +148,13 @@ export function ArKop() {
                     {mega.links.map((l, i) => (
                       <li key={l.naam.nl}>
                         <Link href={l.href} transitionTypes={["schuif"]} className="ar-mega-link" data-actief={i === actief || undefined} onClick={() => setOpen(false)} onMouseEnter={() => setActief(i)} onFocus={() => setActief(i)}>
-                          <span className="ar-mega-naam"><T t={l.naam} /><Pijl richting="e" className="ar-mega-pijl" /></span>
+                          <span className="ar-mega-naam"><T t={l.naam} /></span>
                           <span className="ar-mega-sub"><T t={l.sub} /></span>
                         </Link>
                       </li>
                     ))}
                     <li className="ar-mega-alles">
-                      <Link href={mega.alles.href} transitionTypes={["schuif"]} className="ar-knop ar-knop-oranje" onClick={() => setOpen(false)}><T t={mega.alles.naam} /> <Pijl richting="e" /></Link>
+                      <Link href={mega.alles.href} transitionTypes={["schuif"]} className="ar-knop ar-knop-oranje" onClick={() => setOpen(false)}><T t={mega.alles.naam} /></Link>
                     </li>
                   </ul>
                   <div className="ar-mega-beeld" aria-hidden>

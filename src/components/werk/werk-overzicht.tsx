@@ -58,7 +58,7 @@ export function WerkOverzicht() {
               type="button"
               aria-pressed={weergave === w}
               onClick={() => kies(w)}
-              className={`min-h-11 cursor-pointer border-0 bg-transparent px-0 font-[inherit] tracking-[inherit] uppercase ${
+              className={`min-h-11 cursor-pointer border-0 bg-transparent px-0 font-[inherit] tracking-[inherit] ${
                 weergave === w ? "text-inkt underline underline-offset-4" : "text-gedempt"
               }`}
             >
@@ -85,7 +85,7 @@ export function WerkOverzicht() {
                     <span className="w-lijnlink"><T t={p.titel} /></span>
                   </span>
                   <span className="lbl text-gedempt">
-                    <T t={p.type} /> · {p.plaats !== "—" ? `${p.plaats} · ` : ""}
+                    <T t={p.type} />, {p.plaats !== "—" ? `${p.plaats}, ` : ""}
                     <T t={p.status} />
                   </span>
                 </span>
@@ -131,8 +131,8 @@ export function WerkOverzicht() {
               <span className="w-lijnlink"><T t={p.naam} /></span>
             </span>
             <span className="lbl text-gedempt">
-              {p.plaats !== "—" ? `${p.plaats} · ` : ""}
-              {p.jaar} · <T t={p.status} />
+              {p.plaats !== "—" ? `${p.plaats}, ` : ""}
+              {p.jaar}, <T t={p.status} />
             </span>
           </Link>
         ))}

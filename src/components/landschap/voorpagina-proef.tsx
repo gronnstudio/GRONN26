@@ -74,7 +74,7 @@ export function WerkUitgelicht() {
         <div className="wu-beeld">
           <Beeld beeld={{ ...p.foto, soort: "project", brandpunt: p.brandpunt }} sizes={g ? "(min-width: 1024px) 840px, 100vw" : "(min-width: 1024px) 400px, 100vw"} className="wu-foto" decoratief />
         </div>
-        <span className="wu-tekst"><span className="wu-titel"><T t={p.titel} /></span> <span className="wu-plaats">· {p.plaats}</span></span>
+        <span className="wu-tekst"><span className="wu-titel"><T t={p.titel} /></span><span className="wu-plaats">, {p.plaats}</span></span>
       </Link>
     </li>
   )
@@ -86,7 +86,7 @@ export function WerkUitgelicht() {
         {groot ? kaart(groot, true) : null}
         {klein.map((p) => kaart(p, false))}
       </ul>
-      <Link href="/werk" className="ca-link wu-alles" transitionTypes={["schuif"]}><T t={{ nl: "Al het werk", en: "All work" }} /> <Pijl richting="e" /></Link>
+      <Link href="/werk" className="ca-link wu-alles" transitionTypes={["schuif"]}><T t={{ nl: "Al het werk", en: "All work" }} /></Link>
     </section>
   )
 }

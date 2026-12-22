@@ -61,7 +61,7 @@ export default async function BlogStuk({ params }: { params: Promise<{ slug: str
     <article lang="nl">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
       <Opening label={s.rubriek} titel={s.titel} zin={s.beschrijving} foto={beeld}>
-        <p className="ls-label journaal-meta">{s.rubriek} · <time dateTime={s.datum}>{datumTekst(s.datum)}</time> · {s.leestijd} min lezen</p>
+        <p className="ls-label journaal-meta">{s.rubriek}, <time dateTime={s.datum}>{datumTekst(s.datum)}</time>, {s.leestijd} min lezen</p>
       </Opening>
 
       <div className="ls-raster mt-[clamp(40px,5vw,80px)] grid grid-cols-1 lg:grid-cols-12 lg:gap-x-8">

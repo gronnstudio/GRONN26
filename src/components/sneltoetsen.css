@@ -69,7 +69,7 @@ html.stil .snel-paneel[open] { animation: none; }
 .snel-sluit { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: inherit; cursor: pointer; }
 .snel-sluit:hover { background: var(--p-lijn); }
 .snel-sluit:focus-visible, .snel-knop:focus-visible, .snel-schakel input:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.snel-groep { margin: 0 0 8px; font: 600 12px/1.4 var(--font-montserrat), sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--p-gedempt); }
+.snel-groep { margin: 0 0 8px; font: 600 12px/1.4 var(--font-montserrat), sans-serif; letter-spacing: 0;  color: var(--p-gedempt); }
 .snel-lijst { display: grid; margin: 0; padding: 0; list-style: none; font: 500 15px/1.4 var(--font-montserrat), sans-serif; }
 .snel-lijst li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; border-bottom: 1px solid var(--p-lijn); }
 .snel-toetsen { display: flex; gap: 4px; flex: none; }

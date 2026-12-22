@@ -65,7 +65,7 @@ export function Producten({ producten }: { producten: Product[] }) {
       {/* Filters in een zijflap, zoals Sneltoetsen (eigenaar, 15 dec 2026): op de pagina
           alleen één knop met wat je nu ziet; de keuzes staan in het paneel. */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-lijn pb-4">
-        <p className="m-0 text-[15px] text-gedempt" aria-live="polite"><T t={SOORTEN.find((x) => x.id === soort)!.naam} /> · <T t={{ nl: `${gefilterd.length} producten`, en: `${gefilterd.length} products` }} /></p>
+        <p className="m-0 text-[15px] text-gedempt" aria-live="polite"><T t={SOORTEN.find((x) => x.id === soort)!.naam} />, <T t={{ nl: `${gefilterd.length} producten`, en: `${gefilterd.length} products` }} /></p>
         <button type="button" aria-haspopup="dialog" onClick={() => flap.current?.showModal()} className="ls-knop border border-lijn hover:border-inkt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-inkt">
           <svg viewBox="0 0 22 22" width="18" height="18" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M3 6h16M6 11h10M9 16h4" /></svg>
           <T t={{ nl: "Filter", en: "Filter" }} />
@@ -144,7 +144,7 @@ export function Producten({ producten }: { producten: Product[] }) {
       {over > 0 ? (
         <div className="mt-10 flex justify-center">
           <button type="button" onClick={meer} className="min-h-[var(--knop-klein)] rounded-full px-5 text-[14px] text-gedempt underline decoration-lijn underline-offset-4 hover:text-inkt hover:decoration-inkt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-inkt">
-            <T t={{ nl: `Meer laden · ${over}`, en: `Load more · ${over}` }} />
+            <T t={{ nl: `Meer laden (${over})`, en: `Load more (${over})` }} />
           </button>
         </div>
       ) : null}

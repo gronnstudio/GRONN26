@@ -3,7 +3,6 @@ import Link from "next/link"
 import { CirkelLink } from "./cirkel-link"
 import { ViewTransition } from "react"
 import { T } from "@/components/taal"
-import { Pijl } from "@/components/pijl"
 import { TelLink } from "@/components/handoff/klant"
 import { WERK } from "@/components/werk/projecten"
 import type { L } from "@/lib/i18n"
@@ -92,7 +91,7 @@ export function LandschapVoorpagina() {
             </div>
             <div className="sz-acties">
               <TelLink href="/start-een-project" gebeurtenis="cta_project" plek="opening" className="ls-knop ls-knop-actie">
-                <T t={{ nl: "Start een project", en: "Start a project" }} /> <Pijl richting="ne" />
+                <T t={{ nl: "Start een project", en: "Start a project" }} />
               </TelLink>
             </div>
           </>

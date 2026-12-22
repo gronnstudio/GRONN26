@@ -2,7 +2,6 @@ import { MATERIALEN } from "@/components/landschap/beelden"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { ArchBlok } from "@/components/architect/architect"
-import { Pijl } from "@/components/pijl"
 import "@/components/landschap/landschap.css"
 import { Foto } from "@/components/foto"
 import { T } from "@/components/taal"
@@ -50,7 +49,7 @@ export default function MaterialenPagina() {
 
       <ArchBlok id="materiaal-kijken" label={{ nl: "Showtuin", en: "Show garden" }} kop={{ nl: "Liever zien en voelen?", en: "Rather see and feel it?" }} zin={{ nl: "Bij Sittard ligt een showtuin met bijna alles van deze pagina. We gaan er samen kijken, dan kies je met de steen in je hand.", en: "Near Sittard there is a show garden with almost everything on this page. We go and look together, so you choose with the stone in your hand." }}>
         <Link href="/kennismaken" transitionTypes={["schuif"]} className="ls-knop ls-knop-actie">
-          <T t={{ nl: "Plan een kennismaking", en: "Plan an introduction" }} /> <Pijl richting="e" />
+          <T t={{ nl: "Plan een kennismaking", en: "Plan an introduction" }} />
         </Link>
       </ArchBlok>
     </div>

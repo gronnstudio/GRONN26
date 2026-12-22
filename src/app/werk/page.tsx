@@ -2,7 +2,6 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ViewTransition } from "react"
 import { T } from "@/components/taal"
-import { Pijl } from "@/components/pijl"
 import { CirkelWoord } from "@/components/landschap/cirkel-link"
 import { Opening } from "@/components/wereld/opening"
 import { WERK } from "@/components/werk/projecten"
@@ -87,7 +86,7 @@ export default function WerkPagina() {
           <ul className="ls-lijnlijst">
             {b.links.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} transitionTypes={["schuif"]}><T t={l.naam} /> <Pijl richting="e" /></Link>
+                <Link href={l.href} transitionTypes={["schuif"]}><T t={l.naam} /></Link>
               </li>
             ))}
           </ul>
@@ -109,7 +108,7 @@ export default function WerkPagina() {
                 </ViewTransition>
               </span>
               <span className="lab-stuk-zin">
-                <span className="ls-label"><T t={p.type} />{p.plaats !== "—" ? ` · ${p.plaats}` : ""} · {p.jaar}</span>
+                <span className="ls-label"><T t={p.type} />{p.plaats !== "—" ? `, ${p.plaats}` : ""}, {p.jaar}</span>
                 <span id={`werk-${i}`} className="ls-h3 lab-project-naam"><T t={p.titel} /></span>
                 {/* beginsituatie, keuze en wat er gemaakt is (Nicks prompt, 15 dec 2026) */}
                 <span className="lab-kort">

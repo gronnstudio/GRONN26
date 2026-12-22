@@ -57,7 +57,7 @@ html:root:not(:has([data-links])) .ar-lbl { font-family: var(--font-montserrat),
 .ls-h1, .ls-h2 { font-size: var(--t-kop); line-height: var(--t-kop-r); letter-spacing: -.03em; }
 .ls-h3 { font-size: var(--t-tussen); line-height: var(--t-tussen-r); letter-spacing: -.015em; }
 .ls-body { margin: 0; font-family: var(--font-montserrat), sans-serif; font-weight: 400; font-size: var(--t-tekst); line-height: clamp(26px, 24.69px + .337vw, 29px); }
-.ls-annotatie, .ls-label { margin: 0; font-family: var(--font-montserrat), sans-serif; font-size: var(--t-label); line-height: 1.5; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--gedempt); }
+.ls-annotatie, .ls-label { margin: 0; font-family: var(--font-montserrat), sans-serif; font-size: var(--t-label); line-height: 1.5; font-weight: 500; letter-spacing: 0;  color: var(--gedempt); }
 .ls-label { font-weight: 600; color: var(--inkt); }
 .ls-lees { max-width: 34em; }
 
@@ -123,7 +123,7 @@ html.ls-menu-open { overflow: hidden; }
 .ls-menu-nr { font: 500 13px/1 var(--font-montserrat), sans-serif; color: var(--gedempt); font-variant-numeric: tabular-nums; }
 .ls-menu-woord { font-family: var(--font-syne), sans-serif; font-weight: 700; font-size: clamp(30px, 18px + 3.2vw, 60px); line-height: 1.08; letter-spacing: -.03em; text-decoration-color: var(--oranje); text-decoration-thickness: 3px; text-underline-offset: .14em; }
 .ls-menu-pijl { font-size: clamp(22px, 2.4vw, 36px); color: var(--oranje); opacity: 0; transition: opacity 200ms, translate 300ms var(--ls-ease); translate: -8px 0; }
-.ls-menu-hier { grid-column: 1; font: 500 12px/18px var(--font-montserrat), sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--gedempt); }
+.ls-menu-hier { grid-column: 1; font: 500 12px/18px var(--font-montserrat), sans-serif; letter-spacing: 0;  color: var(--gedempt); }
 .ls-menu-link:focus-visible .ls-menu-woord { text-decoration-line: underline; }
 .ls-menu-link:focus-visible .ls-menu-pijl { opacity: 1; translate: 0 0; }
 @media (hover: hover) {
@@ -195,7 +195,7 @@ html.stil .ls-hero { --p: 1 !important; }
 .ls-film-plak::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgb(20 20 20 / .7), rgb(20 20 20 / 0) 50%); }
 .ls-film-tekst { position: absolute; z-index: 2; left: var(--g); right: var(--g); bottom: calc(104px + env(safe-area-inset-bottom)); display: grid; gap: 12px; color: #f8f9fa; }
 .ls-film-tekst .ls-h1 { color: #f8f9fa; }
-.ls-film-merk { margin: 0; font: 600 12px/18px var(--font-montserrat), sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.ls-film-merk { margin: 0; font: 600 12px/18px var(--font-montserrat), sans-serif; letter-spacing: 0;  }
 .ls-film-stappen { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; font: 500 13px/18px var(--font-montserrat), sans-serif; color: rgb(248 249 250 / .55); }
 .ls-film-stappen [aria-current] { color: #f8f9fa; }
 /* op de telefoon kleiner, zodat er meer van het beeld te zien is (eigenaar, 13 dec 2026) */

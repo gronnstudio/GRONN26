@@ -1,6 +1,5 @@
 "use client"
 
-import { Pijl } from "@/components/pijl"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useId, useRef, useState, type FocusEvent, type FormEvent, type ReactNode, type RefObject } from "react"
@@ -415,7 +414,7 @@ export function KennismakenFormulier() {
           disabled={status === "bezig"}
           className="knop self-start border-0 bg-oranje text-antraciet transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-inkt disabled:cursor-wait disabled:opacity-60"
         >
-          {status === "bezig" ? <T t={{ nl: "Versturen…", en: "Sending…" }} /> : <><T t={{ nl: "Verstuur", en: "Send" }} /> <Pijl richting="e" /></>}
+          {status === "bezig" ? <T t={{ nl: "Versturen…", en: "Sending…" }} /> : <><T t={{ nl: "Verstuur", en: "Send" }} /></>}
         </button>
         <p className="lbl m-0 text-gedempt">
           <T t={{ nl: "Je bericht gaat via FormSubmit naar mijn mailbox.", en: "Your message reaches my inbox via FormSubmit." }} /> ·{" "}
