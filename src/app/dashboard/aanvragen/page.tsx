@@ -62,6 +62,12 @@ export default async function Aanvragen({ searchParams }: { searchParams: Promis
                         <img src={`/api/vijverfoto?id=${a.foto}`} alt={`Vijverfoto van ${a.naam}`} loading="lazy" className="block max-h-[240px] rounded-[8px] object-cover" />
                       </a>
                     )}
+                    {a.moodboard && (
+                      <a href={`/api/moodboard?id=${a.moodboard}`} target="_blank" rel="noreferrer" className="mt-3 block">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- privé beeld achter de inlog, niet via next/image */}
+                        <img src={`/api/moodboard?id=${a.moodboard}`} alt={`Moodboard van ${a.naam}`} loading="lazy" className="block max-h-[320px] rounded-[8px] object-contain" />
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>
