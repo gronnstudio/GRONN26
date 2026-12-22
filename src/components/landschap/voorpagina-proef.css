@@ -82,10 +82,12 @@ html.stil .wz-balk { display: none; }
 /* Geen vlak meer dat eroverheen schuift: elke sectie fadet zacht in en uit met de scroll (Nick, 17 dec 2026:
    "de sectie hierna niet erover schuiven maar faden", op de hele pagina) */
 .ls-thuis .sk + .vs { margin-top: 0; border-radius: 0; }
+/* de vijverfilm sluit zonder witruimte aan, met dezelfde tragere scrollweg op de telefoon (22 dec 2026) */
+.ls-thuis > .ls-film { margin-block: 0; height: calc(420svh * var(--traag, 1)); }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    html:not(.stil) .ls-thuis > :is(.vs, .dr, .wz) { view-timeline: --sectie block; }
-    html:not(.stil) .ls-thuis > :is(.vs, .dr, .wz) > * { animation: sectie-in linear backwards, sectie-uit linear forwards; animation-timeline: --sectie, --sectie; animation-range: entry 5% entry 75%, exit 25% exit 95%; }
+    html:not(.stil) .ls-thuis > :is(.vs, .ls-film, .dr, .wz) { view-timeline: --sectie block; }
+    html:not(.stil) .ls-thuis > :is(.vs, .ls-film, .dr, .wz) > * { animation: sectie-in linear backwards, sectie-uit linear forwards; animation-timeline: --sectie, --sectie; animation-range: entry 5% entry 75%, exit 25% exit 95%; }
     html:not(.stil) .ls-thuis > .sk { view-timeline: --sk-sectie block; }
     html:not(.stil) .ls-thuis > .sk > * { animation: sectie-uit linear forwards; animation-timeline: --sk-sectie; animation-range: exit 25% exit 95%; }
   }

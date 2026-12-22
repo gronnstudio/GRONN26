@@ -16,6 +16,7 @@ import {
   PAD_BORDERS, NICK, NICK_WERK, TERRAS_PERGOLA, POEL, ZITMUUR,
 } from "./beelden"
 import { VergelijkSchuif } from "./vergelijk-schuif"
+import { VijverFilm } from "./vijver-film"
 import { TraagScrollen } from "./traag-scrollen"
 import { Schakelaar, DienstenRegels, WerkwijzeLijn, type Route } from "./voorpagina-proef"
 import "./landschap.css"
@@ -114,6 +115,10 @@ export function LandschapVoorpagina() {
       <TraagScrollen />
       <Schakelaar />
       <VergelijkSchuif regels={VERGELIJK} />
+
+      {/* De vijverfilm van de vorige voorpagina terug (Nick, 22 dec 2026: "die vijver opbouw vind ik
+          best ruig", koos mix B): zes stappen tot Leven, na Wat verandert er */}
+      <VijverFilm />
 
       {/* Sectie 4 Werk horizontaal (Firma) en sectie 5 Diensten als regels (Spector); Nick akkoord 17 dec */}
       <DienstenRegels routes={ROUTES_PROEF} />
