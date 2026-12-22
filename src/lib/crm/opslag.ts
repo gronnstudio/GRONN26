@@ -1,5 +1,5 @@
 import "server-only"
-import { BlobNotFoundError, BlobPreconditionFailedError, del, get, head, put } from "@vercel/blob"
+import { BlobNotFoundError, BlobPreconditionFailedError, del, get, head, list, put } from "@vercel/blob"
 
 // Eén plek waar het CRM leest en schrijft (ADR 0001, eigenaar 29 okt 2026:
 // "Blob nu, Postgres later"). Elk onderdeel is één JSON-document in de privé
@@ -144,4 +144,31 @@ export async function verwijderBestand(pad: string) {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return
   // Een fout gaat door: een werkbon die niet weg is, moet ook niet als weg gemeld worden (Codex, PR #215).
   await del(pad)
+}
+
+/** Alle bestanden onder een map (eindigt op /), met hun laatste wijziging. */
+export async function lijstBestanden(map: string): Promise<{ pad: string; datum: Date }[]> {
+  if (LOKAAL()) {
+    const { readdir, stat } = await import("node:fs/promises")
+    const { join } = await import("node:path")
+    const basis = await lokaalPad(map)
+    const namen = await readdir(basis, { recursive: true, withFileTypes: true }).catch(() => [])
+    return Promise.all(
+      namen
+        .filter((n) => n.isFile())
+        .map(async (n) => {
+          const heel = join(n.parentPath, n.name)
+          return { pad: map + heel.slice(basis.length).replace(/^\/+/, ""), datum: (await stat(heel)).mtime }
+        }),
+    )
+  }
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return []
+  const uit: { pad: string; datum: Date }[] = []
+  let cursor: string | undefined
+  do {
+    const r = await list({ prefix: map, limit: 1000, cursor })
+    uit.push(...r.blobs.map((b) => ({ pad: b.pathname, datum: new Date(b.uploadedAt) })))
+    cursor = r.hasMore ? r.cursor : undefined
+  } while (cursor)
+  return uit
 }

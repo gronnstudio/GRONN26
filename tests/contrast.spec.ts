@@ -58,7 +58,7 @@ async function meet(page: Page): Promise<Fout[]> {
   });
 }
 
-for (const pad of ["/", "/prijzen", "/werk", "/over"]) {
+for (const pad of ["/", "/prijzen", "/werk", "/over", "/moodboard"]) {
   for (const breed of [390, 1440]) {
     test(`contrast AA op ${pad} bij ${breed}px`, async ({ page }) => {
       await page.setViewportSize({ width: breed, height: 900 });
