@@ -8,6 +8,7 @@ import { BUSINESS } from "@/lib/business"
 import type { L } from "@/lib/i18n"
 import { omvang, tekenBord, verklein } from "./beeld"
 import { leesBord, leesLaatste, schrijfBord, wordtOnline, type Foto, type Link as OnlineLink, type Stuk } from "./bewaar"
+import { isPdf, MAX_PAGINAS, pdfPaginas } from "./pdf"
 import { adresVan, haalOp, sleutelUitAdres, zetOnline } from "./online"
 import "./moodboard.css"
 
@@ -177,9 +178,21 @@ export function Moodboard() {
       setMelding(null)
       const klaar: { naam: string; beeld: Blob; b: number; h: number }[] = []
       let mis = 0
-      for (const f of bestanden.slice(0, Math.max(0, ruimte))) {
+      let vol = false
+      let langePdf = false
+      for (const f of bestanden) {
+        if (klaar.length >= ruimte) {
+          vol = true
+          break
+        }
         try {
-          klaar.push({ naam: f.name, ...(await verklein(f)) })
+          if (isPdf(f)) {
+            const plek = ruimte - klaar.length
+            const { paginas, rest } = await pdfPaginas(f, plek)
+            paginas.forEach((p, i) => klaar.push({ naam: `${f.name}, pagina ${i + 1}`, ...p }))
+            if (rest && plek < MAX_PAGINAS) vol = true
+            else if (rest) langePdf = true
+          } else klaar.push({ naam: f.name, ...(await verklein(f)) })
         } catch {
           mis++
         }
@@ -210,8 +223,9 @@ export function Moodboard() {
         setGekozen(null)
         allesTonen(samen)
       }
-      if (bestanden.length > ruimte) setMelding({ nl: `Er passen ${MAX_STUKKEN} foto's en notities op een moodboard. De rest is niet toegevoegd.`, en: `A moodboard holds ${MAX_STUKKEN} photos and notes. The rest was not added.` })
-      else if (mis) setMelding({ nl: "Niet elk bestand kon worden geopend. Gebruik een foto of schermafbeelding (JPG of PNG).", en: "Not every file could be opened. Use a photo or screenshot (JPG or PNG)." })
+      if (vol) setMelding({ nl: `Er passen ${MAX_STUKKEN} foto's en notities op een moodboard. De rest is niet toegevoegd.`, en: `A moodboard holds ${MAX_STUKKEN} photos and notes. The rest was not added.` })
+      else if (mis) setMelding({ nl: "Niet elk bestand kon worden geopend. Gebruik een foto, schermafbeelding of pdf zonder wachtwoord.", en: "Not every file could be opened. Use a photo, a screenshot or a PDF without a password." })
+      else if (langePdf) setMelding({ nl: `Van een pdf komen de eerste ${MAX_PAGINAS} pagina's op het bord. Heb je een latere pagina nodig, maak daar dan een schermafbeelding van.`, en: `The first ${MAX_PAGINAS} pages of a PDF are placed on the board. If you need a later page, take a screenshot of it.` })
     },
     [allesTonen],
   )
@@ -235,7 +249,7 @@ export function Moodboard() {
   useEffect(() => {
     const plak = (e: ClipboardEvent) => {
       if ((e.target as Element | null)?.closest?.("input, textarea")) return
-      const f = [...(e.clipboardData?.files ?? [])].filter((x) => x.type.startsWith("image/"))
+      const f = [...(e.clipboardData?.files ?? [])].filter((x) => x.type.startsWith("image/") || isPdf(x))
       if (!f.length) return
       e.preventDefault()
       void voegFotosToe(f)
@@ -400,22 +414,24 @@ export function Moodboard() {
 
       <div className="mb-balk" role="toolbar" aria-label={t({ nl: "Moodboard maken", en: "Make a moodboard" })}>
         <button type="button" className="ls-knop ls-knop-actie" onClick={() => kiezer.current?.click()} disabled={bezig || !geladen}>
-          <T t={bezig ? { nl: "Foto's laden", en: "Loading photos" } : { nl: "Foto's toevoegen", en: "Add photos" }} />
+          <T t={bezig ? { nl: "Laden", en: "Loading" } : { nl: "Foto's of pdf", en: "Photos or PDF" }} />
         </button>
         <button type="button" className="ls-knop ls-knop-lijn" onClick={voegNotitieToe} disabled={!geladen}>
           <T t={{ nl: "Notitie", en: "Note" }} />
         </button>
         <button type="button" className="ls-knop ls-knop-lijn mb-online" onClick={() => void bewaarOnline()} disabled={online === "bezig" || !geladen || !stukken.length}>
-          <T t={online === "bezig" ? { nl: "Bewaren", en: "Saving" } : { nl: "Bewaar", en: "Save" }} />
-          {online === "bezig" ? null : <span className="mb-woord"> online</span>}
+          <span>
+            <T t={online === "bezig" ? { nl: "Bewaren", en: "Saving" } : { nl: "Bewaar", en: "Save" }} />
+            {online === "bezig" ? null : <span className="mb-woord"> online</span>}
+          </span>
         </button>
         <input
           ref={kiezer}
           type="file"
-          accept="image/*"
+          accept="image/*,application/pdf,.pdf"
           multiple
           hidden
-          aria-label={t({ nl: "Foto's kiezen", en: "Choose photos" })}
+          aria-label={t({ nl: "Foto's of pdf kiezen", en: "Choose photos or a PDF" })}
           onChange={(e) => {
             const f = [...(e.currentTarget.files ?? [])]
             e.currentTarget.value = ""
@@ -462,8 +478,8 @@ export function Moodboard() {
                   <T t={{ nl: "Begin met een paar foto's", en: "Start with a few photos" }} />
                 </p>
                 <p>
-                  <span className="mb-muis"><T t={{ nl: "Sleep ze hierheen, of plak een schermafbeelding.", en: "Drag them here, or paste a screenshot." }} /></span>
-                  <span className="mb-duim"><T t={{ nl: "Een schermafbeelding van iets moois mag ook.", en: "A screenshot of something you like works too." }} /></span>
+                  <span className="mb-muis"><T t={{ nl: "Sleep ze hierheen, of plak een schermafbeelding. Een pdf mag ook.", en: "Drag them here, or paste a screenshot. A PDF works too." }} /></span>
+                  <span className="mb-duim"><T t={{ nl: "Een schermafbeelding of pdf mag ook.", en: "A screenshot or PDF works too." }} /></span>
                 </p>
               </div>
             </div>
