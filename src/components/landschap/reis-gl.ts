@@ -10,6 +10,8 @@ export type Scene = {
   doel: [number, number]
   /** hoe ver hij vliegt */
   vlucht: number
+  /** nummer van het beeld in /reis; zonder nummer de plek in de rij */
+  beeld?: number
 }
 /** hoe de scène overgaat in de volgende: vanuit de vijver, water stijgt, water zakt, of erdoorheen vliegen */
 export type Overgang = "vijver" | "stijgt" | "zakt" | "vlieg"
@@ -142,7 +144,8 @@ export function maakReis(doek: HTMLCanvasElement, scenes: Scene[], overgangen: O
   }
   const set = telefoon ? "t" : "b"
   const laad = async (i: number) => {
-    const [k, m] = await Promise.all([textuur(`/reis/${set}${i}.webp`, !!gl2), textuur(`/reis/${set}${i}m.webp`, false)])
+    const n = scenes[i].beeld ?? i
+    const [k, m] = await Promise.all([textuur(`/reis/${set}${n}.webp`, !!gl2), textuur(`/reis/${set}${n}m.webp`, false)])
     if (k && m) lagen[i] = { k, m }
   }
 

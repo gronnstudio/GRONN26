@@ -7,6 +7,7 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Nog niet uitgebracht
 
+- **22 dec 2026 · Werk, Studio en Prijzen openen in 3D** (preview): Werk vliegt van een vijver met waterval door een stenen poort de tuin in, Studio kijkt vanuit de werkplaats naar buiten, Prijzen toont het materiaal aan het begin van een project (`reis-opening.tsx`, beelden 10–13 in `public/reis/`). Minder beweging of geen WebGL: één stil beeld.
 - **22 dec 2026 · Voorpagina als 3D-reis** (preview): scrollen vliegt je van tekening naar tuin, langs het water, eronder, over het tuinpad, naar de ontwerptafel en de avond. Acht beelden met een dieptekaart op één WebGL-canvas (`reis.tsx`, `reis-gl.ts`, `public/reis/`): 2,9 MB op desktop, 1,4 MB op de telefoon. Het water stroomt ook als je stilstaat. Vervangt alle secties van de voorpagina. Minder beweging of geen WebGL: dezelfde hoofdstukken met stille beelden.
 - **22 dec 2026 · Moodboard** (preview):
   - Nieuwe pagina `/moodboard`: foto's toevoegen, slepen, plakken, schalen en notities op een canvas; het bord blijft in de browser bewaard.

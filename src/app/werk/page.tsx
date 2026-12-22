@@ -4,7 +4,7 @@ import { ViewTransition } from "react"
 import { T } from "@/components/taal"
 import { Pijl } from "@/components/pijl"
 import { CirkelWoord } from "@/components/landschap/cirkel-link"
-import { Opening } from "@/components/wereld/opening"
+import { ArchOpening } from "@/components/architect/architect"
 import { WERK } from "@/components/werk/projecten"
 import { Beeld } from "@/components/landschap/beeld"
 import { Opkomst } from "@/components/landschap/opkomst"
@@ -69,10 +69,10 @@ export default function WerkPagina() {
   return (
     <div className="ls">
       <Opkomst />
-      <Opening
-        label={{ nl: "Werk", en: "Work" }}
+      <ArchOpening
+        scenes={["vijver", "poort"]}
         titel={{ nl: "Vijvers, tuinen en wat ik maakte.", en: "Ponds, gardens and what I made." }}
-        zin={<T t={{ nl: "Ik maak en onderhoud vijvers en natuurlijke tuinen voor huiseigenaren in Stein en omgeving. Hieronder wat ik doe, en het werk zelf.", en: "I build and maintain ponds and natural gardens for homeowners in and around Stein. Below: what I do, and the work itself." }} />}
+        zin={{ nl: "Ik maak en onderhoud vijvers en natuurlijke tuinen voor huiseigenaren in Stein en omgeving. Hieronder wat ik doe, en het werk zelf.", en: "I build and maintain ponds and natural gardens for homeowners in and around Stein. Below: what I do, and the work itself." }}
       />
 
       <section className="ls-raster ls-sectie" aria-label="Wat ik doe">

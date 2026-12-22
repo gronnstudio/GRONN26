@@ -5,7 +5,7 @@ import { T } from "@/components/taal"
 import { Pijl } from "@/components/pijl"
 import { TelLink } from "@/components/handoff/klant"
 import { ArchBlok, ArchIntro, ArchOpening, ArchPrijslijst } from "@/components/architect/architect"
-import { NICK_WERK, VIJVER_TERRAS } from "@/components/landschap/beelden"
+import { NICK_WERK } from "@/components/landschap/beelden"
 import { Opkomst } from "@/components/landschap/opkomst"
 import "@/components/landschap/landschap.css"
 import { dienstenSchema, ldJson } from "@/lib/schema"
@@ -48,7 +48,7 @@ export default function PrijzenPagina() {
       />
       <Opkomst />
       <ArchOpening
-        beeld={VIJVER_TERRAS}
+        scenes={["materiaal"]}
         titel={{ nl: "Wat het kost.", en: "What it costs." }}
         zin={{ nl: "Vaste prijzen vooraf, inclusief btw", en: "Fixed prices up front, VAT included" }}
       />
