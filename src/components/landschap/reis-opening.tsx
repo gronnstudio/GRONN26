@@ -53,14 +53,16 @@ export function ReisOpening({ scenes, children }: { scenes: (keyof typeof SCENES
       const zet = (nu: number) => {
         frame = 0
         if (weg || !zichtbaar) return
-        const dt = Math.min(100, nu - vorige)
+        const duur = nu - vorige
+        const dt = Math.min(100, duur)
         vorige = nu
         // 0 = bovenaan, 1 = de opening schuift net weg
         const doel = tussen(-el.getBoundingClientRect().top, 0, Math.max(1, el.clientHeight - innerHeight))
         plek = plek < 0 ? doel : plek + (doel - plek) * (1 - Math.exp(-dt / 110))
-        if (dt > 26 && dt < 100) traag++
+        // heel trage beelden (boven 60 ms) tellen zwaarder en mogen ook lager uitkomen
+        if (duur > 26 && duur < 1500) traag += duur > 60 ? 6 : 1
         else traag = Math.max(0, traag - 1)
-        if (traag > 24 && scherpte > 0.6) { scherpte *= 0.8; traag = 0; maat() }
+        if (traag > 24 && scherpte > (duur > 60 ? 0.35 : 0.6)) { scherpte *= 0.8; traag = 0; maat() }
         const tijd = (nu / 1000) % 600
         const zij: [number, number] = [Math.sin(tijd * 0.35) * 0.007, Math.cos(tijd * 0.27) * 0.004]
         const twee = lijst.length > 1 && reis.klaar(1)

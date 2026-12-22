@@ -66,15 +66,17 @@ export function Reis({ hoofdstukken }: { hoofdstukken: ReactNode[] }) {
       const zet = (nu: number) => {
         frame = 0
         if (weg || !zichtbaar) return
-        const dt = Math.min(100, nu - vorige)
+        const duur = nu - vorige
+        const dt = Math.min(100, duur)
         vorige = nu
         const doel = Math.min(EINDE, Math.max(0, doelPlek()))
         // de camera loopt zacht achter de scroll aan, zo zijn schokjes van de vinger weg
         plek = plek < 0 || Math.abs(doel - plek) > 3 ? doel : plek + (doel - plek) * (1 - Math.exp(-dt / 110))
 
-        if (dt > 26 && dt < 100) traag++
+        // heel trage beelden (boven 60 ms) tellen zwaarder en mogen ook lager uitkomen
+        if (duur > 26 && duur < 1500) traag += duur > 60 ? 6 : 1
         else traag = Math.max(0, traag - 1)
-        if (traag > 24 && scherpte > 0.6) { scherpte *= 0.8; traag = 0; maat() }
+        if (traag > 24 && scherpte > (duur > 60 ? 0.35 : 0.6)) { scherpte *= 0.8; traag = 0; maat() }
 
         let i = 0
         while (i < WEG.length && plek >= WEG[i][1]) i++
