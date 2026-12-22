@@ -20,3 +20,4 @@ Een nieuw ADR krijgt het volgende vrije nummer; een nummer wordt nooit hergebrui
 | [0012](0012-qr-op-de-factuur.md) | QR-code op de factuur | Aangenomen |
 | [0013](0013-three-voor-de-qr-boom.md) | three.js voor de QR-boom | Besloten |
 | [0014](0014-three-op-de-voorpagina.md) | three.js ook op de voorpagina | Verworpen |
+| [0015](0015-lenis-op-desktop.md) | Lenis voor zachter scrollen op desktop | Aangenomen |

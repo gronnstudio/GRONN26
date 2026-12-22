@@ -4,22 +4,23 @@ import { CirkelLink } from "./cirkel-link"
 import { ViewTransition } from "react"
 import { T } from "@/components/taal"
 import { Pijl } from "@/components/pijl"
-import { Beschikbaar } from "@/components/beschikbaar"
 import { TelLink } from "@/components/handoff/klant"
 import { WERK } from "@/components/werk/projecten"
 import type { L } from "@/lib/i18n"
 import { Beeld } from "./beeld"
-import { HeroLandschap } from "./hero"
-import { VijverFilm } from "./vijver-film"
+import { Seizoenen, WoordVoorWoord } from "./seizoenen"
 import { Galerij } from "./galerij"
+import { LabSticky } from "@/components/architect/lab"
 import { Opkomst } from "./opkomst"
-import { Merken } from "./merken"
-import { Inkleur } from "@/components/beleving/beleving"
 import {
-  PAD_BORDERS, NICK, NICK_WERK,
-  VIJVER_SFEER,
+  PAD_BORDERS, NICK, NICK_WERK, TERRAS_PERGOLA, POEL, ZITMUUR,
 } from "./beelden"
+import { VergelijkSchuif } from "./vergelijk-schuif"
+import { VijverFilm } from "./vijver-film"
+import { TraagScrollen } from "./traag-scrollen"
+import { Schakelaar, DienstenRegels, WerkwijzeLijn, type Route } from "./voorpagina-proef"
 import "./landschap.css"
+import "./vergelijk.css"
 
 // Korter sinds 13 dec 2026 ("hoger niveau zonder gimmicks", Nick koos alle
 // vijf voorstellen): standpunt, "Zelf doen" (staat in Shop) en de werkwijze
@@ -32,12 +33,37 @@ import "./landschap.css"
 // gedeelde slot onderaan elke pagina (voet.tsx). Copy uit de brief; de
 // werkwijze is de bestaande, door Nick vastgestelde (14 nov 2026).
 
-const ROUTES: { href: string; naam: L; zin: L }[] = [
-  { href: "/werk#tuinen", naam: { nl: "Ontwerp & advies", en: "Design & advice" }, zin: { nl: "Eerst helder krijgen wat past bij je tuin, je gebruik en je wensen.", en: "First getting clear on what suits your garden, how you use it and what you want." } },
-  { href: "/werk#tuinen", naam: { nl: "Tuinen & renovatie", en: "Gardens & renovation" }, zin: { nl: "Een bestaande buitenruimte opnieuw inrichten, van plan tot uitvoering.", en: "Redesigning an existing outdoor space, from plan to build." } },
-  { href: "/werk#vijvers", naam: { nl: "Vijvers & water", en: "Ponds & water" }, zin: { nl: "Aandacht voor aanleg, renovatie en het samenspel van water, planten en techniek.", en: "Building, renovation and the interplay of water, plants and technology." } },
-  { href: "/tuinen/borderpakketten", naam: { nl: "Zelf aan de slag", en: "Do it yourself" }, zin: { nl: "Een duidelijk plan en gerichte hulp als je zelf wilt aanleggen.", en: "A clear plan and focused help if you want to build it yourself." } },
+const ROUTES: { href: string; naam: L; zin: L; tags: L[] }[] = [
+  { href: "/werk#tuinen", naam: { nl: "Ontwerp & advies", en: "Design & advice" }, zin: { nl: "Eerst helder krijgen wat past bij je tuin, je gebruik en je wensen.", en: "First getting clear on what suits your garden, how you use it and what you want." }, tags: [{ nl: "Tuinontwerp", en: "Garden design" }, { nl: "Beplantingsplan", en: "Planting plan" }, { nl: "Vijverscan", en: "Pond scan" }] },
+  { href: "/werk#tuinen", naam: { nl: "Tuinen & renovatie", en: "Gardens & renovation" }, zin: { nl: "Een bestaande buitenruimte opnieuw inrichten, van plan tot uitvoering.", en: "Redesigning an existing outdoor space, from plan to build." }, tags: [{ nl: "Aanleg", en: "Build" }, { nl: "Renovatie", en: "Renovation" }, { nl: "Bestrating", en: "Paving" }, { nl: "Onderhoud", en: "Maintenance" }] },
+  { href: "/werk#vijvers", naam: { nl: "Vijvers & water", en: "Ponds & water" }, zin: { nl: "Aandacht voor aanleg, renovatie en het samenspel van water, planten en techniek.", en: "Building, renovation and the interplay of water, plants and technology." }, tags: [{ nl: "Nieuwe vijver", en: "New pond" }, { nl: "Renovatie", en: "Renovation" }, { nl: "Filtering", en: "Filtration" }, { nl: "Onderhoud", en: "Maintenance" }] },
+  { href: "/tuinen/borderpakketten", naam: { nl: "Zelf aan de slag", en: "Do it yourself" }, zin: { nl: "Een duidelijk plan en gerichte hulp als je zelf wilt aanleggen.", en: "A clear plan and focused help if you want to build it yourself." }, tags: [{ nl: "Borderpakketten", en: "Border kits" }, { nl: "Plan op papier", en: "Plan on paper" }, { nl: "Materialen", en: "Materials" }] },
 ]
+
+// Korte namen voor de grote letters van sectie 4, met een sfeerbeeld per dienst
+const KORT: L[] = [{ nl: "Ontwerp", en: "Design" }, { nl: "Tuinen", en: "Gardens" }, { nl: "Vijvers", en: "Ponds" }, { nl: "Zelf doen", en: "DIY" }]
+const ROUTES_PROEF: Route[] = ROUTES.map((r, i) => ({ ...r, kort: KORT[i], beeld: [TERRAS_PERGOLA, PAD_BORDERS, POEL, ZITMUUR][i] }))
+
+const HERKEN: [L, L][] = [
+  [{ nl: "“Mijn vijver wordt elke zomer groen.”", en: "“My pond turns green every summer.”" }, { nl: "Dan kijk ik naar het hele watersysteem: pomp, filter, planten en zon.", en: "Then I look at the whole water system: pump, filter, plants and sun." }],
+  [{ nl: "“Ik weet niet waar ik moet beginnen.”", en: "“I don't know where to start.”" }, { nl: "We lopen samen door de tuin en ik zet de keuzes op papier, met een vaste prijs.", en: "We walk through the garden together and I put the choices on paper, with a fixed price." }],
+  [{ nl: "“Ik wil een tuin die minder werk is.”", en: "“I want a garden that's less work.”" }, { nl: "Beplanting die past bij grond en zon, zodat de tuin zichzelf grotendeels draagt.", en: "Planting that suits the soil and sun, so the garden largely looks after itself." }],
+]
+
+const VERGELIJK: [L, L][] = [
+  [{ nl: "Ontwerp, aanleg en onderhoud bij drie partijen.", en: "Design, build and maintenance with three parties." }, { nl: "Eén aanspreekpunt, van ontwerp tot onderhoud.", en: "One point of contact, from design to maintenance." }],
+  [{ nl: "Een prijs die onderweg nog oploopt.", en: "A price that keeps rising along the way." }, { nl: "Een vaste prijs vooraf, met wat er wel en niet in zit.", en: "A fixed price up front, with what is and isn't included." }],
+  [{ nl: "Planten gekozen op het etiket.", en: "Plants chosen by their label." }, { nl: "Beplanting gekozen op zon, grond en water.", en: "Planting chosen for sun, soil and water." }],
+  [{ nl: "Een vijver die elk voorjaar groen wordt.", en: "A pond that turns green every spring." }, { nl: "Een vijver als watersysteem, met planten en filtering.", en: "A pond as a water system, with plants and filtration." }],
+  [{ nl: "Na de oplevering sta je er alleen voor.", en: "After handover you're on your own." }, { nl: "Onderhoud erna, als je dat wilt.", en: "Maintenance afterwards, if you want it." }],
+]
+
+function Vink() {
+  return <svg className="vg-teken" viewBox="0 0 20 20" width="20" height="20" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m5 10.5 3.2 3L15 6.5" /></svg>
+}
+function Kruis() {
+  return <svg className="vg-teken" viewBox="0 0 20 20" width="20" height="20" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="m6 6 8 8M14 6l-8 8" /></svg>
+}
 
 export const STAPPEN: [L, L][] = [
   [{ nl: "Kennismaken", en: "Get in touch" }, { nl: "Stuur een foto via WhatsApp of bel. Binnen een dag hoor je of ik kan helpen.", en: "Send a photo via WhatsApp or call. Within a day you'll know whether I can help." }],
@@ -52,119 +78,55 @@ export function LandschapVoorpagina() {
   return (
     <div className="ls ls-thuis">
       <Opkomst />
-      <Inkleur />
 
       {/* 01 · Opening */}
-      <HeroLandschap
+      <Seizoenen
         over={
           <>
-            <p className="ls-hero-merk" lang="en">Designing Living Ecosystems</p>
-            <h1 id="ls-titel" className="ls-display"><T t={{ nl: "Een tuin die met je meegroeit.", en: "A garden that grows with you." }} /></h1>
-            <TelLink href="/kennismaken" gebeurtenis="cta_kennismaken" plek="opening" className="ls-knop ls-knop-actie">
-              <T t={{ nl: "Kennismaken", en: "Get in touch" }} /> <Pijl richting="ne" />
-            </TelLink>
+            {/* rustig, linksonder (Nick koos optie A, 17 dec 2026): label, kop, één knop */}
+            <p className="ls-label sz-label"><T t={{ nl: "Ontwerp, aanleg en onderhoud", en: "Design, build and care" }} /></p>
+            <div className="sz-koppen">
+              <h1 id="ls-titel" className="ls-display sz-kop-seizoen"><T t={{ nl: "Natuurlijke tuinen en vijvers in Zuid-Limburg.", en: "Natural gardens and ponds in South Limburg." }} /></h1>
+              {/* de vijfde stap (Nick, 17 dec 2026): zelfde plek, andere kop */}
+              <p className="ls-display sz-kop-slot"><T t={{ nl: "Een tuin die met je meegroeit.", en: "A garden that grows with you." }} /></p>
+            </div>
+            <div className="sz-acties">
+              <TelLink href="/start-een-project" gebeurtenis="cta_project" plek="opening" className="ls-knop ls-knop-actie">
+                <T t={{ nl: "Start een project", en: "Start a project" }} /> <Pijl richting="ne" />
+              </TelLink>
+            </div>
           </>
         }
+        slot={{
+          woord: { nl: "Samen", en: "Together" },
+          jaar: { nl: "Elk jaar", en: "Every year" },
+          zin: { nl: "Ik ontwerp, leg aan en onderhoud, met een vaste prijs vooraf. Zo groeit je tuin met je mee.", en: "I design, build and maintain, with a fixed price up front. So your garden grows with you." },
+          beeld: "/seizoenen/pad.jpg",
+        }}
       >
-        <div className="ls-raster ls-hero-tekst">
-          <Beschikbaar plek="opening" />
-          <p className="ls-body ls-hero-zin ls-inkleur">
-            <T t={{ nl: "Ik ontwerp, maak en onderhoud vijvers en natuurlijke tuinen voor huiseigenaren in Stein en omgeving, met een vaste prijs vooraf.", en: "I design, build and maintain ponds and natural gardens for homeowners in Stein and around, with a fixed price up front." }} />
-          </p>
-          <CirkelLink href="/werk" voor={{ nl: "Bekijk het", en: "See the" }} woord={{ nl: "werk", en: "work" }} />
-        </div>
-      </HeroLandschap>
+      </Seizoenen>
 
-      {/* Scrollfilm: een vijver die ontstaat, in plaats van "Van landschap naar
-          detail" (Nick, 11 dec 2026: "alle 5") */}
+      {/* Nieuwe voorpagina, per sectie (Nick, 16 dec 2026: "stukje bij beetje en na
+          goedkeuren tussen delen bouwen we een nieuwe"). Sectie 1 de opening (akkoord
+          21:02), sectie 2 Herken je dit? in glas over het zomerbeeld (in Seizoenen), sectie 3 Werk als panelen, sectie 4 Diensten. Volgende pas na zijn akkoord. */}
+
+      {/* Sectie 3. Zonder of met GRØNN, zoals Kora (Nick 21:41): de kop splitst, de kaarten schuiven eruit */}
+      {/* Na de opening de schakelaar: tegen → met de natuur (Nick, 17 dec 2026, Clearpath) */}
+      <TraagScrollen />
+      <Schakelaar />
+      <VergelijkSchuif regels={VERGELIJK} />
+
+      {/* De vijverfilm van de vorige voorpagina terug (Nick, 22 dec 2026: "die vijver opbouw vind ik
+          best ruig", koos mix B): zes stappen tot Leven, na Wat verandert er */}
       <VijverFilm />
 
-      {/* 03 · Werk (beeld 06): alleen eigen werk, met toestemming */}
-      <section className="ls-sectie ls-werk" aria-labelledby="ls-werk">
-        <Galerij
-          kop={
-            <div className="ls-raster ls-sectiekop ls-op">
-              <div>
-                <h2 id="ls-werk" className="ls-h1"><T t={{ nl: "Van eerste idee naar buiten.", en: "From first idea to outside." }} /></h2>
-              </div>
-              <CirkelLink href="/werk" voor={{ nl: "Bekijk alle", en: "See all" }} woord={{ nl: "projecten", en: "projects" }} />
-            </div>
-          }
-        >
-          {/* Nieuwste eerst, hooguit vijf (eigenaar, 13 dec 2026); een nieuw project
-              in WERK staat hier vanzelf. De beelden laden pas als ze in beeld komen. */}
-          {[...WERK].reverse().slice(0, 5).map((p) => {
-            const staand = p.foto.height > p.foto.width
-            return (
-              <Link key={p.href} href={p.href} className={`ls-werkkaart ls-galerij-kaart ${staand ? "ls-galerij-smal" : ""}`} transitionTypes={["schuif"]}>
-                <ViewTransition name={p.morph} share="morph" default="none">
-                  <Beeld beeld={{ ...p.foto, soort: "project", brandpunt: p.brandpunt }} sizes={staand ? "(min-width: 1024px) 30vw, 70vw" : "(min-width: 1024px) 56vw, 86vw"} className="ls-werkbeeld" decoratief />
-                </ViewTransition>
-                <span className="ls-h3 ls-werknaam"><T t={p.titel} /> <Pijl richting="e" /></span>
-                <span className="ls-annotatie"><T t={p.type} /> · {p.plaats}</span>
-              </Link>
-            )
-          })}
-          <Link href="/werk" className="ls-galerij-eind" transitionTypes={["schuif"]}>
-            <span className="ls-h2"><T t={{ nl: "Al het werk", en: "All work" }} /></span>
-            <Pijl richting="e" />
-          </Link>
-        </Galerij>
-        <p className="ls-raster ls-annotatie ls-werk-noot"><T t={{ nl: "Uitsluitend eigen projectfotografie, met toestemming van de klant.", en: "Only my own project photography, with the client's permission." }} /></p>
-      </section>
+      {/* Sectie 4 Werk horizontaal (Firma) en sectie 5 Diensten als regels (Spector); Nick akkoord 17 dec */}
+      <DienstenRegels routes={ROUTES_PROEF} />
 
-      {/* 04 · Routes (beeld 07) */}
-      <section className="ls-raster ls-sectie ls-routes ar-inv ls-blok-donker" aria-labelledby="ls-routes">
-        <div className="ls-routes-kop ls-op">
-          <p className="ls-label"><T t={{ nl: "Aanbod", en: "Services" }} /></p>
-          <h2 id="ls-routes" className="ls-h1"><T t={{ nl: "Wat heeft jouw buitenruimte nodig?", en: "What does your outdoor space need?" }} /></h2>
-          <Beeld beeld={PAD_BORDERS} sizes="(min-width: 1024px) 34vw, 100vw" className="ls-routes-beeld" />
-        </div>
-        <ul className="ls-routes-lijst">
-          {ROUTES.map((r) => (
-            <li key={r.href} className="ls-op">
-              <Link href={r.href} className="ls-route" transitionTypes={["schuif"]}>
-                <span className="ls-h3 ls-route-naam"><T t={r.naam} /></span>
-                <span className="ls-body ls-route-zin"><T t={r.zin} /></span>
-                <Pijl richting="e" className="ls-route-pijl" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {/* Sectie 6, voorstel: werkwijze met één lijn (Clearpath); wacht op Nicks keuze */}
+      <WerkwijzeLijn stappen={STAPPEN} />
 
-      {/* Vijvers en watersystemen (beeld 08) */}
-      <section className="ls-raster ls-sectie ls-water" aria-labelledby="ls-water">
-        <p className="ls-label"><T t={{ nl: "Vijvers & water", en: "Ponds & water" }} /></p>
-        {/* schermbreed, het beeld schuift langzaam mee (suggestie 5) */}
-        <div className="ls-water-band">
-          <Beeld beeld={VIJVER_SFEER} sizes="100vw" className="ls-water-beeld" labelRechts />
-        </div>
-        <div className="ls-water-tekst ls-op">
-          <h2 id="ls-water" className="ls-display"><T t={{ nl: "Water dat werkt.", en: "Water that works." }} /></h2>
-          <div className="ls-water-rechts">
-            <p className="ls-body ls-inkleur"><T t={{ nl: "Ik bekijk de vijver als geheel: water, techniek en beplanting.", en: "I look at the pond as a whole: water, technology and planting." }} /></p>
-            <CirkelLink href="/werk#vijvers" transitionTypes={["schuif"]} voor={{ nl: "Meer over", en: "More about" }} woord={{ nl: "vijvers", en: "ponds" }} />
-          </div>
-        </div>
-      </section>
-
-      {/* 06 · Studio (beeld 10): Nick zelf, geen gegenereerde vervanger */}
-      <section className="ls-raster ls-sectie ls-studio" aria-labelledby="ls-studio">
-        <div className="ls-studio-tekst ls-op">
-          <p className="ls-label">Studio</p>
-          <h2 id="ls-studio" className="ls-h1"><T t={{ nl: "Van ontwerp tot uitvoering: één aanspreekpunt.", en: "From design to build: one point of contact." }} /></h2>
-          <p className="ls-body ls-lees ls-inkleur">
-            <T t={{ nl: "Ik ben Nick Peters, ontwerper en hovenier achter GRØNN Studio. Ik kijk naar het geheel en werk het buiten uit: van water en beplanting tot de aansluiting van materialen.", en: "I'm Nick Peters, the designer and gardener behind GRØNN Studio. I look at the whole and work it out on site: from water and planting to how the materials meet." }} />
-          </p>
-          <CirkelLink href="/over" transitionTypes={["schuif"]} voor={{ nl: "Meer over", en: "More about" }} woord={{ nl: "mij", en: "me" }} />
-        </div>
-        <Beeld beeld={NICK} sizes="(min-width: 1024px) 30vw, 100vw" className="ls-studio-portret ls-op" />
-        <Beeld beeld={NICK_WERK} sizes="(min-width: 1024px) 18vw, 50vw" className="ls-studio-werk ls-op" />
-      </section>
-
-      {/* Merken waar ik mee werk (29 nov 2026) */}
-      <Merken />
+      {/* De merkenstrook komt later als eigen sectie terug (Nick, 16 dec 2026) */}
     </div>
   )
 }
