@@ -11,18 +11,27 @@ test("openingsfilm: kop, stille midden en slot", async ({ page }) => {
     const r = document.querySelector(".of")!.getBoundingClientRect()
     scrollTo({ top: scrollY + r.top + (r.height - innerHeight * 1.8) * d, behavior: "instant" })
   }, deel)
-  await naar(0.5)
+  await naar(0.3)
   await expect(film).toHaveAttribute("data-fase", "midden")
   await expect(film.locator(".sz-over")).toBeHidden()
-  await naar(1)
+  await naar(0.6)
   await expect(film).toHaveAttribute("data-fase", "eind")
   await expect(film.locator(".sz-over")).toBeVisible()
+  // het water stroomt door zonder te scrollen
+  const beeld = () => page.evaluate(() => document.querySelector<HTMLCanvasElement>(".of canvas")!.toDataURL())
+  await page.waitForLoadState("networkidle")
+  const eerst = await beeld()
+  await expect.poll(async () => (await beeld()) !== eerst).toBe(true)
+  // daarna de vijver in, zonder tekst
+  await naar(0.9)
+  await expect(film).toHaveAttribute("data-fase", "midden")
+  await expect(film.locator(".sz-over")).toBeHidden()
 })
 
 test("openingsfilm: minder beweging toont alleen de tuin", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
   const beelden: string[] = []
-  page.on("request", (r) => { if (/\/opening\/[dt]\d+/.test(r.url())) beelden.push(r.url()) })
+  page.on("request", (r) => { if (/\/opening\/[dt]v?\d+/.test(r.url())) beelden.push(r.url()) })
   await page.goto("/")
   await expect(page.locator(".of-tuin")).toBeVisible()
   await expect(page.locator(".of canvas")).toBeHidden()

@@ -1,6 +1,6 @@
 /* De opening als scrollfilm (22 dec 2026). Kader, tekstplek en knoppen komen uit de
    seizoenen-opening (.sz-hero); hier alleen wat de film anders doet. */
-.sz.of { height: calc(560svh * var(--traag, 1)); }
+.sz.of { height: calc(880svh * var(--traag, 1)); }
 .of .sz-plak { background: #f1f0ee; }
 .of-beeld { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 54% 50%; }
 .of-tuin { display: none; }
@@ -23,12 +23,14 @@ html:has(.of) .ls-kop { background: none; }
 
 /* de Schakelaar neemt het laatste beeld over, op dezelfde uitsnede */
 .sk-beeld img { object-position: 54% 50%; }
+html.stil .sk-beeld img { content: url("/opening/tuin.jpg"); } /* zonder film geen duik */
 
 /* minder beweging: geen film, alleen de tuin met de kop */
 @media (prefers-reduced-motion: reduce) {
   .sz.of { height: calc(240svh * var(--traag, 1)); }
   .of-tuin { display: block; }
   .of canvas { display: none; }
+  .sk-beeld img { content: url("/opening/tuin.jpg"); }
   .of .sz-over, .of-waas::before, .of-waas::after { transition: none; }
 }
 html.stil .sz.of { height: calc(240svh * var(--traag, 1)); }

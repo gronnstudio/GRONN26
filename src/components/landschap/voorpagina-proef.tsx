@@ -163,7 +163,7 @@ export function Schakelaar() {
         {/* zolang de schakelaar uit staat loopt het laatste beeld van de openingsfilm hier door; aan = licht (Nick, 17 dec 2026) */}
         <div className="sk-beeld" aria-hidden>
           <div className="sk-beeld-kader">
-            <Image src="/opening/tuin.jpg" alt="" fill sizes="100vw" />
+            <Image src="/opening/onder.jpg" alt="" fill sizes="100vw" />
             {/* de tweede laag zoals Clearpath: grote dunne cirkels over het vervaagde beeld */}
             <svg className="sk-ringen" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" fill="none">
               <circle cx="14" cy="86" r="52" /><circle cx="96" cy="70" r="44" />
