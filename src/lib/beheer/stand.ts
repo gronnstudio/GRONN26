@@ -16,6 +16,8 @@ export type Aanvraag = {
   foto?: string
   /** id van het moodboard in Blob (moodboards/<id>.jpg), verstuurd vanaf /moodboard */
   moodboard?: string
+  /** De persoonlijke link naar het online bord, als er een video op staat. */
+  moodboardOnline?: string
 }
 export type Plan = { id: string; datum: string; wat: string }
 /** Een borderpakket dat online is besteld en via Mollie betaald (src/lib/mollie.ts). */

@@ -128,7 +128,7 @@ test("moodboard: zolang een online bord nog laadt, valt er niets toe te voegen d
   await expect(page.getByText("Moodboard openen")).toBeVisible()
   const notitie = page.getByRole("button", { name: "Notitie", exact: true })
   await expect(notitie).toBeDisabled()
-  await expect(page.getByRole("button", { name: "Foto's of pdf" })).toBeDisabled()
+  await expect(page.getByRole("button", { name: "Foto, video of pdf" })).toBeDisabled()
   laatDoor()
   await expect(page.locator(".mb-foto")).toHaveCount(2)
   await expect(notitie).toBeEnabled()
@@ -196,4 +196,67 @@ test("moodboard: het canvas rechtsonder groter slepen, en dat blijft zo", async 
   // op een smaller venster valt het canvas niet van het scherm
   await page.setViewportSize({ width: 390, height: 844 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})
+
+test("moodboard: een video speelt op het bord, ook op een ander apparaat, en versturen stuurt de link mee", async ({ page, browser }) => {
+  test.setTimeout(90_000)
+  let mail = ""
+  await page.route("**/formsubmit.co/**", (r) => {
+    mail = r.request().postData() ?? ""
+    return r.fulfill({ status: 200, body: "{}" })
+  })
+  let aanvraag = ""
+  page.on("request", (r) => {
+    if (r.method() === "POST" && r.url().endsWith("/api/moodboard")) aanvraag = r.postDataBuffer()?.toString("latin1") ?? ""
+  })
+  await page.goto("/moodboard")
+  await expect(page.locator(".mb-leeg")).toBeVisible()
+  await page.locator('.mb-balk input[type="file"]').setInputFiles("tests/bestanden/tuin.webm")
+  await expect(page.locator(".mb-video")).toHaveCount(1, { timeout: 30_000 })
+
+  // na herladen komt de film uit de browser
+  await page.waitForTimeout(800)
+  await page.reload()
+  await page.getByRole("button", { name: "Speel video af" }).click()
+  await expect.poll(() => page.locator(".mb-video video").evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0)
+
+  await page.getByLabel("Naam").fill("Test")
+  await page.getByLabel("E-mail of telefoon").fill("test@example.com")
+  await page.getByRole("button", { name: "Verstuur moodboard" }).click()
+  await expect(page.getByRole("heading", { name: "Je moodboard is verstuurd" })).toBeVisible({ timeout: 20_000 })
+  const link = page.url()
+  const sleutel = /#([0-9a-f-]{36})$/.exec(link)![1]
+  expect(aanvraag).toContain(sleutel)
+  // de geheime link staat alleen in het dashboard, niet in de mail via FormSubmit
+  await expect.poll(() => mail).toContain("/api/moodboard?id=")
+  expect(mail).not.toContain(sleutel)
+
+  const anderApparaat = await browser.newContext({ serviceWorkers: "block" })
+  const ander = await anderApparaat.newPage()
+  await ander.goto(link)
+  await ander.getByRole("button", { name: "Speel video af" }).click()
+  await expect.poll(() => ander.locator(".mb-video video").evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0)
+  await anderApparaat.close()
+})
+
+test("moodboard: een video die de browser niet kent geeft een uitleg", async ({ page }) => {
+  await page.goto("/moodboard")
+  await expect(page.locator(".mb-leeg")).toBeVisible()
+  await page.locator('.mb-balk input[type="file"]').setInputFiles({ name: "oud.avi", mimeType: "video/x-msvideo", buffer: Buffer.from("RIFF0000AVI LIST") })
+  await expect(page.getByText("Deze video kan je browser niet omzetten.")).toBeVisible()
+  await expect(page.locator(".mb-video")).toHaveCount(0)
+})
+
+test("moodboard-API: een film alleen in genummerde delen die als mp4 beginnen", async ({ request }) => {
+  const { sleutel } = await (await request.post("/api/moodboard/bord")).json()
+  const headers = { "x-moodboard": sleutel }
+  const id = crypto.randomUUID()
+  const zet = async (deel: string, data: Buffer) => (await request.put(`/api/moodboard/bord?foto=${id}-${deel}`, { headers, data })).status()
+  expect(await zet("0", Buffer.from("<html></html>"))).toBe(400)
+  expect(await zet("15", Buffer.from("x"))).toBe(400)
+  expect(await zet("0", Buffer.from("\0\0\0\x18ftypisom"))).toBe(200)
+  const stuk = (delen: number) => ({ versie: 0, stukken: [{ id, soort: "video", x: 0, y: 0, b: 10, h: 10, delen }] })
+  const r = await request.put("/api/moodboard/bord", { headers, data: stuk(2) })
+  expect((await r.json()).ontbreekt).toEqual([id, `${id}-1`])
+  expect((await request.put("/api/moodboard/bord", { headers, data: stuk(16) })).status()).toBe(400)
 })

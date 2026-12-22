@@ -6,8 +6,10 @@
 // link. Zo overschrijft een geopende link nooit het bord dat hier al stond.
 
 export type Foto = { id: string; soort: "foto"; x: number; y: number; b: number; h: number; naam: string; beeld: Blob }
+/** `beeld` is het stilstaande beeld. De film zelf staat apart, want het bord wordt bij elke verschuiving opnieuw bewaard. */
+export type Video = { id: string; soort: "video"; x: number; y: number; b: number; h: number; naam: string; beeld: Blob; delen: number }
 export type Notitie = { id: string; soort: "notitie"; x: number; y: number; b: number; h: number; tekst: string }
-export type Stuk = Foto | Notitie
+export type Stuk = Foto | Video | Notitie
 
 const NAAM = "gronn-moodboard"
 
@@ -55,4 +57,31 @@ export async function wordtOnline(bord: Bewaard): Promise<void> {
   await metWinkel("readwrite", (w) => {
     w.delete("los")
   })
+}
+
+const films = new Map<string, Blob>() // ook als de browser niets mag bewaren, zolang de pagina open is
+
+export async function bewaarFilm(id: string, film: Blob) {
+  films.set(id, film)
+  await metWinkel("readwrite", (w) => {
+    w.put(film, `film:${id}`)
+  }).catch(() => {})
+}
+
+export async function leesFilm(id: string): Promise<Blob | null> {
+  const film = films.get(id) ?? (await metWinkel<Blob | undefined>("readonly", (w) => w.get(`film:${id}`)).catch(() => undefined)) ?? null
+  if (film) films.set(id, film)
+  return film
+}
+
+/** Films die op geen enkel bord in deze browser meer staan. */
+export async function ruimFilmsOp() {
+  const sleutels = ((await metWinkel<IDBValidKey[]>("readonly", (w) => w.getAllKeys())) ?? []).map(String)
+  const nodig = new Set<string>()
+  for (const k of sleutels) {
+    if (k === "laatste" || k.startsWith("film:")) continue
+    for (const s of (await leesBord(k))?.stukken ?? []) nodig.add(`film:${s.id}`)
+  }
+  const weg = sleutels.filter((k) => k.startsWith("film:") && !nodig.has(k) && !films.has(k.slice(5)))
+  if (weg.length) await metWinkel("readwrite", (w) => weg.forEach((k) => w.delete(k)))
 }
