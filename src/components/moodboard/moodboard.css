@@ -88,6 +88,16 @@
 .mb-form textarea { resize: vertical; }
 .mb-form :is(input, textarea)[aria-invalid] { border-width: 2px; }
 .mb-form em { font-style: normal; font-weight: 600; }
+.mb-form :is(input, textarea):disabled { opacity: 1; }
+.mb-uitleg { max-width: 34em; margin: 16px 0 0; }
+.mb-groep { border-top: 1px solid var(--inkt); }
+.mb-groep:last-child { border-bottom: 1px solid var(--inkt); }
+.mb-groep summary { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 18px 0; font: 600 17px/1.4 var(--font-montserrat), sans-serif; cursor: pointer; list-style: none; }
+.mb-groep summary::-webkit-details-marker { display: none; }
+.mb-groep summary::after { content: "+"; width: 16px; text-align: center; }
+.mb-groep[open] summary::after { content: "\2212"; }
+.mb-groep .mb-telling { flex: none; margin-left: auto; font-size: var(--t-klein); font-weight: 400; }
+.mb-groep[open] > div { padding-bottom: 28px; }
 .mb-klein { margin: 0; font-size: var(--t-klein); line-height: 1.5; }
 .mb-klein a { text-decoration: underline; text-underline-offset: 3px; }
 .mb-val { position: absolute; left: -9999px; }
@@ -96,6 +106,7 @@
 @media (max-width: 767px) { .mb-kop { gap: 8px; } .mb-balk { margin-top: 20px; } }
 @media (min-width: 768px) {
   .mb-form { grid-template-columns: 1fr 1fr; }
+  .mb-form-een { grid-template-columns: 1fr; }
   .mb-breed, .mb-form > p, .mb-form > .ls-knoppen { grid-column: 1 / -1; }
 }
 @media (min-width: 1024px) {

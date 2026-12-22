@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server"
 import { leesStand, nieuweId, opslagAan, schrijfStand } from "@/lib/beheer/stand"
 import { bewaarBestand, leesBestand, leesJson, lijstBestanden, verwijderBestand } from "@/lib/crm/opslag"
 import { KOEKJE, isEigenaar } from "@/lib/eigenaar"
+import { alsTekst, schoneAntwoorden } from "@/lib/data/moodboard-vragen"
 
 // Het moodboard van /moodboard (Nick, 22 dec 2026). De bezoeker maakt het in
 // zijn eigen browser; pas bij versturen komt het hier als één JPG binnen. Die
@@ -40,6 +41,12 @@ export async function POST(request: NextRequest) {
   const naam = kort(data.get("naam"), 80)
   const contact = kort(data.get("contact"), 160)
   const toelichting = kort(data.get("toelichting"), 1200)
+  let antwoorden = ""
+  try {
+    antwoorden = alsTekst(schoneAntwoorden(JSON.parse(kort(data.get("antwoorden"), 40_000) || "{}")))
+  } catch {
+    // onleesbaar: dan komt het moodboard zonder antwoorden binnen
+  }
   const bord = data.get("bord")
   // Bij een video hoort de link naar het online bord: op de afbeelding staat hij stil.
   const sleutel = kort(data.get("online"), 36)
@@ -62,7 +69,7 @@ export async function POST(request: NextRequest) {
       datum: new Date().toISOString(),
       naam,
       contact,
-      wat: ["Moodboard", toelichting, `Bekijken: ${link}`, online && `Met video: ${online}`].filter(Boolean).join("\n"),
+      wat: ["Moodboard", toelichting, `Bekijken: ${link}`, online && `Met video: ${online}`, antwoorden && `\n${antwoorden}`].filter(Boolean).join("\n"),
       bron: "Formulier",
       moodboard: id,
       ...(online ? { moodboardOnline: online } : {}),
