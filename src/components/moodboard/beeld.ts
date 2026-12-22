@@ -56,6 +56,20 @@ function regels(c: CanvasRenderingContext2D, tekst: string, breedte: number) {
   return uit
 }
 
+/** Zo is op de afbeelding te zien dat hier een video ligt. */
+function speelteken(c: CanvasRenderingContext2D, x: number, y: number) {
+  c.fillStyle = INKT
+  c.beginPath()
+  c.arc(x, y, 28, 0, Math.PI * 2)
+  c.fill()
+  c.fillStyle = PAPIER
+  c.beginPath()
+  c.moveTo(x - 8, y - 12)
+  c.lineTo(x + 13, y)
+  c.lineTo(x - 8, y + 12)
+  c.fill()
+}
+
 /** Het hele bord als één JPG, onder de 4 MB zodat het verstuurd kan worden. */
 export async function tekenBord(stukken: Stuk[], letter: string): Promise<Blob> {
   const rand = 60
@@ -75,7 +89,7 @@ export async function tekenBord(stukken: Stuk[], letter: string): Promise<Blob> 
     c.scale(schaal, schaal)
     c.translate(rand - o.x, rand - o.y)
     for (const s of stukken) {
-      if (s.soort === "foto") {
+      if (s.soort !== "notitie") {
         const bron = await createImageBitmap(s.beeld)
         c.save()
         c.beginPath()
@@ -83,6 +97,7 @@ export async function tekenBord(stukken: Stuk[], letter: string): Promise<Blob> 
         c.clip()
         c.drawImage(bron, s.x, s.y, s.b, s.h)
         c.restore()
+        if (s.soort === "video") speelteken(c, s.x + s.b / 2, s.y + s.h / 2)
         bron.close()
         continue
       }

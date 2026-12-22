@@ -7,15 +7,23 @@ import { useTaal } from "@/components/taal-klant"
 import { BUSINESS } from "@/lib/business"
 import type { L } from "@/lib/i18n"
 import { omvang, tekenBord, verklein } from "./beeld"
-import { leesBord, leesLaatste, schrijfBord, wordtOnline, type Foto, type Link as OnlineLink, type Stuk } from "./bewaar"
+import { bewaarFilm, leesBord, leesLaatste, ruimFilmsOp, schrijfBord, wordtOnline, type Foto, type Link as OnlineLink, type Stuk, type Video } from "./bewaar"
 import { isPdf, MAX_PAGINAS, pdfPaginas } from "./pdf"
-import { adresVan, haalOp, sleutelUitAdres, zetOnline } from "./online"
+import { DEEL, isVideo, MAX_MINUTEN, MAX_VIDEOS, maakVideo, NietGelukt } from "./video"
+import { adresVan, haalFilm, haalOp, sleutelUitAdres, zetOnline } from "./online"
 import "./moodboard.css"
 
 const MAX_STUKKEN = 60
 const MIN_B = 80
 const klem = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
 const nieuw = () => crypto.randomUUID()
+
+const VIDEO_MELDING: Record<"formaat" | "groot" | "veel" | "ingekort", L> = {
+  formaat: { nl: "Deze video kan je browser niet omzetten. Mp4, mov, webm, mkv en 3gp werken meestal wel, avi en wmv niet. Lukt het niet, stuur hem dan via WhatsApp.", en: "Your browser can't convert this video. Mp4, mov, webm, mkv and 3gp usually work, avi and wmv don't. If it won't work, send it via WhatsApp." },
+  groot: { nl: "Deze video is te groot. Kort hem in en probeer het opnieuw.", en: "This video is too large. Trim it and try again." },
+  veel: { nl: `Er passen ${MAX_VIDEOS} video's op een moodboard.`, en: `A moodboard holds ${MAX_VIDEOS} videos.` },
+  ingekort: { nl: `Van een lange video komen de eerste ${MAX_MINUTEN} minuten op het bord.`, en: `The first ${MAX_MINUTEN} minutes of a long video are placed on the board.` },
+}
 
 type Zicht = { x: number; y: number; z: number }
 type Greep =
@@ -39,6 +47,7 @@ export function Moodboard() {
   const [schoon, setSchoon] = useState<Stuk[] | null>(null) // de stukken zoals ze online staan
   const [online, setOnline] = useState<"rust" | "bezig" | "gekopieerd" | "botst">("rust")
   const [botst, setBotst] = useState(0)
+  const [voortgang, setVoortgang] = useState<number | null>(null) // van de video die nu wordt omgezet
   const [sleept, setSleept] = useState(false)
   const bord = useRef<HTMLDivElement>(null)
   const vak = useRef<HTMLDivElement>(null)
@@ -98,7 +107,10 @@ export function Moodboard() {
       if (daar === "weg") setMelding({ nl: "Dit moodboard staat niet meer online, of de link klopt niet.", en: "This moodboard is no longer online, or the link is wrong." })
       else setMelding({ nl: "Het moodboard kon niet worden opgehaald. Controleer je verbinding en laad de pagina opnieuw.", en: "The moodboard could not be loaded. Check your connection and reload the page." })
     }
-    void begin().finally(() => setGeladen(true))
+    void begin().finally(() => {
+      setGeladen(true)
+      ruimFilmsOp().catch(() => {})
+    })
     // een andere link in hetzelfde tabblad plakken
     const anders = () => sleutelUitAdres() && location.reload()
     window.addEventListener("hashchange", anders)
@@ -118,19 +130,20 @@ export function Moodboard() {
   }, [stukken, geladen, link, vuil])
 
   /* ---------- online bewaren met een persoonlijke link ---------- */
-  async function bewaarOnline(overVersie?: number) {
+  async function bewaarOnline(overVersie?: number): Promise<string | null> {
     const lijst = stukken
     setOnline("bezig")
     setMelding(null)
     setWeg(null)
     try {
       const r = await zetOnline(
-        lijst.filter((s) => s.soort === "foto" || s.tekst.trim()),
+        lijst.filter((s) => s.soort !== "notitie" || s.tekst.trim()),
         link && overVersie !== undefined ? { ...link, versie: overVersie } : link,
       )
       if ("botst" in r) {
         setBotst(r.botst)
-        return setOnline("botst")
+        setOnline("botst")
+        return null
       }
       if (!link) await wordtOnline({ stukken: lijst, link: r.link, vuil: false }).catch(() => {})
       setLink(r.link)
@@ -140,9 +153,11 @@ export function Moodboard() {
       // de eerste keer de link laten zien, die staat onder het canvas
       if (link?.sleutel !== r.link.sleutel)
         requestAnimationFrame(() => linkVak.current?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }))
+      return r.link.sleutel
     } catch {
       setOnline("rust")
       setMelding({ nl: "Online bewaren lukte niet. Probeer het zo nog eens. In deze browser blijft je moodboard gewoon staan.", en: "Saving online didn't work. Try again in a moment. Your moodboard is still here in this browser." })
+      return null
     }
   }
 
@@ -177,7 +192,9 @@ export function Moodboard() {
       const ruimte = MAX_STUKKEN - nu.current.stukken.length
       setBezig(true)
       setMelding(null)
-      const klaar: { naam: string; beeld: Blob; b: number; h: number }[] = []
+      const klaar: { naam: string; beeld: Blob; b: number; h: number; film?: Blob }[] = []
+      let videos = nu.current.stukken.filter((s) => s.soort === "video").length
+      let video: "formaat" | "groot" | "veel" | "ingekort" | null = null
       let mis = 0
       let vol = false
       let langePdf = false
@@ -193,10 +210,22 @@ export function Moodboard() {
             paginas.forEach((p, i) => klaar.push({ naam: `${f.name}, pagina ${i + 1}`, ...p }))
             if (rest && plek < MAX_PAGINAS) vol = true
             else if (rest) langePdf = true
+          } else if (isVideo(f)) {
+            if (videos >= MAX_VIDEOS) {
+              video = "veel"
+              continue
+            }
+            setVoortgang(0)
+            const { ingekort, ...v } = await maakVideo(f, (deel) => setVoortgang(Math.round(deel * 100)))
+            klaar.push({ naam: f.name, ...v })
+            videos++
+            if (ingekort) video = "ingekort"
           } else klaar.push({ naam: f.name, ...(await verklein(f)) })
-        } catch {
-          mis++
+        } catch (fout) {
+          if (isVideo(f)) video = fout instanceof NietGelukt ? fout.reden : "formaat"
+          else mis++
         }
+        setVoortgang(null)
       }
       setBezig(false)
       if (klaar.length) {
@@ -209,13 +238,15 @@ export function Moodboard() {
         const x0 = o?.x ?? 0
         let x = x0
         let y = o ? o.y + o.h + tussen : 0
-        const erbij: Foto[] = klaar.map((k) => {
+        const erbij: (Foto | Video)[] = klaar.map((k) => {
           const b = Math.round((k.b / k.h) * hoogte)
           if (x > x0 && x + b > x0 + rij) {
             x = x0
             y += hoogte + tussen
           }
-          const s: Foto = { id: nieuw(), soort: "foto", x, y, b, h: hoogte, naam: k.naam, beeld: k.beeld }
+          const gelijk = { id: nieuw(), x, y, b, h: hoogte, naam: k.naam, beeld: k.beeld }
+          const s: Foto | Video = k.film ? { ...gelijk, soort: "video", delen: Math.ceil(k.film.size / DEEL) } : { ...gelijk, soort: "foto" }
+          if (k.film) void bewaarFilm(s.id, k.film)
           x += b + tussen
           return s
         })
@@ -224,8 +255,9 @@ export function Moodboard() {
         setGekozen(null)
         allesTonen(samen)
       }
-      if (vol) setMelding({ nl: `Er passen ${MAX_STUKKEN} foto's en notities op een moodboard. De rest is niet toegevoegd.`, en: `A moodboard holds ${MAX_STUKKEN} photos and notes. The rest was not added.` })
-      else if (mis) setMelding({ nl: "Niet elk bestand kon worden geopend. Gebruik een foto, schermafbeelding of pdf zonder wachtwoord.", en: "Not every file could be opened. Use a photo, a screenshot or a PDF without a password." })
+      if (vol) setMelding({ nl: `Er passen ${MAX_STUKKEN} foto's, video's en notities op een moodboard. De rest is niet toegevoegd.`, en: `A moodboard holds ${MAX_STUKKEN} photos, videos and notes. The rest was not added.` })
+      else if (video) setMelding(VIDEO_MELDING[video])
+      else if (mis) setMelding({ nl: "Niet elk bestand kon worden geopend. Gebruik een foto, schermafbeelding, video of pdf zonder wachtwoord.", en: "Not every file could be opened. Use a photo, a screenshot, a video or a PDF without a password." })
       else if (langePdf) setMelding({ nl: `Van een pdf komen de eerste ${MAX_PAGINAS} pagina's op het bord. Heb je een latere pagina nodig, maak daar dan een schermafbeelding van.`, en: `The first ${MAX_PAGINAS} pages of a PDF are placed on the board. If you need a later page, take a screenshot of it.` })
     },
     [allesTonen],
@@ -234,7 +266,7 @@ export function Moodboard() {
   function voegNotitieToe() {
     const el = bord.current
     if (!el) return
-    if (stukken.length >= MAX_STUKKEN) return setMelding({ nl: `Er passen ${MAX_STUKKEN} foto's en notities op een moodboard.`, en: `A moodboard holds ${MAX_STUKKEN} photos and notes.` })
+    if (stukken.length >= MAX_STUKKEN) return setMelding({ nl: `Er passen ${MAX_STUKKEN} foto's, video's en notities op een moodboard.`, en: `A moodboard holds ${MAX_STUKKEN} photos, videos and notes.` })
     const z = stukken.length ? zicht.z : 1
     const v = stukken.length ? zicht : { x: 0, y: 0, z: 1 }
     const id = nieuw()
@@ -250,7 +282,7 @@ export function Moodboard() {
   useEffect(() => {
     const plak = (e: ClipboardEvent) => {
       if ((e.target as Element | null)?.closest?.("input, textarea")) return
-      const f = [...(e.clipboardData?.files ?? [])].filter((x) => x.type.startsWith("image/") || isPdf(x))
+      const f = [...(e.clipboardData?.files ?? [])].filter((x) => x.type.startsWith("image/") || isPdf(x) || isVideo(x))
       if (!f.length) return
       e.preventDefault()
       void voegFotosToe(f)
@@ -297,7 +329,7 @@ export function Moodboard() {
       return
     }
     if (doel.closest("[data-schaal]")) {
-      greep.current = { soort: "schaal", id: s.id, px: e.clientX, b: s.b, h: s.h, foto: s.soort === "foto" }
+      greep.current = { soort: "schaal", id: s.id, px: e.clientX, b: s.b, h: s.h, foto: s.soort !== "notitie" }
       return
     }
     setGekozen(s.id)
@@ -408,7 +440,7 @@ export function Moodboard() {
   function schaal(id: string, f: number) {
     wijzig(id, (s) => {
       const b = klem(s.b * f, MIN_B, 2400)
-      return { ...s, b, h: s.soort === "foto" ? (s.h / s.b) * b : s.h }
+      return { ...s, b, h: s.soort !== "notitie" ? (s.h / s.b) * b : s.h }
     })
   }
   const naarVoren = (id: string) => setStukken((l) => [...l.filter((s) => s.id !== id), ...l.filter((s) => s.id === id)])
@@ -459,7 +491,7 @@ export function Moodboard() {
   const maakBeeld = useCallback(() => {
     // de notitie op het scherm bepaalt haar hoogte, dus die lezen we daar
     const lijst = nu.current.stukken
-      .filter((s) => s.soort === "foto" || s.tekst.trim())
+      .filter((s) => s.soort !== "notitie" || s.tekst.trim())
       .map((s) => (s.soort === "notitie" ? { ...s, h: bord.current?.querySelector<HTMLElement>(`[data-stuk="${s.id}"]`)?.offsetHeight ?? s.h } : s))
     return tekenBord(lijst, getComputedStyle(bord.current!).fontFamily)
   }, [])
@@ -484,7 +516,7 @@ export function Moodboard() {
 
       <div className="mb-balk" role="toolbar" aria-label={t({ nl: "Moodboard maken", en: "Make a moodboard" })}>
         <button type="button" className="ls-knop ls-knop-actie" onClick={() => kiezer.current?.click()} disabled={bezig || !geladen}>
-          <T t={bezig ? { nl: "Laden", en: "Loading" } : { nl: "Foto's of pdf", en: "Photos or PDF" }} />
+          <T t={bezig ? { nl: "Laden", en: "Loading" } : { nl: "Foto, video of pdf", en: "Photo, video or PDF" }} />
         </button>
         <button type="button" className="ls-knop ls-knop-lijn" onClick={voegNotitieToe} disabled={!geladen}>
           <T t={{ nl: "Notitie", en: "Note" }} />
@@ -498,10 +530,10 @@ export function Moodboard() {
         <input
           ref={kiezer}
           type="file"
-          accept="image/*,application/pdf,.pdf"
+          accept="image/*,video/*,application/pdf,.pdf,.mkv,.mts,.m2ts"
           multiple
           hidden
-          aria-label={t({ nl: "Foto's of pdf kiezen", en: "Choose photos or a PDF" })}
+          aria-label={t({ nl: "Foto's, video's of pdf kiezen", en: "Choose photos, videos or a PDF" })}
           onChange={(e) => {
             const f = [...(e.currentTarget.files ?? [])]
             e.currentTarget.value = ""
@@ -548,8 +580,8 @@ export function Moodboard() {
                   <T t={{ nl: "Begin met een paar foto's", en: "Start with a few photos" }} />
                 </p>
                 <p>
-                  <span className="mb-muis"><T t={{ nl: "Sleep ze hierheen, of plak een schermafbeelding. Een pdf mag ook.", en: "Drag them here, or paste a screenshot. A PDF works too." }} /></span>
-                  <span className="mb-duim"><T t={{ nl: "Een schermafbeelding of pdf mag ook.", en: "A screenshot or PDF works too." }} /></span>
+                  <span className="mb-muis"><T t={{ nl: "Sleep ze hierheen, of plak een schermafbeelding. Een video of pdf mag ook.", en: "Drag them here, or paste a screenshot. A video or PDF works too." }} /></span>
+                  <span className="mb-duim"><T t={{ nl: "Een schermafbeelding, video of pdf mag ook.", en: "A screenshot, video or PDF works too." }} /></span>
                 </p>
               </div>
             </div>
@@ -561,15 +593,17 @@ export function Moodboard() {
                 data-stuk={s.id}
                 data-gekozen={s.id === gekozen || undefined}
                 className={`mb-stuk mb-${s.soort}`}
-                style={{ transform: `translate(${s.x}px, ${s.y}px)`, width: s.b, height: s.soort === "foto" ? s.h : undefined }}
+                style={{ transform: `translate(${s.x}px, ${s.y}px)`, width: s.b, height: s.soort !== "notitie" ? s.h : undefined }}
                 tabIndex={0}
                 role="group"
-                aria-label={s.soort === "foto" ? `${t({ nl: "Foto", en: "Photo" })} ${i + 1}: ${s.naam}` : `${t({ nl: "Notitie", en: "Note" })}: ${s.tekst}`}
+                aria-label={s.soort !== "notitie" ? `${t(s.soort === "video" ? { nl: "Video", en: "Video" } : { nl: "Foto", en: "Photo" })} ${i + 1}: ${s.naam}` : `${t({ nl: "Notitie", en: "Note" })}: ${s.tekst}`}
                 onFocus={(e) => e.target === e.currentTarget && setGekozen(s.id)}
                 onKeyDown={(e) => toets(e, s)}
                 onDoubleClick={() => s.soort === "notitie" && setTypt(s.id)}
               >
-                {s.soort === "foto" ? (
+                {s.soort === "video" ? (
+                  <Film video={s} sleutel={link?.sleutel} mis={() => setMelding({ nl: "Deze video kon niet worden afgespeeld. Controleer je verbinding en probeer het opnieuw.", en: "This video could not be played. Check your connection and try again." })} />
+                ) : s.soort === "foto" ? (
                   <Beeld beeld={s.beeld} />
                 ) : typt === s.id ? (
                   <span className="mb-groei" data-tekst={`${s.tekst} `}>
@@ -628,7 +662,11 @@ export function Moodboard() {
       </div>
 
       <div className="mb-stand" role="status">
-        {online === "botst" ? (
+        {voortgang !== null ? (
+          <T t={{ nl: `Video klaarmaken, ${voortgang}%`, en: `Preparing video, ${voortgang}%` }} />
+        ) : online === "bezig" ? (
+          <T t={stukken.some((s) => s.soort === "video") ? { nl: "Bewaren. Met een video duurt dat wat langer.", en: "Saving. With a video this takes a little longer." } : { nl: "Bewaren", en: "Saving" }} />
+        ) : online === "botst" ? (
           <>
             <T t={{ nl: "Iemand anders heeft dit moodboard intussen ook bewaard.", en: "Someone else has saved this moodboard in the meantime." }} />{" "}
             <button type="button" onClick={() => void openNieuwste()}><T t={{ nl: "Open die versie", en: "Open that version" }} /></button>
@@ -638,7 +676,7 @@ export function Moodboard() {
           <T t={melding} />
         ) : weg ? (
           <>
-            <T t={weg.stuk.soort === "foto" ? { nl: "Foto weggehaald.", en: "Photo removed." } : { nl: "Notitie weggehaald.", en: "Note removed." }} />{" "}
+            <T t={weg.stuk.soort === "video" ? { nl: "Video weggehaald.", en: "Video removed." } : weg.stuk.soort === "foto" ? { nl: "Foto weggehaald.", en: "Photo removed." } : { nl: "Notitie weggehaald.", en: "Note removed." }} />{" "}
             <button type="button" onClick={zetTerug}><T t={{ nl: "Zet terug", en: "Put back" }} /></button>
           </>
         ) : !geladen ? (
@@ -663,7 +701,7 @@ export function Moodboard() {
         </div>
       ) : null}
 
-      <Versturen leeg={!stukken.some((s) => s.soort === "foto" || s.tekst.trim())} maakBeeld={maakBeeld} />
+      <Versturen leeg={!stukken.some((s) => s.soort !== "notitie" || s.tekst.trim())} metVideo={stukken.some((s) => s.soort === "video")} maakBeeld={maakBeeld} zetOnline={() => (link && !vuil ? Promise.resolve(link.sleutel) : bewaarOnline())} />
     </div>
   )
 }
@@ -687,9 +725,47 @@ function Beeld({ beeld }: { beeld: Blob }) {
   return <img ref={ref} alt="" draggable={false} />
 }
 
+/** Het stilstaande beeld met een speelknop. De film zelf wordt pas gehaald als iemand hem afspeelt. */
+function Film({ video, sleutel, mis }: { video: Video; sleutel: string | undefined; mis: () => void }) {
+  const taal = useTaal()
+  const ref = useRef<HTMLVideoElement>(null)
+  const [url, setUrl] = useState<string | null>(null)
+  const [stand, setStand] = useState<"stil" | "haalt" | "speelt">("stil")
+
+  useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url])
+  useEffect(() => {
+    // na het ophalen meteen spelen; houdt de browser dat tegen, dan staat de knop er nog
+    if (url) ref.current?.play().catch(() => setStand("stil"))
+  }, [url])
+
+  async function klik() {
+    if (stand === "speelt") return ref.current?.pause()
+    if (url) return void ref.current?.play().catch(mis)
+    setStand("haalt")
+    try {
+      setUrl(URL.createObjectURL(await haalFilm(video, sleutel)))
+    } catch {
+      setStand("stil")
+      mis()
+    }
+  }
+
+  return (
+    <>
+      <Beeld beeld={video.beeld} />
+      {url ? <video ref={ref} src={url} playsInline onPlay={() => setStand("speelt")} onPause={() => setStand("stil")} onEnded={() => setStand("stil")} onError={mis} /> : null}
+      <button type="button" className="mb-speel" data-stand={stand} onClick={() => void klik()} disabled={stand === "haalt"} aria-label={kies(stand === "speelt" ? { nl: "Pauzeer video", en: "Pause video" } : stand === "haalt" ? { nl: "Video laden", en: "Loading video" } : { nl: "Speel video af", en: "Play video" }, taal)}>
+        <svg viewBox="0 0 22 22" width="22" height="22" aria-hidden fill="currentColor">
+          <path d={stand === "speelt" ? "M6 5h4v12H6zM12 5h4v12h-4z" : "M7 4.5v13L17.5 11z"} />
+        </svg>
+      </button>
+    </>
+  )
+}
+
 /* ---------- versturen ---------- */
 
-function Versturen({ leeg, maakBeeld }: { leeg: boolean; maakBeeld: () => Promise<Blob> }) {
+function Versturen({ leeg, metVideo, maakBeeld, zetOnline }: { leeg: boolean; metVideo: boolean; maakBeeld: () => Promise<Blob>; zetOnline: () => Promise<string | null> }) {
   const taal = useTaal()
   const [stand, setStand] = useState<"invullen" | "bezig" | "klaar" | "mis">("invullen")
   const [fout, setFout] = useState<{ bord?: boolean; naam?: boolean; contact?: boolean }>({})
@@ -726,6 +802,12 @@ function Versturen({ leeg, maakBeeld }: { leeg: boolean; maakBeeld: () => Promis
     if (mis.bord) return
     setStand("bezig")
     try {
+      if (metVideo) {
+        // op de afbeelding staat een video stil, dus Nick krijgt ook de link naar het online bord
+        const sleutel = await zetOnline()
+        if (!sleutel) throw new Error("online")
+        data.append("online", sleutel)
+      }
       data.append("bord", await maakBeeld(), "moodboard.jpg")
       const r = await fetch("/api/moodboard", { method: "POST", body: data })
       if (!r.ok) throw new Error(String(r.status))
@@ -812,7 +894,8 @@ function Versturen({ leeg, maakBeeld }: { leeg: boolean; maakBeeld: () => Promis
             </strong>
           ) : (
             <>
-              <T t={{ nl: "Alleen ik zie je moodboard. Lees in de", en: "Only I see your moodboard. Read in the" }} />{" "}
+              {metVideo ? <><T t={{ nl: "Omdat er een video op staat, bewaar ik je moodboard bij het versturen ook online en krijg ik de link.", en: "Because it has a video, sending also saves your moodboard online and gives me the link." }} />{" "}</> : null}
+              <T t={{ nl: "Alleen ik zie wat je stuurt. Lees in de", en: "Only I see what you send. Read in the" }} />{" "}
               <Link href="/privacy"><T t={{ nl: "privacyverklaring", en: "privacy statement" }} /></Link>{" "}
               <T t={{ nl: "hoe lang ik het bewaar.", en: "how long I keep it." }} />
             </>

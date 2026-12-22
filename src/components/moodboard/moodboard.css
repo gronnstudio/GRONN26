@@ -42,7 +42,13 @@
 
 .mb-wereld { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
 .mb-stuk { position: absolute; left: 0; top: 0; cursor: move; }
-.mb-foto { border-radius: var(--foto-hoek); }
+.mb-foto, .mb-video { border-radius: var(--foto-hoek); }
+.mb-video :is(img, video) { display: block; position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--foto-hoek); object-fit: cover; pointer-events: none; }
+/* net als de greep op elk zoomniveau even groot */
+.mb-speel { position: absolute; left: 0; bottom: 0; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--papier-inkt); color: var(--papier); transform-origin: 0 100%; transform: scale(calc(1 / var(--z))) translate(8px, -8px); cursor: pointer; }
+.mb-speel[data-stand="haalt"] { cursor: progress; }
+.mb-speel[data-stand="haalt"] svg { opacity: .5; }
+.mb-speel:focus-visible { outline: 3px solid var(--papier); outline-offset: -6px; }
 .mb-foto img { display: block; width: 100%; height: 100%; }
 .mb-notitie { background: var(--papier-inkt); color: var(--papier); }
 /* een onzichtbare kopie van de tekst laat het typvak meegroeien */
@@ -52,7 +58,7 @@
 .mb-groei textarea { grid-area: 1 / 1; width: 100%; padding: 16px; border: 0; background: none; color: inherit; font: inherit; resize: none; overflow: hidden; outline: none; overflow-wrap: anywhere; }
 .mb-groei textarea::placeholder { color: rgb(248 249 250 / .72); }
 .mb-stuk:focus-visible, .mb-stuk[data-gekozen], .mb-stuk:has(textarea) { outline: calc(3px / var(--z)) solid var(--oranje); outline-offset: 0; }
-.mb-foto:focus-visible { border-radius: var(--foto-hoek); }
+:is(.mb-foto, .mb-video):focus-visible { border-radius: var(--foto-hoek); }
 .mb-notitie:focus-visible { border-radius: 0; }
 /* de greep blijft op elk zoomniveau 44px om te pakken */
 .mb-greep { position: absolute; right: 0; bottom: 0; width: 44px; height: 44px; transform: translate(50%, 50%) scale(calc(1 / var(--z))); cursor: nwse-resize; }
