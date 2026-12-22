@@ -111,3 +111,23 @@ test("moodboard-API: zonder sleutel niets, en geen foto die geen JPG is", async 
   expect((await r.json()).ontbreekt).toEqual([foto])
   expect((await request.put("/api/moodboard/bord", { headers, data: { versie: 0, stukken: [{ id: "../x", soort: "foto", x: 0, y: 0, b: 10, h: 10 }] } })).status()).toBe(400)
 })
+
+test("moodboard: zolang een online bord nog laadt, valt er niets toe te voegen dat daarna verdwijnt", async ({ page }) => {
+  await metTweeFotos(page)
+  await page.getByRole("button", { name: "Bewaar online" }).click()
+  await expect(page.getByText("Je moodboard staat online.")).toBeVisible()
+  let laatDoor = () => {}
+  const wacht = new Promise<void>((klaar) => (laatDoor = klaar))
+  await page.route("**/api/moodboard/bord", async (r) => {
+    await wacht
+    await r.continue()
+  })
+  await page.reload()
+  await expect(page.getByText("Moodboard openen")).toBeVisible()
+  const notitie = page.getByRole("button", { name: "Notitie", exact: true })
+  await expect(notitie).toBeDisabled()
+  await expect(page.getByRole("button", { name: "Foto's toevoegen" })).toBeDisabled()
+  laatDoor()
+  await expect(page.locator(".mb-foto")).toHaveCount(2)
+  await expect(notitie).toBeEnabled()
+})

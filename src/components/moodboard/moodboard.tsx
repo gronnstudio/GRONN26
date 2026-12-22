@@ -44,9 +44,9 @@ export function Moodboard() {
   const kiezer = useRef<HTMLInputElement>(null)
   const wijzers = useRef(new Map<number, { x: number; y: number }>())
   const greep = useRef<Greep | null>(null)
-  const nu = useRef({ stukken, zicht })
+  const nu = useRef({ stukken, zicht, geladen })
   useEffect(() => {
-    nu.current = { stukken, zicht }
+    nu.current = { stukken, zicht, geladen }
   })
 
   const wijzig = useCallback((id: string, f: (s: Stuk) => Stuk) => setStukken((l) => l.map((s) => (s.id === id ? f(s) : s))), [])
@@ -81,7 +81,7 @@ export function Moodboard() {
       const sleutel = uitAdres ?? (los?.stukken.length ? null : await leesLaatste().catch(() => undefined))
       const hier = sleutel ? await leesBord(sleutel).catch(() => undefined) : undefined
       const toon = (l: Stuk[], bij: OnlineLink | null, vuil: boolean) => {
-        setStukken((al) => (al.length && !bij ? al : l))
+        setStukken(l) // tot hier is het bord nog niet te bewerken, dus er gaat niets verloren
         setLink(bij)
         setSchoon(vuil ? null : l)
         if (bij) history.replaceState(history.state, "", `#${bij.sleutel}`)
@@ -171,7 +171,7 @@ export function Moodboard() {
   const voegFotosToe = useCallback(
     async (bestanden: File[]) => {
       const el = bord.current
-      if (!el || !bestanden.length) return
+      if (!el || !bestanden.length || !nu.current.geladen) return
       const ruimte = MAX_STUKKEN - nu.current.stukken.length
       setBezig(true)
       setMelding(null)
@@ -399,10 +399,10 @@ export function Moodboard() {
       </header>
 
       <div className="mb-balk" role="toolbar" aria-label={t({ nl: "Moodboard maken", en: "Make a moodboard" })}>
-        <button type="button" className="ls-knop ls-knop-actie" onClick={() => kiezer.current?.click()} disabled={bezig}>
+        <button type="button" className="ls-knop ls-knop-actie" onClick={() => kiezer.current?.click()} disabled={bezig || !geladen}>
           <T t={bezig ? { nl: "Foto's laden", en: "Loading photos" } : { nl: "Foto's toevoegen", en: "Add photos" }} />
         </button>
-        <button type="button" className="ls-knop ls-knop-lijn" onClick={voegNotitieToe}>
+        <button type="button" className="ls-knop ls-knop-lijn" onClick={voegNotitieToe} disabled={!geladen}>
           <T t={{ nl: "Notitie", en: "Note" }} />
         </button>
         <button type="button" className="ls-knop ls-knop-lijn mb-online" onClick={() => void bewaarOnline()} disabled={online === "bezig" || !geladen || !stukken.length}>

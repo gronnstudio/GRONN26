@@ -1,7 +1,6 @@
-import { del, list } from "@vercel/blob"
 import { NextResponse, type NextRequest } from "next/server"
 import { leesStand, nieuweId, opslagAan, schrijfStand } from "@/lib/beheer/stand"
-import { bewaarBestand, leesBestand, leesJson } from "@/lib/crm/opslag"
+import { bewaarBestand, leesBestand, leesJson, lijstBestanden, verwijderBestand } from "@/lib/crm/opslag"
 import { KOEKJE, isEigenaar } from "@/lib/eigenaar"
 
 // Het moodboard van /moodboard (Nick, 22 dec 2026). De bezoeker maakt het in
@@ -25,16 +24,13 @@ const kort = (v: FormDataEntryValue | null | undefined, n: number) => (typeof v 
 
 /** Na 30 dagen weg, behalve als de aanvraag een klant werd (privacyverklaring): dan staat de link op de klantkaart. */
 async function ruimOp() {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return
   const grens = Date.now() - 30 * 24 * 60 * 60 * 1000
-  const { blobs } = await list({ prefix: "moodboards/", limit: 1000 })
-  const oud = blobs.filter((b) => new Date(b.uploadedAt).getTime() < grens)
+  const oud = (await lijstBestanden("moodboards/")).filter((b) => b.datum.getTime() < grens)
   if (!oud.length) return
   const klanten = await leesJson<unknown[] | null>("dashboard/klanten.json", () => null)
-  if (!klanten?.length) return // niet te lezen: dan niets weggooien
+  if (!klanten) return // niet te lezen: dan niets weggooien. Een lege lijst is wel een antwoord.
   const dossiers = JSON.stringify(klanten)
-  const weg = oud.filter((b) => !dossiers.includes(b.pathname.slice("moodboards/".length, -".jpg".length)))
-  if (weg.length) await del(weg.map((b) => b.url))
+  for (const { pad } of oud) if (!dossiers.includes(pad.slice("moodboards/".length, -".jpg".length))) await verwijderBestand(pad)
 }
 
 export async function POST(request: NextRequest) {
