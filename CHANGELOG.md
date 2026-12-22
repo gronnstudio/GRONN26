@@ -7,6 +7,11 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Nog niet uitgebracht
 
+- **22 dec 2026 · Moodboard** (preview):
+  - Nieuwe pagina `/moodboard`: foto's toevoegen, slepen, plakken, schalen en notities op een canvas; het bord blijft in de browser bewaard.
+  - Versturen zet het bord als één afbeelding privé bij Aanvragen in het dashboard. Na 30 dagen weg, tenzij er een klant van gemaakt is.
+  - Bewaar online geeft een persoonlijke link zonder inlog, om op een ander apparaat of samen verder te gaan. 90 dagen na de laatste keer bewaren weg.
+  - Privacyverklaring aangevuld met het moodboard.
 - **13 dec 2026 · Randknoppen, fotohoeken, vijverfilm, voet**:
   - Links aan de rand één kolom van vijf ronde knoppen van 48px met gelijke ruimte: Instagram, LinkedIn en WhatsApp in hun eigen merkkleur, daaronder Sneltoetsen en Weergave in huisstijl. Rechts is leeg.
   - Fotohoeken: kaders rond foto's volgen nu dezelfde hoek als de foto (24px), dus geen grijze randjes meer in de hoeken.

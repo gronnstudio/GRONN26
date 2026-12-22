@@ -14,6 +14,8 @@ export type Aanvraag = {
   klaar?: boolean
   /** id van de vijverfoto in Blob (vijverfotos/<id>.jpg), als de bezoeker er een stuurde */
   foto?: string
+  /** id van het moodboard in Blob (moodboards/<id>.jpg), verstuurd vanaf /moodboard */
+  moodboard?: string
 }
 export type Plan = { id: string; datum: string; wat: string }
 /** Een borderpakket dat online is besteld en via Mollie betaald (src/lib/mollie.ts). */

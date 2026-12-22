@@ -1,0 +1,734 @@
+"use client"
+
+import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent as Wijzer } from "react"
+import Link from "next/link"
+import { T, kies } from "@/components/taal"
+import { useTaal } from "@/components/taal-klant"
+import { BUSINESS } from "@/lib/business"
+import type { L } from "@/lib/i18n"
+import { omvang, tekenBord, verklein } from "./beeld"
+import { leesBord, leesLaatste, schrijfBord, wordtOnline, type Foto, type Link as OnlineLink, type Stuk } from "./bewaar"
+import { adresVan, haalOp, sleutelUitAdres, zetOnline } from "./online"
+import "./moodboard.css"
+
+const MAX_STUKKEN = 60
+const MIN_B = 80
+const klem = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
+const nieuw = () => crypto.randomUUID()
+
+type Zicht = { x: number; y: number; z: number }
+type Greep =
+  | { soort: "schuif"; id: string; px: number; py: number; x: number; y: number }
+  | { soort: "schaal"; id: string; px: number; b: number; h: number; foto: boolean }
+  | { soort: "zicht"; px: number; py: number; x: number; y: number }
+  | { soort: "knijp"; afstand: number; mx: number; my: number; zicht: Zicht }
+
+export function Moodboard() {
+  const taal = useTaal()
+  const t = (l: L) => kies(l, taal)
+  const [stukken, setStukken] = useState<Stuk[]>([])
+  const [geladen, setGeladen] = useState(false)
+  const [gekozen, setGekozen] = useState<string | null>(null)
+  const [typt, setTypt] = useState<string | null>(null)
+  const [zicht, setZicht] = useState<Zicht>({ x: 0, y: 0, z: 1 })
+  const [melding, setMelding] = useState<L | null>(null)
+  const [weg, setWeg] = useState<{ stuk: Stuk; plek: number } | null>(null)
+  const [bezig, setBezig] = useState(false)
+  const [link, setLink] = useState<OnlineLink | null>(null)
+  const [schoon, setSchoon] = useState<Stuk[] | null>(null) // de stukken zoals ze online staan
+  const [online, setOnline] = useState<"rust" | "bezig" | "gekopieerd" | "botst">("rust")
+  const [botst, setBotst] = useState(0)
+  const [sleept, setSleept] = useState(false)
+  const bord = useRef<HTMLDivElement>(null)
+  const linkVak = useRef<HTMLDivElement>(null)
+  const kiezer = useRef<HTMLInputElement>(null)
+  const wijzers = useRef(new Map<number, { x: number; y: number }>())
+  const greep = useRef<Greep | null>(null)
+  const nu = useRef({ stukken, zicht })
+  useEffect(() => {
+    nu.current = { stukken, zicht }
+  })
+
+  const wijzig = useCallback((id: string, f: (s: Stuk) => Stuk) => setStukken((l) => l.map((s) => (s.id === id ? f(s) : s))), [])
+
+  /* ---------- zicht ---------- */
+  const allesTonen = useCallback((lijst: Stuk[]) => {
+    const el = bord.current
+    if (!el || !lijst.length) return
+    const o = omvang(lijst)
+    const rand = 24
+    const balk = 64 // boven en onder ruimte voor de knoppen die op het canvas liggen
+    const z = klem(Math.min((el.clientWidth - rand * 2) / o.b, (el.clientHeight - balk * 2) / o.h), 0.1, 1.2)
+    setZicht({ z, x: (el.clientWidth - o.b * z) / 2 - o.x * z, y: (el.clientHeight - o.h * z) / 2 - o.y * z })
+  }, [])
+
+  const zoom = useCallback((factor: number, px?: number, py?: number) => {
+    const el = bord.current
+    if (!el) return
+    const mx = px ?? el.clientWidth / 2
+    const my = py ?? el.clientHeight / 2
+    setZicht((v) => {
+      const z = klem(v.z * factor, 0.1, 4)
+      return { z, x: mx - ((mx - v.x) / v.z) * z, y: my - ((my - v.y) / v.z) * z }
+    })
+  }, [])
+
+  /* ---------- bewaren in de browser ---------- */
+  useEffect(() => {
+    async function begin() {
+      const uitAdres = sleutelUitAdres()
+      const los = await leesBord("los").catch(() => undefined)
+      const sleutel = uitAdres ?? (los?.stukken.length ? null : await leesLaatste().catch(() => undefined))
+      const hier = sleutel ? await leesBord(sleutel).catch(() => undefined) : undefined
+      const toon = (l: Stuk[], bij: OnlineLink | null, vuil: boolean) => {
+        setStukken((al) => (al.length && !bij ? al : l))
+        setLink(bij)
+        setSchoon(vuil ? null : l)
+        if (bij) history.replaceState(history.state, "", `#${bij.sleutel}`)
+        requestAnimationFrame(() => allesTonen(l))
+      }
+      if (!sleutel) return toon(los?.stukken ?? [], null, false)
+      if (hier?.vuil) return toon(hier.stukken, hier.link, true)
+      const daar = await haalOp(sleutel, hier?.stukken ?? []).catch(() => null)
+      if (daar && daar !== "weg") return toon(daar.stukken, daar.link, false)
+      if (hier) toon(hier.stukken, hier.link, daar === "weg")
+      else toon(los?.stukken ?? [], null, false)
+      if (daar === "weg") setMelding({ nl: "Dit moodboard staat niet meer online, of de link klopt niet.", en: "This moodboard is no longer online, or the link is wrong." })
+      else setMelding({ nl: "Het moodboard kon niet worden opgehaald. Controleer je verbinding en laad de pagina opnieuw.", en: "The moodboard could not be loaded. Check your connection and reload the page." })
+    }
+    void begin().finally(() => setGeladen(true))
+    // een andere link in hetzelfde tabblad plakken
+    const anders = () => sleutelUitAdres() && location.reload()
+    window.addEventListener("hashchange", anders)
+    return () => window.removeEventListener("hashchange", anders)
+  }, [allesTonen])
+
+  const vuil = link !== null && stukken !== schoon
+
+  useEffect(() => {
+    if (!geladen) return
+    const w = setTimeout(() => {
+      schrijfBord({ stukken, link, vuil }).catch(() =>
+        setMelding({ nl: "Deze browser bewaart je moodboard niet. Bewaar het online of als afbeelding voordat je de pagina sluit.", en: "This browser can't keep your moodboard. Save it online or as an image before you close the page." }),
+      )
+    }, 400)
+    return () => clearTimeout(w)
+  }, [stukken, geladen, link, vuil])
+
+  /* ---------- online bewaren met een persoonlijke link ---------- */
+  async function bewaarOnline(overVersie?: number) {
+    const lijst = stukken
+    setOnline("bezig")
+    setMelding(null)
+    setWeg(null)
+    try {
+      const r = await zetOnline(
+        lijst.filter((s) => s.soort === "foto" || s.tekst.trim()),
+        link && overVersie !== undefined ? { ...link, versie: overVersie } : link,
+      )
+      if ("botst" in r) {
+        setBotst(r.botst)
+        return setOnline("botst")
+      }
+      if (!link) await wordtOnline({ stukken: lijst, link: r.link, vuil: false }).catch(() => {})
+      setLink(r.link)
+      setSchoon(lijst)
+      history.replaceState(history.state, "", `#${r.link.sleutel}`)
+      setOnline("rust")
+      // de eerste keer de link laten zien, die staat onder het canvas
+      if (link?.sleutel !== r.link.sleutel)
+        requestAnimationFrame(() => linkVak.current?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }))
+    } catch {
+      setOnline("rust")
+      setMelding({ nl: "Online bewaren lukte niet. Probeer het zo nog eens. In deze browser blijft je moodboard gewoon staan.", en: "Saving online didn't work. Try again in a moment. Your moodboard is still here in this browser." })
+    }
+  }
+
+  async function openNieuwste() {
+    if (!link) return
+    setOnline("bezig")
+    const daar = await haalOp(link.sleutel, stukken).catch(() => null)
+    if (!daar || daar === "weg") return setOnline("botst")
+    setStukken(daar.stukken)
+    setSchoon(daar.stukken)
+    setLink(daar.link)
+    setGekozen(null)
+    setOnline("rust")
+    allesTonen(daar.stukken)
+  }
+
+  async function kopieer() {
+    if (!link) return
+    try {
+      await navigator.clipboard.writeText(adresVan(link.sleutel))
+      setOnline("gekopieerd")
+    } catch {
+      // het adres staat ernaast en is te selecteren
+    }
+  }
+
+  /* ---------- toevoegen ---------- */
+  const voegFotosToe = useCallback(
+    async (bestanden: File[]) => {
+      const el = bord.current
+      if (!el || !bestanden.length) return
+      const ruimte = MAX_STUKKEN - nu.current.stukken.length
+      setBezig(true)
+      setMelding(null)
+      const klaar: { naam: string; beeld: Blob; b: number; h: number }[] = []
+      let mis = 0
+      for (const f of bestanden.slice(0, Math.max(0, ruimte))) {
+        try {
+          klaar.push({ naam: f.name, ...(await verklein(f)) })
+        } catch {
+          mis++
+        }
+      }
+      setBezig(false)
+      if (klaar.length) {
+        // in rijen van gelijke hoogte, onder wat er al ligt
+        const hoogte = 240
+        const tussen = 20
+        const oud = nu.current.stukken
+        const o = oud.length ? omvang(oud) : null
+        const rij = Math.max(el.clientWidth < 700 ? 520 : 1100, o?.b ?? 0)
+        const x0 = o?.x ?? 0
+        let x = x0
+        let y = o ? o.y + o.h + tussen : 0
+        const erbij: Foto[] = klaar.map((k) => {
+          const b = Math.round((k.b / k.h) * hoogte)
+          if (x > x0 && x + b > x0 + rij) {
+            x = x0
+            y += hoogte + tussen
+          }
+          const s: Foto = { id: nieuw(), soort: "foto", x, y, b, h: hoogte, naam: k.naam, beeld: k.beeld }
+          x += b + tussen
+          return s
+        })
+        const samen = [...oud, ...erbij]
+        setStukken((l) => [...l, ...erbij])
+        setGekozen(null)
+        allesTonen(samen)
+      }
+      if (bestanden.length > ruimte) setMelding({ nl: `Er passen ${MAX_STUKKEN} foto's en notities op een moodboard. De rest is niet toegevoegd.`, en: `A moodboard holds ${MAX_STUKKEN} photos and notes. The rest was not added.` })
+      else if (mis) setMelding({ nl: "Niet elk bestand kon worden geopend. Gebruik een foto of schermafbeelding (JPG of PNG).", en: "Not every file could be opened. Use a photo or screenshot (JPG or PNG)." })
+    },
+    [allesTonen],
+  )
+
+  function voegNotitieToe() {
+    const el = bord.current
+    if (!el) return
+    if (stukken.length >= MAX_STUKKEN) return setMelding({ nl: `Er passen ${MAX_STUKKEN} foto's en notities op een moodboard.`, en: `A moodboard holds ${MAX_STUKKEN} photos and notes.` })
+    const z = stukken.length ? zicht.z : 1
+    const v = stukken.length ? zicht : { x: 0, y: 0, z: 1 }
+    const id = nieuw()
+    const b = 240
+    const s: Stuk = { id, soort: "notitie", x: (el.clientWidth / 2 - v.x) / z - b / 2, y: (el.clientHeight / 2 - v.y) / z - 60, b, h: 58, tekst: "" }
+    if (!stukken.length) setZicht(v)
+    setStukken((l) => [...l, s])
+    setGekozen(id)
+    setTypt(id)
+  }
+
+  // plakken: een schermafbeelding komt zo van het klembord op het bord
+  useEffect(() => {
+    const plak = (e: ClipboardEvent) => {
+      if ((e.target as Element | null)?.closest?.("input, textarea")) return
+      const f = [...(e.clipboardData?.files ?? [])].filter((x) => x.type.startsWith("image/"))
+      if (!f.length) return
+      e.preventDefault()
+      void voegFotosToe(f)
+    }
+    document.addEventListener("paste", plak)
+    return () => document.removeEventListener("paste", plak)
+  }, [voegFotosToe])
+
+  // Ctrl of ⌘ met het wiel (en knijpen op een trackpad) zoomt; gewoon scrollen blijft van de pagina
+  useEffect(() => {
+    const el = bord.current
+    if (!el) return
+    const wiel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return
+      e.preventDefault()
+      const r = el.getBoundingClientRect()
+      zoom(Math.exp(-klem(e.deltaY, -60, 60) * 0.008), e.clientX - r.left, e.clientY - r.top)
+    }
+    el.addEventListener("wheel", wiel, { passive: false })
+    return () => el.removeEventListener("wheel", wiel)
+  }, [zoom])
+
+  /* ---------- slepen, schalen, knijpen ---------- */
+  function pak(e: Wijzer<HTMLDivElement>) {
+    const doel = e.target as HTMLElement
+    if (doel.closest("textarea, button")) return
+    if (e.pointerType === "mouse" && e.button !== 0) return
+    const el = bord.current!
+    el.setPointerCapture(e.pointerId)
+    wijzers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (wijzers.current.size === 2) {
+      const [a, b] = [...wijzers.current.values()]
+      const r = el.getBoundingClientRect()
+      greep.current = { soort: "knijp", afstand: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2 - r.left, my: (a.y + b.y) / 2 - r.top, zicht: nu.current.zicht }
+      return
+    }
+    if (wijzers.current.size > 2) return
+    const id = doel.closest<HTMLElement>("[data-stuk]")?.dataset.stuk
+    const s = id ? stukken.find((x) => x.id === id) : undefined
+    if (typt && typt !== id) stopTypen()
+    if (!s) {
+      setGekozen(null)
+      greep.current = { soort: "zicht", px: e.clientX, py: e.clientY, x: zicht.x, y: zicht.y }
+      return
+    }
+    if (doel.closest("[data-schaal]")) {
+      greep.current = { soort: "schaal", id: s.id, px: e.clientX, b: s.b, h: s.h, foto: s.soort === "foto" }
+      return
+    }
+    setGekozen(s.id)
+    greep.current = { soort: "schuif", id: s.id, px: e.clientX, py: e.clientY, x: s.x, y: s.y }
+  }
+
+  function beweeg(e: Wijzer<HTMLDivElement>) {
+    if (!wijzers.current.has(e.pointerId)) return
+    wijzers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    const g = greep.current
+    if (!g) return
+    if (g.soort === "knijp") {
+      const [a, b] = [...wijzers.current.values()]
+      if (!a || !b) return
+      const r = bord.current!.getBoundingClientRect()
+      const z = klem((g.zicht.z * Math.hypot(a.x - b.x, a.y - b.y)) / g.afstand, 0.1, 4)
+      const mx = (a.x + b.x) / 2 - r.left
+      const my = (a.y + b.y) / 2 - r.top
+      setZicht({ z, x: mx - ((g.mx - g.zicht.x) / g.zicht.z) * z, y: my - ((g.my - g.zicht.y) / g.zicht.z) * z })
+    } else if (g.soort === "zicht") {
+      setZicht((v) => ({ ...v, x: g.x + e.clientX - g.px, y: g.y + e.clientY - g.py }))
+    } else if (g.soort === "schuif") {
+      const z = zicht.z
+      wijzig(g.id, (s) => ({ ...s, x: g.x + (e.clientX - g.px) / z, y: g.y + (e.clientY - g.py) / z }))
+    } else {
+      const b = klem(g.b + (e.clientX - g.px) / zicht.z, MIN_B, 2400)
+      wijzig(g.id, (s) => ({ ...s, b, h: g.foto ? (g.h / g.b) * b : s.h }))
+    }
+  }
+
+  function laatLos(e: Wijzer<HTMLDivElement>) {
+    wijzers.current.delete(e.pointerId)
+    greep.current = null
+  }
+
+  /* ---------- een gekozen stuk ---------- */
+  const stuk = stukken.find((s) => s.id === gekozen)
+
+  function schaal(id: string, f: number) {
+    wijzig(id, (s) => {
+      const b = klem(s.b * f, MIN_B, 2400)
+      return { ...s, b, h: s.soort === "foto" ? (s.h / s.b) * b : s.h }
+    })
+  }
+  const naarVoren = (id: string) => setStukken((l) => [...l.filter((s) => s.id !== id), ...l.filter((s) => s.id === id)])
+  function haalWeg(id: string) {
+    const plek = stukken.findIndex((s) => s.id === id)
+    if (plek < 0) return
+    setWeg({ stuk: stukken[plek], plek })
+    setStukken((l) => l.filter((s) => s.id !== id))
+    setGekozen(null)
+    setTypt(null)
+    bord.current?.focus({ preventScroll: true })
+  }
+  function zetTerug() {
+    if (!weg) return
+    setStukken((l) => [...l.slice(0, weg.plek), weg.stuk, ...l.slice(weg.plek)])
+    setGekozen(weg.stuk.id)
+    setWeg(null)
+  }
+  function stopTypen() {
+    // een lege notitie laat niets achter
+    setStukken((l) => (l.some((s) => s.id === typt && s.soort === "notitie" && !s.tekst.trim()) ? l.filter((s) => s.id !== typt) : l))
+    setTypt(null)
+  }
+
+  function toets(e: KeyboardEvent<HTMLElement>, s: Stuk) {
+    if (typt === s.id) {
+      if (e.key === "Escape") {
+        e.stopPropagation()
+        stopTypen()
+        bord.current?.focus({ preventScroll: true })
+      }
+      return
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey) return
+    const stap = e.shiftKey ? 60 : 12
+    const richting: Record<string, [number, number]> = { ArrowLeft: [-stap, 0], ArrowRight: [stap, 0], ArrowUp: [0, -stap], ArrowDown: [0, stap] }
+    const r = richting[e.key]
+    if (r) wijzig(s.id, (x) => ({ ...x, x: x.x + r[0], y: x.y + r[1] }))
+    else if (e.key === "+" || e.key === "=") schaal(s.id, 1.1)
+    else if (e.key === "-") schaal(s.id, 1 / 1.1)
+    else if (e.key === "Delete" || e.key === "Backspace") haalWeg(s.id)
+    else if (e.key === "Enter" && s.soort === "notitie") setTypt(s.id)
+    else return
+    e.preventDefault()
+    e.stopPropagation()
+  }
+
+  const maakBeeld = useCallback(() => {
+    // de notitie op het scherm bepaalt haar hoogte, dus die lezen we daar
+    const lijst = nu.current.stukken
+      .filter((s) => s.soort === "foto" || s.tekst.trim())
+      .map((s) => (s.soort === "notitie" ? { ...s, h: bord.current?.querySelector<HTMLElement>(`[data-stuk="${s.id}"]`)?.offsetHeight ?? s.h } : s))
+    return tekenBord(lijst, getComputedStyle(bord.current!).fontFamily)
+  }, [])
+
+  const leeg = geladen && !stukken.length
+
+  return (
+    <div className="ls-raster mb">
+      <header className="mb-kop">
+        <h1 className="ls-h1">
+          <T t={{ nl: "Jouw moodboard", en: "Your moodboard" }} />
+        </h1>
+        <p className="ls-body mb-zin">
+          <T
+            t={{
+              nl: "Leg hier alles neer wat je gezien en bedacht hebt. Schuif het tot het klopt en stuur het naar mij.",
+              en: "Put down everything you've seen and thought of. Move it around until it feels right, then send it to me.",
+            }}
+          />
+        </p>
+      </header>
+
+      <div className="mb-balk" role="toolbar" aria-label={t({ nl: "Moodboard maken", en: "Make a moodboard" })}>
+        <button type="button" className="ls-knop ls-knop-actie" onClick={() => kiezer.current?.click()} disabled={bezig}>
+          <T t={bezig ? { nl: "Foto's laden", en: "Loading photos" } : { nl: "Foto's toevoegen", en: "Add photos" }} />
+        </button>
+        <button type="button" className="ls-knop ls-knop-lijn" onClick={voegNotitieToe}>
+          <T t={{ nl: "Notitie", en: "Note" }} />
+        </button>
+        <button type="button" className="ls-knop ls-knop-lijn mb-online" onClick={() => void bewaarOnline()} disabled={online === "bezig" || !geladen || !stukken.length}>
+          <T t={online === "bezig" ? { nl: "Bewaren", en: "Saving" } : { nl: "Bewaar", en: "Save" }} />
+          {online === "bezig" ? null : <span className="mb-woord"> online</span>}
+        </button>
+        <input
+          ref={kiezer}
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          aria-label={t({ nl: "Foto's kiezen", en: "Choose photos" })}
+          onChange={(e) => {
+            const f = [...(e.currentTarget.files ?? [])]
+            e.currentTarget.value = ""
+            void voegFotosToe(f)
+          }}
+        />
+      </div>
+
+      <div className="mb-vak">
+        <div
+          ref={bord}
+          className="mb-bord"
+          role="group"
+          tabIndex={-1}
+          aria-label={t({ nl: "Moodboard. Kies een foto of notitie met Tab, verschuif met de pijltjes, groter en kleiner met plus en min.", en: "Moodboard. Choose a photo or note with Tab, move it with the arrow keys, resize with plus and minus." })}
+          data-sleept={sleept || undefined}
+          style={{ backgroundPosition: `${zicht.x}px ${zicht.y}px`, backgroundSize: `${40 * zicht.z}px ${40 * zicht.z}px` }}
+          onPointerDown={pak}
+          onPointerMove={beweeg}
+          onPointerUp={laatLos}
+          onPointerCancel={laatLos}
+          onClick={() => leeg && kiezer.current?.click()}
+          data-leeg={leeg || undefined}
+          onDragOver={(e) => {
+            if (!e.dataTransfer.types.includes("Files")) return
+            e.preventDefault()
+            setSleept(true)
+          }}
+          onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setSleept(false)}
+          onDrop={(e) => {
+            e.preventDefault()
+            setSleept(false)
+            void voegFotosToe([...e.dataTransfer.files])
+          }}
+        >
+          {leeg ? (
+            <div className="mb-leeg">
+              <picture>
+                <source media="(max-width: 767px)" srcSet="/moodboard/tafel-smal.webp" />
+                <img src="/moodboard/tafel.webp" alt="" draggable={false} />
+              </picture>
+              <div className="mb-leeg-tekst">
+                <p className="ls-h3">
+                  <T t={{ nl: "Begin met een paar foto's", en: "Start with a few photos" }} />
+                </p>
+                <p>
+                  <span className="mb-muis"><T t={{ nl: "Sleep ze hierheen, of plak een schermafbeelding.", en: "Drag them here, or paste a screenshot." }} /></span>
+                  <span className="mb-duim"><T t={{ nl: "Een schermafbeelding van iets moois mag ook.", en: "A screenshot of something you like works too." }} /></span>
+                </p>
+              </div>
+            </div>
+          ) : null}
+          <div className="mb-wereld" style={{ transform: `translate(${zicht.x}px, ${zicht.y}px) scale(${zicht.z})`, ["--z" as string]: zicht.z }}>
+            {stukken.map((s, i) => (
+              <div
+                key={s.id}
+                data-stuk={s.id}
+                data-gekozen={s.id === gekozen || undefined}
+                className={`mb-stuk mb-${s.soort}`}
+                style={{ transform: `translate(${s.x}px, ${s.y}px)`, width: s.b, height: s.soort === "foto" ? s.h : undefined }}
+                tabIndex={0}
+                role="group"
+                aria-label={s.soort === "foto" ? `${t({ nl: "Foto", en: "Photo" })} ${i + 1}: ${s.naam}` : `${t({ nl: "Notitie", en: "Note" })}: ${s.tekst}`}
+                onFocus={(e) => e.target === e.currentTarget && setGekozen(s.id)}
+                onKeyDown={(e) => toets(e, s)}
+                onDoubleClick={() => s.soort === "notitie" && setTypt(s.id)}
+              >
+                {s.soort === "foto" ? (
+                  <Beeld beeld={s.beeld} />
+                ) : typt === s.id ? (
+                  <span className="mb-groei" data-tekst={`${s.tekst} `}>
+                    <textarea
+                      autoFocus
+                      rows={1}
+                      maxLength={600}
+                      value={s.tekst}
+                      aria-label={t({ nl: "Tekst van de notitie", en: "Note text" })}
+                      placeholder={t({ nl: "Typ je notitie", en: "Type your note" })}
+                      onChange={(e) => {
+                        const tekst = e.currentTarget.value
+                        wijzig(s.id, (x) => (x.soort === "notitie" ? { ...x, tekst } : x))
+                      }}
+                      onBlur={stopTypen}
+                    />
+                  </span>
+                ) : (
+                  <span className="mb-groei" data-tekst={s.tekst} />
+                )}
+                {s.id === gekozen && typt !== s.id ? <span className="mb-greep" data-schaal aria-hidden /> : null}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {stukken.length ? (
+          <div className="mb-zoom">
+            <button type="button" className="mb-rond" onClick={() => zoom(1 / 1.25)} aria-label={t({ nl: "Uitzoomen", en: "Zoom out" })}>
+              <Lijn d="M5 11h12" />
+            </button>
+            <button type="button" className="mb-rond" onClick={() => zoom(1.25)} aria-label={t({ nl: "Inzoomen", en: "Zoom in" })}>
+              <Lijn d="M5 11h12M11 5v12" />
+            </button>
+            <button type="button" className="mb-tekstknop" onClick={() => allesTonen(stukken)}>
+              <T t={{ nl: "Alles tonen", en: "Show all" }} />
+            </button>
+          </div>
+        ) : null}
+
+        {stuk && typt !== stuk.id ? (
+          <div className="mb-doe" role="toolbar" aria-label={t({ nl: "Gekozen stuk", en: "Selected piece" })}>
+            {stuk.soort === "notitie" ? (
+              <button type="button" onClick={() => setTypt(stuk.id)}><T t={{ nl: "Tekst", en: "Text" }} /></button>
+            ) : null}
+            <button type="button" onClick={() => schaal(stuk.id, 1 / 1.2)}><T t={{ nl: "Kleiner", en: "Smaller" }} /></button>
+            <button type="button" onClick={() => schaal(stuk.id, 1.2)}><T t={{ nl: "Groter", en: "Larger" }} /></button>
+            <button type="button" onClick={() => naarVoren(stuk.id)}><T t={{ nl: "Bovenop", en: "On top" }} /></button>
+            <button type="button" onClick={() => haalWeg(stuk.id)}><T t={{ nl: "Weghalen", en: "Remove" }} /></button>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="mb-stand" role="status">
+        {online === "botst" ? (
+          <>
+            <T t={{ nl: "Iemand anders heeft dit moodboard intussen ook bewaard.", en: "Someone else has saved this moodboard in the meantime." }} />{" "}
+            <button type="button" onClick={() => void openNieuwste()}><T t={{ nl: "Open die versie", en: "Open that version" }} /></button>
+            <button type="button" onClick={() => void bewaarOnline(botst)}><T t={{ nl: "Bewaar de mijne eroverheen", en: "Save mine over it" }} /></button>
+          </>
+        ) : melding ? (
+          <T t={melding} />
+        ) : weg ? (
+          <>
+            <T t={weg.stuk.soort === "foto" ? { nl: "Foto weggehaald.", en: "Photo removed." } : { nl: "Notitie weggehaald.", en: "Note removed." }} />{" "}
+            <button type="button" onClick={zetTerug}><T t={{ nl: "Zet terug", en: "Put back" }} /></button>
+          </>
+        ) : !geladen ? (
+          <T t={{ nl: "Moodboard openen", en: "Opening moodboard" }} />
+        ) : !link ? (
+          <T t={{ nl: "Je moodboard blijft in deze browser bewaard. Bewaar het online om op een ander apparaat of samen verder te gaan.", en: "Your moodboard is kept in this browser. Save it online to continue on another device or together." }} />
+        ) : vuil ? (
+          <T t={{ nl: "Je laatste wijzigingen staan nog niet online.", en: "Your latest changes are not online yet." }} />
+        ) : (
+          <T t={{ nl: "Je moodboard staat online.", en: "Your moodboard is online." }} />
+        )}
+      </div>
+      {link ? (
+        <div className="mb-link" ref={linkVak}>
+          <p>
+            <T t={{ nl: "Jouw link. Bewaar hem goed: wie hem heeft, kan het moodboard bekijken en aanpassen.", en: "Your link. Keep it safe: anyone who has it can view and change the moodboard." }} />
+          </p>
+          <code>{adresVan(link.sleutel)}</code>
+          <button type="button" className="ls-knop ls-knop-lijn" onClick={() => void kopieer()}>
+            <T t={online === "gekopieerd" ? { nl: "Link gekopieerd", en: "Link copied" } : { nl: "Kopieer link", en: "Copy link" }} />
+          </button>
+        </div>
+      ) : null}
+
+      <Versturen leeg={!stukken.some((s) => s.soort === "foto" || s.tekst.trim())} maakBeeld={maakBeeld} />
+    </div>
+  )
+}
+
+function Lijn({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 22 22" width="20" height="20" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+      <path d={d} />
+    </svg>
+  )
+}
+
+function Beeld({ beeld }: { beeld: Blob }) {
+  const ref = useRef<HTMLImageElement>(null)
+  useEffect(() => {
+    const url = URL.createObjectURL(beeld)
+    if (ref.current) ref.current.src = url
+    return () => URL.revokeObjectURL(url)
+  }, [beeld])
+  // eslint-disable-next-line @next/next/no-img-element -- een blob: uit de browser, geen bestand op de server
+  return <img ref={ref} alt="" draggable={false} />
+}
+
+/* ---------- versturen ---------- */
+
+function Versturen({ leeg, maakBeeld }: { leeg: boolean; maakBeeld: () => Promise<Blob> }) {
+  const taal = useTaal()
+  const [stand, setStand] = useState<"invullen" | "bezig" | "klaar" | "mis">("invullen")
+  const [fout, setFout] = useState<{ bord?: boolean; naam?: boolean; contact?: boolean }>({})
+  const kop = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => {
+    if (stand === "klaar") kop.current?.focus()
+  }, [stand])
+
+  async function bewaar() {
+    if (leeg) return setFout({ bord: true })
+    try {
+      const url = URL.createObjectURL(await maakBeeld())
+      const a = document.createElement("a")
+      a.href = url
+      a.download = "moodboard.jpg"
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(url), 10_000)
+    } catch {
+      setStand("mis")
+    }
+  }
+
+  async function verstuur(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const form = e.currentTarget
+    const data = new FormData(form)
+    const naam = String(data.get("naam") ?? "").trim()
+    const contact = String(data.get("contact") ?? "").trim()
+    const mail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact)
+    const mis = { bord: leeg, naam: !naam, contact: !mail && contact.replace(/\D/g, "").length < 9 }
+    setFout(mis)
+    if (mis.naam || mis.contact) return form.querySelector<HTMLInputElement>(`[name="${mis.naam ? "naam" : "contact"}"]`)?.focus()
+    if (mis.bord) return
+    setStand("bezig")
+    try {
+      data.append("bord", await maakBeeld(), "moodboard.jpg")
+      const r = await fetch("/api/moodboard", { method: "POST", body: data })
+      if (!r.ok) throw new Error(String(r.status))
+      const { id } = (await r.json()) as { id: string | null }
+      // Bericht in Nicks mailbox. Het moodboard staat dan al in het dashboard,
+      // dus een mislukte mail houdt niets tegen. Vanuit de browser, want
+      // FormSubmit weigert servers.
+      if (id)
+        void fetch(`https://formsubmit.co/ajax/${BUSINESS.email}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            _subject: `Moodboard van ${naam}`,
+            _template: "box",
+            _captcha: "false",
+            name: naam,
+            ...(mail ? { email: contact } : {}),
+            message: [`Contact: ${contact}`, String(data.get("toelichting") ?? "").trim(), `Moodboard: https://gronn.studio/api/moodboard?id=${id} (alleen ingelogd te zien)`].filter(Boolean).join("\n\n"),
+          }),
+        }).catch(() => {})
+      setStand("klaar")
+    } catch {
+      setStand("mis")
+    }
+  }
+
+  if (stand === "klaar")
+    return (
+      <section className="mb-stuur" aria-labelledby="mb-stuur-kop">
+        <h2 id="mb-stuur-kop" ref={kop} tabIndex={-1} className="ls-h2">
+          <T t={{ nl: "Je moodboard is verstuurd", en: "Your moodboard is sent" }} />
+        </h2>
+        <div className="mb-form">
+          <p className="ls-body">
+            <T t={{ nl: "Dank je. Ik bekijk het voordat we elkaar spreken en reageer meestal binnen twee werkdagen.", en: "Thank you. I'll look at it before we talk, and I usually reply within two working days." }} />
+          </p>
+          <div className="ls-knoppen">
+            <button type="button" className="ls-knop ls-knop-lijn" onClick={() => setStand("invullen")}>
+              <T t={{ nl: "Nog een versie sturen", en: "Send another version" }} />
+            </button>
+          </div>
+        </div>
+      </section>
+    )
+
+  return (
+    <section className="mb-stuur" aria-labelledby="mb-stuur-kop">
+      <h2 id="mb-stuur-kop" className="ls-h2">
+        <T t={{ nl: "Klaar? Stuur het naar mij", en: "Done? Send it to me" }} />
+      </h2>
+      <form className="mb-form" onSubmit={verstuur} noValidate>
+        <label>
+          <span><T t={{ nl: "Naam", en: "Name" }} /></span>
+          <input name="naam" autoComplete="name" maxLength={80} required aria-invalid={fout.naam || undefined} aria-describedby={fout.naam ? "mb-f-naam" : undefined} />
+          {fout.naam ? <em id="mb-f-naam"><T t={{ nl: "Vul je naam in.", en: "Enter your name." }} /></em> : null}
+        </label>
+        <label>
+          <span><T t={{ nl: "E-mail of telefoon", en: "E-mail or phone" }} /></span>
+          <input name="contact" maxLength={160} required aria-invalid={fout.contact || undefined} aria-describedby={fout.contact ? "mb-f-contact" : undefined} />
+          {fout.contact ? <em id="mb-f-contact"><T t={{ nl: "Vul een e-mailadres of telefoonnummer in, zodat ik kan reageren.", en: "Enter an e-mail address or phone number so I can reply." }} /></em> : null}
+        </label>
+        <label className="mb-breed">
+          <span><T t={{ nl: "Wat vind je er mooi aan? (mag leeg blijven)", en: "What do you like about it? (optional)" }} /></span>
+          <textarea name="toelichting" rows={3} maxLength={1200} />
+        </label>
+        <div aria-hidden className="mb-val">
+          <label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
+        </div>
+        <div className="ls-knoppen mb-breed">
+          <button type="submit" className="ls-knop ls-knop-actie" disabled={stand === "bezig"}>
+            <T t={stand === "bezig" ? { nl: "Moodboard versturen", en: "Sending moodboard" } : { nl: "Verstuur moodboard", en: "Send moodboard" }} />
+          </button>
+          <button type="button" className="ls-knop ls-knop-lijn" onClick={() => void bewaar()}>
+            <T t={{ nl: "Bewaar als afbeelding", en: "Save as image" }} />
+          </button>
+        </div>
+        <p className="mb-breed mb-klein" role="status">
+          {fout.bord && leeg ? (
+            <strong><T t={{ nl: "Je moodboard is nog leeg. Voeg eerst een foto of notitie toe.", en: "Your moodboard is still empty. Add a photo or note first." }} /></strong>
+          ) : stand === "mis" ? (
+            <strong>
+              <T t={{ nl: "Dat lukte niet. Probeer het opnieuw, of bewaar je moodboard als afbeelding en stuur die via", en: "That didn't work. Try again, or save your moodboard as an image and send it via" }} />{" "}
+              <a href={BUSINESS.whatsapp}>WhatsApp</a> <T t={{ nl: "of", en: "or" }} /> <a href={BUSINESS.emailHref}>e-mail</a>.
+            </strong>
+          ) : (
+            <>
+              <T t={{ nl: "Alleen ik zie je moodboard. Lees in de", en: "Only I see your moodboard. Read in the" }} />{" "}
+              <Link href="/privacy"><T t={{ nl: "privacyverklaring", en: "privacy statement" }} /></Link>{" "}
+              <T t={{ nl: "hoe lang ik het bewaar.", en: "how long I keep it." }} />
+            </>
+          )}
+        </p>
+      </form>
+    </section>
+  )
+}

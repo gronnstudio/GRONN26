@@ -1,0 +1,99 @@
+/* /moodboard (Nick, 22 dec 2026). Het canvas is papier, ook in Donker: zo ziet
+   de bezoeker precies wat Nick krijgt. Oranje alleen voor wat je vasthebt. */
+.mb { --papier: #f8f9fa; --papier-inkt: #212529; padding-block: clamp(24px, 4vw, 56px) clamp(140px, 14vw, 200px); }
+.mb-kop { display: grid; gap: 12px 64px; }
+.mb-zin { max-width: 34em; }
+
+.mb-balk { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: clamp(24px, 3vw, 40px); }
+.mb .ls-knop { cursor: pointer; }
+.mb .ls-knop:not(.ls-knop-lijn) { border: 0; }
+.mb .ls-knop-lijn { background: transparent; }
+.mb .ls-knop-lijn:hover { background: var(--inkt); }
+.mb .ls-knop:disabled { cursor: default; opacity: .55; }
+.mb-zoom { position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; border-radius: 9999px; background: var(--papier-inkt); color: var(--papier); }
+.mb-rond, .mb-tekstknop { display: inline-grid; place-items: center; min-width: 44px; height: 44px; padding: 0; border: 0; border-radius: 9999px; background: none; color: inherit; cursor: pointer; }
+.mb-tekstknop { padding: 0 18px 0 8px; font: 600 14px/1 var(--font-montserrat), sans-serif; }
+.mb-rond:hover { background: rgb(248 249 250 / .16); }
+.mb-tekstknop:hover { text-decoration: underline; text-underline-offset: 4px; }
+:is(.mb-rond, .mb-tekstknop):focus-visible { outline: 2px solid var(--papier); outline-offset: -5px; border-radius: 9999px; }
+
+.mb-vak { position: relative; margin-top: 16px; }
+.mb-bord {
+  position: relative; overflow: hidden; height: clamp(420px, 100svh - 400px, 820px); border-radius: var(--foto-hoek);
+  background-color: var(--papier); color: var(--papier-inkt); touch-action: none; cursor: grab;
+  background-image: radial-gradient(circle at 1px 1px, rgb(33 37 41 / .2) 1px, transparent 1.4px);
+  font-family: var(--font-montserrat), sans-serif;
+}
+.mb-bord[data-leeg], .mb-bord[data-leeg]:active { cursor: pointer; }
+.mb-bord:not([data-leeg]):active { cursor: grabbing; }
+.mb-bord:focus-visible { outline: 2px solid var(--inkt); outline-offset: 3px; border-radius: var(--foto-hoek); }
+.mb-bord[data-sleept] { outline: 3px solid var(--oranje); outline-offset: -3px; }
+
+.mb-leeg { position: absolute; inset: 0; display: grid; justify-items: center; align-items: start; padding-top: clamp(150px, 20svh, 220px); pointer-events: none; background: var(--papier); }
+.mb-leeg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mb-leeg-tekst { position: relative; display: grid; gap: 8px; max-width: 300px; padding: 20px; text-align: center; }
+.mb-leeg-tekst p { margin: 0; font-size: var(--t-tekst); line-height: 1.5; }
+.mb-leeg-tekst .ls-h3 { font-size: var(--t-tussen); line-height: 1.2; }
+.mb-muis { display: none; }
+@media (hover: hover) and (pointer: fine) { .mb-muis { display: inline; } .mb-duim { display: none; } }
+
+.mb-wereld { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+.mb-stuk { position: absolute; left: 0; top: 0; cursor: move; }
+.mb-foto { border-radius: var(--foto-hoek); }
+.mb-foto img { display: block; width: 100%; height: 100%; }
+.mb-notitie { background: var(--papier-inkt); color: var(--papier); }
+/* een onzichtbare kopie van de tekst laat het typvak meegroeien */
+.mb-groei { display: grid; min-height: 58px; font: 500 18px/26px var(--font-montserrat), sans-serif; }
+.mb-groei::after { content: attr(data-tekst); grid-area: 1 / 1; padding: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mb-groei:has(textarea)::after { visibility: hidden; }
+.mb-groei textarea { grid-area: 1 / 1; width: 100%; padding: 16px; border: 0; background: none; color: inherit; font: inherit; resize: none; overflow: hidden; outline: none; overflow-wrap: anywhere; }
+.mb-groei textarea::placeholder { color: rgb(248 249 250 / .72); }
+.mb-stuk:focus-visible, .mb-stuk[data-gekozen], .mb-stuk:has(textarea) { outline: calc(3px / var(--z)) solid var(--oranje); outline-offset: 0; }
+.mb-foto:focus-visible { border-radius: var(--foto-hoek); }
+.mb-notitie:focus-visible { border-radius: 0; }
+/* de greep blijft op elk zoomniveau 44px om te pakken */
+.mb-greep { position: absolute; right: 0; bottom: 0; width: 44px; height: 44px; transform: translate(50%, 50%) scale(calc(1 / var(--z))); cursor: nwse-resize; }
+.mb-notitie .mb-greep { cursor: ew-resize; }
+.mb-greep::before { content: ""; position: absolute; inset: 12px; border-radius: 50%; background: var(--oranje); border: 3px solid var(--papier); }
+
+.mb-doe { position: absolute; left: 50%; top: 12px; translate: -50% 0; display: flex; max-width: calc(100% - 16px); overflow-x: auto; scrollbar-width: none; border-radius: 9999px; background: var(--papier-inkt); color: var(--papier); }
+.mb-doe button { flex: none; min-height: 44px; padding: 0 14px; border: 0; background: none; color: inherit; font: 600 14px/1 var(--font-montserrat), sans-serif; cursor: pointer; }
+.mb-doe button:first-child { padding-left: 20px; }
+.mb-doe button:last-child { padding-right: 20px; }
+.mb-doe button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.mb-doe button:focus-visible { outline: 2px solid var(--papier); outline-offset: -5px; border-radius: 9999px; }
+
+.mb-stand { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin-top: 8px; font-size: var(--t-klein); line-height: var(--t-klein-r); }
+.mb-stand button { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+.mb-link { display: grid; gap: 12px; justify-items: start; margin-top: 8px; font-size: var(--t-klein); line-height: 1.5; }
+.mb-link p { margin: 0; max-width: 34em; }
+.mb-link code { max-width: 100%; padding: 12px 16px; border: 1px solid var(--inkt); border-radius: 12px; font: 500 var(--t-klein)/1.5 var(--font-montserrat), sans-serif; overflow-wrap: anywhere; user-select: all; }
+
+.mb-stuur { display: grid; gap: 32px 64px; margin-top: clamp(64px, 8vw, 120px); }
+.mb-stuur h2:focus { outline: none; }
+.mb-form { display: grid; gap: 20px; align-content: start; }
+.mb-form label { display: grid; gap: 8px; align-content: start; font-size: var(--t-klein); }
+.mb-form label > span { font-weight: 600; }
+.mb-form :is(input, textarea) { width: 100%; min-height: 48px; padding: 12px 16px; border: 1px solid var(--inkt); border-radius: 12px; background: transparent; color: var(--inkt); font: 400 17px/1.4 var(--font-montserrat), sans-serif; }
+.mb-form textarea { resize: vertical; }
+.mb-form :is(input, textarea)[aria-invalid] { border-width: 2px; }
+.mb-form em { font-style: normal; font-weight: 600; }
+.mb-klein { margin: 0; font-size: var(--t-klein); line-height: 1.5; }
+.mb-klein a { text-decoration: underline; text-underline-offset: 3px; }
+.mb-val { position: absolute; left: -9999px; }
+
+@media (max-width: 479px) { .mb-doe button { padding-inline: 8px; font-size: 13px; } .mb-doe button:first-child { padding-left: 16px; } .mb-doe button:last-child { padding-right: 16px; } }
+@media (max-width: 767px) { .mb-kop { gap: 8px; } .mb-balk { margin-top: 20px; } }
+@media (min-width: 768px) {
+  .mb-form { grid-template-columns: 1fr 1fr; }
+  .mb-breed, .mb-form > p, .mb-form > .ls-knoppen { grid-column: 1 / -1; }
+}
+@media (min-width: 1024px) {
+  .mb-kop { grid-template-columns: 1fr 1fr; align-items: end; }
+  .mb-stuur { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 768px) { .mb-online { margin-left: auto; } }
+/* drie knoppen naast elkaar op de telefoon */
+@media (max-width: 479px) { .mb-balk { gap: 8px; } .mb-balk .ls-knop { padding-inline: 13px; font-size: 13px; } .mb-woord { display: none; } }
+.mb-woord { white-space: pre; }
