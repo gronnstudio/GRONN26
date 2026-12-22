@@ -10,7 +10,7 @@ import { omvang, tekenBord, verklein } from "./beeld"
 import { bewaarFilm, leesBord, leesLaatste, ruimFilmsOp, schrijfBord, wordtOnline, type Foto, type Link as OnlineLink, type Stuk, type Video } from "./bewaar"
 import { isPdf, MAX_PAGINAS, pdfPaginas } from "./pdf"
 import type { Antwoorden } from "@/lib/data/moodboard-vragen"
-import { AANTAL, ALLE_VRAGEN, eersteOpen, ingevuld, kaartVak, Vragen } from "./vragen"
+import { Vragen } from "./vragen"
 import { DEEL, isVideo, MAX_MINUTEN, MAX_VIDEOS, maakVideo, NietGelukt } from "./video"
 import { adresVan, haalFilm, haalOp, sleutelUitAdres, zetOnline } from "./online"
 import "./moodboard.css"
@@ -47,8 +47,6 @@ export function Moodboard() {
   const [bezig, setBezig] = useState(false)
   const [link, setLink] = useState<OnlineLink | null>(null)
   const [antwoorden, setAntwoorden] = useState<Antwoorden>({})
-  const [vraag, setVraag] = useState<number | "alle" | null>(null) // null: je bent bij de foto's
-  const [vliegt, setVliegt] = useState(false)
   const [schoon, setSchoon] = useState<{ stukken: Stuk[]; antwoorden: Antwoorden } | null>(null) // zoals het online staat
   const [online, setOnline] = useState<"rust" | "bezig" | "gekopieerd" | "botst">("rust")
   const [botst, setBotst] = useState(0)
@@ -59,7 +57,6 @@ export function Moodboard() {
   const linkVak = useRef<HTMLDivElement>(null)
   const kiezer = useRef<HTMLInputElement>(null)
   const wijzers = useRef(new Map<number, { x: number; y: number }>())
-  const tik = useRef<number | null>(null) // de vraagkaart onder een tik, tot er gesleept wordt
   const greep = useRef<Greep | null>(null)
   const nu = useRef({ stukken, zicht, geladen })
   useEffect(() => {
@@ -69,39 +66,15 @@ export function Moodboard() {
   const wijzig = useCallback((id: string, f: (s: Stuk) => Stuk) => setStukken((l) => l.map((s) => (s.id === id ? f(s) : s))), [])
 
   /* ---------- zicht ---------- */
-  const pasIn = useCallback((o: { x: number; y: number; b: number; h: number }, rand: number, balk: number, max: number): Zicht | null => {
-    const el = bord.current
-    if (!el) return null
-    const z = klem(Math.min((el.clientWidth - rand * 2) / o.b, (el.clientHeight - balk * 2) / o.h), 0.1, max)
-    return { z, x: (el.clientWidth - o.b * z) / 2 - o.x * z, y: (el.clientHeight - o.h * z) / 2 - o.y * z }
-  }, [])
-
   const allesTonen = useCallback((lijst: Stuk[]) => {
-    // boven en onder ruimte voor de knoppen die op het canvas liggen
-    const v = lijst.length ? pasIn(omvang(lijst), 24, 64, 1.2) : { x: 0, y: 0, z: 1 }
-    if (v) setZicht(v)
-    setVraag(null)
-  }, [pasIn])
-
-  /** Vliegt over het canvas naar de foto's, naar alle vragen of naar één vraag. */
-  function ga(naar: number | "alle" | "bord") {
-    setVliegt(true)
-    setGekozen(null)
-    if (naar === "bord") {
-      allesTonen(stukken)
-      bord.current?.focus({ preventScroll: true })
-      return
-    }
-    const v = naar === "alle" ? pasIn(ALLE_VRAGEN, 24, 64, 1) : pasIn(kaartVak(naar), 8, 58, 1.25)
-    if (v) setZicht(v)
-    setVraag(naar)
-    if (naar !== "alle") bord.current?.querySelector<HTMLElement>(`[data-vraag="${naar}"] textarea`)?.focus({ preventScroll: true })
-  }
-  useEffect(() => {
-    if (!vliegt) return
-    const w = setTimeout(() => setVliegt(false), 700)
-    return () => clearTimeout(w)
-  }, [vliegt, zicht])
+    const el = bord.current
+    if (!el || !lijst.length) return
+    const o = omvang(lijst)
+    const rand = 24
+    const balk = 64 // boven en onder ruimte voor de knoppen die op het canvas liggen
+    const z = klem(Math.min((el.clientWidth - rand * 2) / o.b, (el.clientHeight - balk * 2) / o.h), 0.1, 1.2)
+    setZicht({ z, x: (el.clientWidth - o.b * z) / 2 - o.x * z, y: (el.clientHeight - o.h * z) / 2 - o.y * z })
+  }, [])
 
   const zoom = useCallback((factor: number, px?: number, py?: number) => {
     const el = bord.current
@@ -300,13 +273,12 @@ export function Moodboard() {
     const el = bord.current
     if (!el) return
     if (stukken.length >= MAX_STUKKEN) return setMelding({ nl: `Er passen ${MAX_STUKKEN} foto's, video's en notities op een moodboard.`, en: `A moodboard holds ${MAX_STUKKEN} photos, videos and notes.` })
-    const v = !stukken.length ? { x: 0, y: 0, z: 1 } : vraag === null ? zicht : (pasIn(omvang(stukken), 24, 64, 1.2) ?? zicht)
-    const z = v.z
+    const z = stukken.length ? zicht.z : 1
+    const v = stukken.length ? zicht : { x: 0, y: 0, z: 1 }
     const id = nieuw()
     const b = 240
     const s: Stuk = { id, soort: "notitie", x: (el.clientWidth / 2 - v.x) / z - b / 2, y: (el.clientHeight / 2 - v.y) / z - 60, b, h: 58, tekst: "" }
-    setZicht(v)
-    setVraag(null)
+    if (!stukken.length) setZicht(v)
     setStukken((l) => [...l, s])
     setGekozen(id)
     setTypt(id)
@@ -345,8 +317,6 @@ export function Moodboard() {
     if (doel.closest("textarea, button")) return
     if (e.pointerType === "mouse" && e.button !== 0) return
     const el = bord.current!
-    setVliegt(false)
-    tik.current = null
     el.setPointerCapture(e.pointerId)
     wijzers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
     if (wijzers.current.size === 2) {
@@ -360,8 +330,6 @@ export function Moodboard() {
     const s = id ? stukken.find((x) => x.id === id) : undefined
     if (typt && typt !== id) stopTypen()
     if (!s) {
-      const kaart = doel.closest<HTMLElement>("[data-vraag]")?.dataset.vraag
-      if (kaart) tik.current = Number(kaart)
       setGekozen(null)
       greep.current = { soort: "zicht", px: e.clientX, py: e.clientY, x: zicht.x, y: zicht.y }
       return
@@ -388,7 +356,6 @@ export function Moodboard() {
       const my = (a.y + b.y) / 2 - r.top
       setZicht({ z, x: mx - ((g.mx - g.zicht.x) / g.zicht.z) * z, y: my - ((g.my - g.zicht.y) / g.zicht.z) * z })
     } else if (g.soort === "zicht") {
-      if (Math.hypot(e.clientX - g.px, e.clientY - g.py) > 6) tik.current = null
       setZicht((v) => ({ ...v, x: g.x + e.clientX - g.px, y: g.y + e.clientY - g.py }))
     } else if (g.soort === "schuif") {
       const z = zicht.z
@@ -535,8 +502,7 @@ export function Moodboard() {
     return tekenBord(lijst, getComputedStyle(bord.current!).fontFamily)
   }, [])
 
-  const leeg = geladen && !stukken.length && vraag === null
-  const beantwoord = ingevuld(antwoorden)
+  const leeg = geladen && !stukken.length
 
   return (
     <div className="ls-raster mb">
@@ -561,7 +527,7 @@ export function Moodboard() {
         <button type="button" className="ls-knop ls-knop-lijn" onClick={voegNotitieToe} disabled={!geladen}>
           <T t={{ nl: "Notitie", en: "Note" }} />
         </button>
-        <button type="button" className="ls-knop ls-knop-lijn mb-online" onClick={() => void bewaarOnline()} disabled={online === "bezig" || !geladen || (!stukken.length && !beantwoord)}>
+        <button type="button" className="ls-knop ls-knop-lijn mb-online" onClick={() => void bewaarOnline()} disabled={online === "bezig" || !geladen || (!stukken.length && !Object.values(antwoorden).some((a) => a.trim()))}>
           <span>
             <T t={online === "bezig" ? { nl: "Bewaren", en: "Saving" } : { nl: "Bewaar", en: "Save" }} />
             {online === "bezig" ? null : <span className="mb-woord"> online</span>}
@@ -582,16 +548,6 @@ export function Moodboard() {
         />
       </div>
 
-      <div className="mb-wissel" role="group" aria-label={t({ nl: "Ga op het canvas naar", en: "On the canvas, go to" })}>
-        <button type="button" aria-pressed={vraag === null} onClick={() => ga("bord")} disabled={!geladen}>
-          <T t={{ nl: "Mijn beelden", en: "My images" }} />
-        </button>
-        {/* op een telefoon is het overzicht te klein om te lezen, dus daar meteen naar de eerste open vraag */}
-        <button type="button" aria-pressed={vraag !== null} onClick={() => ga(bord.current!.clientWidth < 700 ? eersteOpen(antwoorden) : "alle")} disabled={!geladen}>
-          {t({ nl: `Vragen, ${beantwoord} van ${AANTAL}`, en: `Questions, ${beantwoord} of ${AANTAL}` })}
-        </button>
-      </div>
-
       <div className="mb-vak" ref={vak}>
         <div
           ref={bord}
@@ -605,14 +561,7 @@ export function Moodboard() {
           onPointerMove={beweeg}
           onPointerUp={laatLos}
           onPointerCancel={laatLos}
-          onClick={(e) => {
-            // focus moet in de tik zelf gebeuren, anders komt op een iPhone het toetsenbord niet
-            if (tik.current !== null) ga(tik.current)
-            else if (leeg && !(e.target as HTMLElement).closest(".mb-kaart")) kiezer.current?.click()
-            tik.current = null
-          }}
-          onScroll={(e) => e.currentTarget.scrollTo(0, 0)}
-          data-vliegt={vliegt || undefined}
+          onClick={() => leeg && kiezer.current?.click()}
           data-leeg={leeg || undefined}
           onDragOver={(e) => {
             if (!e.dataTransfer.types.includes("Files")) return
@@ -684,7 +633,6 @@ export function Moodboard() {
                 {s.id === gekozen && typt !== s.id ? <span className="mb-greep" data-schaal aria-hidden /> : null}
               </div>
             ))}
-            <Vragen antwoorden={antwoorden} zet={(id, a) => setAntwoorden((v) => ({ ...v, [id]: a }))} open={typeof vraag === "number" ? vraag : null} ga={ga} uit={!geladen} />
           </div>
         </div>
 
@@ -692,7 +640,7 @@ export function Moodboard() {
           <Lijn d="M18 8 8 18M18 14l-4 4" />
         </button>
 
-        {stukken.length || vraag !== null ? (
+        {stukken.length ? (
           <div className="mb-zoom">
             <button type="button" className="mb-rond" onClick={() => zoom(1 / 1.25)} aria-label={t({ nl: "Uitzoomen", en: "Zoom out" })}>
               <Lijn d="M5 11h12" />
@@ -700,7 +648,7 @@ export function Moodboard() {
             <button type="button" className="mb-rond" onClick={() => zoom(1.25)} aria-label={t({ nl: "Inzoomen", en: "Zoom in" })}>
               <Lijn d="M5 11h12M11 5v12" />
             </button>
-            <button type="button" className="mb-tekstknop" onClick={() => ga(vraag === null ? "bord" : "alle")}>
+            <button type="button" className="mb-tekstknop" onClick={() => allesTonen(stukken)}>
               <T t={{ nl: "Alles tonen", en: "Show all" }} />
             </button>
           </div>
@@ -737,8 +685,6 @@ export function Moodboard() {
             <T t={weg.stuk.soort === "video" ? { nl: "Video weggehaald.", en: "Video removed." } : weg.stuk.soort === "foto" ? { nl: "Foto weggehaald.", en: "Photo removed." } : { nl: "Notitie weggehaald.", en: "Note removed." }} />{" "}
             <button type="button" onClick={zetTerug}><T t={{ nl: "Zet terug", en: "Put back" }} /></button>
           </>
-        ) : vraag !== null && !link ? (
-          <T t={{ nl: "Hoe meer ik vooraf weet, hoe beter ik kan meedenken. Laat open wat niet van toepassing is.", en: "The more I know in advance, the better I can think along. Leave open what doesn't apply." }} />
         ) : !geladen ? (
           <T t={{ nl: "Moodboard openen", en: "Opening moodboard" }} />
         ) : !link ? (
@@ -760,6 +706,8 @@ export function Moodboard() {
           </button>
         </div>
       ) : null}
+
+      <Vragen antwoorden={antwoorden} zet={(id, a) => setAntwoorden((v) => ({ ...v, [id]: a }))} uit={!geladen} />
 
       <Versturen antwoorden={antwoorden} leeg={!stukken.some((s) => s.soort !== "notitie" || s.tekst.trim())} metVideo={stukken.some((s) => s.soort === "video")} maakBeeld={maakBeeld} zetOnline={() => (link && !vuil ? Promise.resolve(link.sleutel) : bewaarOnline())} />
     </div>

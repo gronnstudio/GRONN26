@@ -17,14 +17,8 @@
 .mb-tekstknop:hover { text-decoration: underline; text-underline-offset: 4px; }
 :is(.mb-rond, .mb-tekstknop):focus-visible { outline: 2px solid var(--papier); outline-offset: -5px; border-radius: 9999px; }
 
-/* wisselen tussen de foto's en de vragen: hetzelfde canvas, een andere plek */
-.mb-wissel { display: flex; gap: 24px; margin-top: 16px; }
-.mb-wissel button { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: 500 var(--t-klein)/1.4 var(--font-montserrat), sans-serif; cursor: pointer; }
-.mb-wissel button[aria-pressed="true"] { font-weight: 700; text-decoration: underline 2px; text-underline-offset: 8px; }
-.mb-wissel button:hover { text-decoration: underline; text-underline-offset: 8px; }
-
 /* rechts tot 32px van de vensterrand; het raster staat in het midden */
-.mb-vak { position: relative; margin-top: 8px; min-width: 100%; max-width: max(100%, calc(50% + 50vw - 32px)); }
+.mb-vak { position: relative; margin-top: 16px; min-width: 100%; max-width: max(100%, calc(50% + 50vw - 32px)); }
 .mb-hoek { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 0 0 var(--foto-hoek) 0; background: none; color: var(--papier-inkt); cursor: nwse-resize; touch-action: none; }
 .mb-hoek:focus-visible { outline: 2px solid var(--papier-inkt); outline-offset: -5px; border-radius: 12px; }
 .mb-bord {
@@ -47,25 +41,6 @@
 @media (hover: hover) and (pointer: fine) { .mb-muis { display: inline; } .mb-duim { display: none; } }
 
 .mb-wereld { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
-.mb-bord[data-vliegt] { transition: background-position .6s cubic-bezier(.4, 0, .1, 1), background-size .6s cubic-bezier(.4, 0, .1, 1); }
-.mb-bord[data-vliegt] .mb-wereld { transition: transform .6s cubic-bezier(.4, 0, .1, 1); }
-@media (prefers-reduced-motion: reduce) { .mb-bord[data-vliegt], .mb-bord[data-vliegt] .mb-wereld { transition: none; } }
-
-.mb-groep { position: absolute; left: 0; top: 0; margin: 0; white-space: nowrap; font: 700 56px/1.2 var(--font-syne), sans-serif; }
-.mb-kaart { position: absolute; left: 0; top: 0; display: grid; grid-template-rows: auto 1fr 48px; gap: 12px; padding: 20px 20px 8px; border: 1px solid var(--papier-inkt); border-radius: var(--foto-hoek); background: var(--papier); color: var(--papier-inkt); cursor: pointer; }
-.mb-kaart[data-vol] { background: var(--papier-inkt); color: var(--papier); }
-.mb-kaart[data-open] { outline: 3px solid var(--oranje); outline-offset: 0; cursor: default; }
-.mb-kaart label { font: 600 17px/23px var(--font-montserrat), sans-serif; pointer-events: none; }
-.mb-kaart textarea { width: 100%; padding: 12px; border: 1px solid currentColor; border-radius: 12px; background: none; color: inherit; font: 400 17px/24px var(--font-montserrat), sans-serif; resize: none; outline: none; opacity: 1; }
-.mb-kaart textarea:focus { border-width: 2px; padding: 11px; }
-.mb-kaart textarea::placeholder { color: inherit; opacity: .75; }
-.mb-kaart:not([data-open]) textarea { pointer-events: none; }
-.mb-kaart-voet { display: flex; align-items: center; justify-content: space-between; font: 400 15px/1.4 var(--font-montserrat), sans-serif; }
-.mb-kaart:not([data-open]) .mb-kaart-voet { visibility: hidden; }
-.mb-kaart button { min-width: 48px; height: 48px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
-.mb-kaart button:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 4px; }
-.mb-kaart button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; border-radius: 12px; }
-.mb-kaart button:disabled { visibility: hidden; }
 .mb-stuk { position: absolute; left: 0; top: 0; cursor: move; }
 .mb-foto, .mb-video { border-radius: var(--foto-hoek); }
 .mb-video :is(img, video) { display: block; position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--foto-hoek); object-fit: cover; pointer-events: none; }
@@ -113,6 +88,16 @@
 .mb-form textarea { resize: vertical; }
 .mb-form :is(input, textarea)[aria-invalid] { border-width: 2px; }
 .mb-form em { font-style: normal; font-weight: 600; }
+.mb-form :is(input, textarea):disabled { opacity: 1; }
+.mb-uitleg { max-width: 34em; margin: 16px 0 0; }
+.mb-groep { border-top: 1px solid var(--inkt); }
+.mb-groep:last-child { border-bottom: 1px solid var(--inkt); }
+.mb-groep summary { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 18px 0; font: 600 17px/1.4 var(--font-montserrat), sans-serif; cursor: pointer; list-style: none; }
+.mb-groep summary::-webkit-details-marker { display: none; }
+.mb-groep summary::after { content: "+"; width: 16px; text-align: center; }
+.mb-groep[open] summary::after { content: "\2212"; }
+.mb-groep .mb-telling { flex: none; margin-left: auto; font-size: var(--t-klein); font-weight: 400; }
+.mb-groep[open] > div { padding-bottom: 28px; }
 .mb-klein { margin: 0; font-size: var(--t-klein); line-height: 1.5; }
 .mb-klein a { text-decoration: underline; text-underline-offset: 3px; }
 .mb-val { position: absolute; left: -9999px; }
@@ -121,6 +106,7 @@
 @media (max-width: 767px) { .mb-kop { gap: 8px; } .mb-balk { margin-top: 20px; } }
 @media (min-width: 768px) {
   .mb-form { grid-template-columns: 1fr 1fr; }
+  .mb-form-een { grid-template-columns: 1fr; }
   .mb-breed, .mb-form > p, .mb-form > .ls-knoppen { grid-column: 1 / -1; }
 }
 @media (min-width: 1024px) {
