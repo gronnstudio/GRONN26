@@ -148,7 +148,7 @@ test("uitlijning: kop en voet op één lijn", async ({ page }) => {
     await page.goto(route, { waitUntil: "domcontentloaded" })
     const [h1, voet] = await page.evaluate(() => {
       const links = (s: string) => Math.round(document.querySelector(s)!.getBoundingClientRect().left)
-      return [links(".ls-kop .ls-logo"), links("footer.ls-voet .ls-uitnodiging-tekst")]
+      return [links(".ls-kop .ls-logo"), links("footer.ls-voet #ls-uitnodiging")]
     })
     expect(Math.abs(h1 - voet), `${route}: kop ${h1}, voet ${voet}`).toBeLessThanOrEqual(2)
   }
@@ -162,7 +162,8 @@ for (const route of ["/", "/vijvers/aanleggen", "/werk", "/kennismaken", "/merk"
       await page.setViewportSize({ width: b, height: 900 })
       await page.goto(route, { waitUntil: "domcontentloaded" })
       const afwijkend = await page.evaluate(() =>
-        [...document.querySelectorAll("a, button")].flatMap((e) => {
+        // een schakelaar (role=switch, de voorpagina sinds 22 dec 2026) is geen knop
+        [...document.querySelectorAll("a, button:not([role=switch])")].flatMap((e) => {
           // offsetHeight: de maat zelf, zonder schaal (de grote menupil is de kleine, opgeschaald)
           const cs = getComputedStyle(e), h = (e as HTMLElement).offsetHeight
           const knop = h > 0 && parseFloat(cs.borderTopLeftRadius) >= 16 && (!/rgba\(0, 0, 0, 0\)/.test(cs.backgroundColor) || parseFloat(cs.borderTopWidth) > 0)
@@ -439,10 +440,9 @@ test("trekken om te vernieuwen in de app-weergave @390", async ({ page, browserN
   await herladen
 })
 
-test("openingstijden staan in het contactblok, gelijk aan WhatsApp en Google", async ({ page }) => {
+// Sinds de nieuwe voet (22 dec 2026, Nick) staan de openingstijden alleen nog bij Kennismaken.
+test("openingstijden staan bij Kennismaken, gelijk aan WhatsApp en Google", async ({ page }) => {
   await zonderIntro(page)
-  await page.goto("/werk", { waitUntil: "domcontentloaded" })
-  await expect(page.locator(".ls-uitnodiging-contact")).toContainText("Di t/m vr op afspraak · za t/m ma gesloten")
   await page.goto("/kennismaken", { waitUntil: "domcontentloaded" })
   await expect(page.getByRole("complementary")).toContainText("Di t/m vr op afspraak")
 })

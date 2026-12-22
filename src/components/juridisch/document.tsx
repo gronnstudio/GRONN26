@@ -5,6 +5,7 @@ import { BUSINESS } from "@/lib/business"
 import { Beide, T, type Tekst } from "@/components/taal"
 import type { LegalDocument } from "@/lib/data/legal/types"
 import { Pijl } from "@/components/pijl"
+import { DOCUMENTEN } from "@/lib/data/legal"
 
 function datum(iso: string, locale: "nl-NL" | "en-GB" = "nl-NL") {
   return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
@@ -14,7 +15,7 @@ function datum(iso: string, locale: "nl-NL" | "en-GB" = "nl-NL") {
 
 // WF-033 met de donkere opening van de site: smalle leeskolom, links de inhoudsopgave.
 // Gedeeld door privacy, voorwaarden en herroeping; de tekst komt letterlijk uit src/lib/data/legal/.
-export function JuridischDocument({ doc, titel }: { doc: LegalDocument; titel: Tekst }) {
+export function JuridischDocument({ doc, titel, downloads = false }: { doc: LegalDocument; titel: Tekst; downloads?: boolean }) {
   const a = BUSINESS.address
   return (
     <>
@@ -25,6 +26,23 @@ export function JuridischDocument({ doc, titel }: { doc: LegalDocument; titel: T
           <p className="lbl m-0"><Beide nl={<>Laatst bijgewerkt · {datum(doc.updated)}</>} en={<>Last updated · {datum(doc.updated, "en-GB")}</>} /></p>
           <p className="lbl m-0">Status · <T t={doc.status === "concept" ? { nl: "Concept", en: "Draft" } : { nl: "Vastgesteld", en: "Final" }} /></p>
         </div>
+        {/* Nick, 21 dec 2026: de papieren vrij te downloaden op /voorwaarden (zonder straatadres). */}
+        {downloads && (
+          <ul aria-label="Downloaden" className="mt-6 mb-0 flex list-none flex-wrap gap-x-7 gap-y-3 p-0">
+            {DOCUMENTEN.map(({ doc: d, pdf }) => (
+              <li key={pdf}>
+                <a className="lnk" href={`/documenten/${pdf}`} download>
+                  {d.title} (PDF) <Pijl richting="s" />
+                </a>
+              </li>
+            ))}
+            <li>
+              <a className="lnk" href="/documenten/GRONN-fototoestemming.pdf" download>
+                Toestemming foto&apos;s en video&apos;s (PDF) <Pijl richting="s" />
+              </a>
+            </li>
+          </ul>
+        )}
         {/* Alleen in het Engels: het document zelf blijft Nederlands. */}
         <Beide
           nl={null}
