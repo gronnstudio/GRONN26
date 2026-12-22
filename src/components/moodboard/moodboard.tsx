@@ -8,6 +8,7 @@ import { BUSINESS } from "@/lib/business"
 import type { L } from "@/lib/i18n"
 import { omvang, tekenBord, verklein } from "./beeld"
 import { leesBord, leesLaatste, schrijfBord, wordtOnline, type Foto, type Link as OnlineLink, type Stuk } from "./bewaar"
+import { isPdf, MAX_PAGINAS, pdfPaginas } from "./pdf"
 import { adresVan, haalOp, sleutelUitAdres, zetOnline } from "./online"
 import "./moodboard.css"
 
@@ -40,6 +41,7 @@ export function Moodboard() {
   const [botst, setBotst] = useState(0)
   const [sleept, setSleept] = useState(false)
   const bord = useRef<HTMLDivElement>(null)
+  const vak = useRef<HTMLDivElement>(null)
   const linkVak = useRef<HTMLDivElement>(null)
   const kiezer = useRef<HTMLInputElement>(null)
   const wijzers = useRef(new Map<number, { x: number; y: number }>())
@@ -177,9 +179,21 @@ export function Moodboard() {
       setMelding(null)
       const klaar: { naam: string; beeld: Blob; b: number; h: number }[] = []
       let mis = 0
-      for (const f of bestanden.slice(0, Math.max(0, ruimte))) {
+      let vol = false
+      let langePdf = false
+      for (const f of bestanden) {
+        if (klaar.length >= ruimte) {
+          vol = true
+          break
+        }
         try {
-          klaar.push({ naam: f.name, ...(await verklein(f)) })
+          if (isPdf(f)) {
+            const plek = ruimte - klaar.length
+            const { paginas, rest } = await pdfPaginas(f, plek)
+            paginas.forEach((p, i) => klaar.push({ naam: `${f.name}, pagina ${i + 1}`, ...p }))
+            if (rest && plek < MAX_PAGINAS) vol = true
+            else if (rest) langePdf = true
+          } else klaar.push({ naam: f.name, ...(await verklein(f)) })
         } catch {
           mis++
         }
@@ -210,8 +224,9 @@ export function Moodboard() {
         setGekozen(null)
         allesTonen(samen)
       }
-      if (bestanden.length > ruimte) setMelding({ nl: `Er passen ${MAX_STUKKEN} foto's en notities op een moodboard. De rest is niet toegevoegd.`, en: `A moodboard holds ${MAX_STUKKEN} photos and notes. The rest was not added.` })
-      else if (mis) setMelding({ nl: "Niet elk bestand kon worden geopend. Gebruik een foto of schermafbeelding (JPG of PNG).", en: "Not every file could be opened. Use a photo or screenshot (JPG or PNG)." })
+      if (vol) setMelding({ nl: `Er passen ${MAX_STUKKEN} foto's en notities op een moodboard. De rest is niet toegevoegd.`, en: `A moodboard holds ${MAX_STUKKEN} photos and notes. The rest was not added.` })
+      else if (mis) setMelding({ nl: "Niet elk bestand kon worden geopend. Gebruik een foto, schermafbeelding of pdf zonder wachtwoord.", en: "Not every file could be opened. Use a photo, a screenshot or a PDF without a password." })
+      else if (langePdf) setMelding({ nl: `Van een pdf komen de eerste ${MAX_PAGINAS} pagina's op het bord. Heb je een latere pagina nodig, maak daar dan een schermafbeelding van.`, en: `The first ${MAX_PAGINAS} pages of a PDF are placed on the board. If you need a later page, take a screenshot of it.` })
     },
     [allesTonen],
   )
@@ -235,7 +250,7 @@ export function Moodboard() {
   useEffect(() => {
     const plak = (e: ClipboardEvent) => {
       if ((e.target as Element | null)?.closest?.("input, textarea")) return
-      const f = [...(e.clipboardData?.files ?? [])].filter((x) => x.type.startsWith("image/"))
+      const f = [...(e.clipboardData?.files ?? [])].filter((x) => x.type.startsWith("image/") || isPdf(x))
       if (!f.length) return
       e.preventDefault()
       void voegFotosToe(f)
@@ -316,6 +331,75 @@ export function Moodboard() {
   function laatLos(e: Wijzer<HTMLDivElement>) {
     wijzers.current.delete(e.pointerId)
     greep.current = null
+  }
+
+  /* ---------- het canvas zelf groter slepen ---------- */
+  // De breedte loopt van het raster tot de rand van het venster; dat begrenst de css.
+  function zetMaat(b: number, h: number) {
+    const el = vak.current
+    if (!el) return
+    el.style.width = `${Math.round(b)}px`
+    bord.current!.style.height = `${Math.round(klem(h, 320, 3000))}px`
+  }
+  function bewaarMaat() {
+    try {
+      localStorage.setItem("gronn-moodboard-maat", JSON.stringify([vak.current!.offsetWidth, bord.current!.offsetHeight]))
+    } catch {
+      // zonder opslag begint het canvas volgende keer weer op de gewone maat
+    }
+  }
+  useEffect(() => {
+    try {
+      const m = JSON.parse(localStorage.getItem("gronn-moodboard-maat") ?? "null") as unknown
+      if (Array.isArray(m) && m.length === 2 && m.every((v) => Number.isFinite(v))) zetMaat(m[0], m[1])
+    } catch {
+      // idem
+    }
+  }, [])
+
+  function sleepHoek(e: Wijzer<HTMLButtonElement>) {
+    if (e.pointerType === "mouse" && e.button !== 0) return
+    const knop = e.currentTarget
+    const id = e.pointerId
+    knop.setPointerCapture(id)
+    const begin = { x: e.clientX, y: e.clientY + scrollY, b: vak.current!.offsetWidth, h: bord.current!.offsetHeight }
+    let px = e.clientX
+    let py = e.clientY
+    let beeldje = 0
+    const stap = () => {
+      // onderaan het venster schuift de pagina mee, zodat je door kunt slepen
+      if (py > innerHeight - 100) scrollBy({ top: 10, behavior: "instant" })
+      zetMaat(begin.b + px - begin.x, begin.h + py + scrollY - begin.y)
+      beeldje = requestAnimationFrame(stap)
+    }
+    const beweegt = (w: PointerEvent) => {
+      if (w.pointerId !== id) return
+      px = w.clientX
+      py = w.clientY
+      if (!beeldje) beeldje = requestAnimationFrame(stap)
+    }
+    const los = (w: PointerEvent) => {
+      if (w.pointerId !== id) return
+      cancelAnimationFrame(beeldje)
+      if (beeldje) {
+        zetMaat(begin.b + px - begin.x, begin.h + py + scrollY - begin.y)
+        bewaarMaat()
+      }
+      knop.removeEventListener("pointermove", beweegt)
+      knop.removeEventListener("pointerup", los)
+      knop.removeEventListener("pointercancel", los)
+    }
+    knop.addEventListener("pointermove", beweegt)
+    knop.addEventListener("pointerup", los)
+    knop.addEventListener("pointercancel", los)
+  }
+
+  function toetsHoek(e: KeyboardEvent<HTMLButtonElement>) {
+    const r = ({ ArrowLeft: [-40, 0], ArrowRight: [40, 0], ArrowUp: [0, -40], ArrowDown: [0, 40] } as Record<string, [number, number]>)[e.key]
+    if (!r) return
+    e.preventDefault()
+    zetMaat(vak.current!.offsetWidth + r[0], bord.current!.offsetHeight + r[1])
+    bewaarMaat()
   }
 
   /* ---------- een gekozen stuk ---------- */
@@ -400,22 +484,24 @@ export function Moodboard() {
 
       <div className="mb-balk" role="toolbar" aria-label={t({ nl: "Moodboard maken", en: "Make a moodboard" })}>
         <button type="button" className="ls-knop ls-knop-actie" onClick={() => kiezer.current?.click()} disabled={bezig || !geladen}>
-          <T t={bezig ? { nl: "Foto's laden", en: "Loading photos" } : { nl: "Foto's toevoegen", en: "Add photos" }} />
+          <T t={bezig ? { nl: "Laden", en: "Loading" } : { nl: "Foto's of pdf", en: "Photos or PDF" }} />
         </button>
         <button type="button" className="ls-knop ls-knop-lijn" onClick={voegNotitieToe} disabled={!geladen}>
           <T t={{ nl: "Notitie", en: "Note" }} />
         </button>
         <button type="button" className="ls-knop ls-knop-lijn mb-online" onClick={() => void bewaarOnline()} disabled={online === "bezig" || !geladen || !stukken.length}>
-          <T t={online === "bezig" ? { nl: "Bewaren", en: "Saving" } : { nl: "Bewaar", en: "Save" }} />
-          {online === "bezig" ? null : <span className="mb-woord"> online</span>}
+          <span>
+            <T t={online === "bezig" ? { nl: "Bewaren", en: "Saving" } : { nl: "Bewaar", en: "Save" }} />
+            {online === "bezig" ? null : <span className="mb-woord"> online</span>}
+          </span>
         </button>
         <input
           ref={kiezer}
           type="file"
-          accept="image/*"
+          accept="image/*,application/pdf,.pdf"
           multiple
           hidden
-          aria-label={t({ nl: "Foto's kiezen", en: "Choose photos" })}
+          aria-label={t({ nl: "Foto's of pdf kiezen", en: "Choose photos or a PDF" })}
           onChange={(e) => {
             const f = [...(e.currentTarget.files ?? [])]
             e.currentTarget.value = ""
@@ -424,7 +510,7 @@ export function Moodboard() {
         />
       </div>
 
-      <div className="mb-vak">
+      <div className="mb-vak" ref={vak}>
         <div
           ref={bord}
           className="mb-bord"
@@ -462,8 +548,8 @@ export function Moodboard() {
                   <T t={{ nl: "Begin met een paar foto's", en: "Start with a few photos" }} />
                 </p>
                 <p>
-                  <span className="mb-muis"><T t={{ nl: "Sleep ze hierheen, of plak een schermafbeelding.", en: "Drag them here, or paste a screenshot." }} /></span>
-                  <span className="mb-duim"><T t={{ nl: "Een schermafbeelding van iets moois mag ook.", en: "A screenshot of something you like works too." }} /></span>
+                  <span className="mb-muis"><T t={{ nl: "Sleep ze hierheen, of plak een schermafbeelding. Een pdf mag ook.", en: "Drag them here, or paste a screenshot. A PDF works too." }} /></span>
+                  <span className="mb-duim"><T t={{ nl: "Een schermafbeelding of pdf mag ook.", en: "A screenshot or PDF works too." }} /></span>
                 </p>
               </div>
             </div>
@@ -509,6 +595,10 @@ export function Moodboard() {
             ))}
           </div>
         </div>
+
+        <button type="button" className="mb-hoek" onPointerDown={sleepHoek} onKeyDown={toetsHoek} aria-label={t({ nl: "Canvas groter of kleiner maken: sleep, of gebruik de pijltjestoetsen", en: "Resize the canvas: drag, or use the arrow keys" })}>
+          <Lijn d="M18 8 8 18M18 14l-4 4" />
+        </button>
 
         {stukken.length ? (
           <div className="mb-zoom">

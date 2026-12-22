@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs"
+import { jsPDF } from "jspdf"
 import { expect, test, type Page } from "./fixtures"
 
 // /moodboard: foto's en notities op een canvas, bewaard in de browser, en als één JPG verstuurd.
@@ -126,8 +128,72 @@ test("moodboard: zolang een online bord nog laadt, valt er niets toe te voegen d
   await expect(page.getByText("Moodboard openen")).toBeVisible()
   const notitie = page.getByRole("button", { name: "Notitie", exact: true })
   await expect(notitie).toBeDisabled()
-  await expect(page.getByRole("button", { name: "Foto's toevoegen" })).toBeDisabled()
+  await expect(page.getByRole("button", { name: "Foto's of pdf" })).toBeDisabled()
   laatDoor()
   await expect(page.locator(".mb-foto")).toHaveCount(2)
   await expect(notitie).toBeEnabled()
+})
+
+function pdfMet(paginas: number) {
+  const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" })
+  for (let n = 1; n <= paginas; n++) {
+    if (n > 1) pdf.addPage()
+    pdf.setFillColor(20, 20, 20).rect(0, 0, 148, 210, "F")
+    pdf.text(`Plattegrond ${n}`, 200, 100)
+  }
+  return Buffer.from(pdf.output("arraybuffer"))
+}
+
+test("moodboard: elke pagina van een pdf komt als afbeelding op het bord", async ({ page }) => {
+  await page.goto("/moodboard")
+  await expect(page.locator(".mb-leeg")).toBeVisible()
+  const kiezer = page.locator('.mb-balk input[type="file"]')
+  await kiezer.setInputFiles({ name: "plan.pdf", mimeType: "application/pdf", buffer: pdfMet(2) })
+  await expect(page.locator(".mb-foto")).toHaveCount(2)
+  await expect(page.getByRole("group", { name: "plan.pdf, pagina 2" })).toBeVisible()
+  // linkerhelft zwart, rechterhelft wit: de pagina is echt getekend, liggend en op volle maat
+  const beeld = await page.locator(".mb-foto img").first().evaluate((img: HTMLImageElement) => {
+    const c = Object.assign(document.createElement("canvas"), { width: img.naturalWidth, height: img.naturalHeight }).getContext("2d")!
+    c.drawImage(img, 0, 0)
+    return { b: img.naturalWidth, links: c.getImageData(200, 200, 1, 1).data[0], rechts: c.getImageData(1700, 200, 1, 1).data[0] }
+  })
+  expect(beeld.b).toBe(1800)
+  expect(beeld.links).toBeLessThan(40)
+  expect(beeld.rechts).toBeGreaterThan(240)
+
+  await kiezer.setInputFiles({ name: "lang.pdf", mimeType: "application/pdf", buffer: pdfMet(12) })
+  await expect(page.locator(".mb-foto")).toHaveCount(12)
+  await expect(page.getByText("de eerste 10 pagina's")).toBeVisible()
+  await kiezer.setInputFiles({ name: "kapot.pdf", mimeType: "application/pdf", buffer: Buffer.from("geen pdf") })
+  await expect(page.getByText("Niet elk bestand kon worden geopend")).toBeVisible()
+})
+
+test("moodboard: de wasm-bestanden van pdf.js horen bij de geïnstalleerde versie", () => {
+  for (const f of ["jbig2.wasm", "openjpeg.wasm", "qcms_bg.wasm"]) expect(readFileSync(`public/pdfjs/${f}`).equals(readFileSync(`node_modules/pdfjs-dist/wasm/${f}`))).toBe(true)
+})
+
+test("moodboard: het canvas rechtsonder groter slepen, en dat blijft zo", async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 })
+  await page.goto("/moodboard")
+  await expect(page.locator(".mb-leeg")).toBeVisible()
+  const bord = page.locator(".mb-bord")
+  const hoek = page.getByRole("button", { name: "Canvas groter of kleiner maken" })
+  const voor = (await bord.boundingBox())!
+  const h = (await hoek.boundingBox())!
+  await page.mouse.move(h.x + 20, h.y + 20)
+  await page.mouse.down()
+  await page.mouse.move(h.x + 80, h.y - 40, { steps: 4 })
+  await page.waitForTimeout(100)
+  await page.mouse.up()
+  const na = (await bord.boundingBox())!
+  expect(na.width - voor.width).toBeCloseTo(60, 0)
+  expect(voor.height - na.height).toBeCloseTo(60, 0)
+  await hoek.press("ArrowDown")
+  await hoek.press("ArrowDown")
+  expect((await bord.boundingBox())!.height).toBeCloseTo(voor.height + 20, 0)
+  await page.reload()
+  await expect.poll(async () => Math.round((await bord.boundingBox())!.width - voor.width)).toBe(60)
+  // op een smaller venster valt het canvas niet van het scherm
+  await page.setViewportSize({ width: 390, height: 844 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
 })
