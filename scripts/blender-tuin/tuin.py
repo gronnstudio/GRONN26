@@ -234,8 +234,9 @@ DAG=wereld('dag','kloofendal_48d_partly_cloudy_puresky',.55,2.4);AVOND=wereld('a
 def zon(kl,st,rx,rz,col,hoek=.02):
     l=bpy.data.lights.new('zon','SUN');l.color=kl;l.energy=st;l.angle=hoek;o=bpy.data.objects.new('zon',l);o.rotation_euler=(rx,0,rz);col.objects.link(o)
 zon((1,.95,.87),3.2,.85,.7,BOUW);zon((1,.62,.32),2.6,1.27,2.55,AF,.03)
+LAMPEN=[]
 for x,y,z in((1.62,2.0,-.2),(-2.6,1.2,.05),(3.1,.6,.25),(-4.2,4.9,.7),(3.9,3.2,.6)):
-    l=bpy.data.lights.new('lamp','POINT');l.color=(1,.62,.28);l.energy=9;l.shadow_soft_size=.05;o=bpy.data.objects.new('lamp',l);o.location=(x,y,z);o.visible_camera=o.visible_transmission=o.visible_glossy=False;AF.objects.link(o)
+    l=bpy.data.lights.new('lamp','POINT');l.color=(1,.62,.28);l.energy=9;l.shadow_soft_size=.05;LAMPEN.append(l);o=bpy.data.objects.new('lamp',l);o.location=(x,y,z);o.visible_camera=o.visible_transmission=o.visible_glossy=False;AF.objects.link(o)
 _l=bpy.data.lights.new('onder','AREA');_l.size=4;_l.energy=420;_l.color=(.95,1,.9);ONDER=bpy.data.objects.new('onder',_l);ONDER.location=(.4,.6,2.6);ONDER.visible_camera=ONDER.visible_transmission=ONDER.visible_glossy=False;ALTIJD.objects.link(ONDER)
 # ---- camera: één lijn, zonder knip. (tijd, plek, kijkpunt)
 ROUTE=[(0,(-6.4,-9.6,5.6),(0,.9,0)),(2.4,(-2.6,-7.0,2.7),(.2,.6,-.2)),(4.6,(-.35,-3.3,.62),(.45,1.4,-.35)),(6.0,(-.15,-1.75,-.12),(.7,1.8,-.35)),(7.4,(.0,-1.2,-.62),(.8,1.6,-.55)),(9.4,(-.75,-.55,-.66),(1.5,.9,-.5)),(11.0,(-.9,-1.15,-.3),(1.2,1.6,-.2)),(12.4,(-1.0,-2.3,.32),(.9,1.9,.25)),(14.5,(-1.9,-4.6,1.35),(.2,1.7,.35)),(16.5,(-2.6,-6.6,2.1),(0,1.8,.4))]
@@ -268,6 +269,8 @@ import json
 for t in TIJD:
     q=time.time();t=float(t)
     if os.path.exists(f'{UIT}/{t:07.3f}.json'):continue
+    # de lampen gaan pas aan bij het bovenkomen; onder water gaven ze een gele vlek
+    for l in LAMPEN:l.energy=9*min(1,max(0,(t-11.6)/.8))
     af=t>6.75;w=peil(t);p,k=lijn(t,1),lijn(t,2)
     CAMP[:]=p;CO.location=p;CO.rotation_euler=(Vector(k)-Vector(p)).to_track_quat('-Z','Y').to_euler()
     for c,x in((BOUW,not af),(AF,af)):c.hide_render=not x
