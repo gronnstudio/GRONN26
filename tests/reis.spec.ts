@@ -31,6 +31,23 @@ test("reis: met het toetsenbord kom je bij een link verderop, en die komt in bee
   await expect(page.locator(".rs-deel:not([data-weg])")).toContainText("Tuinen & renovatie", { timeout: 15_000 })
 })
 
+test("reis: afspelen loopt vanzelf en stopt als je zelf scrolt; een rondje brengt je naar het hoofdstuk", async ({ page }) => {
+  test.slow()
+  await page.setViewportSize({ width: 480, height: 640 })
+  await page.goto("/")
+  await expect(page.locator(".rs[data-klaar]")).toBeVisible({ timeout: 20_000 })
+  await page.getByRole("button", { name: "Speel de reis af" }).click()
+  await expect.poll(() => page.evaluate(() => scrollY), { timeout: 15_000 }).toBeGreaterThan(80)
+  const pauze = page.getByRole("button", { name: "Pauze" })
+  await expect(pauze).toBeVisible()
+  await page.mouse.wheel(0, 20)
+  await expect(pauze).toHaveCount(0)
+  const rondje = page.getByRole("navigation", { name: "Hoofdstukken" }).getByRole("button", { name: "Tuinen & renovatie" })
+  await rondje.click()
+  await expect(page.locator(".rs-deel:not([data-weg])")).toContainText("Tuinen & renovatie", { timeout: 20_000 })
+  await expect(rondje).toHaveAttribute("aria-current", "true")
+})
+
 test("reis: de avondtuin loopt door achter de voet", async ({ page }) => {
   test.slow()
   await page.setViewportSize({ width: 480, height: 640 })

@@ -51,3 +51,22 @@ html:has(.rs) .ls-kop { display: none; }
 .ar-dock { transition: border-radius 600ms var(--ar-ease), background-color 400ms, translate 500ms var(--ar-ease), opacity 400ms; }
 html.dock-later .ar-dock:not(:focus-within):not([data-open]) { translate: -50% calc(100% + 40px); opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .ar-dock { transition: none; } }
+
+/* bediening: de reis afspelen linksboven, de hoofdstukken als rondjes rechts */
+.rs-speel, .rs-rondjes { display: none; }
+.rs[data-aan] .rs-speel { display: inline-flex; position: absolute; z-index: 3; right: auto; left: 12px; }
+.rs[data-aan] .rs-rondjes { display: grid; gap: 8px; position: absolute; z-index: 3; right: 12px; top: 50svh; translate: 0 -50%; }
+.rs-rondje { position: relative; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 999px; background: #212529; cursor: pointer; box-shadow: 0 0 0 1px rgb(248 249 250 / .6); transition: box-shadow 300ms; }
+.rs-rondje::after { content: ""; position: absolute; inset: -4px; border-radius: inherit; } /* tikvlak 44px */
+.rs-rondje img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; opacity: .72; transition: opacity 300ms; }
+.rs-rondje:is(:hover, :focus-visible, [aria-current]) img { opacity: 1; }
+.rs-rondje[aria-current] { box-shadow: 0 0 0 2px #212529, 0 0 0 4px #ff5b04; }
+.rs-rondje:focus-visible { outline: 2px solid #ff5b04; outline-offset: 5px; }
+.rs-rondje span { position: absolute; right: calc(100% + 12px); top: 50%; translate: 0 -50%; padding: 8px 12px; border-radius: 999px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 200ms; color: #f8f9fa; background: rgb(33 37 41 / .9); font: 500 13px/1 var(--font-montserrat), sans-serif; }
+.rs-rondje:is(:hover, :focus-visible) span { opacity: 1; }
+@media (hover: none) { .rs-rondje:not(:focus-visible) span { opacity: 0; } }
+/* op de telefoon boven de tekst, die onderaan staat */
+@media (max-width: 767px) { .rs[data-aan] .rs-rondjes { top: calc(76px + env(safe-area-inset-top, 0px)); translate: none; } }
+/* onder de voet verdwijnt de bediening */
+.rs-speel, .rs-rondjes { transition: opacity 300ms, visibility 300ms; }
+.rs[data-voet] :is(.rs-speel, .rs-rondjes) { opacity: 0; visibility: hidden; }

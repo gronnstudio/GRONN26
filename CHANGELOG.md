@@ -9,6 +9,7 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 - **22 dec 2026 · Hele site in 3D** (preview):
   - Voorpagina: tussen de camerastandpunten vloeit het beeld nu zacht in elkaar over; de waterlijn (onder water en weer boven) is gebleven. Planten bewegen in de wind. De avondtuin loopt door achter de voet.
+  - Voorpagina: een knop speelt de hele reis vanzelf af (stopt zodra je zelf scrolt), en zeven rondjes rechts vliegen je naar een hoofdstuk.
   - Kennismaken, Shop, Journaal (herfst wordt winter) en de drie vijverpagina's hebben een eigen 3D-opening (beelden 14 tot en met 20 in `public/reis/`). Eigen foto's staan daar onder de opening, nooit onder tekst.
   - Natuurgeluid met een knop rechtsboven, standaard uit (`klank.ts`, `geluid.tsx`): vogels, water, onder water en avond lopen mee met de scène. Vier bestanden van samen 1 MB, pas geladen na de klik. Opnames van BigSoundBank (CC0), nummers 2749, 0996, 3430 en 0110.
 - **22 dec 2026 · Werk, Studio en Prijzen openen in 3D** (preview): Werk vliegt van een vijver met waterval door een stenen poort de tuin in, Studio kijkt vanuit de werkplaats naar buiten, Prijzen toont het materiaal aan het begin van een project (`reis-opening.tsx`, beelden 10–13 in `public/reis/`). Minder beweging of geen WebGL: één stil beeld.
