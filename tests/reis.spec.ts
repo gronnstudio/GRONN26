@@ -1,0 +1,38 @@
+import { expect, test } from "@playwright/test"
+
+// De voorpagina als 3D-reis (22 dec 2026): scrollen brengt je langs alle hoofdstukken,
+// het water beweegt ook zonder scrollen, en bij minder beweging is er geen camera.
+const KOPPEN = ["Natuurlijke tuinen", "meegroeit", "Vijvers & water", "Werk mét de natuur", "Tuinen & renovatie", "Ontwerp & advies", "Kennismaken"]
+
+test("reis: elk hoofdstuk komt in beeld, een voor een", async ({ page }) => {
+  test.slow() // de 3D wordt in de test door de processor getekend
+  await page.setViewportSize({ width: 480, height: 640 })
+  await page.goto("/")
+  await expect(page.locator(".rs[data-klaar]")).toBeVisible({ timeout: 20_000 })
+  const zichtbaar = page.locator(".rs-deel:not([data-weg])")
+  for (const [i, plek] of [0, 2.4, 4.1, 5.7, 7.3, 9, 11.3].entries()) {
+    await page.evaluate((p) => scrollTo({ top: (p * document.querySelector(".rs")!.clientHeight) / 12.3, behavior: "instant" }), plek)
+    await expect(zichtbaar).toHaveCount(1, { timeout: 15_000 })
+    await expect(zichtbaar).toContainText(KOPPEN[i], { timeout: 15_000 })
+  }
+})
+
+test("reis: met het toetsenbord kom je bij een link verderop, en die komt in beeld", async ({ page }) => {
+  test.slow()
+  await page.setViewportSize({ width: 480, height: 640 })
+  await page.goto("/")
+  await expect(page.locator(".rs[data-klaar]")).toBeVisible({ timeout: 20_000 })
+  const link = page.getByRole("link", { name: "Bekijk tuinen" })
+  await link.focus()
+  await expect(page.locator(".rs-deel:not([data-weg])")).toContainText("Tuinen & renovatie", { timeout: 15_000 })
+})
+
+test("reis: minder beweging toont stille beelden onder elkaar", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/")
+  await expect(page.locator(".rs-deel")).toHaveCount(KOPPEN.length)
+  await expect(page.locator(".rs[data-aan]")).toHaveCount(0)
+  await expect(page.locator(".rs-doek")).toBeHidden()
+  await page.getByRole("heading", { name: "Ontwerp & advies" }).scrollIntoViewIfNeeded()
+  await expect(page.getByRole("heading", { name: "Ontwerp & advies" })).toBeVisible()
+})

@@ -7,7 +7,7 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Nog niet uitgebracht
 
-- **22 dec 2026 · Openingsfilm op de voorpagina** (preview): bij het scrollen wordt een tekening een wit model en daarna een echte tuin, in plaats van de vier seizoenen. Losse beelden op een canvas (`openingsfilm.tsx`, `public/opening/`): 6,5 MB op desktop, 2,1 MB op de telefoon. Op de tuin blijft het water stromen, ook zonder scrollen; daarna vliegt de camera de vijver in (nog 4,5 MB, op de telefoon 1 MB, pas geladen als je scrolt). Minder beweging toont alleen de tuin.
+- **22 dec 2026 · Voorpagina als 3D-reis** (preview): scrollen vliegt je van tekening naar tuin, langs het water, eronder, over het tuinpad, naar de ontwerptafel en de avond. Acht beelden met een dieptekaart op één WebGL-canvas (`reis.tsx`, `reis-gl.ts`, `public/reis/`): 2,9 MB op desktop, 1,4 MB op de telefoon. Het water stroomt ook als je stilstaat. Vervangt alle secties van de voorpagina. Minder beweging of geen WebGL: dezelfde hoofdstukken met stille beelden.
 - **22 dec 2026 · Moodboard** (preview):
   - Nieuwe pagina `/moodboard`: foto's toevoegen, slepen, plakken, schalen en notities op een canvas; het bord blijft in de browser bewaard.
   - Het canvas zelf is rechtsonder groter te slepen; de maat blijft bewaard in de browser.

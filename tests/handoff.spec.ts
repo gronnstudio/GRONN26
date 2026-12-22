@@ -44,8 +44,8 @@ test("telefoon @390: het logo bovenin, het dock onderin, Menu klapt groot uit me
 test("voorpagina: de opening met alleen Start een project", async ({ page }) => {
   await page.goto("/")
   await expect(page.locator("#ls-titel")).toContainText("Natuurlijke tuinen en vijvers in Zuid-Limburg.")
-  await expect(page.locator(".ls-hero").getByRole("link", { name: "Start een project" })).toHaveAttribute("href", "/start-een-project")
-  await expect(page.locator(".ls-hero").getByRole("link", { name: "Bekijk het werk" })).toHaveCount(0)
+  await expect(page.locator(".rs-deel").first().getByRole("link", { name: "Start een project" })).toHaveAttribute("href", "/start-een-project")
+  await expect(page.locator(".rs-deel").first().getByRole("link", { name: "Bekijk het werk" })).toHaveCount(0)
 })
 
 // Sfeer en AI dragen altijd hun label; een projectkaart nooit (brief §08).
@@ -57,13 +57,6 @@ for (const pad of ["/", "/werk", "/werk/vijverrenovatie"]) {
     await expect(page.locator("main")).not.toContainText(/AI-visualisatie|Sfeerbeeld/i)
   })
 }
-
-test("minder beweging: de opening staat meteen in het kader", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" })
-  await page.goto("/")
-  const p = await page.locator(".ls-hero").evaluate((e) => getComputedStyle(e).getPropertyValue("--p").trim())
-  expect(p).toBe("1")
-})
 
 test("aanvraag: verder zonder keuze geeft een fout en blijft op vraag 1", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
