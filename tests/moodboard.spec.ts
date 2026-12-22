@@ -171,3 +171,29 @@ test("moodboard: elke pagina van een pdf komt als afbeelding op het bord", async
 test("moodboard: de wasm-bestanden van pdf.js horen bij de geïnstalleerde versie", () => {
   for (const f of ["jbig2.wasm", "openjpeg.wasm", "qcms_bg.wasm"]) expect(readFileSync(`public/pdfjs/${f}`).equals(readFileSync(`node_modules/pdfjs-dist/wasm/${f}`))).toBe(true)
 })
+
+test("moodboard: het canvas rechtsonder groter slepen, en dat blijft zo", async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 })
+  await page.goto("/moodboard")
+  await expect(page.locator(".mb-leeg")).toBeVisible()
+  const bord = page.locator(".mb-bord")
+  const hoek = page.getByRole("button", { name: "Canvas groter of kleiner maken" })
+  const voor = (await bord.boundingBox())!
+  const h = (await hoek.boundingBox())!
+  await page.mouse.move(h.x + 20, h.y + 20)
+  await page.mouse.down()
+  await page.mouse.move(h.x + 80, h.y - 40, { steps: 4 })
+  await page.waitForTimeout(100)
+  await page.mouse.up()
+  const na = (await bord.boundingBox())!
+  expect(na.width - voor.width).toBeCloseTo(60, 0)
+  expect(voor.height - na.height).toBeCloseTo(60, 0)
+  await hoek.press("ArrowDown")
+  await hoek.press("ArrowDown")
+  expect((await bord.boundingBox())!.height).toBeCloseTo(voor.height + 20, 0)
+  await page.reload()
+  await expect.poll(async () => Math.round((await bord.boundingBox())!.width - voor.width)).toBe(60)
+  // op een smaller venster valt het canvas niet van het scherm
+  await page.setViewportSize({ width: 390, height: 844 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})

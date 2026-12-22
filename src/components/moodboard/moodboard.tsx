@@ -41,6 +41,7 @@ export function Moodboard() {
   const [botst, setBotst] = useState(0)
   const [sleept, setSleept] = useState(false)
   const bord = useRef<HTMLDivElement>(null)
+  const vak = useRef<HTMLDivElement>(null)
   const linkVak = useRef<HTMLDivElement>(null)
   const kiezer = useRef<HTMLInputElement>(null)
   const wijzers = useRef(new Map<number, { x: number; y: number }>())
@@ -332,6 +333,75 @@ export function Moodboard() {
     greep.current = null
   }
 
+  /* ---------- het canvas zelf groter slepen ---------- */
+  // De breedte loopt van het raster tot de rand van het venster; dat begrenst de css.
+  function zetMaat(b: number, h: number) {
+    const el = vak.current
+    if (!el) return
+    el.style.width = `${Math.round(b)}px`
+    bord.current!.style.height = `${Math.round(klem(h, 320, 3000))}px`
+  }
+  function bewaarMaat() {
+    try {
+      localStorage.setItem("gronn-moodboard-maat", JSON.stringify([vak.current!.offsetWidth, bord.current!.offsetHeight]))
+    } catch {
+      // zonder opslag begint het canvas volgende keer weer op de gewone maat
+    }
+  }
+  useEffect(() => {
+    try {
+      const m = JSON.parse(localStorage.getItem("gronn-moodboard-maat") ?? "null") as unknown
+      if (Array.isArray(m) && m.length === 2 && m.every((v) => Number.isFinite(v))) zetMaat(m[0], m[1])
+    } catch {
+      // idem
+    }
+  }, [])
+
+  function sleepHoek(e: Wijzer<HTMLButtonElement>) {
+    if (e.pointerType === "mouse" && e.button !== 0) return
+    const knop = e.currentTarget
+    const id = e.pointerId
+    knop.setPointerCapture(id)
+    const begin = { x: e.clientX, y: e.clientY + scrollY, b: vak.current!.offsetWidth, h: bord.current!.offsetHeight }
+    let px = e.clientX
+    let py = e.clientY
+    let beeldje = 0
+    const stap = () => {
+      // onderaan het venster schuift de pagina mee, zodat je door kunt slepen
+      if (py > innerHeight - 100) scrollBy({ top: 10, behavior: "instant" })
+      zetMaat(begin.b + px - begin.x, begin.h + py + scrollY - begin.y)
+      beeldje = requestAnimationFrame(stap)
+    }
+    const beweegt = (w: PointerEvent) => {
+      if (w.pointerId !== id) return
+      px = w.clientX
+      py = w.clientY
+      if (!beeldje) beeldje = requestAnimationFrame(stap)
+    }
+    const los = (w: PointerEvent) => {
+      if (w.pointerId !== id) return
+      cancelAnimationFrame(beeldje)
+      if (beeldje) {
+        zetMaat(begin.b + px - begin.x, begin.h + py + scrollY - begin.y)
+        bewaarMaat()
+      }
+      knop.removeEventListener("pointermove", beweegt)
+      knop.removeEventListener("pointerup", los)
+      knop.removeEventListener("pointercancel", los)
+    }
+    knop.addEventListener("pointermove", beweegt)
+    knop.addEventListener("pointerup", los)
+    knop.addEventListener("pointercancel", los)
+  }
+
+  function toetsHoek(e: KeyboardEvent<HTMLButtonElement>) {
+    const r = ({ ArrowLeft: [-40, 0], ArrowRight: [40, 0], ArrowUp: [0, -40], ArrowDown: [0, 40] } as Record<string, [number, number]>)[e.key]
+    if (!r) return
+    e.preventDefault()
+    zetMaat(vak.current!.offsetWidth + r[0], bord.current!.offsetHeight + r[1])
+    bewaarMaat()
+  }
+
   /* ---------- een gekozen stuk ---------- */
   const stuk = stukken.find((s) => s.id === gekozen)
 
@@ -440,7 +510,7 @@ export function Moodboard() {
         />
       </div>
 
-      <div className="mb-vak">
+      <div className="mb-vak" ref={vak}>
         <div
           ref={bord}
           className="mb-bord"
@@ -525,6 +595,10 @@ export function Moodboard() {
             ))}
           </div>
         </div>
+
+        <button type="button" className="mb-hoek" onPointerDown={sleepHoek} onKeyDown={toetsHoek} aria-label={t({ nl: "Canvas groter of kleiner maken: sleep, of gebruik de pijltjestoetsen", en: "Resize the canvas: drag, or use the arrow keys" })}>
+          <Lijn d="M18 8 8 18M18 14l-4 4" />
+        </button>
 
         {stukken.length ? (
           <div className="mb-zoom">

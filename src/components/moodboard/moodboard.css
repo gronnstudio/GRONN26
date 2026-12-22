@@ -10,14 +10,17 @@
 .mb .ls-knop-lijn { background: transparent; }
 .mb .ls-knop-lijn:hover { background: var(--inkt); }
 .mb .ls-knop:disabled { cursor: default; opacity: .55; }
-.mb-zoom { position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; border-radius: 9999px; background: var(--papier-inkt); color: var(--papier); }
+.mb-zoom { position: absolute; right: 56px; bottom: 12px; display: flex; align-items: center; border-radius: 9999px; background: var(--papier-inkt); color: var(--papier); }
 .mb-rond, .mb-tekstknop { display: inline-grid; place-items: center; min-width: 44px; height: 44px; padding: 0; border: 0; border-radius: 9999px; background: none; color: inherit; cursor: pointer; }
 .mb-tekstknop { padding: 0 18px 0 8px; font: 600 14px/1 var(--font-montserrat), sans-serif; }
 .mb-rond:hover { background: rgb(248 249 250 / .16); }
 .mb-tekstknop:hover { text-decoration: underline; text-underline-offset: 4px; }
 :is(.mb-rond, .mb-tekstknop):focus-visible { outline: 2px solid var(--papier); outline-offset: -5px; border-radius: 9999px; }
 
-.mb-vak { position: relative; margin-top: 16px; }
+/* rechts tot 32px van de vensterrand; het raster staat in het midden */
+.mb-vak { position: relative; margin-top: 16px; min-width: 100%; max-width: max(100%, calc(50% + 50vw - 32px)); }
+.mb-hoek { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 0 0 var(--foto-hoek) 0; background: none; color: var(--papier-inkt); cursor: nwse-resize; touch-action: none; }
+.mb-hoek:focus-visible { outline: 2px solid var(--papier-inkt); outline-offset: -5px; border-radius: 12px; }
 .mb-bord {
   position: relative; overflow: hidden; height: clamp(420px, 100svh - 400px, 820px); border-radius: var(--foto-hoek);
   background-color: var(--papier); color: var(--papier-inkt); touch-action: none; cursor: grab;
