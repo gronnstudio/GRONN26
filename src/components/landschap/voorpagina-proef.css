@@ -87,7 +87,9 @@ html.stil .wz-balk { display: none; }
 .ls-thuis .sk + .vs, .ls-thuis[data-om] .sk + .vs { margin-top: -100svh; border-radius: 0; background: transparent; pointer-events: none; }
 .ls-thuis .sk + .vs .vs-plak { background: var(--grond); opacity: clamp(0, var(--p, 0) * 100000, 1); }
 /* de vijverfilm sluit zonder witruimte aan, met dezelfde tragere scrollweg op de telefoon (22 dec 2026) */
-.ls-thuis > .ls-film { margin-block: 0; height: calc(420svh * var(--traag, 1)); }
+.ls-thuis > .ls-film { margin-block: 0; }
+/* alleen met beweging: bij minder beweging staat de film stil en is hij één scherm hoog */
+@media (prefers-reduced-motion: no-preference) { html:not(.stil) .ls-thuis > .ls-film { height: calc(420svh * var(--traag, 1)); } }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     html:not(.stil) .ls-thuis > :is(.ls-film, .dr, .wz) { view-timeline: --sectie block; }
