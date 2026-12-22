@@ -55,8 +55,10 @@ def beeld(k,s):
     f=[x for x in glob.glob(AS+k+'/textures/*') if s in x][0];i=bpy.data.images.load(f,check_existing=True)
     if s!='diff':i.colorspace_settings.name='Non-Color'
     return i
-def textuur(naam,k,schaal,tint=(1,1,1),sat=1.,ruw=None,nk=1.):
-    m=bpy.data.materials.new(naam);m.use_nodes=True;N=m.node_tree.nodes;L=m.node_tree.links;p=N['Principled BSDF']
+def textuur(naam,k,schaal,tint=(1,1,1),sat=1.,ruw=None,nk=1.,m=None):
+    nieuw=m is None
+    if nieuw:m=bpy.data.materials.new(naam);m.use_nodes=True
+    N=m.node_tree.nodes;L=m.node_tree.links;p=N['Principled BSDF'] if nieuw else N.new('ShaderNodeBsdfPrincipled')
     c=N.new('ShaderNodeTexCoord');mp=N.new('ShaderNodeMapping');mp.inputs['Scale'].default_value=(schaal,)*3;L.new(c.outputs['Object'],mp.inputs[0])
     def t(s):
         n=N.new('ShaderNodeTexImage');n.image=beeld(k,s);n.projection='BOX';n.projection_blend=.25;L.new(mp.outputs[0],n.inputs[0]);return n
@@ -64,9 +66,19 @@ def textuur(naam,k,schaal,tint=(1,1,1),sat=1.,ruw=None,nk=1.):
     b=N.new('ShaderNodeBump');b.inputs['Strength'].default_value=.5*nk;b.inputs['Distance'].default_value=.03;L.new(d.outputs[0],b.inputs['Height']);L.new(b.outputs[0],p.inputs['Normal'])
     if ruw is None:L.new(t('rough').outputs[0],p.inputs['Roughness'])
     else:p.inputs['Roughness'].default_value=ruw
-    return m
-GROND=textuur('grond','excavated_soil_wall',.62,(.42,.36,.31),.55,nk=2);KLEI=textuur('klei','excavated_soil_wall',.75,(.8,.7,.6),.6,nk=2);GRAS=textuur('gras','leafy_grass',.6,(.42,.6,.3));TEGEL=textuur('tegel','excavated_soil_wall',.43,(2.3,2.2,2.05),.2,.75)
-BODEM=textuur('bodem','excavated_soil_wall',.9,(.62,.66,.5),.5,nk=2)
+    return m if nieuw else p
+TEGEL=textuur('tegel','excavated_soil_wall',.43,(2.3,2.2,2.05),.2,.75)
+def oever(naam,boven,onder,grens):
+    """gras of grond boven, bodem onder; de rand loopt rafelig in elkaar over op afstand tot het water"""
+    m=textuur(naam,*boven[0],**boven[1]);N=m.node_tree.nodes;L=m.node_tree.links;p=N['Principled BSDF'];q=textuur('',*onder[0],**onder[1],m=m)
+    a=N.new('ShaderNodeAttribute');a.attribute_name='afstand';c=N.new('ShaderNodeTexCoord');z=N.new('ShaderNodeTexNoise');z.inputs['Scale'].default_value=9;z.inputs['Detail'].default_value=6;L.new(c.outputs['Object'],z.inputs['Vector'])
+    z2=N.new('ShaderNodeMapRange');z2.inputs['To Min'].default_value=-.16;z2.inputs['To Max'].default_value=.16;L.new(z.outputs[0],z2.inputs[0])
+    o=N.new('ShaderNodeMath');L.new(a.outputs['Fac'],o.inputs[0]);L.new(z2.outputs[0],o.inputs[1])
+    f=N.new('ShaderNodeMapRange');f.interpolation_type='SMOOTHSTEP';f.inputs['From Min'].default_value=grens-.05;f.inputs['From Max'].default_value=grens+.05;L.new(o.outputs[0],f.inputs[0])
+    x=N.new('ShaderNodeMixShader');L.new(f.outputs[0],x.inputs[0]);L.new(q.outputs[0],x.inputs[1]);L.new(p.outputs[0],x.inputs[2]);L.new(x.outputs[0],N['Material Output'].inputs['Surface']);return m
+A='excavated_soil_wall'
+KAAL=oever('kaal',((A,.62,(.42,.36,.31),.55),dict(nk=2)),((A,.75,(.8,.7,.6),.6),dict(nk=2)),0)
+GROEN=oever('groen',(('leafy_grass',.6,(.42,.6,.3)),{}),((A,.9,(.62,.66,.5),.5),dict(nk=2)),.1)
 def mesh(n,v,f,mats,col,vlak=None,glad_=True):
     me=bpy.data.meshes.new(n);me.from_pydata([tuple(x) for x in v],[],f)
     for m in mats:me.materials.append(m)
@@ -74,8 +86,10 @@ def mesh(n,v,f,mats,col,vlak=None,glad_=True):
     if glad_:me.polygons.foreach_set('use_smooth',[True]*len(me.polygons))
     o=bpy.data.objects.new(n,me);col.objects.link(o);return o
 g=np.linspace(-1,1,241);ax=np.sign(g)*(np.abs(g)*8+np.abs(g)**4*14);X,Y=np.meshgrid(ax,ax+1);P=np.c_[X.ravel(),Y.ravel()];Z=hoogte(P);D=afstand(P);n=241
-F=[(i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j) for i in range(n-1) for j in range(n-1)];dm=np.array([D[list(f)].mean() for f in F])
-V=np.c_[P,Z];mesh('grond_bouw',V,F,[GROND,KLEI],BOUW,(dm<0).astype(int));mesh('grond_af',V,F,[GRAS,BODEM],AF,(dm<.1).astype(int))
+F=[(i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j) for i in range(n-1) for j in range(n-1)]
+V=np.c_[P,Z]
+for naam,m,col in(('grond_bouw',KAAL,BOUW),('grond_af',GROEN,AF)):
+    o=mesh(naam,V,F,[m],col);o.data.attributes.new('afstand','FLOAT','POINT').data.foreach_set('value',D.astype('f'))
 # ---- terras, half over het water
 def blok(x0,x1,y0,y1,z0,z1,m,col):
     e=.012;v=[(x,y,z) for z in(z0,z1) for x,y in((x0,y0),(x1,y0),(x1,y1),(x0,y1))]
@@ -221,7 +235,7 @@ def zon(kl,st,rx,rz,col,hoek=.02):
     l=bpy.data.lights.new('zon','SUN');l.color=kl;l.energy=st;l.angle=hoek;o=bpy.data.objects.new('zon',l);o.rotation_euler=(rx,0,rz);col.objects.link(o)
 zon((1,.95,.87),3.2,.85,.7,BOUW);zon((1,.62,.32),2.6,1.27,2.55,AF,.03)
 for x,y,z in((1.62,2.0,-.2),(-2.6,1.2,.05),(3.1,.6,.25),(-4.2,4.9,.7),(3.9,3.2,.6)):
-    l=bpy.data.lights.new('lamp','POINT');l.color=(1,.62,.28);l.energy=9;l.shadow_soft_size=.05;o=bpy.data.objects.new('lamp',l);o.location=(x,y,z);o.visible_camera=False;o.visible_transmission=False;AF.objects.link(o)
+    l=bpy.data.lights.new('lamp','POINT');l.color=(1,.62,.28);l.energy=9;l.shadow_soft_size=.05;o=bpy.data.objects.new('lamp',l);o.location=(x,y,z);o.visible_camera=o.visible_transmission=o.visible_glossy=False;AF.objects.link(o)
 _l=bpy.data.lights.new('onder','AREA');_l.size=4;_l.energy=420;_l.color=(.95,1,.9);ONDER=bpy.data.objects.new('onder',_l);ONDER.location=(.4,.6,2.6);ONDER.visible_camera=ONDER.visible_transmission=ONDER.visible_glossy=False;ALTIJD.objects.link(ONDER)
 # ---- camera: één lijn, zonder knip. (tijd, plek, kijkpunt)
 ROUTE=[(0,(-6.4,-9.6,5.6),(0,.9,0)),(2.4,(-2.6,-7.0,2.7),(.2,.6,-.2)),(4.6,(-.35,-3.3,.62),(.45,1.4,-.35)),(6.0,(-.15,-1.75,-.12),(.7,1.8,-.35)),(7.4,(.0,-1.2,-.62),(.8,1.6,-.55)),(9.4,(-.75,-.55,-.66),(1.5,.9,-.5)),(11.0,(-.9,-1.15,-.3),(1.2,1.6,-.2)),(12.4,(-1.0,-2.3,.32),(.9,1.9,.25)),(14.5,(-1.9,-4.6,1.35),(.2,1.7,.35)),(16.5,(-2.6,-6.6,2.1),(0,1.8,.4))]
