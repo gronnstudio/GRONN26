@@ -15,8 +15,8 @@ import "./architect.css"
 // sfeerbeelden dragen tekst; Nicks eigen foto's staan nooit onder tekst.
 
 /** Opening: beeld over de volle breedte, kruimelpad, kop linksonder, één zin rechtsonder. */
-export function ArchOpening({ titel, zin, beeld }: { titel: Tekst; zin: Tekst; beeld: BeeldData }) {
-  const vlak = (t: string) => t.replace(/\n/g, " ")
+export function ArchOpening({ titel, zin, beeld }: { titel: Tekst; zin?: ReactNode; beeld: BeeldData }) {
+  const vlak = (t: string) => t.replace(/-\n/g, "").replace(/\n/g, " ")
   return (
     <section className="ca-opening" aria-labelledby="pagina-titel" data-opening>
       <Beeld beeld={beeld} priority sizes="100vw" className="ca-opening-beeld" />
@@ -25,7 +25,7 @@ export function ArchOpening({ titel, zin, beeld }: { titel: Tekst; zin: Tekst; b
         <h1 id="pagina-titel" className="ls-display ca-opening-kop" tabIndex={-1}>
           {typeof titel === "string" ? vlak(titel) : <Beide nl={vlak(titel.nl)} en={vlak(titel.en)} />}
         </h1>
-        <p className="ca-opening-zin"><span aria-hidden="true" className="ca-punt" /> <T t={zin} /></p>
+        {zin ? <p className="ca-opening-zin"><span aria-hidden="true" className="ca-punt" /> {zin}</p> : null}
       </div>
     </section>
   )
@@ -142,10 +142,22 @@ export function ArchPrijslijst({ diensten }: { diensten: Service[] }) {
                     <li key={r.label.nl} className="ca-prijs-regel">
                       <span><T t={r.label} /></span>
                       <span className="tabular-nums"><T t={r.prijs} /></span>
+                      {r.noot ? <span className="ca-prijs-noot"><T t={r.noot} /></span> : null}
                     </li>
                   ))}
                 </ul>
+                {/* verrekening en wat er niet bij zit (bezoeken per abonnement,
+                    vijverscan, revisieronde bij tuinontwerp): Nicks prompt, 15 dec 2026 */}
+                {blok.verreken ? <p className="ca-prijs-verreken"><T t={blok.verreken} /></p> : null}
               </div>
+              {d.excludes?.length ? (
+                <div className="ca-prijs-niet">
+                  <p className="ca-label"><T t={{ nl: "Wat er niet bij zit", en: "What it doesn't include" }} /></p>
+                  <ul>
+                    {d.excludes.map((x) => <li key={x.nl}><T t={x} /></li>)}
+                  </ul>
+                </div>
+              ) : null}
             </div>
           </details>
         )

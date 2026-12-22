@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
+import { usePathname } from "next/navigation"
 import "./beleving.css"
 
 // Tekstbeweging op de voorpagina: grote zinnen kleuren woord voor woord in.
@@ -8,53 +9,36 @@ import "./beleving.css"
 // 2026: "vind de animatie van heading ook niet mooi"). De 3D-objecten van 8 dec (lelie, druppel, blad,
 // steen) zijn weg (Nick, 11 dec 2026: "de objecten doen allemaal afbreuk").
 
-// Grote zinnen kleuren woord voor woord in terwijl je scrolt: half grijs tot
-// vol (Nick, 11 dec 2026, keuze A). Alleen op .ls-inkleur; gewone lopende
-// tekst blijft gewoon leesbaar. Bij minder beweging gebeurt er niets.
+// Tekst kleurt in terwijl je scrolt: van half grijs naar vol, regel voor regel
+// (Nick, 11 dec 2026 op de voorpagina; 15 dec 2026 sitebreed: "Deze animatie
+// op hele webpagina toepassen", naar Uncode about-lab). Sinds 15 dec doet CSS
+// het werk (view-timeline in beleving.css); dit stukje zoekt alleen de
+// alinea's en zet er één inline span omheen, want een achtergrond met
+// background-clip: text loopt alleen over regels door op een inline element.
+// Elke lopende alinea in .ls telt, behalve in kaarten, lijsten, knoppen,
+// formulieren, beeld en de opening over een foto. Browsers zonder
+// scroll-timeline en "minder beweging" tonen gewoon de tekst.
+const NIET = "li, a, button, label, form, figure, figcaption, nav, footer, header, table, dialog, summary, .ca-opening, .ls-hero, [data-links], .ls-kaart, .ca-stuk, .ca-prijs-rij, .ls-film, .ink-uit"
+
 export function Inkleur() {
+  const pad = usePathname()
   useEffect(() => {
-    const html = document.documentElement
-    if (html.classList.contains("stil") || matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    const zinnen = [...document.querySelectorAll<HTMLElement>(".ls .ls-inkleur")]
-    const woorden = zinnen.map((z) => {
-      const walker = document.createTreeWalker(z, NodeFilter.SHOW_TEXT)
-      const teksten: Text[] = []
-      while (walker.nextNode()) teksten.push(walker.currentNode as Text)
-      teksten.forEach((tn) => {
-        const frag = document.createDocumentFragment()
-        ;(tn.textContent ?? "").split(/(\s+)/).forEach((d) => {
-          if (!d) return
-          if (!d.trim()) { frag.append(d); return }
-          const w = document.createElement("span")
-          w.className = "bl-k"
-          w.textContent = d
-          frag.append(w)
-        })
-        tn.replaceWith(frag)
+    const id = setTimeout(() => {
+      document.querySelectorAll<HTMLParagraphElement>("main .ls p, main .ls .ls-inkleur").forEach((p) => {
+        if (p.dataset.inkleur || p.closest(NIET)) return
+        // alleen zichtbare lopende tekst: geen labels in kapitalen, geen korte regels
+        const st = getComputedStyle(p)
+        if (p.innerText.trim().length < 60 || st.textTransform === "uppercase" || parseFloat(st.fontSize) < 15) return
+        if (p.querySelector("input, button, select, textarea, img")) return
+        const r = document.createElement("span")
+        r.className = "ink-r"
+        r.append(...p.childNodes)
+        p.append(r)
+        p.dataset.inkleur = "1"
+        p.classList.add("ls-inkleur")
       })
-      z.classList.add("bl-inkleur")
-      return [...z.querySelectorAll<HTMLElement>(".bl-k")]
-    })
-    let frame = 0
-    const zet = () => {
-      frame = 0
-      zinnen.forEach((z, i) => {
-        const r = z.getBoundingClientRect()
-        if (r.bottom < -200 || r.top > innerHeight + 200) return
-        const v = Math.min(1, Math.max(0, (innerHeight * 0.88 - r.top) / (r.height + innerHeight * 0.4)))
-        const n = Math.round(v * woorden[i].length)
-        woorden[i].forEach((w, j) => w.classList.toggle("bl-aan", j < n))
-      })
-    }
-    const vraag = () => { if (!frame) frame = requestAnimationFrame(zet) }
-    zet()
-    addEventListener("scroll", vraag, { passive: true })
-    addEventListener("resize", vraag)
-    return () => {
-      cancelAnimationFrame(frame)
-      removeEventListener("scroll", vraag)
-      removeEventListener("resize", vraag)
-    }
-  }, [])
+    }, 60)
+    return () => clearTimeout(id)
+  }, [pad])
   return null
 }

@@ -4,12 +4,12 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { T } from "@/components/taal"
 import { Pijl } from "@/components/pijl"
-import { Beschikbaar } from "@/components/beschikbaar"
 import { Kopieer } from "@/components/kopieer"
 import { FAMILIE } from "@/lib/familie"
 import { TelLink } from "@/components/handoff/klant"
 import { BUSINESS } from "@/lib/business"
 import type { L } from "@/lib/i18n"
+import "./vergelijk.css"
 
 // ContactInvitation en SiteFooter uit de bouwbrief (§10, beelden 12 en 23):
 // één donker slot onderaan elke pagina met één hoofdactie naar de bestaande
@@ -43,7 +43,6 @@ export function SiteVoet() {
               <TelLink href="/kennismaken" gebeurtenis="cta_kennismaken" plek="slot" className="ls-knop ls-knop-actie">
                 <T t={{ nl: "Kennismaken", en: "Get in touch" }} /> <Pijl richting="ne" />
               </TelLink>
-              <Beschikbaar plek="slot" />
             </div>
           </div>
           <div className="ls-uitnodiging-contact">
@@ -98,6 +97,8 @@ export function SiteVoet() {
           <a href="/dashboard/instagram" rel="nofollow" className="ls-voet-login">Instagram</a>
         </div>
       </div>
+      {/* het woordmerk groot onderaan (Fabrica en Spector, 16 dec 2026); het bestaande merk, nooit nagetekend */}
+      <div className="ls-voet-merk" aria-hidden><img src="/brand/woordmerk-primair.svg" alt="" /></div>
     </footer>
   )
 }

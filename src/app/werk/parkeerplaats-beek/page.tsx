@@ -6,6 +6,7 @@ import { Alineas, Fiche, FotoReeks, Kopregel, Lees, Slot, Tijdlijn, Volgende } f
 import { Fotostrip } from "@/components/werk/fotostrip"
 import { Galerij } from "@/components/werk/diashow"
 import "@/components/werk/werk.css"
+import { ProjectKort } from "@/components/werk/kort"
 import { BEEK, BEEK_FOTOS, BEEK_HERGEBRUIK, BEEK_SLOT, BEEK_TIJDLIJN, BEEK_VIDEOS } from "@/lib/data/parkeerplaats-beek"
 
 // De parkeerplaats in Beek, in het sjabloon van het terras in Geulle: opening
@@ -68,6 +69,7 @@ export default function ParkeerplaatsBeek() {
             [nlEn("Kleur", "Colour"), nlEn("Rood en grijs, antraciet rand", "Red and grey, anthracite border")],
           ]}
         />
+        <ProjectKort href="/werk/parkeerplaats-beek" />
 
         <section aria-labelledby="inleiding-kop" className="w-sectie">
           <span id="inleiding-kop" className="sr-only"><T t={nlEn("Inleiding", "Introduction")} /></span>
