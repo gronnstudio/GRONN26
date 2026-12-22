@@ -1,0 +1,29 @@
+/* Wireframes van de vorige site: grijs = tekst, zwart = kop, oranje = accent, gestreept = beeld. */
+.wf { width: min(1280px, 100% - 48px); margin: 0 auto; padding-bottom: 160px; }
+.wf-sleutel { display: flex; flex-wrap: wrap; gap: 12px 24px; list-style: none; padding: 0; margin: 0 0 24px; font-size: 14px; }
+.wf-sleutel li { display: flex; align-items: center; gap: 8px; }
+.wf-s { display: inline-block; width: 28px; height: 10px; border-radius: 2px; }
+.wf-s-kop { background: #202020; }
+.wf-s-tekst { background: #b4b3ae; }
+.wf-s-accent { background: #ff5b04; border-radius: 999px; }
+.wf-s-knop { border: 1.5px solid #202020; border-radius: 999px; }
+.wf-s-beeld { height: 16px; border: 1.5px dashed #6d6c68; }
+.wf-s-vlak { height: 16px; background: #d6d5d0; }
+.wf-inhoud { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 64px; }
+.wf-inhoud a { padding: 8px 16px; border: 1px solid currentColor; border-radius: 999px; font-size: 14px; text-decoration: none; color: inherit; }
+.wf-pagina { margin-bottom: 96px; scroll-margin-top: 24px; }
+.wf-titel { font-size: 24px; margin: 0 0 24px; }
+.wf-pad { font-family: var(--font-geist-mono, monospace); font-size: 14px; font-weight: 400; opacity: .7; }
+.wf-paar { display: grid; grid-template-columns: minmax(0, 1440fr) minmax(0, 390fr); gap: clamp(16px, 4vw, 48px); align-items: start; }
+@media (max-width: 767px) { .wf-paar { grid-template-columns: minmax(0, 1fr); } .wf-klein { width: 60%; } }
+.wf-paar figure { margin: 0; }
+.wf-paar figcaption { margin-top: 8px; font-size: 13px; opacity: .7; }
+.wf-draad { display: block; width: 100%; height: auto; border: 1px solid #d6d5d0; border-radius: 8px; }
+.wf-grond { fill: #fff; }
+.wf-vlak { fill: #f1f0ec; }
+.wf-vlak[data-donker] { fill: #d6d5d0; }
+.wf-beeld { fill: #eeede9; stroke: #6d6c68; stroke-width: 2; stroke-dasharray: 8 6; vector-effect: non-scaling-stroke; }
+.wf-knop { fill: none; stroke: #202020; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.wf-accent { fill: #ff5b04; }
+.wf-tekst { fill: #b4b3ae; }
+.wf-kop { fill: #202020; }
