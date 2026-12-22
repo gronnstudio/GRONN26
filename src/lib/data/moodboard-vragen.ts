@@ -1,6 +1,6 @@
 import type { L } from "@/lib/i18n"
 
-/** De vragen onder elk moodboard. Alles mag open blijven; het id staat bij bewaarde antwoorden, dus dat verandert niet. */
+/** De vragen op elk moodboard. Alles mag open blijven; het id staat bij bewaarde antwoorden, dus dat verandert niet. */
 export const MOODBOARD_VRAGEN: { kop: L; vragen: { id: string; vraag: L }[] }[] = [
   {
     kop: { nl: "De tuin nu", en: "The garden now" },
@@ -34,7 +34,7 @@ export const MOODBOARD_VRAGEN: { kop: L; vragen: { id: string; vraag: L }[] }[] 
     ],
   },
   {
-    kop: { nl: "Bereikbaarheid en buren", en: "Access and neighbours" },
+    kop: { nl: "Toegang", en: "Access" },
     vragen: [
       { id: "doorgang", vraag: { nl: "Hoe kom ik in de tuin, en hoe breed is de smalste doorgang?", en: "How do I get into the garden, and how wide is the narrowest passage?" } },
       { id: "plek", vraag: { nl: "Is er plek om tijdelijk materiaal of een container neer te zetten?", en: "Is there room to put materials or a skip for a while?" } },

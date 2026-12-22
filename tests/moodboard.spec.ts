@@ -277,11 +277,10 @@ test("moodboard: antwoorden op de vragen blijven bij het bord, ook online, en ko
   await page.waitForTimeout(800)
   await page.reload()
   await expect(page.getByLabel("Wat stoort je nu het meest?")).toHaveValue("De klimop")
-  await expect(page.getByText("1 van 7 ingevuld")).toBeVisible()
+  await expect(page.getByRole("button", { name: "Vragen, 1 van 24" })).toBeVisible()
 
   await page.getByRole("button", { name: "Bewaar online" }).click()
   await expect(page.getByText("Je moodboard staat online.")).toBeVisible()
-  await page.getByText("Je wensen").click()
   await page.getByLabel("Wat wil je juist niet?").fill("Grind")
   await expect(page.getByText("Je laatste wijzigingen staan nog niet online.")).toBeVisible()
   await page.getByRole("button", { name: "Bewaar online" }).click()
@@ -291,7 +290,6 @@ test("moodboard: antwoorden op de vragen blijven bij het bord, ook online, en ko
   const ander = await anderApparaat.newPage()
   await ander.goto(page.url())
   await expect(ander.getByLabel("Wat stoort je nu het meest?")).toHaveValue("De klimop")
-  await ander.getByText("Je wensen").click()
   await expect(ander.getByLabel("Wat wil je juist niet?")).toHaveValue("Grind")
   await anderApparaat.close()
 
@@ -309,4 +307,32 @@ test("moodboard: alleen bekende vragen met een antwoord gaan mee", () => {
   const a = schoneAntwoorden({ stoort: " De klimop ", niet: "", vreemd: "x", zon: 5 })
   expect(a).toEqual({ stoort: "De klimop" })
   expect(alsTekst(a)).toBe("Wat stoort je nu het meest?\nDe klimop")
+})
+
+test("moodboard: het canvas vliegt naar een vraag en van daaruit naar de volgende", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/moodboard")
+  await expect(page.locator(".mb-leeg")).toBeVisible()
+  await page.getByRole("button", { name: "Vragen, 0 van 24" }).click()
+  await expect(page.locator(".mb-leeg")).toHaveCount(0)
+  const kaart = page.locator('[data-vraag="3"]')
+  const klein = (await kaart.boundingBox())!
+  await page.mouse.click(klein.x + klein.width / 2, klein.y + klein.height / 2)
+  const vak = page.getByLabel("Wat stoort je nu het meest?")
+  await expect(vak).toBeFocused()
+  expect((await kaart.boundingBox())!.width).toBeGreaterThan(klein.width * 2)
+  await page.keyboard.type("De klimop")
+  await page.getByRole("button", { name: "Volgende" }).click()
+  await expect(page.locator('[data-vraag="4"] textarea')).toBeFocused()
+  // slepen over een kaart verschuift het canvas en opent niets
+  await page.getByRole("button", { name: "Alles tonen" }).click()
+  const plek = (await kaart.boundingBox())!
+  await page.mouse.move(plek.x + 20, plek.y + 20)
+  await page.mouse.down()
+  await page.mouse.move(plek.x + 80, plek.y + 20, { steps: 3 })
+  await page.mouse.up()
+  expect((await kaart.boundingBox())!.x - plek.x).toBeCloseTo(60, 0)
+  await expect(page.locator(".mb-kaart[data-open]")).toHaveCount(0)
+  await page.getByRole("button", { name: "Mijn beelden" }).click()
+  await expect(page.locator(".mb-leeg")).toBeVisible()
 })
