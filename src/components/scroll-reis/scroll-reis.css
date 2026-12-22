@@ -125,6 +125,13 @@ html.sr-dicht, html.sr-dicht body { overflow: hidden; }
   .sr-deel[data-beeld="water"] { background-image: url(/scroll-reis/water.webp); }
   .sr-deel[data-beeld="leven"] { background-image: url(/reis/b2.webp); }
   .sr-deel[data-beeld="rust"] { background-image: url(/reis/b7.webp); }
+  .sr[data-vlucht] .sr-deel[data-beeld="zonsopgang"] { background-image: url(/tuinvlucht/stil-zonsopgang.webp); }
+  .sr[data-vlucht] .sr-deel[data-beeld="begin"] { background-image: url(/tuinvlucht/stil-begin.webp); }
+  .sr[data-vlucht] .sr-deel[data-beeld="ontwerp"] { background-image: url(/tuinvlucht/stil-ontwerp.webp); }
+  .sr[data-vlucht] .sr-deel[data-beeld="graven"] { background-image: url(/tuinvlucht/stil-graven.webp); }
+  .sr[data-vlucht] .sr-deel[data-beeld="water"] { background-image: url(/tuinvlucht/stil-water.webp); }
+  .sr[data-vlucht] .sr-deel[data-beeld="leven"] { background-image: url(/tuinvlucht/stil-leven.webp); }
+  .sr[data-vlucht] .sr-deel[data-beeld="rust"] { background-image: url(/tuinvlucht/stil-rust.webp); }
   .sr-tekst, .sr-slot > * { opacity: 0; transition: opacity 900ms; }
   .sr :is([data-gezien] .sr-tekst, [data-gezien].sr-slot > *) { opacity: 1; }
   .sr-poort, .sr-laad i { transition: none; }

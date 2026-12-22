@@ -7,6 +7,7 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Nog niet uitgebracht
 
+- **23 dec 2026 · Proefpagina tuinvlucht** (preview, `/proef/tuinvlucht`, noindex): dezelfde opzet als de scroll-reis, maar met één doorlopende cameravlucht door een 3D-model van de tuin, van lege kuil tot avondtuin. Het model en de camera staan in `scripts/blender-tuin`; de site toont losse beelden op een canvas (`vlucht.ts`), liggend en staand.
 - **22 dec 2026 · Proefpagina scroll-reis** (preview, `/proef/scroll-reis`, noindex): opzet van Nick, los van de huidige site, met eigen kleuren en letters. Poort met geluidskeuze en laadpercentage, zes hoofdstukken van kale tuin tot avondtuin, een plattegrond die zichzelf tekent, een vijver die volloopt bij het scrollen, hoofdstukbalk, uitnodiging en voet. GSAP ScrollTrigger (ADR 0018). Minder beweging: stille beelden met een fade.
 - **22 dec 2026 · Hele site in 3D** (preview):
   - Voorpagina: tussen de camerastandpunten vloeit het beeld nu zacht in elkaar over; de waterlijn (onder water en weer boven) is gebleven. Planten bewegen in de wind. De avondtuin loopt door achter de voet.

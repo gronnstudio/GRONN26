@@ -10,6 +10,7 @@ import { BUSINESS } from "@/lib/business"
 import { maakReis, type Overgang, type Scene } from "@/components/landschap/reis-gl"
 import { geluidAan, geluidUit, meng, pauze, zetKlank, type Mix } from "@/components/landschap/klank"
 import { NAMEN, PLAN } from "./plan"
+import { klankBij, maakVlucht, momentBij } from "./vlucht"
 import "./scroll-reis.css"
 
 // Eén tuin, van verwaarloosd naar levend, in zes hoofdstukken (opzet van Nick, 22 dec 2026).
@@ -62,7 +63,8 @@ const tussen = (x: number, a: number, b: number) => Math.min(1, Math.max(0, (x -
 const zacht = (x: number) => x * x * (3 - 2 * x)
 const nr = (i: number) => String(i + 1).padStart(2, "0")
 
-export function ScrollReis() {
+/** vlucht: één cameravlucht uit het 3D-model in plaats van de losse beelden met diepte */
+export function ScrollReis({ vlucht = false }: { vlucht?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   const naar = useRef<(i: number) => void>(() => {})
   const [poort, setPoort] = useState<"kies" | "laadt" | "open">("kies")
@@ -133,8 +135,10 @@ export function ScrollReis() {
       const doek = document.createElement("canvas")
       doek.className = "sr-doek"
       doek.setAttribute("aria-hidden", "true")
-      const reis = maakReis(doek, SCENES, OVERGANGEN, telefoon)
-      if (!reis) { setProcent(100); return }
+      const film = vlucht ? maakVlucht(doek, telefoon) : undefined
+      const reis = vlucht ? undefined : maakReis(doek, SCENES, OVERGANGEN, telefoon)
+      const beeld = film ?? reis
+      if (!beeld) { setProcent(100); return }
       plak.prepend(doek)
       el.dataset.aan = ""
 
@@ -143,7 +147,7 @@ export function ScrollReis() {
       const maat = () => {
         const b = doek.clientWidth, h = doek.clientHeight
         const d = Math.min(devicePixelRatio || 1, 2, Math.sqrt(1.7e6 / Math.max(1, b * h))) * scherpte
-        reis.maat(Math.round(b * d), Math.round(h * d))
+        beeld.maat(Math.round(b * d), Math.round(h * d))
       }
       maat()
       const maatKijker = new ResizeObserver(maat)
@@ -184,6 +188,15 @@ export function ScrollReis() {
         else traag = Math.max(0, traag - 1)
         if (traag > 24 && scherpte > (duur > 60 ? 0.35 : 0.6)) { scherpte *= 0.8; traag = 0; maat() }
         const p = stand.p
+        if (film) {
+          const t = momentBij(p)
+          film.teken(t)
+          zetKlank(klankBij(t))
+        }
+        if (reis) tekenReis(reis, p, nu)
+        frame = requestAnimationFrame(zet)
+      }
+      const tekenReis = (reis: NonNullable<ReturnType<typeof maakReis>>, p: number, nu: number) => {
         let i = 0
         while (i < WEG.length && p >= WEG[i][1]) i++
         while (i > 0 && !reis.klaar(i)) i--
@@ -194,7 +207,6 @@ export function ScrollReis() {
         // achter het papier hoeft er niets getekend te worden
         if (p < 4.15 || p > 5.7) reis.teken(i, m, vaart(i), vaart(Math.min(i + 1, SCENES.length - 1)), tijd, [Math.sin(tijd * 0.35) * 0.007, Math.cos(tijd * 0.27) * 0.004])
         zetKlank(meng(KLANK[i], KLANK[Math.min(i + 1, KLANK.length - 1)], m))
-        frame = requestAnimationFrame(zet)
       }
       const wek = () => { if (!frame && !weg) { vorige = performance.now(); frame = requestAnimationFrame(zet) } }
       const kijk = new IntersectionObserver(([e]) => { zichtbaar = e.isIntersecting; if (zichtbaar) wek() })
@@ -233,7 +245,8 @@ export function ScrollReis() {
       }
       // met Tab bij een vak of link: de browser scrolt zelf, de balk volgt
 
-      void (async () => {
+      if (film) void film.laad((n) => { if (!weg) setProcent(n) })
+      if (reis) void (async () => {
         let klaar = 0
         await Promise.all(SCENES.map(async (_, i) => {
           await reis.laad(i).catch(() => {})
@@ -252,16 +265,16 @@ export function ScrollReis() {
         removeEventListener("scroll", volg)
         if (tik) gsap.ticker.remove(tik)
         lenis?.destroy()
-        reis.stop()
+        beeld.stop()
         doek.remove()
         delete el.dataset.aan
       }
     })
     return () => mm.revert()
-  }, [])
+  }, [vlucht])
 
   return (
-    <div ref={ref} className="sr" data-poort={poort}>
+    <div ref={ref} className="sr" data-poort={poort} data-vlucht={vlucht || undefined}>
       <noscript><style>{".sr-poort{display:none!important}"}</style></noscript>
       <div className="sr-poort" role="dialog" aria-modal="true" aria-labelledby="sr-poort-tekst" inert={poort === "open"}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -356,7 +369,7 @@ export function ScrollReis() {
             <li key={h.naam}>
               <button type="button" onClick={() => naar.current(i)} aria-label={`${nr(i)} ${h.naam}`} title={h.naam}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- klein, al op maat */}
-                <img src={`/scroll-reis/balk-${h.beeld}.webp`} alt="" width={64} height={40} decoding="async" />
+                <img src={`/${vlucht ? "tuinvlucht" : "scroll-reis"}/balk-${h.beeld}.webp`} alt="" width={64} height={40} decoding="async" />
                 <span aria-hidden>{nr(i)}</span>
               </button>
             </li>
