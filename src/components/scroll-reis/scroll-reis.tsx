@@ -172,15 +172,6 @@ export function ScrollReis() {
         tl.fromTo(f, { yPercent: 60 + i * 25, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.55, ease: "power2.out" }, 6.15 + i * 0.22)
         tl.to(f, { yPercent: -(18 + i * 14), autoAlpha: 0, duration: 0.45, ease: "power1.in" }, 7.85)
       })
-      // 05: libellen boven het water, vissen eronder
-      q(".sr-libel").forEach((l, i) => {
-        tl.fromTo(l, { x: "-12vw", y: "6vh", autoAlpha: 0 }, { autoAlpha: 1, duration: 0.15 }, 11.3 + i * 0.25)
-        tl.to(l, { keyframes: [{ x: "10vw", y: "-5vh" }, { x: "16vw", y: "2vh" }, { x: "38vw", y: "-14vh" }], duration: 1.1, ease: "sine.inOut" }, 11.3 + i * 0.25)
-        tl.to(l, { autoAlpha: 0, duration: 0.15 }, 12.4 + i * 0.05)
-      })
-      tl.fromTo(q(".sr-school"), { x: "-30vw", autoAlpha: 0 }, { x: "34vw", duration: 1.5 }, 12.8)
-      tl.to(q(".sr-school"), { autoAlpha: 1, duration: 0.25 }, 13.0)
-      tl.to(q(".sr-school"), { autoAlpha: 0, duration: 0.2 }, 13.85)
       tl.set({}, {}, EINDE)
 
       const zet = (nu: number) => {
@@ -308,21 +299,6 @@ export function ScrollReis() {
               {PLAN.map((l, i) => <path key={i} d={l.d} pathLength={1} className={l.soort} suppressHydrationWarning />)}
               {NAMEN.map((t) => <text key={t.tekst} x={t.x} y={t.y}>{t.tekst}</text>)}
             </svg>
-          </div>
-
-          <div className="sr-dieren" aria-hidden>
-            {[0, 1].map((i) => (
-              <svg key={i} className="sr-libel" viewBox="0 0 100 90">
-                <g className="vleugel"><path d="M49 21C36 10 16 3 4 7C1 12 16 21 49 25Z" /><path d="M51 21C64 10 84 3 96 7C99 12 84 21 51 25Z" /></g>
-                <g className="vleugel twee"><path d="M49 26C34 24 14 26 6 33C5 39 24 40 49 31Z" /><path d="M51 26C66 24 86 26 94 33C95 39 76 40 51 31Z" /></g>
-                <path className="lijf" d="M48.4 28L49.2 84Q50 87 50.8 84L51.6 28Z" /><ellipse className="lijf" cx="50" cy="24" rx="4" ry="7" /><ellipse className="kop" cx="50" cy="14" rx="4.6" ry="3.2" />
-              </svg>
-            ))}
-            <div className="sr-school">
-              {Array.from({ length: 9 }, (_, i) => (
-                <svg key={i} viewBox="0 0 60 24" style={{ "--i": i } as React.CSSProperties}><path d="M58 12C50 4 34 2 20 9L4 2C8 9 8 15 4 22L20 15C34 22 50 20 58 12Z" /></svg>
-              ))}
-            </div>
           </div>
 
           {HOOFDSTUKKEN.map((h, i) => (

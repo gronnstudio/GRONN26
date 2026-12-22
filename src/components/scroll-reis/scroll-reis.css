@@ -46,7 +46,7 @@ html.sr-dicht, html.sr-dicht body { overflow: hidden; }
 .sr-opening h1 img { display: block; width: min(620px, 74vw); height: auto; }
 .sr-opening > p { position: relative; margin-top: 24px; font: italic 340 clamp(20px, 16px + 1vw, 28px)/1.3 var(--sr-serif), serif; }
 .sr-opening::before { background: radial-gradient(60% 46% at 50% 50%, rgb(10 26 18 / .5), rgb(10 26 18 / .12)); }
-.sr-papier, .sr-dieren { display: none; }
+.sr-papier { display: none; }
 
 /* met camera: alles in één vastgezet scherm */
 .sr[data-aan] .sr-plak { position: relative; height: 100vh; height: 100lvh; overflow: hidden; }
@@ -85,19 +85,6 @@ html.sr-dicht, html.sr-dicht body { overflow: hidden; }
   .sr[data-aan] .sr-foto:nth-child(2) { margin-top: 72px; }
   .sr[data-aan] .sr-foto:nth-child(3) { margin-top: 28px; }
 }
-
-/* libellen en vissen in 05 */
-.sr[data-aan] .sr-dieren { display: block; position: absolute; z-index: 2; inset: 0; overflow: hidden; pointer-events: none; }
-.sr-libel { position: absolute; left: 44%; top: 46%; width: clamp(46px, 5vw, 80px); rotate: 58deg; visibility: hidden; }
-.sr-libel + .sr-libel { left: 36%; top: 38%; width: clamp(32px, 3.2vw, 50px); rotate: 74deg; }
-.sr-libel .vleugel { fill: rgb(232 240 240 / .5); stroke: rgb(240 244 242 / .85); stroke-width: .6; transform-origin: 50px 26px; animation: sr-vleugel 90ms linear infinite alternate; }
-.sr-libel .twee { animation-delay: -45ms; }
-.sr-libel .lijf { fill: #2b7f92; }
-.sr-libel .kop { fill: #1c4a50; }
-@keyframes sr-vleugel { from { transform: scaleX(1); } to { transform: scaleX(.86); opacity: .7; } }
-.sr-school { position: absolute; left: 30%; top: 44%; width: 40vw; height: 30vh; visibility: hidden; }
-.sr-school svg { position: absolute; left: calc(mod(var(--i) * 37, 100) * 1%); top: calc(mod(var(--i) * 53, 100) * 1%); width: calc(30px + mod(var(--i) * 7, 5) * 8px); fill: rgb(9 40 36 / .55); filter: blur(1.2px); animation: sr-zwem 2.6s ease-in-out calc(var(--i) * -.7s) infinite alternate; }
-@keyframes sr-zwem { from { transform: translateY(-5px) rotate(-3deg); } to { transform: translateY(6px) rotate(3deg); } }
 
 /* hoofdstukbalk */
 .sr-balk { position: fixed; z-index: 20; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); translate: -50% 0; padding: 6px; border-radius: 12px; background: rgb(15 42 29 / .82); opacity: 0; visibility: hidden; transition: opacity 500ms, visibility 500ms; }
