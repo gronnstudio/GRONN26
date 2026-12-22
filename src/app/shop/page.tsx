@@ -2,7 +2,7 @@ import { Suspense } from "react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { T } from "@/components/taal"
-import { Opening } from "@/components/wereld/opening"
+import { ArchOpening } from "@/components/architect/architect"
 import { Voorkant } from "@/components/cadeaubon/kaart"
 import { BODEMPAKKETTEN, BORDER_MATEN, BORDER_PRIJS, BORDERPAKKETTEN } from "@/lib/data/borderpakketten"
 import { BON_BEDRAGEN } from "@/lib/data/cadeaubon"
@@ -63,10 +63,10 @@ export default function Shop() {
   ]
   return (
     <>
-      <Opening
-        label={{ nl: "GRØNN · shop", en: "GRØNN · shop" }}
+      <ArchOpening
+        scenes={["kas"]}
         titel={{ nl: "Shop", en: "Shop" }}
-        zin={<T t={{ nl: "Planten, bodem en cadeaus, uitgezocht zoals ik het in mijn eigen tuinen doe. Opgestuurd in Nederland en België, of door mij aangeplant in Stein en omgeving.", en: "Plants, soil and gifts, chosen the way I do in my own gardens. Shipped in the Netherlands and Belgium, or planted by me in and around Stein." }} />}
+        zin={{ nl: "Planten, bodem en cadeaus, uitgezocht zoals ik het in mijn eigen tuinen doe. Opgestuurd in Nederland en België, of door mij aangeplant in Stein en omgeving.", en: "Plants, soil and gifts, chosen the way I do in my own gardens. Shipped in the Netherlands and Belgium, or planted by me in and around Stein." }}
       />
 
       <div className="shop-start wrap">

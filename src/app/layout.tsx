@@ -15,6 +15,7 @@ import "@/components/blad/blad.css"
 import { Zoek } from "@/components/zoek"
 import { Sneltoetsen } from "@/components/sneltoetsen"
 import { ZijKnoppen } from "@/components/zij-knoppen"
+import { Geluid } from "@/components/landschap/geluid"
 import { Inkleur } from "@/components/beleving/beleving"
 import { T } from "@/components/taal"
 import { PullToRefresh } from "@/components/vernieuw"
@@ -79,6 +80,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Zoek index={zoekIndex()} />
         <Sneltoetsen />
         <ZijKnoppen />
+        <Geluid />
         {/* tekst kleurt in bij het scrollen, zoals op de nieuwe voorpagina (22 dec 2026) */}
         <Inkleur />
         {/* Bezoeken en laadsnelheid, zonder cookies (11 okt 2026; zie /privacy).

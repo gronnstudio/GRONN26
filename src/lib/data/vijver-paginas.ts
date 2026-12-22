@@ -17,6 +17,8 @@ export type VijverPagina = {
   titel: L
   zin: L
   foto: Foto
+  /** het 3D-beeld van de opening (reis-opening.tsx) */
+  scene: "uitgraven" | "lente" | "beekloop"
   /** Wat ik doe: een paar alinea's. */
   tekst: L[]
   /** Kort: wat erbij hoort. */
@@ -43,6 +45,7 @@ export const VIJVER_PAGINAS: VijverPagina[] = [
       en: "I build new ponds for homeowners in Stein and the surrounding area: from wildlife pond to fish pond, with a fixed price up front.",
     },
     foto: SFEER.waterval,
+    scene: "uitgraven",
     tekst: [
       {
         nl: "Een vijver is het mooiste wat je in een tuin kunt maken. Binnen een paar weken komt er leven op af: libellen, kikkers, vogels die komen drinken. Of het een heldere vijver wordt of een groene bak, beslis je vóór de schop de grond in gaat.",
@@ -116,6 +119,7 @@ export const VIJVER_PAGINAS: VijverPagina[] = [
       en: "For a pond that is green, leaks or smells, and for anyone who wants to keep their pond healthy: renovation, cleaning and regular care in Stein and the surrounding area.",
     },
     foto: FOTOS.F01 as Foto,
+    scene: "lente",
     tekst: [
       {
         nl: "Groen water is geen ziekte, het is een teken: te veel voeding, te weinig planten of een filter dat het niet bijhoudt. Ik meet eerst, met druppeltests in plaats van strips, en kijk naar de hele vijver: water, techniek en beplanting. Dan weet je waarom het misgaat en wat het kost om het op te lossen.",
@@ -182,6 +186,7 @@ export const VIJVER_PAGINAS: VijverPagina[] = [
       en: "Moving water brings sound, oxygen and movement. I build waterfalls and streams for new and existing ponds in Stein and the surrounding area.",
     },
     foto: FOTOS.F10 as Foto,
+    scene: "beekloop",
     tekst: [
       {
         nl: "Een waterval of beekloop is meer dan mooi. Als het water eerst door het filter gaat en dan de beek af stroomt, werkt de beek zelf als extra filter: op de stenen groeien bacteriën die het water verder zuiveren. Zo krijg je helder water met minder schoonmaakwerk.",

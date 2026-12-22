@@ -330,8 +330,8 @@ a.ls-werkkaart:hover .ls-werkbeeld img { scale: 1.03; }
 /* ── 07 · kennismaken en voet (altijd antraciet) ─────────────────── */
 /* footer A altijd antraciet, zodat het oranje-witte logo erop kan (Nick, 17 dec 2026) */
 .ls-voet { --grond: #202020; --inkt: #efeeea; --oranje-tekst: var(--oranje); --gedempt: rgb(239 238 234 / .72); --lijn: rgb(239 238 234 / .18); background: var(--grond); color: var(--inkt); }
-/* het beeld van de opening achter de voet, onder een antraciet laag: de voet blijft antraciet (Nick, 22 dec 2026) */
-.ls-voet { background: linear-gradient(rgb(32 32 32 / .8), rgb(32 32 32 / .95) 70%), url(/seizoenen/lente-voet.webp) center 40% / cover #202020; }
+/* de avondtuin achter de voet, donker genoeg om op te lezen (Nick, 22 dec 2026) */
+.ls-voet { background: linear-gradient(rgb(20 22 21 / .5), rgb(20 22 21 / .86) 60%), url(/reis/b7.webp) center 50% / cover #202020; }
 html.donker .ls-voet { border-top: 1px solid var(--lijn); }
 .ls-uitnodiging { display: grid; gap: 24px; justify-items: start; padding-block: clamp(64px, 22px + 10.79vw, 144px) clamp(48px, 6vw, 96px); }
 .ls-uitnodiging-tekst { display: grid; gap: 20px; justify-items: start; }
@@ -836,3 +836,6 @@ html.stil .ls-werkwijze .ls-stappen li { position: static; }
   html.stil .ls-merken-rij { flex-wrap: nowrap; }
 }
 @media (min-width: 1024px) and (prefers-reduced-motion: reduce) { .ls-merken-rij { flex-wrap: nowrap; } }
+.vd-foto { margin-top: clamp(40px, 6vw, 80px); }
+.vd-foto .w-beeld { aspect-ratio: 3 / 2; border-radius: var(--foto-hoek); }
+@media (min-width: 768px) { .vd-foto .w-beeld { aspect-ratio: 21 / 9; } }

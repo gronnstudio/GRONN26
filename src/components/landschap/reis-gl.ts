@@ -13,9 +13,13 @@ export type Scene = {
   /** nummer van het beeld in /reis; zonder nummer de plek in de rij */
   beeld?: number
 }
-/** hoe de scène overgaat in de volgende: vanuit de vijver, water stijgt, water zakt, of erdoorheen vliegen */
-export type Overgang = "vijver" | "stijgt" | "zakt" | "vlieg"
-const SOORT: Record<Overgang, number> = { vijver: 0, stijgt: 1, zakt: 2, vlieg: 3 }
+/**
+ * Hoe de scène overgaat in de volgende. "vijver": vanuit het water naar buiten, voor hetzelfde
+ * standpunt. "stijgt" en "zakt": de waterlijn loopt door het beeld. "zacht": de camera loopt door naar voren, het beeld gaat even uit scherpte en komt
+ * scherp terug op het volgende standpunt (Nick, 22 dec 2026: "iets heel soepels").
+ */
+export type Overgang = "vijver" | "stijgt" | "zakt" | "zacht"
+const SOORT: Record<Overgang, number> = { vijver: 0, stijgt: 1, zakt: 2, zacht: 3 }
 /** de telefoonbeelden zijn dit deel van de breedte */
 const TELEFOONDEEL = 0.36
 
@@ -27,11 +31,17 @@ uniform sampler2D ka,ma,kb,mb;
 uniform vec4 ua,ub;   // uitsnede: links, boven, breed, hoog
 uniform vec4 ca,cb;   // camera: doel x, doel y, afstand, deel van de volle breedte
 uniform vec2 zij;     // zijwaartse beweging
-uniform float t,mix_,soort,beeld;
+uniform float t,mix_,soort,beeld,waas;
 float ruis(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1,0),vec2(127.1,311.7)),dot(i+vec2(0,1),vec2(127.1,311.7)),dot(i+vec2(1,1),vec2(127.1,311.7))))*43758.5453);
   return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}
 vec2 plek(vec2 p,vec4 c,float d){float n=.22+.78*d;return c.xy+(p-c.xy)*(1.-c.z*n)+zij*vec2(1./c.w,1.)*(d-.35);}
+// uit scherpte: een schijf van punten, elk uit een verkleinde kopie, dus zacht zonder blokjes
+vec3 onscherp(sampler2D k,vec2 s,vec4 c){
+  vec3 som=vec3(0.);float r=waas*.013,lod=waas*2.4;
+  for(int i=0;i<12;i++){float f=float(i),h=f*2.39996;
+    som+=texture2D(k,s+vec2(cos(h)*.5625/c.w,sin(h))*r*sqrt((f+.5)/12.),lod).rgb;}
+  return som/12.;}
 vec3 zie(sampler2D k,sampler2D m,vec4 u,vec4 c,out float diep){
   vec2 p=u.xy+q*u.zw;
   float d=1.,vd=1.;vec2 s=p;
@@ -50,6 +60,14 @@ vec3 zie(sampler2D k,sampler2D m,vec4 u,vec4 c,out float diep){
   float r1=ruis(v*vec2(26.,70.)+vec2(t*.5,-t*1.1)),r2=ruis(v*vec2(48.,120.)+vec2(-t*.7,-t*1.5));
   vec2 golf=vec2(r1-.5,(r2-.5)*.7)*mm.g*.0085;
   golf.x/=c.w;
+  // wind: alleen wat groen is beweegt, in vlagen, en dichtbij meer dan ver weg
+  vec3 gr=texture2D(k,s,2.5).rgb;
+  float groen=smoothstep(.03,.16,(gr.g-max(gr.r*.96,gr.b))/(gr.g+.06))*(1.-mm.g*.7)*(1.-mm.b)*(.35+.65*mm.r);
+  if(groen>.01){
+    float vlaag=.35+.65*ruis(vec2(v.x*1.6-t*.45,v.y*1.2+t*.1));
+    float g1=ruis(v*vec2(9.,6.)+vec2(-t*.8,t*.2))-.5,g2=ruis(v*vec2(34.,24.)+vec2(-t*1.7,t*.9))-.5;
+    golf+=vec2((g1*.012+g2*.0045)/c.w,g1*.003+g2*.002)*vlaag*groen;
+  }
   vec3 kl=texture2D(k,s+golf,-.6).rgb;
   kl+=mm.g*(r1*r2-.25)*.07*smoothstep(.12,.6,dot(kl,vec3(.33)));
   if(mm.b>.02){
@@ -61,6 +79,7 @@ vec3 zie(sampler2D k,sampler2D m,vec4 u,vec4 c,out float diep){
     val*=.86+.34*ruis(vec2(v.x*210.,v.y*22.-t*7.));
     kl=mix(kl,val,mm.b);
   }
+  if(waas>.01)kl=mix(kl,onscherp(k,mix(s,plek(p,c,.4),smoothstep(0.,.5,waas)),c),smoothstep(.01,.22,waas));
   return kl;
 }
 void main(){
@@ -83,12 +102,7 @@ void main(){
     vec3 kl=mix(a,b,m);
     kl=mix(kl,water*1.25+.10,rand*.55);
     gl_FragColor=vec4(kl,1.);return;
-  }else{
-    // wat dichtbij is gaat als eerste open, alsof je erlangs loopt
-    float s=(1.-da)*.45+ruis(p*7.)*.12;
-    m=smoothstep(0.,.42,mix_*1.42-s);
-    m=mix(m,1.,smoothstep(.85,1.,mix_));
-  }
+  }else m=mix_;
   gl_FragColor=vec4(mix(a,b,m),1.);
 }`
 
@@ -121,7 +135,7 @@ export function maakReis(doek: HTMLCanvasElement, scenes: Scene[], overgangen: O
   gl.enableVertexAttribArray(0)
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
   const u = (naam: string) => gl.getUniformLocation(prog, naam)
-  const plek = { ua: u("ua"), ub: u("ub"), ca: u("ca"), cb: u("cb"), zij: u("zij"), t: u("t"), mix: u("mix_"), soort: u("soort"), beeld: u("beeld") }
+  const plek = { ua: u("ua"), ub: u("ub"), ca: u("ca"), cb: u("cb"), zij: u("zij"), t: u("t"), mix: u("mix_"), soort: u("soort"), beeld: u("beeld"), waas: u("waas") }
   ;["ka", "ma", "kb", "mb"].forEach((n, i) => gl.uniform1i(u(n), i))
 
   const lagen: (Laag | undefined)[] = scenes.map(() => undefined)
@@ -173,7 +187,14 @@ export function maakReis(doek: HTMLCanvasElement, scenes: Scene[], overgangen: O
       if (!la) return
       const over = lb ? m : 0
       ;[la.k, la.m, (lb ?? la).k, (lb ?? la).m].forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x) })
-      gl.uniform4fv(plek.ua, uitsnede(a))
+      const soort = overgangen[a] ?? "zacht"
+      const zacht = soort === "zacht" ? over : 0
+      // de camera loopt door: het oude beeld komt dichterbij terwijl het nieuwe al in beweging is
+      const [l, o, br, ho] = uitsnede(a)
+      const dicht = 1 - 0.2 * zacht * zacht
+      const [dx, dy] = camera(a, 0)
+      gl.uniform4fv(plek.ua, [dx + (l - dx) * dicht, dy + (o - dy) * dicht, br * dicht, ho * dicht])
+      gl.uniform1f(plek.waas, Math.sin(Math.PI * zacht) ** 1.5)
       gl.uniform4fv(plek.ca, camera(a, va))
       const b = lb ? a + 1 : a
       gl.uniform4fv(plek.ub, uitsnede(b))
@@ -181,7 +202,7 @@ export function maakReis(doek: HTMLCanvasElement, scenes: Scene[], overgangen: O
       gl.uniform2fv(plek.zij, zij)
       gl.uniform1f(plek.t, tijd)
       gl.uniform1f(plek.mix, over)
-      gl.uniform1f(plek.soort, SOORT[overgangen[a] ?? "vlieg"])
+      gl.uniform1f(plek.soort, SOORT[soort])
       gl.uniform1f(plek.beeld, doek.width / doek.height)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     },

@@ -4,7 +4,8 @@ import { notFound } from "next/navigation"
 import { T } from "@/components/taal"
 import { Pijl } from "@/components/pijl"
 import { TelLink } from "@/components/handoff/klant"
-import { Opening } from "@/components/wereld/opening"
+import { ArchOpening } from "@/components/architect/architect"
+import { Foto } from "@/components/foto"
 import { Opkomst } from "@/components/landschap/opkomst"
 import "@/components/landschap/landschap.css"
 import { ldJson } from "@/lib/schema"
@@ -57,7 +58,11 @@ export default async function VijverDienstPagina({ params }: { params: Promise<{
     <div className="ls">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(schema) }} />
       <Opkomst />
-      <Opening label={p.label} titel={p.titel} zin={<T t={p.zin} />} foto={p.foto} />
+      <ArchOpening titel={p.titel} zin={p.zin} scenes={[p.scene]} />
+      {/* eigen foto's staan nooit onder tekst: gewoon onder de opening */}
+      {p.scene === "uitgraven" ? null : (
+        <div className="ls-raster vd-foto"><Foto foto={p.foto} sizes="(min-width: 1344px) 1280px, 100vw" className="w-beeld" /></div>
+      )}
 
       <section className="ls-raster ls-sectie ls-twee" aria-labelledby="dienst-wat">
         <div className="ls-twee-kop ls-op">

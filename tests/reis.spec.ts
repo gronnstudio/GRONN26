@@ -11,7 +11,11 @@ test("reis: elk hoofdstuk komt in beeld, een voor een", async ({ page }) => {
   await expect(page.locator(".rs[data-klaar]")).toBeVisible({ timeout: 20_000 })
   const zichtbaar = page.locator(".rs-deel:not([data-weg])")
   for (const [i, plek] of [0, 2.4, 4.1, 5.7, 7.3, 9, 11.3].entries()) {
-    await page.evaluate((p) => scrollTo({ top: (p * document.querySelector(".rs")!.clientHeight) / 12.3, behavior: "instant" }), plek)
+    await page.evaluate((p) => {
+      // de voet ligt aan het eind over de avondtuin en telt niet mee als scrollweg
+      const weg = document.querySelector(".rs")!.clientHeight - document.querySelector(".ls-voet")!.getBoundingClientRect().height
+      scrollTo({ top: (p * weg) / 12.3, behavior: "instant" })
+    }, plek)
     await expect(zichtbaar).toHaveCount(1, { timeout: 15_000 })
     await expect(zichtbaar).toContainText(KOPPEN[i], { timeout: 15_000 })
   }
@@ -25,6 +29,20 @@ test("reis: met het toetsenbord kom je bij een link verderop, en die komt in bee
   const link = page.getByRole("link", { name: "Bekijk tuinen" })
   await link.focus()
   await expect(page.locator(".rs-deel:not([data-weg])")).toContainText("Tuinen & renovatie", { timeout: 15_000 })
+})
+
+test("reis: de avondtuin loopt door achter de voet", async ({ page }) => {
+  test.slow()
+  await page.setViewportSize({ width: 480, height: 640 })
+  await page.goto("/")
+  await expect(page.locator(".rs[data-klaar]")).toBeVisible({ timeout: 20_000 })
+  await expect.poll(() => page.evaluate(() => {
+    const reis = document.querySelector(".rs")!.getBoundingClientRect(), voet = document.querySelector(".ls-voet")!.getBoundingClientRect()
+    return Math.round(Math.abs(reis.bottom - voet.bottom))
+  })).toBeLessThanOrEqual(1)
+  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }))
+  await expect(page.locator(".rs-doek")).toBeInViewport({ ratio: 0.99 })
+  await expect(page.locator(".rs-deel:not([data-weg])")).toHaveCount(0, { timeout: 15_000 })
 })
 
 test("reis: minder beweging toont stille beelden onder elkaar", async ({ page }) => {

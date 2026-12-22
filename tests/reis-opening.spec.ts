@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 
-// Werk, Studio en Prijzen openen met een eigen 3D-scène (22 dec 2026).
-for (const pad of ["/werk", "/over", "/prijzen"]) {
+// Deze pagina's openen met een eigen 3D-scène (22 dec 2026).
+for (const pad of ["/werk", "/over", "/prijzen", "/kennismaken", "/shop", "/journaal", "/vijvers/aanleggen", "/vijvers/renoveren-en-onderhoud", "/vijvers/waterval-en-beekloop"]) {
   test(`3D-opening ${pad}: de scène laadt en de pagina zelf volgt na het scrollen`, async ({ page }) => {
     test.slow() // de 3D wordt in de test door de processor getekend
     await page.setViewportSize({ width: 480, height: 640 })

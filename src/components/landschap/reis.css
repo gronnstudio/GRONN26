@@ -28,7 +28,9 @@
 }
 
 /* met camera: één scherm dat blijft staan; 100lvh, zodat de adresbalk van Safari het canvas niet laat springen */
-.rs[data-aan] { height: calc(var(--schermen) * 100svh); }
+.rs[data-aan] { height: calc(var(--schermen) * 100svh + var(--voet, 0px)); margin-bottom: calc(-1 * var(--voet, 0px)); }
+/* de voet schuift over de avondtuin, die erachter doorloopt (Nick, 22 dec 2026: "het beeld achterlangs laten lopen") */
+html:has(.rs[data-aan]) .ls-voet { position: relative; z-index: 2; border-top: 0; background: linear-gradient(rgb(14 18 16 / 0), rgb(14 18 16 / .62) 220px, rgb(14 18 16 / .8)); }
 .rs[data-aan] .rs-plak { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; margin-bottom: calc(100svh - 100lvh); }
 .rs[data-aan] .rs-doek { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .rs[data-klaar] .rs-doek { opacity: 1; }

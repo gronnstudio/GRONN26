@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react"
 import { maakReis, type Overgang, type Scene } from "./reis-gl"
+import { meng, zetKlank, type Mix } from "./klank"
 import "./reis.css"
 
 // De hele voorpagina als één 3D-reis (Nick, 22 dec 2026: "Je zou een 3D animatie website maken
@@ -21,12 +22,14 @@ const SCENES: Scene[] = [
   { midden: 0.49, doel: [0.5, 0.66], vlucht: 0.42 }, // ontwerptafel
   { midden: 0.6, doel: [0.62, 0.5], vlucht: 0.22 }, // avond
 ]
-const OVERGANGEN: Overgang[] = ["vijver", "vijver", "vlieg", "stijgt", "zakt", "vlieg", "vlieg"]
+const OVERGANGEN: Overgang[] = ["vijver", "vijver", "zacht", "stijgt", "zakt", "zacht", "zacht"]
 // scrollweg in schermen: de overgang van scène i naar i + 1 loopt van [i][0] tot [i][1]
-const WEG: [number, number][] = [[0.25, 1.05], [1.15, 1.95], [2.9, 3.6], [4.5, 5.2], [6.1, 6.8], [7.7, 8.4], [9.6, 10.3]]
+const WEG: [number, number][] = [[0.25, 1.05], [1.15, 1.95], [2.7, 3.8], [4.5, 5.2], [6.1, 6.8], [7.5, 8.6], [9.4, 10.5]]
 const EINDE = 11.3
 /** waar elk hoofdstuk in beeld staat: begin en eind, met een korte overvloei */
-const HOOFDSTUKKEN: [number, number][] = [[-1, 0.4], [1.95, 2.95], [3.6, 4.55], [5.25, 6.1], [6.85, 7.75], [8.45, 9.65], [10.35, 99]]
+const HOOFDSTUKKEN: [number, number][] = [[-1, 0.4], [1.95, 2.95], [3.6, 4.55], [5.25, 6.1], [6.85, 7.75], [8.45, 9.65], [10.55, 11.5]]
+/** wat je hoort per scène, als de bezoeker het geluid aanzet (klank.ts) */
+const KLANK: Mix[] = [[0.35, 0.05, 0, 0], [0.35, 0.05, 0, 0], [0.5, 0.35, 0, 0], [0.35, 0.85, 0, 0], [0, 0, 0.9, 0], [0.6, 0.3, 0, 0], [0.6, 0.2, 0, 0], [0, 0.35, 0, 0.7]]
 /** het beeld per hoofdstuk als er geen camera is */
 const STIL = [2, 2, 3, 4, 5, 6, 7]
 
@@ -62,16 +65,24 @@ export function Reis({ hoofdstukken }: { hoofdstukken: ReactNode[] }) {
         const d = Math.min(devicePixelRatio || 1, 2, Math.sqrt(1.7e6 / Math.max(1, b * h))) * scherpte
         reis.maat(Math.round(b * d), Math.round(h * d))
       }
-      const doelPlek = () => -el.getBoundingClientRect().top / Math.max(1, el.clientHeight / (EINDE + 1))
+      // de voet schuift aan het eind over de avondtuin heen; zijn hoogte telt niet mee als scrollweg
+      const voet = document.querySelector<HTMLElement>(".ls-voet")
+      let voetHoog = 0
+      const meetVoet = () => {
+        voetHoog = voet?.getBoundingClientRect().height ?? 0
+        el.style.setProperty("--voet", `${voetHoog}px`)
+      }
+      const scherm = () => Math.max(1, (el.clientHeight - voetHoog) / (EINDE + 1))
+      const doelPlek = () => -el.getBoundingClientRect().top / scherm()
       const zet = (nu: number) => {
         frame = 0
         if (weg || !zichtbaar) return
         const duur = nu - vorige
         const dt = Math.min(100, duur)
         vorige = nu
-        const doel = Math.min(EINDE, Math.max(0, doelPlek()))
+        const doel = Math.min(EINDE + 1, Math.max(0, doelPlek()))
         // de camera loopt zacht achter de scroll aan, zo zijn schokjes van de vinger weg
-        plek = plek < 0 || Math.abs(doel - plek) > 3 ? doel : plek + (doel - plek) * (1 - Math.exp(-dt / 110))
+        plek = plek < 0 || Math.abs(doel - plek) > 3 ? doel : plek + (doel - plek) * (1 - Math.exp(-dt / 220))
 
         // heel trage beelden (boven 60 ms) tellen zwaarder en mogen ook lager uitkomen
         if (duur > 26 && duur < 1500) traag += duur > 60 ? 6 : 1
@@ -83,11 +94,13 @@ export function Reis({ hoofdstukken }: { hoofdstukken: ReactNode[] }) {
         while (i > 0 && !reis.klaar(i)) i--
         const m = i < WEG.length ? zacht(tussen(plek, WEG[i][0], WEG[i][1])) : 0
         // de camera van een scène loopt van het begin van zijn opkomst tot het eind van zijn vertrek
-        const vaart = (s: number) => tussen(plek, s ? WEG[s - 1][0] : 0, s < WEG.length ? WEG[s][1] : EINDE)
+        const vaart = (s: number) => tussen(plek, s ? WEG[s - 1][0] : 0, s < WEG.length ? WEG[s][1] : EINDE + 1)
         const tijd = (nu / 1000) % 600
         reis.teken(i, m, vaart(i), vaart(Math.min(i + 1, SCENES.length - 1)), tijd, [Math.sin(tijd * 0.35) * 0.007, Math.cos(tijd * 0.27) * 0.004])
 
-        let waas = 0
+        zetKlank(meng(KLANK[i], KLANK[Math.min(i + 1, KLANK.length - 1)], m))
+
+        let waas = tussen(plek, EINDE, EINDE + 0.2)
         delen.forEach((d, n) => {
           const [van, tot] = HOOFDSTUKKEN[n]
           const o = Math.min(tussen(plek, van, van + 0.22), 1 - tussen(plek, tot - 0.22, tot))
@@ -112,13 +125,16 @@ export function Reis({ hoofdstukken }: { hoofdstukken: ReactNode[] }) {
         const n = delen.findIndex((d) => d.contains(e.target as Node))
         if (n < 0 || !delen[n].hasAttribute("data-weg")) return
         const y = n ? HOOFDSTUKKEN[n][0] + 0.4 : 0
-        scrollTo({ top: scrollY + el.getBoundingClientRect().top + y * (el.clientHeight / (EINDE + 1)), behavior: "instant" })
+        scrollTo({ top: scrollY + el.getBoundingClientRect().top + y * scherm(), behavior: "instant" })
       }
       const opVerlies = (e: Event) => { e.preventDefault(); stop?.(); stop = undefined }
 
       maat()
       const maatKijker = new ResizeObserver(maat)
       maatKijker.observe(vers)
+      meetVoet()
+      const voetKijker = new ResizeObserver(meetVoet)
+      if (voet) voetKijker.observe(voet)
       vers.addEventListener("webglcontextlost", opVerlies)
       el.addEventListener("focusin", naarFocus)
       void (async () => {
@@ -137,6 +153,8 @@ export function Reis({ hoofdstukken }: { hoofdstukken: ReactNode[] }) {
         cancelAnimationFrame(frame)
         kijk.disconnect()
         maatKijker.disconnect()
+        voetKijker.disconnect()
+        zetKlank()
         vers.removeEventListener("webglcontextlost", opVerlies)
         el.removeEventListener("focusin", naarFocus)
         html.classList.remove("dock-later")
