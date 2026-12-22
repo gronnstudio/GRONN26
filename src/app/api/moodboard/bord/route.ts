@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto"
 import { NextResponse, type NextRequest } from "next/server"
 import { bewaarBestand, leesBestand, leesJson, lijstBestanden, opslagAan, verwijderBestand, wijzigJson } from "@/lib/crm/opslag"
+import { schoneAntwoorden, type Antwoorden } from "@/lib/data/moodboard-vragen"
 
 // Een moodboard online bewaren met een persoonlijke link, zonder inlog (Nick,
 // 22 dec 2026). De sleutel in de link is het enige bewijs van toegang. Hij staat
@@ -28,7 +29,7 @@ const map = (sleutel: string) => `moodborden/${sleutel}/`
 const verlopen = (datum: string | Date) => Date.now() - new Date(datum).getTime() > DAGEN * 86_400_000
 
 type Stuk = { id: string; soort: "foto" | "video" | "notitie"; x: number; y: number; b: number; h: number; naam?: string; tekst?: string; delen?: number }
-type Bord = { versie: number; bewaard: string; stukken: Stuk[] }
+type Bord = { versie: number; bewaard: string; stukken: Stuk[]; antwoorden?: Antwoorden }
 
 const pogingen = new Map<string, number[]>() // per serverinstantie, zoals bij het versturen
 function teVaak(request: NextRequest, wat: string, perUur: number) {
@@ -141,7 +142,7 @@ async function bewaarFoto(request: NextRequest, sleutel: string, foto: string) {
 
 async function bewaarHetBord(request: NextRequest, sleutel: string) {
   if (teVaak(request, "bord", 200)) return antwoord({ fout: "te-vaak" }, 429)
-  const invoer = (await request.json().catch(() => null)) as { versie?: unknown; stukken?: unknown } | null
+  const invoer = (await request.json().catch(() => null)) as { versie?: unknown; stukken?: unknown; antwoorden?: unknown } | null
   const stukken = controleer(invoer?.stukken)
   if (!stukken) return antwoord({ fout: "bord" }, 400)
 
@@ -162,7 +163,7 @@ async function bewaarHetBord(request: NextRequest, sleutel: string) {
       throw new Error("botst")
     }
     versie = bord.versie + 1
-    return { versie, bewaard: new Date().toISOString(), stukken }
+    return { versie, bewaard: new Date().toISOString(), stukken, antwoorden: schoneAntwoorden(invoer?.antwoorden) }
   }).catch((fout) => {
     if (botst === null) throw fout
   })

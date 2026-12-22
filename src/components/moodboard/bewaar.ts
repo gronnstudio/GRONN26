@@ -5,6 +5,8 @@
 // Onder "los" staat het bord zonder link, onder zijn sleutel elk bord met een
 // link. Zo overschrijft een geopende link nooit het bord dat hier al stond.
 
+import type { Antwoorden } from "@/lib/data/moodboard-vragen"
+
 export type Foto = { id: string; soort: "foto"; x: number; y: number; b: number; h: number; naam: string; beeld: Blob }
 /** `beeld` is het stilstaande beeld. De film zelf staat apart, want het bord wordt bij elke verschuiving opnieuw bewaard. */
 export type Video = { id: string; soort: "video"; x: number; y: number; b: number; h: number; naam: string; beeld: Blob; delen: number }
@@ -24,7 +26,7 @@ function open(): Promise<IDBDatabase> {
 
 export type Link = { sleutel: string; versie: number }
 /** `vuil`: hier gewijzigd, maar nog niet online bewaard. */
-export type Bewaard = { stukken: Stuk[]; link: Link | null; vuil: boolean }
+export type Bewaard = { stukken: Stuk[]; antwoorden?: Antwoorden; link: Link | null; vuil: boolean }
 
 async function metWinkel<T>(soort: IDBTransactionMode, f: (w: IDBObjectStore) => IDBRequest<T> | void): Promise<T | undefined> {
   const db = await open()

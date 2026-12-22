@@ -1,4 +1,5 @@
 import { bewaarFilm, leesFilm, type Link, type Stuk, type Video } from "./bewaar"
+import type { Antwoorden } from "@/lib/data/moodboard-vragen"
 import { DEEL } from "./video"
 
 // Praat met /api/moodboard/bord. De sleutel gaat in een kop mee, nooit in het adres.
@@ -14,11 +15,11 @@ export function sleutelUitAdres() {
 export const adresVan = (sleutel: string) => `${location.origin}/moodboard#${sleutel}`
 
 /** Het bord achter een link, of "weg" als het niet (meer) bestaat. Foto's die hier al staan worden niet opnieuw opgehaald. */
-export async function haalOp(sleutel: string, hier: Stuk[]): Promise<{ stukken: Stuk[]; link: Link } | "weg"> {
+export async function haalOp(sleutel: string, hier: Stuk[]): Promise<{ stukken: Stuk[]; antwoorden: Antwoorden; link: Link } | "weg"> {
   const r = await fetch(ADRES, { headers: kop(sleutel), cache: "no-store" })
   if (r.status === 404) return "weg"
   if (!r.ok) throw new Error(String(r.status))
-  const { versie, stukken } = (await r.json()) as { versie: number; stukken: Stuk[] }
+  const { versie, stukken, antwoorden = {} } = (await r.json()) as { versie: number; stukken: Stuk[]; antwoorden?: Antwoorden }
   const compleet = await Promise.all(
     stukken.map(async (s): Promise<Stuk> => {
       if (s.soort === "notitie") return s
@@ -29,11 +30,11 @@ export async function haalOp(sleutel: string, hier: Stuk[]): Promise<{ stukken: 
       return { ...s, beeld: await f.blob() }
     }),
   )
-  return { stukken: compleet, link: { sleutel, versie } }
+  return { stukken: compleet, antwoorden, link: { sleutel, versie } }
 }
 
 /** Bewaart het bord. Zonder link maakt dit er een. `botst` geeft de versie die een ander intussen bewaarde. */
-export async function zetOnline(stukken: Stuk[], link: Link | null): Promise<{ link: Link } | { botst: number }> {
+export async function zetOnline(stukken: Stuk[], antwoorden: Antwoorden, link: Link | null): Promise<{ link: Link } | { botst: number }> {
   const plat = stukken.map((s) => (s.soort === "notitie" ? s : { ...s, beeld: undefined }))
   let nu = link
   for (let ronde = 0; ronde < 4; ronde++) {
@@ -43,7 +44,7 @@ export async function zetOnline(stukken: Stuk[], link: Link | null): Promise<{ l
       nu = (await r.json()) as Link
     }
     const { sleutel, versie } = nu
-    const r = await fetch(ADRES, { method: "PUT", headers: { ...kop(sleutel), "Content-Type": "application/json" }, body: JSON.stringify({ versie, stukken: plat }) })
+    const r = await fetch(ADRES, { method: "PUT", headers: { ...kop(sleutel), "Content-Type": "application/json" }, body: JSON.stringify({ versie, stukken: plat, antwoorden }) })
     if (r.ok) return { link: { sleutel, versie: ((await r.json()) as { versie: number }).versie } }
     if (r.status === 404) {
       nu = null // verlopen: het bord krijgt een nieuwe link

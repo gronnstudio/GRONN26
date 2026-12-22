@@ -12,6 +12,7 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
   - Het canvas zelf is rechtsonder groter te slepen; de maat blijft bewaard in de browser.
   - Ook pdf's: elke pagina (hooguit tien) komt als afbeelding op het bord.
   - Ook video's: mp4, mov, webm, mkv en 3gp worden in de browser een mp4 (hooguit vijf per bord, drie minuten per stuk) en spelen op het bord af. Bij versturen met een video wordt het bord ook online bewaard en staat de link bij de aanvraag.
+  - Onder elk bord 24 algemene vragen in vijf groepen, alles mag open blijven. De antwoorden horen bij het bord en komen bij de aanvraag te staan, niet in de mail.
   - Versturen zet het bord als één afbeelding privé bij Aanvragen in het dashboard. Na 30 dagen weg, tenzij er een klant van gemaakt is.
   - Bewaar online geeft een persoonlijke link zonder inlog, om op een ander apparaat of samen verder te gaan. 90 dagen na de laatste keer bewaren weg.
   - Privacyverklaring aangevuld met het moodboard.

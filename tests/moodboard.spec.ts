@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs"
 import { jsPDF } from "jspdf"
 import { expect, test, type Page } from "./fixtures"
+import { alsTekst, schoneAntwoorden } from "../src/lib/data/moodboard-vragen"
 
 // /moodboard: foto's en notities op een canvas, bewaard in de browser, en als één JPG verstuurd.
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAIAAABd+SbeAAAAzElEQVR4nO3QQRHAIADAMEDmRPBG/lSsPJYo6HWe/Qy+t24H/IXREaMjRkeMjhgdMTpidMToiNERoyNGR4yOGB0xOmJ0xOiI0RGjI0ZHjI4YHTE6YnTE6IjREaMjRkeMjhgdMTpidMToiNERoyNGR4yOGB0xOmJ0xOiI0RGjI0ZHjI4YHTE6YnTE6IjREaMjRkeMjhgdMTpidMToiNERoyNGR4yOGB0xOmJ0xOiI0RGjI0ZHjI4YHTE6YnTE6IjREaMjRkeMjhgdMTryAr2+AeAu9vpsAAAAAElFTkSuQmCC", "base64")
@@ -259,4 +260,53 @@ test("moodboard-API: een film alleen in genummerde delen die als mp4 beginnen", 
   const r = await request.put("/api/moodboard/bord", { headers, data: stuk(2) })
   expect((await r.json()).ontbreekt).toEqual([id, `${id}-1`])
   expect((await request.put("/api/moodboard/bord", { headers, data: stuk(16) })).status()).toBe(400)
+})
+
+test("moodboard: antwoorden op de vragen blijven bij het bord, ook online, en komen niet in de mail", async ({ page, browser }) => {
+  let mail = ""
+  await page.route("**/formsubmit.co/**", (r) => {
+    mail = r.request().postData() ?? ""
+    return r.fulfill({ status: 200, body: "{}" })
+  })
+  let aanvraag = ""
+  page.on("request", (r) => {
+    if (r.method() === "POST" && r.url().endsWith("/api/moodboard")) aanvraag = r.postDataBuffer()?.toString("utf8") ?? ""
+  })
+  await metTweeFotos(page)
+  await page.getByLabel("Wat stoort je nu het meest?").fill("De klimop")
+  await page.waitForTimeout(800)
+  await page.reload()
+  await expect(page.getByLabel("Wat stoort je nu het meest?")).toHaveValue("De klimop")
+  await expect(page.getByText("1 van 7 ingevuld")).toBeVisible()
+
+  await page.getByRole("button", { name: "Bewaar online" }).click()
+  await expect(page.getByText("Je moodboard staat online.")).toBeVisible()
+  await page.getByText("Je wensen").click()
+  await page.getByLabel("Wat wil je juist niet?").fill("Grind")
+  await expect(page.getByText("Je laatste wijzigingen staan nog niet online.")).toBeVisible()
+  await page.getByRole("button", { name: "Bewaar online" }).click()
+  await expect(page.getByText("Je moodboard staat online.")).toBeVisible()
+
+  const anderApparaat = await browser.newContext({ serviceWorkers: "block" })
+  const ander = await anderApparaat.newPage()
+  await ander.goto(page.url())
+  await expect(ander.getByLabel("Wat stoort je nu het meest?")).toHaveValue("De klimop")
+  await ander.getByText("Je wensen").click()
+  await expect(ander.getByLabel("Wat wil je juist niet?")).toHaveValue("Grind")
+  await anderApparaat.close()
+
+  // een leeg gelaten vraag houdt niets tegen
+  await page.getByLabel("Naam").fill("Test")
+  await page.getByLabel("E-mail of telefoon").fill("test@example.com")
+  await page.getByRole("button", { name: "Verstuur moodboard" }).click()
+  await expect(page.getByRole("heading", { name: "Je moodboard is verstuurd" })).toBeVisible()
+  expect(aanvraag).toContain("De klimop")
+  await expect.poll(() => mail).toContain("/api/moodboard?id=")
+  expect(mail).not.toContain("De klimop")
+})
+
+test("moodboard: alleen bekende vragen met een antwoord gaan mee", () => {
+  const a = schoneAntwoorden({ stoort: " De klimop ", niet: "", vreemd: "x", zon: 5 })
+  expect(a).toEqual({ stoort: "De klimop" })
+  expect(alsTekst(a)).toBe("Wat stoort je nu het meest?\nDe klimop")
 })

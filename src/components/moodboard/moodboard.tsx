@@ -9,6 +9,8 @@ import type { L } from "@/lib/i18n"
 import { omvang, tekenBord, verklein } from "./beeld"
 import { bewaarFilm, leesBord, leesLaatste, ruimFilmsOp, schrijfBord, wordtOnline, type Foto, type Link as OnlineLink, type Stuk, type Video } from "./bewaar"
 import { isPdf, MAX_PAGINAS, pdfPaginas } from "./pdf"
+import type { Antwoorden } from "@/lib/data/moodboard-vragen"
+import { Vragen } from "./vragen"
 import { DEEL, isVideo, MAX_MINUTEN, MAX_VIDEOS, maakVideo, NietGelukt } from "./video"
 import { adresVan, haalFilm, haalOp, sleutelUitAdres, zetOnline } from "./online"
 import "./moodboard.css"
@@ -44,7 +46,8 @@ export function Moodboard() {
   const [weg, setWeg] = useState<{ stuk: Stuk; plek: number } | null>(null)
   const [bezig, setBezig] = useState(false)
   const [link, setLink] = useState<OnlineLink | null>(null)
-  const [schoon, setSchoon] = useState<Stuk[] | null>(null) // de stukken zoals ze online staan
+  const [antwoorden, setAntwoorden] = useState<Antwoorden>({})
+  const [schoon, setSchoon] = useState<{ stukken: Stuk[]; antwoorden: Antwoorden } | null>(null) // zoals het online staat
   const [online, setOnline] = useState<"rust" | "bezig" | "gekopieerd" | "botst">("rust")
   const [botst, setBotst] = useState(0)
   const [voortgang, setVoortgang] = useState<number | null>(null) // van de video die nu wordt omgezet
@@ -89,21 +92,22 @@ export function Moodboard() {
     async function begin() {
       const uitAdres = sleutelUitAdres()
       const los = await leesBord("los").catch(() => undefined)
-      const sleutel = uitAdres ?? (los?.stukken.length ? null : await leesLaatste().catch(() => undefined))
+      const sleutel = uitAdres ?? (los?.stukken.length || Object.values(los?.antwoorden ?? {}).some(Boolean) ? null : await leesLaatste().catch(() => undefined))
       const hier = sleutel ? await leesBord(sleutel).catch(() => undefined) : undefined
-      const toon = (l: Stuk[], bij: OnlineLink | null, vuil: boolean) => {
+      const toon = (l: Stuk[], a: Antwoorden = {}, bij: OnlineLink | null, vuil: boolean) => {
+        setAntwoorden(a)
         setStukken(l) // tot hier is het bord nog niet te bewerken, dus er gaat niets verloren
         setLink(bij)
-        setSchoon(vuil ? null : l)
+        setSchoon(vuil ? null : { stukken: l, antwoorden: a })
         if (bij) history.replaceState(history.state, "", `#${bij.sleutel}`)
         requestAnimationFrame(() => allesTonen(l))
       }
-      if (!sleutel) return toon(los?.stukken ?? [], null, false)
-      if (hier?.vuil) return toon(hier.stukken, hier.link, true)
+      if (!sleutel) return toon(los?.stukken ?? [], los?.antwoorden, null, false)
+      if (hier?.vuil) return toon(hier.stukken, hier.antwoorden, hier.link, true)
       const daar = await haalOp(sleutel, hier?.stukken ?? []).catch(() => null)
-      if (daar && daar !== "weg") return toon(daar.stukken, daar.link, false)
-      if (hier) toon(hier.stukken, hier.link, daar === "weg")
-      else toon(los?.stukken ?? [], null, false)
+      if (daar && daar !== "weg") return toon(daar.stukken, daar.antwoorden, daar.link, false)
+      if (hier) toon(hier.stukken, hier.antwoorden, hier.link, daar === "weg")
+      else toon(los?.stukken ?? [], los?.antwoorden, null, false)
       if (daar === "weg") setMelding({ nl: "Dit moodboard staat niet meer online, of de link klopt niet.", en: "This moodboard is no longer online, or the link is wrong." })
       else setMelding({ nl: "Het moodboard kon niet worden opgehaald. Controleer je verbinding en laad de pagina opnieuw.", en: "The moodboard could not be loaded. Check your connection and reload the page." })
     }
@@ -117,17 +121,17 @@ export function Moodboard() {
     return () => window.removeEventListener("hashchange", anders)
   }, [allesTonen])
 
-  const vuil = link !== null && stukken !== schoon
+  const vuil = link !== null && (stukken !== schoon?.stukken || antwoorden !== schoon.antwoorden)
 
   useEffect(() => {
     if (!geladen) return
     const w = setTimeout(() => {
-      schrijfBord({ stukken, link, vuil }).catch(() =>
+      schrijfBord({ stukken, antwoorden, link, vuil }).catch(() =>
         setMelding({ nl: "Deze browser bewaart je moodboard niet. Bewaar het online of als afbeelding voordat je de pagina sluit.", en: "This browser can't keep your moodboard. Save it online or as an image before you close the page." }),
       )
     }, 400)
     return () => clearTimeout(w)
-  }, [stukken, geladen, link, vuil])
+  }, [stukken, antwoorden, geladen, link, vuil])
 
   /* ---------- online bewaren met een persoonlijke link ---------- */
   async function bewaarOnline(overVersie?: number): Promise<string | null> {
@@ -138,6 +142,7 @@ export function Moodboard() {
     try {
       const r = await zetOnline(
         lijst.filter((s) => s.soort !== "notitie" || s.tekst.trim()),
+        antwoorden,
         link && overVersie !== undefined ? { ...link, versie: overVersie } : link,
       )
       if ("botst" in r) {
@@ -145,9 +150,9 @@ export function Moodboard() {
         setOnline("botst")
         return null
       }
-      if (!link) await wordtOnline({ stukken: lijst, link: r.link, vuil: false }).catch(() => {})
+      if (!link) await wordtOnline({ stukken: lijst, antwoorden, link: r.link, vuil: false }).catch(() => {})
       setLink(r.link)
-      setSchoon(lijst)
+      setSchoon({ stukken: lijst, antwoorden })
       history.replaceState(history.state, "", `#${r.link.sleutel}`)
       setOnline("rust")
       // de eerste keer de link laten zien, die staat onder het canvas
@@ -167,7 +172,8 @@ export function Moodboard() {
     const daar = await haalOp(link.sleutel, stukken).catch(() => null)
     if (!daar || daar === "weg") return setOnline("botst")
     setStukken(daar.stukken)
-    setSchoon(daar.stukken)
+    setAntwoorden(daar.antwoorden)
+    setSchoon(daar)
     setLink(daar.link)
     setGekozen(null)
     setOnline("rust")
@@ -701,7 +707,9 @@ export function Moodboard() {
         </div>
       ) : null}
 
-      <Versturen leeg={!stukken.some((s) => s.soort !== "notitie" || s.tekst.trim())} metVideo={stukken.some((s) => s.soort === "video")} maakBeeld={maakBeeld} zetOnline={() => (link && !vuil ? Promise.resolve(link.sleutel) : bewaarOnline())} />
+      <Vragen antwoorden={antwoorden} zet={(id, a) => setAntwoorden((v) => ({ ...v, [id]: a }))} uit={!geladen} />
+
+      <Versturen antwoorden={antwoorden} leeg={!stukken.some((s) => s.soort !== "notitie" || s.tekst.trim())} metVideo={stukken.some((s) => s.soort === "video")} maakBeeld={maakBeeld} zetOnline={() => (link && !vuil ? Promise.resolve(link.sleutel) : bewaarOnline())} />
     </div>
   )
 }
@@ -765,7 +773,7 @@ function Film({ video, sleutel, mis }: { video: Video; sleutel: string | undefin
 
 /* ---------- versturen ---------- */
 
-function Versturen({ leeg, metVideo, maakBeeld, zetOnline }: { leeg: boolean; metVideo: boolean; maakBeeld: () => Promise<Blob>; zetOnline: () => Promise<string | null> }) {
+function Versturen({ antwoorden, leeg, metVideo, maakBeeld, zetOnline }: { antwoorden: Antwoorden; leeg: boolean; metVideo: boolean; maakBeeld: () => Promise<Blob>; zetOnline: () => Promise<string | null> }) {
   const taal = useTaal()
   const [stand, setStand] = useState<"invullen" | "bezig" | "klaar" | "mis">("invullen")
   const [fout, setFout] = useState<{ bord?: boolean; naam?: boolean; contact?: boolean }>({})
@@ -808,6 +816,7 @@ function Versturen({ leeg, metVideo, maakBeeld, zetOnline }: { leeg: boolean; me
         if (!sleutel) throw new Error("online")
         data.append("online", sleutel)
       }
+      data.append("antwoorden", JSON.stringify(antwoorden))
       data.append("bord", await maakBeeld(), "moodboard.jpg")
       const r = await fetch("/api/moodboard", { method: "POST", body: data })
       if (!r.ok) throw new Error(String(r.status))
