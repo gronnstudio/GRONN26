@@ -68,6 +68,11 @@ export default async function Aanvragen({ searchParams }: { searchParams: Promis
                         <img src={`/api/moodboard?id=${a.moodboard}`} alt={`Moodboard van ${a.naam}`} loading="lazy" className="block max-h-[320px] rounded-[8px] object-contain" />
                       </a>
                     )}
+                    {a.moodboardOnline && (
+                      <a href={a.moodboardOnline} target="_blank" rel="noreferrer" className="mt-2 inline-block text-[13px] font-semibold underline underline-offset-4">
+                        Moodboard met video openen
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>

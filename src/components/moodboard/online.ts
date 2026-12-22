@@ -1,4 +1,5 @@
-import type { Link, Stuk } from "./bewaar"
+import { bewaarFilm, leesFilm, type Link, type Stuk, type Video } from "./bewaar"
+import { DEEL } from "./video"
 
 // Praat met /api/moodboard/bord. De sleutel gaat in een kop mee, nooit in het adres.
 
@@ -22,7 +23,7 @@ export async function haalOp(sleutel: string, hier: Stuk[]): Promise<{ stukken: 
     stukken.map(async (s): Promise<Stuk> => {
       if (s.soort === "notitie") return s
       const al = hier.find((x) => x.id === s.id)
-      if (al?.soort === "foto") return { ...s, beeld: al.beeld }
+      if (al && al.soort !== "notitie") return { ...s, beeld: al.beeld }
       const f = await fetch(`${ADRES}?foto=${s.id}`, { headers: kop(sleutel) })
       if (!f.ok) throw new Error(String(f.status))
       return { ...s, beeld: await f.blob() }
@@ -33,7 +34,7 @@ export async function haalOp(sleutel: string, hier: Stuk[]): Promise<{ stukken: 
 
 /** Bewaart het bord. Zonder link maakt dit er een. `botst` geeft de versie die een ander intussen bewaarde. */
 export async function zetOnline(stukken: Stuk[], link: Link | null): Promise<{ link: Link } | { botst: number }> {
-  const plat = stukken.map((s) => (s.soort === "foto" ? { ...s, beeld: undefined } : s))
+  const plat = stukken.map((s) => (s.soort === "notitie" ? s : { ...s, beeld: undefined }))
   let nu = link
   for (let ronde = 0; ronde < 4; ronde++) {
     if (!nu) {
@@ -56,13 +57,34 @@ export async function zetOnline(stukken: Stuk[], link: Link | null): Promise<{ l
     await Promise.all(
       Array.from({ length: 4 }, async () => {
         for (let id = rij.shift(); id; id = rij.shift()) {
-          const foto = stukken.find((s) => s.id === id)
-          if (foto?.soort !== "foto") continue
-          const f = await fetch(`${ADRES}?foto=${id}`, { method: "PUT", headers: { ...kop(sleutel), "Content-Type": "image/jpeg" }, body: foto.beeld })
+          // een foto heet naar zijn id, een deel van een film naar id-nummer
+          const [stuk, deel] = [stukken.find((s) => s.id === id!.slice(0, 36)), id.slice(37)]
+          if (!stuk || stuk.soort === "notitie") continue
+          const film = deel ? await leesFilm(stuk.id) : null
+          if (deel && !film) throw new Error("film niet in deze browser")
+          const inhoud = film ? film.slice(Number(deel) * DEEL, (Number(deel) + 1) * DEEL) : stuk.beeld
+          const f = await fetch(`${ADRES}?foto=${id}`, { method: "PUT", headers: { ...kop(sleutel), "Content-Type": film ? "application/octet-stream" : "image/jpeg" }, body: inhoud })
           if (!f.ok) throw new Error(String(f.status))
         }
       }),
     )
   }
   throw new Error("niet gelukt")
+}
+
+/** De film bij een video: uit deze browser, anders van de server. */
+export async function haalFilm(video: Video, sleutel: string | undefined): Promise<Blob> {
+  const hier = await leesFilm(video.id)
+  if (hier) return hier
+  if (!sleutel) throw new Error("weg")
+  const delen = await Promise.all(
+    Array.from({ length: video.delen }, async (_, n) => {
+      const r = await fetch(`${ADRES}?foto=${video.id}-${n}`, { headers: kop(sleutel) })
+      if (!r.ok) throw new Error(String(r.status))
+      return r.blob()
+    }),
+  )
+  const film = new Blob(delen, { type: "video/mp4" })
+  void bewaarFilm(video.id, film)
+  return film
 }

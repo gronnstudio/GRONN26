@@ -41,6 +41,9 @@ export async function POST(request: NextRequest) {
   const contact = kort(data.get("contact"), 160)
   const toelichting = kort(data.get("toelichting"), 1200)
   const bord = data.get("bord")
+  // Bij een video hoort de link naar het online bord: op de afbeelding staat hij stil.
+  const sleutel = kort(data.get("online"), 36)
+  const online = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(sleutel) ? `https://gronn.studio/moodboard#${sleutel}` : ""
   if (!naam || !contact) return NextResponse.json({ fout: "gegevens" }, { status: 400 })
   if (!(bord instanceof File) || bord.size === 0 || bord.size > MAX_BYTES) return NextResponse.json({ fout: "bord" }, { status: 400 })
   const jpg = Buffer.from(await bord.arrayBuffer())
@@ -59,9 +62,10 @@ export async function POST(request: NextRequest) {
       datum: new Date().toISOString(),
       naam,
       contact,
-      wat: ["Moodboard", toelichting, `Bekijken: ${link}`].filter(Boolean).join("\n"),
+      wat: ["Moodboard", toelichting, `Bekijken: ${link}`, online && `Met video: ${online}`].filter(Boolean).join("\n"),
       bron: "Formulier",
       moodboard: id,
+      ...(online ? { moodboardOnline: online } : {}),
     })
     await schrijfStand(s)
   } catch {
