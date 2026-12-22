@@ -1,9 +1,9 @@
 "use client"
 
-import { useRef, type CSSProperties } from "react"
+import { useRef } from "react"
 import { T } from "@/components/taal"
 import type { L } from "@/lib/i18n"
-import { useVoortgang } from "./voorpagina-proef"
+import { useVoortgang, VS_KOP, VsKopRegels } from "./voorpagina-proef"
 import "./vergelijk-schuif.css"
 
 // Sectie 3 (Nick, 16 dec 2026, Kora): de lichte sectie schuift over het beeld, de kop
@@ -26,18 +26,13 @@ function Vink() {
 export function VergelijkSchuif({ regels }: { regels: [L, L][] }) {
   const ref = useRef<HTMLElement>(null)
   useVoortgang(ref, "plak")
-  const kop1 = { nl: "Wat verandert er", en: "What changes" }
-  const kop2 = { nl: "als je met mij werkt.", en: "when you work with me." }
-  const woorden = (t: L, start: number) =>
-    t.nl.split(" ").map((w, i) => <span key={i} style={{ "--w": start + i } as CSSProperties}>{w} </span>)
   return (
     <section ref={ref} className="vs" aria-labelledby="vs-kop">
       <div className="vs-plak">
         <Watermerk />
-        <h2 id="vs-kop" className="vs-kop" style={{ "--nw": kop1.nl.split(" ").length + kop2.nl.split(" ").length } as CSSProperties}>
-          <span className="vs-r1" lang="nl" aria-hidden>{woorden(kop1, 0)}</span>
-          <span className="vs-r2" lang="nl" aria-hidden>{woorden(kop2, kop1.nl.split(" ").length)}</span>
-          <span className="sr-only"><T t={kop1} /> <T t={kop2} /></span>
+        <h2 id="vs-kop" className="vs-kop">
+          <VsKopRegels />
+          <span className="sr-only"><T t={VS_KOP[0]} /> <T t={VS_KOP[1]} /></span>
         </h2>
         <div className="vs-kaarten">
           <div className="vs-kaart vs-met">

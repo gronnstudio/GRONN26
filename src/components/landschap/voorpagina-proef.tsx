@@ -11,7 +11,6 @@ import type { L } from "@/lib/i18n"
 import { Beeld } from "./beeld"
 import { CirkelLink } from "./cirkel-link"
 import type { Beeld as BeeldData } from "./beelden"
-import { LijnSpel } from "./live-lijn"
 import "./voorpagina-proef.css"
 
 // Sectie 3 en 4 opnieuw, gedurfder (Nick, 16 dec 2026: "te saai en zoals we het al
@@ -102,6 +101,21 @@ export type Route = { href: string; naam: L; kort: L; zin: L; tags: L[]; beeld: 
 /** Op de telefoon is de scrollweg langer (--traag in de css, Nick 18 dec 2026); de schakelaar rekent mee. */
 const traag = () => (innerWidth < 768 ? 1.5 : 1)
 
+/** De kop van Wat verandert er. De schakelaar eindigt met precies deze kop op precies dezelfde plek,
+ *  zodat de overgang naar sectie 3 onzichtbaar is (Nick, 22 dec 2026). */
+export const VS_KOP: [L, L] = [{ nl: "Wat verandert er", en: "What changes" }, { nl: "als je met mij werkt.", en: "when you work with me." }]
+export function VsKopRegels() {
+  const n1 = VS_KOP[0].nl.split(" ").length
+  const woorden = (t: L, start: number) => t.nl.split(" ").map((w, i) => <span key={i} style={{ "--w": start + i } as CSSProperties}>{w} </span>)
+  return (
+    <>
+      <span className="vs-r1" lang="nl" aria-hidden>{woorden(VS_KOP[0], 0)}</span>
+      <span className="vs-r2" lang="nl" aria-hidden>{woorden(VS_KOP[1], n1)}</span>
+    </>
+  )
+}
+const VS_N = VS_KOP[0].nl.split(" ").length + VS_KOP[1].nl.split(" ").length
+
 export function Schakelaar() {
   const ref = useRef<HTMLElement>(null)
   const knop = useRef<HTMLButtonElement>(null)
@@ -129,6 +143,8 @@ export function Schakelaar() {
       el.style.setProperty("--sk-knop", tussen(0.35, 0.5).toFixed(3))
       el.style.setProperty("--sk-kop", tussen(0.45, 0.6).toFixed(3))
       el.style.setProperty("--sk-f", tussen(0.55, 1).toFixed(3))
+      // na het aangaan: de zin verandert vloeiend in de kop van Wat verandert er (Nick, 22 dec 2026)
+      el.style.setProperty("--sk-m", tussen(1.5, 2).toFixed(3))
       const voorbij = af > 1.1
       // alleen bij het passeren van het punt: een klik daartussen blijft staan
       if (voorbij !== vorige) { vorige = voorbij; setAan(voorbij) }
@@ -154,6 +170,9 @@ export function Schakelaar() {
             </svg>
           </div>
         </div>
+        {/* aan: de lichte grond met de oevertekening van Wat verandert er (Nick, 22 dec 2026) */}
+        <div className="vs-watermerk sk-watermerk" aria-hidden />
+        <p className="vs-kop sk-naar" aria-hidden style={{ "--nw": VS_N } as CSSProperties}><VsKopRegels /></p>
         <div className="sk-knop-rij">
           <span className="sk-zijde" data-nu={!aan || undefined}><T t={{ nl: "Tegen de natuur", en: "Against nature" }} /></span>
           <button ref={knop} type="button" role="switch" aria-checked={aan} className="sk-knop" onClick={() => setAan((a) => !a)}>
@@ -207,7 +226,6 @@ export function DienstenRegels({ routes }: { routes: Route[] }) {
   return (
     <section ref={ref} className="dr" aria-labelledby="dr-kop" style={{ "--n": routes.length } as CSSProperties}>
       <div className="dr-plak ls-raster">
-        <LijnSpel />
         <h2 id="dr-kop" className="ls-label dr-label"><T t={{ nl: "Wat ik doe", en: "What I do" }} /></h2>
         <ul ref={lijst} className="dr-lijst">
           {routes.map((r, i) => (
@@ -262,7 +280,6 @@ export function WerkwijzeLijn({ stappen }: { stappen: [L, L][] }) {
   return (
     <section ref={sectie} className="wl wz" aria-labelledby="wl-kop" style={{ "--n": stappen.length } as CSSProperties}>
       <div className="wz-plak">
-        <LijnSpel spiegel />
         <div className="wz-kader">
           <p className="ls-label wz-label"><T t={{ nl: "Zo werk ik", en: "How I work" }} /></p>
           <h2 id="wl-kop" className="sr-only"><T t={{ nl: "Van eerste foto tot een tuin die blijft werken.", en: "From first photo to a garden that keeps working." }} /></h2>

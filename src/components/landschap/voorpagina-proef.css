@@ -81,15 +81,17 @@ html.stil .wz-balk { display: none; }
    schakelaar blijft staan, het vlak komt met ronde hoeken en een zachte schaduw van onderen */
 /* Geen vlak meer dat eroverheen schuift: elke sectie fadet zacht in en uit met de scroll (Nick, 17 dec 2026:
    "de sectie hierna niet erover schuiven maar faden", op de hele pagina) */
-.ls-thuis .sk + .vs { margin-top: 0; border-radius: 0; }
+/* Schakelaar en Wat verandert er zijn één scène (Nick, 22 dec 2026): Wat verandert er ligt het laatste
+   scherm over de schakelaar, onzichtbaar tot hij vaststaat. Op dat moment ziet de schakelaar er precies
+   zo uit als het begin van Wat verandert er (zelfde grond, oevertekening en kop), dus de wissel valt niet op. */
+.ls-thuis .sk + .vs, .ls-thuis[data-om] .sk + .vs { margin-top: -100svh; border-radius: 0; background: transparent; pointer-events: none; }
+.ls-thuis .sk + .vs .vs-plak { background: var(--grond); opacity: clamp(0, var(--p, 0) * 100000, 1); }
 /* de vijverfilm sluit zonder witruimte aan, met dezelfde tragere scrollweg op de telefoon (22 dec 2026) */
 .ls-thuis > .ls-film { margin-block: 0; height: calc(420svh * var(--traag, 1)); }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    html:not(.stil) .ls-thuis > :is(.vs, .ls-film, .dr, .wz) { view-timeline: --sectie block; }
-    html:not(.stil) .ls-thuis > :is(.vs, .ls-film, .dr, .wz) > * { animation: sectie-in linear backwards, sectie-uit linear forwards; animation-timeline: --sectie, --sectie; animation-range: entry 5% entry 75%, exit 25% exit 95%; }
-    html:not(.stil) .ls-thuis > .sk { view-timeline: --sk-sectie block; }
-    html:not(.stil) .ls-thuis > .sk > * { animation: sectie-uit linear forwards; animation-timeline: --sk-sectie; animation-range: exit 25% exit 95%; }
+    html:not(.stil) .ls-thuis > :is(.ls-film, .dr, .wz) { view-timeline: --sectie block; }
+    html:not(.stil) .ls-thuis > :is(.ls-film, .dr, .wz) > * { animation: sectie-in linear backwards, sectie-uit linear forwards; animation-timeline: --sectie, --sectie; animation-range: entry 5% entry 75%, exit 25% exit 95%; }
   }
 }
 @keyframes sectie-in { from { opacity: 0; } to { opacity: 1; } }
@@ -125,6 +127,13 @@ html.stil .sk-w { opacity: 1; }
 .sk:not([data-aan]) .sk-knop { background: color-mix(in srgb, var(--lijn) calc(var(--sk-knop, 1) * 100%), transparent); }
 .sk:not([data-aan]) .sk-bol { opacity: var(--sk-knop, 1); }
 .sk-zinnen { opacity: var(--sk-kop, 1); }
+/* aan: de oevertekening komt op, dan wordt de zin vloeiend de kop van Wat verandert er */
+.sk .sk-watermerk { z-index: -1; inset: 0 auto; left: calc(50% - var(--vw, 100vw) / 2); width: var(--vw, 100vw); opacity: 0; transition: opacity 900ms var(--ls-ease); }
+.sk[data-aan] .sk-watermerk.sk-watermerk { opacity: .14; }
+.sk[data-aan] :is(.sk-zinnen, .sk-knop-rij) { opacity: calc(1 - min(1, var(--sk-m, 0) * 2)); filter: blur(calc(min(1, var(--sk-m, 0) * 2) * 10px)); }
+.sk .sk-naar { left: calc(50% - var(--vw, 100vw) / 2 + var(--g)); right: auto; width: calc(var(--vw, 100vw) - 2 * var(--g)); }
+.sk-naar span span { display: inline; opacity: clamp(0, calc((var(--sk-m, 0) - .35) / .65 * (var(--nw) + 3) - var(--w)), 1); }
+.sk:not([data-aan]) .sk-naar { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .sk-beeld { transition: none; } }
 .sk-knop-rij { display: flex; align-items: center; gap: 16px; font: 500 var(--t-klein)/1 var(--font-montserrat), sans-serif; }
 .sk-zijde { color: var(--gedempt); transition: color 400ms; }

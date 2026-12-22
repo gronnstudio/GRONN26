@@ -1,15 +1,14 @@
 /* Sectie 3, Kora: kop splitst, kaarten schuiven eruit. Alles op --p (0..1). */
 .vs { position: relative; height: calc(420svh * var(--traag, 1)); background: var(--grond); border-radius: var(--foto-hoek) var(--foto-hoek) 0 0; margin-top: -24px; z-index: 1; }
 .vs-plak { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; place-items: center; }
-/* de kop: woorden kleuren in (0–.2), dan gaan de regels uit elkaar (.2–.5) en verdwijnt hij (.55–.7) */
+/* de kop staat er al (hij komt uit de schakelaar, 22 dec 2026); de regels gaan uit elkaar (.06–.36) en hij verdwijnt (.18–.33) */
 .vs-kop { position: absolute; z-index: 2; inset: auto var(--g); top: 50%; margin: 0; display: grid; justify-items: center; text-align: center;
   font: 600 var(--t-groot)/var(--t-groot-r) var(--font-syne), sans-serif; letter-spacing: -.045em; color: var(--inkt);
-  --s: clamp(0, (var(--p, 0) - .2) / .3, 1); --u: clamp(0, (var(--p, 0) - .3) / .15, 1);
+  --s: clamp(0, (var(--p, 0) - .06) / .3, 1); --u: clamp(0, (var(--p, 0) - .18) / .15, 1);
   translate: 0 -50%; opacity: calc(1 - var(--u)); pointer-events: none; }
 .vs-kop > span[class] { display: block; text-wrap: balance; }
 .vs-r1 { translate: calc(var(--s) * -34vw) calc(var(--s) * -8svh); }
 .vs-r2 { translate: calc(var(--s) * 22vw) calc(var(--s) * 10svh); }
-.vs-r1 span, .vs-r2 span { opacity: clamp(.25, calc(var(--p, 0) / .18 * var(--nw) - var(--w)), 1); }
 .vs-r2 span { color: var(--gedempt); }
 
 /* de kaarten zo hoog als hun inhoud: geen lege vlakte tussen titel en lijst (Nick, 16 dec) */
