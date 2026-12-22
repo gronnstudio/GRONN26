@@ -105,63 +105,9 @@ const traag = () => (innerWidth < 768 ? 1.5 : 1)
 export function Schakelaar() {
   const ref = useRef<HTMLElement>(null)
   const knop = useRef<HTMLButtonElement>(null)
-  const lijnen = useRef<SVGSVGElement>(null)
   const [aan, setAan] = useState(false)
   const taal = useTaal()
   const vraag = { nl: "Wat als een tuin geen gevecht tegen de natuur hoefde te zijn?", en: "What if a garden didn't have to be a fight against nature?" }
-  // Twee oranje lijnen die zich vanaf het vijfde beeld met de scroll tekenen en daarna
-  // in hun eindpunt terugtrekken; dat eindpunt is een bol die precies in de schakelaar valt (Clearpath).
-  useEffect(() => {
-    const el = ref.current, svg = lijnen.current, k = knop.current
-    if (!el || !svg || !k) return
-    const sz = document.querySelector<HTMLElement>(".sz")
-    let frame = 0
-    const maak = () => {
-      // clientWidth, niet innerWidth: met een schuifbalk (Windows) schaalde het viewBox en
-      // stond de bol van de lijn naast de bol van de schakelaar (Nick, 17 dec 2026)
-      const b = document.documentElement.clientWidth, h = innerHeight
-      // het eindpunt volgt de bol van de schakelaar waar die nu op het scherm staat
-      const kr = k.getBoundingClientRect()
-      const ex = kr.left + 20, ey = kr.top + kr.height / 2
-      svg.setAttribute("viewBox", `0 0 ${b} ${h}`)
-      // Op het aansluitpunt ligt het volgende stuurpunt in het verlengde van het vorige, zodat
-      // de boog daar niet knikt (Nick, 17 dec 2026: "waarom is die curve weer hoekig?").
-      const d = (o: number) => {
-        const c1x = b * 0.22 - o, c1y = h * 0.5, px = b * 0.42, py = h * 0.86 + o
-        const c2x = px + (px - c1x) * 0.6, c2y = py + (py - c1y) * 0.6
-        return `M${b * 0.98 + o} ${-h * 0.08} C${b * 0.5 + o} ${h * 0.02 + o} ${c1x} ${c1y} ${px} ${py} C${c2x} ${c2y} ${b * 0.7 + o} ${h * 0.62} ${ex} ${ey}`
-      }
-      const paden = svg.querySelectorAll("path")
-      paden[0]?.setAttribute("d", d(0)); paden[1]?.setAttribute("d", d(12))
-      const c = svg.querySelector("circle")
-      c?.setAttribute("cx", String(ex)); c?.setAttribute("cy", String(ey))
-    }
-    const zet = () => {
-      frame = 0
-      const r = el.getBoundingClientRect()
-      // De lijn tekent zich mee met de scroll (Nick, 17 dec 2026: "bij clearpath tekent de
-      // lijn"): 0 bij het begin van het vijfde beeld, 1 als de schakelaar bovenaan vast staat.
-      let teken = 1
-      if (sz) {
-        const zr = sz.getBoundingClientRect()
-        const begin = (zr.height - innerHeight) * 0.8 // daar begint de vijfde stap
-        const af = -zr.top - begin
-        teken = Math.min(1, Math.max(0, af / Math.max(1, r.top - zr.top - begin)))
-      }
-      // daarna trekt de staart in de bol terug, tot de schakelaar aangaat (40 % van zijn scroll)
-      // de lijn trekt zich terug in de eerste 35 % van een scherm, terwijl alleen het beeld uitzoomt
-      const t = Math.min(1, Math.max(0, -r.top / (innerHeight * 0.35 * traag())))
-      svg.style.setProperty("--t", t.toFixed(4))
-      svg.style.setProperty("--teken", teken.toFixed(4))
-      svg.toggleAttribute("data-weg", teken <= 0 || t >= 0.999)
-      maak()
-    }
-    const vraag = () => { if (!frame) frame = requestAnimationFrame(zet) }
-    maak(); zet()
-    addEventListener("scroll", vraag, { passive: true })
-    addEventListener("resize", maak)
-    return () => { cancelAnimationFrame(frame); removeEventListener("scroll", vraag); removeEventListener("resize", maak) }
-  }, [])
   useEffect(() => {
     const el = ref.current
     if (!el) return
@@ -180,7 +126,6 @@ export function Schakelaar() {
       el.style.setProperty("--sk-s", (k + (1 - k) * vol).toFixed(4))
       // pas als de lijn weg is (Nick, 17 dec 2026): de bol is dan de bol van de schakelaar,
       // daarna de baan en de woorden ernaast, dan de kop, die woord voor woord inkleurt
-      el.style.setProperty("--sk-bal", af >= 0.35 ? "1" : "0")
       el.style.setProperty("--sk-knop", tussen(0.35, 0.5).toFixed(3))
       el.style.setProperty("--sk-kop", tussen(0.45, 0.6).toFixed(3))
       el.style.setProperty("--sk-f", tussen(0.55, 1).toFixed(3))
@@ -198,9 +143,6 @@ export function Schakelaar() {
   }, [aan])
   return (
     <section ref={ref} className="sk" aria-labelledby="sk-kop" data-aan={aan || undefined}>
-      <svg ref={lijnen} className="sk-lijnen" aria-hidden fill="none">
-        <path pathLength={1} /><path pathLength={1} /><circle r="16" />
-      </svg>
       <div className="sk-plak ls-raster">
         {/* zolang de schakelaar uit staat loopt het beeld van Samen hier door; aan = licht (Nick, 17 dec 2026) */}
         <div className="sk-beeld" aria-hidden>

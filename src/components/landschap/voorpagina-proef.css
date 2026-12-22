@@ -121,7 +121,7 @@ html.stil .sk-w { opacity: 1; }
 .sk[data-aan] .sk-beeld { opacity: 0; }
 .sk:not([data-aan]) .sk-zijde { opacity: var(--sk-knop, 1); }
 .sk:not([data-aan]) .sk-knop { background: color-mix(in srgb, var(--lijn) calc(var(--sk-knop, 1) * 100%), transparent); }
-.sk:not([data-aan]) .sk-bol { opacity: var(--sk-bal, 1); }
+.sk:not([data-aan]) .sk-bol { opacity: var(--sk-knop, 1); }
 .sk-zinnen { opacity: var(--sk-kop, 1); }
 @media (prefers-reduced-motion: reduce) { .sk-beeld { transition: none; } }
 .sk-knop-rij { display: flex; align-items: center; gap: 16px; font: 500 var(--t-klein)/1 var(--font-montserrat), sans-serif; }
@@ -165,17 +165,6 @@ html.stil .sk-w { opacity: 1; }
 @media (min-width: 1024px) { .dr-plak { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(40px, 6vw, 96px); align-items: center; } .dr-label { grid-column: 1 / -1; } }
 @media (prefers-reduced-motion: reduce) { .dr-foto-beeld { transition: none; } }
 
-/* De twee oranje lijnen van de opening naar de schakelaar (Nick, 17 dec 2026, Clearpath):
-   ze tekenen zich bij het laden, trekken bij het scrollen terug naar hun eindpunt en
-   dat eindpunt, een witte bol, valt in de schakelaar. */
-.sk-lijnen { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; overflow: visible; }
-.sk-lijnen[data-weg] { visibility: hidden; }
-.sk-lijnen path { stroke: var(--oranje); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 1;
-  stroke-dashoffset: calc(1 - var(--teken, 0) - var(--t, 0)); }
-.sk-lijnen circle { fill: #fff; opacity: clamp(0, calc((var(--t, 0) - .5) * 4), 1); transform-box: fill-box; transform-origin: center;
-  scale: calc(.35 + min(1, var(--t, 0) * 1.6) * .65); filter: drop-shadow(0 2px 4px rgb(0 0 0 / .25)); }
-@media (prefers-reduced-motion: reduce) { .sk-lijnen { display: none; } }
-html.stil .sk-lijnen { display: none; }
 
 /* ── De opening rustig (Nick, 17 dec 2026 21:56: "seizoenen erg druk, glazen tegeltje voegt
    weinig toe ... dezelfde rust maar wel met een groot woord"): alle vijf stappen dezelfde opbouw.
@@ -199,4 +188,3 @@ html.stil .sz-koppen > * { transition: none; }
 @media (max-width: 767px) { .sz-met-slot { height: calc(600svh * var(--traag, 1)); } }
 @media (max-width: 767px) { .sk-beeld-kader { clip-path: none; } }
 /* zonder lijn op de telefoon komt de bol samen met de baan, niet los in beeld */
-@media (max-width: 767px) { .sk:not([data-aan]) .sk-bol { opacity: var(--sk-knop, 1); } }

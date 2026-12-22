@@ -1,14 +1,9 @@
 "use client"
 
-import { useEffect, useRef, type RefObject } from "react"
 import "./live-lijn.css"
 
-// De oranje lijn na de schakelaar, zoals Clearpath hem bouwt (broncode gemeten 17 dec 2026):
-// - de lijn hoort bij één sectie: de svg ligt in die sectie, schuift gewoon mee met de pagina en
-//   de sectie knipt alles buiten zichzelf weg. Geen lijn die van sectie naar sectie doorloopt;
-// - twee apart getekende paden die los naast elkaar lopen (geen verschoven kopie);
-// - hij tekent gelijkmatig langs de LENGTE met de scroll, dus ook een lus tekent zich rustig rond.
-// De vorm wordt één keer berekend (en opnieuw bij een andere maat), nooit per frame.
+// De stille grijze lijnen (LijnSpel). De oranje lijnen zijn weg (Nick, 22 dec 2026:
+// "haal de oranje lijn weg van preview"); de vormformule blijft voor het grijze lijnenspel.
 
 export type Punt = [number, number]
 
@@ -78,43 +73,6 @@ function zwierlijn(x0: number, breed: number, h: number, zaad: number, tweede: b
 export function langeLijn(x0: number, breed: number, h: number, n: number, zaad = 0): [Punt[], Punt[]] {
   void n
   return [zwierlijn(x0, breed, h, zaad, false), zwierlijn(x0, breed, h, zaad, true)]
-}
-
-/** Tekent de paden in `svg` (één puntenreeks per pad) tot het deel (0–1 van de lengte) dat `deel` teruggeeft. */
-export function useLiveLijn(svgRef: RefObject<SVGSVGElement | null>, bouw: (svg: SVGSVGElement) => Punt[][] | null, deel: (svg: SVGSVGElement) => number) {
-  const bouwRef = useRef(bouw), deelRef = useRef(deel)
-  useEffect(() => { bouwRef.current = bouw; deelRef.current = deel })
-  useEffect(() => {
-    const svg = svgRef.current
-    const paden = svg ? [...svg.querySelectorAll("path")] : []
-    if (!svg || !paden.length) return
-    let lengtes: number[] = [], frame = 0
-    const stil = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("stil")
-    const zet = () => {
-      frame = 0
-      if (!lengtes.length) return
-      const f = stil() ? 1 : Math.min(1, Math.max(0, deelRef.current(svg)))
-      paden.forEach((pad, i) => { pad.style.strokeDashoffset = String(lengtes[i] * (1 - f)) })
-    }
-    const maak = () => {
-      const p = bouwRef.current(svg)
-      if (!p) return
-      const r = svg.getBoundingClientRect()
-      svg.setAttribute("viewBox", `0 0 ${r.width.toFixed(1)} ${r.height.toFixed(1)}`)
-      paden.forEach((pad, i) => pad.setAttribute("d", vloeiend(p[i] ?? p[0])))
-      lengtes = paden.map((pad) => pad.getTotalLength())
-      paden.forEach((pad, i) => { pad.style.strokeDasharray = `${lengtes[i]} ${lengtes[i] + 20}` })
-      zet()
-    }
-    const vraag = () => { if (!frame) frame = requestAnimationFrame(zet) }
-    let wacht = 0
-    const opnieuw = () => { cancelAnimationFrame(wacht); wacht = requestAnimationFrame(maak) }
-    const ro = new ResizeObserver(opnieuw)
-    ro.observe(svg); ro.observe(document.body)
-    document.fonts?.ready.then(opnieuw)
-    addEventListener("scroll", vraag, { passive: true })
-    return () => { cancelAnimationFrame(frame); cancelAnimationFrame(wacht); ro.disconnect(); removeEventListener("scroll", vraag) }
-  }, [svgRef])
 }
 
 // Stilstaand lijnenspel achter de secties (Nick, 17 dec 2026: "subtiel lijnen spel statisch op
