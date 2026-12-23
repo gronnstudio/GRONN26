@@ -1,13 +1,13 @@
 import type { Metadata } from "next"
 import { geistMono as mono, montserrat, syne } from "@/fonts"
-import { Schil } from "@/components/crm/schil"
+import { Schil } from "@/components/crm/schil/schil"
 import type { Treffer } from "@/components/crm/zoekvenster"
 import { leesCatalogus } from "@/lib/beheer/catalogus"
 import { isEigen } from "@/lib/crm/catalogus"
 import { leesKlanten } from "@/lib/beheer/klanten"
 import { GROEPEN as LEVERANCIERS } from "@/lib/beheer/leveranciers"
 import { leesStand } from "@/lib/beheer/stand"
-import { geldOverzicht, nuDoen, vandaagNL } from "@/lib/crm/overzicht"
+import { geldOverzicht, vandaagNL } from "@/lib/crm/overzicht"
 
 // Het bedrijfssysteem achter de login (vervangt sinds 29 okt 2026 het oude
 // Jarvis-dashboard). src/proxy.ts laat hier alleen de eigenaar in; elke
@@ -38,14 +38,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
     ...LEVERANCIERS.flatMap((g) => g.leveranciers.map((l) => ({ groep: "Leveranciers", titel: l.naam, sub: `${g.naam}, ${l.wat}`, href: `/dashboard/leveranciers?tab=${l.contact || l.links || l.notities ? "vast" : g.id}` }))),
   ]
   const tellers = {
-    vandaag: nuDoen(klanten, stand, nu).length,
     aanvragen: stand.aanvragen.filter((a) => !a.klaar).length,
     facturen: geldOverzicht(klanten, nu).teLaat.length,
   }
 
   return (
     <div data-links className={`${syne.variable} ${montserrat.variable} ${mono.variable}`}>
-      <Schil index={index} tellers={tellers} namen={Object.fromEntries(klanten.map((k) => [k.id, k.naam]))}>
+      <Schil index={index} tellers={tellers}>
         {children}
       </Schil>
     </div>
