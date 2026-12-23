@@ -38,7 +38,7 @@ export const PRIVACY: LegalDocument = {
   title: "Privacyverklaring",
   kind: "privacy",
   audience: "iedereen",
-  updated: "2026-12-22",
+  updated: "2026-12-23",
   status: "vastgesteld",
   intro:
     "Korte versie: wij gebruiken wat je ons stuurt om je te antwoorden en je project uit te voeren, wij volgen je niet over het web, en wij verkopen niets door. De lange versie staat hieronder, per soort gegeven.",
@@ -98,6 +98,7 @@ export const PRIVACY: LegalDocument = {
         "Wij verkopen je gegevens niet en delen ze niet voor commerciële doelen van anderen. Wij schakelen wel partijen in die voor ons gegevens verwerken:",
         "· **Vercel Inc.** — hosting van de website, afgeschermde opslag van aanvragen en foto's, en de bezoekers- en snelheidsmeting zonder cookies.",
         "· **Anthropic PBC** — de eerste inschatting van een foto die je bij het formulier meestuurt, en hulp bij het uitwerken van onze eigen opnames en werkomschrijvingen. Wij sturen daarbij geen e-mailadres, telefoonnummer of adres mee.",
+        "· **ElevenLabs** — zet om in tekst wat wij zelf inspreken in ons klantensysteem en leest antwoorden voor. Daarin kan je naam voorkomen; je e-mailadres, telefoonnummer en adres sturen wij niet mee.",
         "· **FormSubmit (formsubmit.co)** — bezorgt de ingevulde formuliervelden per e-mail bij ons. Het formulier post rechtstreeks vanuit je browser naar deze dienst.",
         "· **Mollie B.V.** — betalingen via een betaallink, voor een online bestelling of een factuur (iDEAL, Wero, creditcard).",
         "· **Google (Google Workspace)** — onze mailbox, agenda en bestandsopslag.",

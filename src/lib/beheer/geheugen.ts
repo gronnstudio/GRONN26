@@ -16,12 +16,6 @@ Tuinontwerp en tuin aanleggen vanaf €2.500, omvormen vanaf €5.000. Uurloon �
 Materiaalopslag 10–15% op grote posten, 15–25% op kleine spullen; geen winkelnamen op offertes.
 Offertenummer GR-O // JJJJ-MMDD-01; intern overzicht GR-N met hetzelfde nummer.
 
-# Clannad & Stijn (Sint Cornelisleen 15, Stein)
-Offerte GR-O // 2026-1006-01: €11.495,00 incl. btw (€9.500 ex), geldig t/m 31 oktober, termijnen €5.747,50 / €3.448,50 / €2.299,00, ±2 weken werk.
-Keermuur ±4 m langs het pad, 0,60–0,80 m, dubbele rij stapelblokken op gewapende betonvoet met drainage. Grondkering langs het gemeenteplantsoen. Kiezelbed 3–4 m², regenwatertank 1000 L, cortenstaal, hekwerk, cottage-borders, gazon.
-Eerdere bedragen: €7.475 (8 sep), €9.895 (14 sep). Willen bij voorkeur in maart 2027 beginnen. Intern: ±€4.290 over (raming).
-Niet in de offerte: twee meerstammige heesters, houten schotten.
-
 # Kleine letters
 Voorwaarden en privacy vastgesteld 6 okt 2026, nog niet door een jurist getoetst. Bij elke particuliere offerte: voorwaarden, herroepingsformulier, fototoestemming. 14 dagen bedenktijd; geen materialen bestellen binnen die termijn.
 `

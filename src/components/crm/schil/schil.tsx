@@ -3,8 +3,8 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
-import { Assistent } from "@/components/beheer/assistent"
 import { VAKKEN, plekVan } from "@/lib/crm/navigatie"
+import { Greun } from "../greun/greun"
 import { Icoon } from "../iconen"
 import { Melding } from "../melding"
 import { NieuwVenster, OPEN_NIEUW } from "../nieuw"
@@ -16,7 +16,7 @@ import "./nieuw.css"
 // bovenin.
 const GREUN = "gronn-greun-open"
 
-export function Schil({ index, tellers, children }: { index: Treffer[]; tellers: { aanvragen: number; facturen: number }; children: React.ReactNode }) {
+export function Schil({ index, tellers, spraak, children }: { index: Treffer[]; tellers: { aanvragen: number; facturen: number }; spraak: boolean; children: React.ReactNode }) {
   const pad = usePathname()
   const plek = plekVan(pad)
   const klantId = /^\/dashboard\/(?:klanten|projecten)\/([^/]+)/.exec(pad)?.[1]
@@ -64,7 +64,7 @@ export function Schil({ index, tellers, children }: { index: Treffer[]; tellers:
           <button type="button" onClick={zoek} className="zoek" title="Ctrl K">
             <Icoon naam="zoek" /> <span>Zoek alles</span>
           </button>
-          <button type="button" onClick={() => zetGreun(!greun)} aria-pressed={greun} className="rand">Vraag Greun</button>
+          <button type="button" onClick={() => zetGreun(true)} aria-pressed={greun} className="rand">Vraag Greun</button>
           <button type="button" onClick={nieuw} className="vol breed">Nieuw</button>
           {vakLink("Meer", "rand smal")}
         </div>
@@ -82,18 +82,7 @@ export function Schil({ index, tellers, children }: { index: Treffer[]; tellers:
 
       <div className="inhoud">{children}</div>
 
-      {greun && (
-        <aside aria-label="Greun" className="greun print:hidden">
-          <div className="greunkop">
-            <b>Greun</b>
-            <span>{klantId ? "kent deze klant" : "kent je klanten"}</span>
-            <button type="button" onClick={() => zetGreun(false)}>Sluit</button>
-          </div>
-          <div className="greuntekst">
-            <Assistent key={klantId ?? "algemeen"} klantId={klantId} snel={klantId ? ["Vat deze klant samen", "Wat is de volgende stap?", "Schrijf een bericht voor de volgende stap"] : undefined} />
-          </div>
-        </aside>
-      )}
+      <Greun open={greun} zetOpen={zetGreun} klantId={klantId} spraak={spraak} />
 
       <nav aria-label="Menu" className="onder print:hidden">
         {vakLink("Vandaag")}
