@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
     // onleesbaar: dan komt het moodboard zonder antwoorden binnen
   }
   const bord = data.get("bord")
-  // Bij een video hoort de link naar het online bord: op de afbeelding staat hij stil.
+  // De link naar het online bord, zodat Nick hetzelfde canvas ziet als de klant.
   const sleutel = kort(data.get("online"), 36)
   const online = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(sleutel) ? `https://gronn.studio/moodboard#${sleutel}` : ""
   if (!naam || !contact) return NextResponse.json({ fout: "gegevens" }, { status: 400 })
@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
       datum: new Date().toISOString(),
       naam,
       contact,
-      wat: ["Moodboard", toelichting, `Bekijken: ${link}`, online && `Met video: ${online}`, antwoorden && `\n${antwoorden}`].filter(Boolean).join("\n"),
+      wat: ["Moodboard", toelichting, `Bekijken: ${link}`, online && `Op het canvas: ${online}`, antwoorden && `\n${antwoorden}`].filter(Boolean).join("\n"),
       bron: "Formulier",
       moodboard: id,
       ...(online ? { moodboardOnline: online } : {}),
@@ -86,6 +86,11 @@ export async function GET(request: NextRequest) {
   if (!(await isEigenaar(request.cookies.get(KOEKJE)?.value))) return new NextResponse("Niet ingelogd", { status: 401 })
   const id = request.nextUrl.searchParams.get("id") ?? ""
   if (!/^[0-9a-f-]{36}$/.test(id)) return new NextResponse("Niet gevonden", { status: 404 })
+  // Wie de link opent, komt op het canvas van de klant als dat online staat. Als plaatje in het dashboard blijft het de JPG.
+  if (request.headers.get("sec-fetch-dest") === "document") {
+    const online = (await leesStand()).aanvragen.find((a) => a.moodboard === id)?.moodboardOnline
+    if (online) return NextResponse.redirect(online, { headers: { "Cache-Control": "private, no-store" } })
+  }
   const stroom = await leesBestand(`moodboards/${id}.jpg`)
   if (!stroom) return new NextResponse("Niet gevonden", { status: 404 })
   return new NextResponse(stroom, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, no-store" } })

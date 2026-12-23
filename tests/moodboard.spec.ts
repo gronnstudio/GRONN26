@@ -1,10 +1,13 @@
 import { readFileSync } from "node:fs"
 import { jsPDF } from "jspdf"
 import { expect, test, type Page } from "./fixtures"
+import { KOEKJE, maakKoekje } from "../src/lib/eigenaar"
 import { alsTekst, schoneAntwoorden } from "../src/lib/data/moodboard-vragen"
 
 // /moodboard: foto's en notities op een canvas, bewaard in de browser, en als één JPG verstuurd.
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAIAAABd+SbeAAAAzElEQVR4nO3QQRHAIADAMEDmRPBG/lSsPJYo6HWe/Qy+t24H/IXREaMjRkeMjhgdMTpidMToiNERoyNGR4yOGB0xOmJ0xOiI0RGjI0ZHjI4YHTE6YnTE6IjREaMjRkeMjhgdMTpidMToiNERoyNGR4yOGB0xOmJ0xOiI0RGjI0ZHjI4YHTE6YnTE6IjREaMjRkeMjhgdMTpidMToiNERoyNGR4yOGB0xOmJ0xOiI0RGjI0ZHjI4YHTE6YnTE6IjREaMjRkeMjhgdMTryAr2+AeAu9vpsAAAAAElFTkSuQmCC", "base64")
+
+process.env.AUTH_SECRET = "alleen-voor-tests" // dezelfde als in playwright.config.ts
 
 async function metTweeFotos(page: Page) {
   await page.goto("/moodboard")
@@ -45,7 +48,7 @@ test("moodboard: weghalen met het toetsenbord en terugzetten", async ({ page }) 
   await expect(page.locator(".mb-foto")).toHaveCount(2)
 })
 
-test("moodboard: versturen bewaart een JPG die alleen de eigenaar ziet", async ({ page, request }) => {
+test("moodboard: versturen bewaart een JPG die alleen de eigenaar ziet, en geeft de eigenaar hetzelfde canvas", async ({ page, request, browser }) => {
   let mail = ""
   await page.route("**/formsubmit.co/**", (r) => {
     mail = r.request().postData() ?? ""
@@ -61,6 +64,30 @@ test("moodboard: versturen bewaart een JPG die alleen de eigenaar ziet", async (
   await expect.poll(() => mail).toContain("/api/moodboard?id=")
   const id = /id=([0-9a-f-]{36})/.exec(mail)![1]
   expect((await request.get(`/api/moodboard?id=${id}`)).status()).toBe(401)
+  expect((await request.get(`/api/moodboard?id=${id}`, { headers: { "sec-fetch-dest": "document" }, maxRedirects: 0 })).status()).toBe(401)
+
+  // de eigenaar opent de link uit de mail en komt op hetzelfde bord; als plaatje blijft het de JPG
+  const cookie = `${KOEKJE}=${await maakKoekje("hello@gronn.studio")}`
+  expect((await request.get(`/api/moodboard?id=${id}`, { headers: { cookie } })).headers()["content-type"]).toBe("image/jpeg")
+  const open = await request.get(`/api/moodboard?id=${id}`, { headers: { cookie, "sec-fetch-dest": "document" }, maxRedirects: 0 })
+  expect(open.status()).toBe(307)
+  const sleutel = /#([0-9a-f-]{36})$/.exec(open.headers().location)![1]
+  expect(mail).not.toContain(sleutel)
+  const vanNick = await browser.newContext({ serviceWorkers: "block" })
+  const nick = await vanNick.newPage()
+  await nick.goto(`/moodboard#${sleutel}`)
+  await expect(nick.locator(".mb-foto")).toHaveCount(2)
+  await vanNick.close()
+})
+
+test("moodboard: lukt online bewaren niet, dan komt een bord met alleen foto's toch aan", async ({ page }) => {
+  await page.route("**/formsubmit.co/**", (r) => r.fulfill({ status: 200, body: "{}" }))
+  await page.route("**/api/moodboard/bord", (r) => r.fulfill({ status: 502, body: "{}" }))
+  await metTweeFotos(page)
+  await page.getByLabel("Naam").fill("Test")
+  await page.getByLabel("E-mail of telefoon").fill("test@example.com")
+  await page.getByRole("button", { name: "Verstuur moodboard" }).click()
+  await expect(page.getByRole("heading", { name: "Je moodboard is verstuurd" })).toBeVisible()
 })
 
 test("moodboard-API weigert een bestand dat geen JPG is", async ({ request }) => {
