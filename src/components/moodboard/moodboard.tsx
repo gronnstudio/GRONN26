@@ -688,7 +688,7 @@ export function Moodboard() {
         ) : !geladen ? (
           <T t={{ nl: "Moodboard openen", en: "Opening moodboard" }} />
         ) : !link ? (
-          <T t={{ nl: "Je moodboard blijft in deze browser bewaard. Bewaar het online om op een ander apparaat of samen verder te gaan.", en: "Your moodboard is kept in this browser. Save it online to continue on another device or together." }} />
+          <T t={{ nl: "Je moodboard blijft in deze browser bewaard. Bewaar het online om op een ander apparaat of samen verder te gaan. Dan kan ik het ook bekijken.", en: "Your moodboard is kept in this browser. Save it online to continue on another device or together. I can then view it too." }} />
         ) : vuil ? (
           <T t={{ nl: "Je laatste wijzigingen staan nog niet online.", en: "Your latest changes are not online yet." }} />
         ) : (
@@ -698,7 +698,7 @@ export function Moodboard() {
       {link ? (
         <div className="mb-link" ref={linkVak}>
           <p>
-            <T t={{ nl: "Jouw link. Bewaar hem goed: wie hem heeft, kan het moodboard bekijken en aanpassen.", en: "Your link. Keep it safe: anyone who has it can view and change the moodboard." }} />
+            <T t={{ nl: "Jouw link. Bewaar hem goed: wie hem heeft, kan het moodboard bekijken en aanpassen. Wat je online bewaart, kan ik ook bekijken.", en: "Your link. Keep it safe: anyone who has it can view and change the moodboard. I can also view what you save online." }} />
           </p>
           <code>{adresVan(link.sleutel)}</code>
           <button type="button" className="ls-knop ls-knop-lijn" onClick={() => void kopieer()}>
