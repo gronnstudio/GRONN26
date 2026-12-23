@@ -6,8 +6,8 @@ test.describe.configure({ timeout: 90_000 })
 
 type Vrij = { aan: boolean; m: number; x: number; z: number; richting: number }
 type Proef = { stil: boolean; vrij: Vrij; net: { kan: (x: number, z: number) => boolean }; loopStap: (dt: number) => void; loopNaar: (g: number[]) => void; teken: (nu: number) => void
-  beeld: { keuze: Record<string, string>; hand: { k: number }; r: { render: () => void }; U: Record<"uGeen" | "uVal" | "uHout" | "uAvond", { value: number }>
-    opPlant: (x: number, y: number) => { id: string; naam: string } | null; opScherm: (x: number, y: number, z: number) => { x: number; y: number } } }
+  beeld: { kar: { x: number; y: number; z: number; h: number }; keuze: Record<string, string>; hand: { k: number }; r: { render: () => void }; U: Record<"uGeen" | "uVal" | "uHout" | "uAvond", { value: number }>
+    opPlant: (x: number, y: number) => { id: string; naam: string } | null; opScherm: (x: number, y: number, z: number) => { x: number; y: number; voor: boolean } } }
 declare global { interface Window { proef: Proef } }
 
 async function start(page: Page) {
@@ -52,7 +52,7 @@ test("lopen met toetsen, slepen en stilstaan in de 3D-tuin", async ({ page }) =>
   await page.click("#vrijknop"); await page.evaluate(() => (document.activeElement as HTMLElement).blur())
   const a = await loop(page, 3), b = await loop(page, 2)
   expect(b, "zonder invoer beweegt er niets").toEqual(a)
-  await page.keyboard.down("s"); const c = await loop(page, 0.5); await page.keyboard.up("s")
+  await page.keyboard.down("w"); const c = await loop(page, 0.5); await page.keyboard.up("w")   // vooruit: achteruit staat hij bij de ingang al tegen de rand
   expect(Math.hypot(c.x - b.x, c.z - b.z)).toBeGreaterThan(0.3)
   await page.mouse.move(700, 300); await page.mouse.down(); await page.mouse.move(900, 300, { steps: 5 }); await page.mouse.up()
   expect((await loop(page, 0.1)).richting).not.toBeCloseTo(c.richting, 1)
@@ -60,6 +60,28 @@ test("lopen met toetsen, slepen en stilstaan in de 3D-tuin", async ({ page }) =>
   await expect(page.locator("#dock")).toBeHidden()
   expect(fouten).toEqual([])
 })
+
+for (const [w, h] of [[1440, 810], [390, 844]]) {
+  test(`de kruiwagen rijdt voorop en is vast te pakken op ${w}px`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    const fouten = await start(page)
+    const bij = (u: number) => page.evaluate((u) => scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * u / 20), u).then(() => verder(page)).then(() => page.evaluate(() => { const k = window.proef.beeld.kar; return { ...window.proef.beeld.opScherm(k.x, k.y + 0.45, k.z), kx: k.x, kz: k.z } }))
+    for (const u of [4, 5, 6, 7, 8, 9, 10, 10.5, 14.3]) {
+      const k = await bij(u)
+      expect(k.voor && k.x > 0.05 && k.x < 0.95 && k.y > 0.1 && k.y < 0.95, `in beeld bij punt ${u}: ${k.x.toFixed(2)}, ${k.y.toFixed(2)}`).toBe(true)
+    }
+    const a = await bij(14.3); await verder(page)
+    expect(await page.evaluate(() => { const k = window.proef.beeld.kar; return [k.x, k.z] }), "zonder scrollen staat hij stil").toEqual([a.kx, a.kz])
+    await page.locator("#pak").click(); await loop(page, 4); await verder(page)
+    await expect(page.locator("#dock")).toBeVisible()
+    const b = await page.evaluate(() => { const k = window.proef.beeld.kar, s = window.proef.beeld.opScherm(k.x, k.y + 0.45, k.z); return { x: s.x * innerWidth, y: s.y * innerHeight } }), v = await loop(page, 0.1)
+    await page.mouse.move(b.x, b.y); await page.mouse.down(); await page.mouse.move(b.x, b.y - 80, { steps: 3 })
+    const c = await loop(page, 0.5); await page.mouse.up()
+    expect(Math.hypot(c.x - v.x, c.z - v.z), "omhoog slepen is vooruit rijden").toBeGreaterThan(0.3); expect(c.mis).toBe(0)
+    const d = await loop(page, 1), e = await loop(page, 1); expect(e, "loslaten is stilstaan").toEqual(d)
+    expect(fouten).toEqual([])
+  })
+}
 
 // een paar tellen verder in beeld: de tuin verandert geleidelijk
 const verder = (page: Page) => page.evaluate(() => { const { r, U } = window.proef.beeld, render = r.render; r.render = () => {}; let t = performance.now() + 1e6; for (let i = 0; i < 40; i++) window.proef.teken((t += 100)); r.render = render; return { geen: U.uGeen.value, val: U.uVal.value, hout: U.uHout.value, avond: U.uAvond.value, hand: window.proef.beeld.hand.k } })

@@ -2,6 +2,7 @@
 // gebruiken precies dezelfde punten. Het water ligt altijd op WATER en verandert nooit van hoogte.
 import * as THREE from "three"
 import { maakLeven, bladeren } from "./leven.js"
+import { maakKar, ritBij, meerijden } from "./kar.js"
 
 export const WATER = -0.16
 const TAU = Math.PI * 2
@@ -476,13 +477,15 @@ export function bouw(dichtheid = 1) {
 
 /* ---------- het beeld ---------- */
 // wind: elke plant buigt vanuit de voet, blaadjes trillen aan de punt
-const WIND = "vP=abs(aX.x-1.)<.5&&aX.w<.5?1.:0.;vB=vec3(aY.xy/255.,aX.w);vA=aY.w/255.;vL=aX.z/100.;vE=aX.w+aX.y<.5?(aX.x<.5?2.:1.):0.;{float bw=aX.y/255.;float vl=(.62+.38*sin(uTijd*.27+position.x*.12))*uWind;float g=sin(uTijd*.95+position.x*.45+position.z*.3)*.55+sin(uTijd*2.2+position.x*1.3-position.z*.9)*.3+sin(uTijd*4.1+position.z*3.1+position.x*2.)*.15;transformed.xz+=vec2(.85,.5)*(g+.25)*bw*.2*vl;transformed.y-=abs(g)*bw*.03*vl;{vec2 lw=position.xz-uLoper.xy;float ld=length(lw);transformed.xz+=lw/max(ld,.05)*bw*uLoper.z*(1.-smoothstep(.25,1.3,ld))*(1.-smoothstep(1.6,2.4,position.y))*.6;}if(aX.w>.5)transformed+=normal*sin(uTijd*3.3+position.x*9.+position.y*7.)*(1.-aY.y/255.)*.009*vl;}"
+const WIND = "vP=aX.w>.5||aX.y>2.?-1.:abs(aX.x-1.)<.5?1.:0.;vB=vec3(aY.xy/255.,aX.w);vA=aY.w/255.;vL=aX.z/100.;vE=aX.w+aX.y<.5?(aX.x<.5?2.:1.):0.;{float bw=aX.y/255.;float vl=(.62+.38*sin(uTijd*.27+position.x*.12))*uWind;float g=sin(uTijd*.95+position.x*.45+position.z*.3)*.55+sin(uTijd*2.2+position.x*1.3-position.z*.9)*.3+sin(uTijd*4.1+position.z*3.1+position.x*2.)*.15;transformed.xz+=vec2(.85,.5)*(g+.25)*bw*.2*vl;transformed.y-=abs(g)*bw*.03*vl;{vec2 lw=position.xz-uLoper.xy;float ld=length(lw);transformed.xz+=lw/max(ld,.05)*bw*uLoper.z*(1.-smoothstep(.25,1.3,ld))*(1.-smoothstep(1.6,2.4,position.y))*.6;}if(aX.w>.5)transformed+=normal*sin(uTijd*3.3+position.x*9.+position.y*7.)*(1.-aY.y/255.)*.009*vl;}"
 const BLADDEEL = "uniform float uHout;varying float vP;varying vec3 vB;varying float vA,vL,vE;uniform mediump sampler2DArray uBlad;vec4 blaadje(){vec4 t=texture(uBlad,vB,.7);vec2 d=fwidth(vB.xy)*256.;float ver=max(0.,log2(max(max(d.x,d.y),1.)));t.a*=1.+(ver+.5)*.3;t.rgb=mix(t.rgb,vec3(.80),vB.z<7.5?clamp(ver*.3,0.,.85):0.);return vB.z<.5?vec4(1.):t;}float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}"
 const MASKER = /* glsl */`
 uniform float uKleur,uWit,uLijn,uAvond,uDim,uTijd,uAarde,uDiep,uGeen,uVal; uniform vec3 uLucht;
 float ruis(vec2 p){return sin(p.x*1.7+sin(p.y*1.3))*.5+sin(p.y*2.1-p.x*.8)*.35+sin(p.x*5.3+p.y*4.7)*.15;}
-float witRand(vec3 w){return uWit*18.5-1.6-(distance(w.xz,vec2(1.,-1.))+ruis(w.xz)*.8);}
-float kleurRand(vec3 w){return smoothstep(0.,2.2,uKleur*24.-1.8-(distance(w.xz,vec2(1.,-1.))+ruis(w.xz*1.4)*1.1));}
+// steen en water volgen de kruiwagen van west naar oost, de planten van oost naar west
+float witRand(vec3 w){return uWit*27.-1.6-(distance(w.xz,vec2(-10.,0.))+ruis(w.xz)*.8);}
+float kleurRand(vec3 w){return smoothstep(0.,2.2,uKleur*29.-1.8-(distance(w.xz,vec2(10.,0.))+ruis(w.xz*1.4)*1.1));}
+float plantRand(vec3 w){return uKleur<=0.?-1.:uKleur*32.-1.8-(distance(w.xz,vec2(10.,0.))+ruis(w.xz*1.4)*1.1);}   // eerst even wit, dan in kleur
 bool vijverWeg(vec3 w){return uGeen>0.&&uGeen*9.-.6>distance(w.xz,vec2(1.,-1.))+ruis(w.xz)*.5;}
 vec3 lucht(vec3 k,vec3 w){float a=smoothstep(17.,46.,distance(w,cameraPosition));return mix(k,uLucht,a);}`
 
@@ -541,7 +544,7 @@ export function maakBeeld(doek, { klein }) {
       Object.assign(sh.uniforms, U)
       sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nvarying vec3 vW; uniform float uDiep,uGeen;${grond ? "" : "attribute vec4 aX,aY;varying vec3 vB;varying float vA,vL,vE;uniform float uTijd,uWind;uniform vec3 uLoper;varying float vP;"}${kleurig ? `uniform vec3 uPal[${Object.keys(KLEUR).length}];varying vec3 vT;` : ""}`).replace("#include <beginnormal_vertex>", grond ? "#include <beginnormal_vertex>\nif(position.y<-.02&&distance(position.xz,vec2(1.,-1.))<6.5)objectNormal=normalize(mix(objectNormal,vec3(0.,1.,0.),uGeen));" : "#include <beginnormal_vertex>").replace("#include <begin_vertex>", `#include <begin_vertex>\n${grond ? "transformed.y*=uDiep;if(distance(position.xz,vec2(1.,-1.))<6.5)transformed.y=mix(transformed.y,max(transformed.y,-.02),uGeen);" : ""} vW=transformed;${grond ? "" : WIND}${kleurig ? "vT=uPal[int(aX.x+.5)]*mix(vec3(1.),mix(vec3(.80,.90,.70),vec3(1.16,1.08,1.12),aY.z/255.),step(.5,aX.w))*(.84+.32*fract(sin(dot(floor(position.xz*2.3),vec2(12.98,78.23)))*43758.5));" : ""}`)
       sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vW;${grond ? "" : BLADDEEL}${kleurig ? "varying vec3 vT;" : ""}${MASKER}`)
-      if (!grond) sh.fragmentShader = sh.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif(vA>.5?kleurRand(vW)<.03:witRand(vW)<0.)discard;if(vA>.1&&vA<.5){bool vw=vijverWeg(vW);if(vA<.3?(vw||uVal<.5):vA<.42?vw:!vw)discard;}vec4 bt=blaadje();" + (kleurig ? "diffuseColor.a=clamp((bt.a-.5)/max(fwidth(bt.a),.15)+.5,0.,1.);if(diffuseColor.a<.03)discard;" : "if(bt.a<.5)discard;"))
+      if (!grond) sh.fragmentShader = sh.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif(vA>.5?kleurRand(vW)<.03:vP<-.5?plantRand(vW)<0.:witRand(vW)<0.)discard;if(vA>.1&&vA<.5){bool vw=vijverWeg(vW);if(vA<.3?(vw||uVal<.5):vA<.42?vw:!vw)discard;}vec4 bt=blaadje();" + (kleurig ? "diffuseColor.a=clamp((bt.a-.5)/max(fwidth(bt.a),.15)+.5,0.,1.);if(diffuseColor.a<.03)discard;" : "if(bt.a<.5)discard;"))
       if (m.isMeshLambertMaterial) sh.fragmentShader = sh.fragmentShader.replace("#include <opaque_fragment>", grond ? `
         float wr=smoothstep(-.15,.5,witRand(vW)); float korrel=fract(sin(dot(floor(vW.xz*38.),vec2(12.98,78.23)))*43758.5);
         float hark=.5+.5*sin((vW.x*.8+vW.z*.6)*26.+ruis(vW.xz*1.1)*3.2);float kluit=ruis(vW.xz*7.3+ruis(vW.zx*5.1)*2.);
@@ -696,6 +699,7 @@ export function maakBeeld(doek, { klein }) {
   })
   const los = maakPotlood(); los.scale.setScalar(0.034); los.rotation.set(0, 0.32, -PI / 2, "YXZ"); los.position.set(0.17, 0.02, 0.47); vel.add(los)
 
+  const kar = maakKar(vloer); s.add(kar.g)
   const leven = maakLeven({ s, cam, U, MASKER, klein, oever, VIJVER, WATER, PLANTEN, hoogte, r })
   const p = new THREE.Vector3(), q = new THREE.Vector3(), muis = { x: 0, y: 0, dx: 0, dy: 0 }
   const keuze = { ...STANDAARD }, licht = { avond: false }, hand = { x: 0, z: 0, k: 0, tot: -1 }; let vorigeTijd = -1, nacht = 0, beurt = 0
@@ -710,12 +714,12 @@ export function maakBeeld(doek, { klein }) {
     const geen = U.uGeen.value, stil = U.uVal.value; U.uGeen.value = naar(geen, kies.vijver === "geen" ? 1 : 0, dt / 1.3); U.uVal.value = kies.vijver === "stil" ? 0 : 1; U.uHout.value = naar(U.uHout.value, kies.terras === "hout" ? 1 : 0)
     if (geen !== U.uGeen.value || stil !== U.uVal.value) r.shadowMap.needsUpdate = true; stand.geen = U.uGeen.value > 0.5; val.visible = U.uVal.value > 0.5 && U.uGeen.value < 0.02; water.visible = U.uGeen.value < 1
     Object.keys(KLEUR).forEach((n, i) => { q2.set(VERF[kies.planten][n] || VERF[kies.terras][n] || KLEUR[n]); const v = U.uPal.value[i]; v.set(naar(v.x, q2.r), naar(v.y, q2.g), naar(v.z, q2.b)) })
-    nacht = naar(nacht, licht.avond ? 1 : 0); U.uLoper.value.set(cam.position.x, cam.position.z, m * (1 - hg)); hand.k = naar(hand.k, tijd < hand.tot && U.uGeen.value < 0.02 ? 1 : 0)
+    nacht = naar(nacht, licht.avond ? 1 : 0); U.uLoper.value.set(kar.st.x, kar.st.z, route > 10 || m ? 1 : 0); hand.k = naar(hand.k, tijd < hand.tot && U.uGeen.value < 0.02 ? 1 : 0)
     U.uTeken.value = (() => { const a = 0.42 + 0.1 * klem((tijd - 0.6) / 5); return a + (1 - a) * klem(u / 2.7) })(); U.uDiep.value = gl(2.7, 3.7, u); U.uAarde.value = gl(2.6, 3.6, u)
     U.uPlan.value = (1 - 0.45 * gl(3.4, 4.4, u)) * (1 - gl(7.4, 8.6, u)); U.uLijn.value = klem((u - 4.9) / 3.0); U.uWit.value = klem((u - 7.9) / 2.3); U.uKleur.value = klem((u - 10.1) / 1.5)
     const av = (U.uAvond.value = max(gl(18.2, 19.6, u), nacht * gl(11, 12, u))); let dim = 0
     for (const [i, o] of panelen.entries()) { const af = Math.abs(route - o.f.bij), a = max(zacht(0, 1, klem(1 - af / 0.62)) * 0.95 * (1 - m), m && vrij.foto === i ? vrij.fel * 0.8 : 0); dim = max(dim, a); const z = max((1 - zacht(0.42, 0.8, af)) * (1 - m), m * zacht(10.6, 12, u)); o.beeld.material.opacity = o.rug.material.opacity = z; o.g.visible = z > 0.01; o.beeld.material.color.setScalar((0.86 + 0.14 * a / 0.95)) }
-    const bijTafel = (1 - zacht(0.3, 0.8, Math.abs(route - TAFEL.bij))) * (1 - m); for (const b of borden) { b.visible = m > 0.5 && u > 11 && hg < 0.1 && !vrij.plek && hypot(cam.position.x - b.position.x, cam.position.z - b.position.z) > 2.2; b.rotation.y = atan2(cam.position.x - b.position.x, cam.position.z - b.position.z); b.children[0].material.color.setScalar(1 - 0.85 * dim) } dim = max(dim, bijTafel * 0.86); vel.visible = u > 10.4
+    const bijTafel = (1 - zacht(0.3, 0.8, Math.abs(route - TAFEL.bij))) * (1 - m); for (const b of borden) { b.visible = m > 0.5 && u > 11 && hg < 0.1 && !vrij.plek && hypot(cam.position.x - b.position.x, cam.position.z - b.position.z) > 4.7; b.rotation.y = atan2(cam.position.x - b.position.x, cam.position.z - b.position.z); b.children[0].material.color.setScalar(1 - 0.85 * dim) } dim = max(dim, bijTafel * 0.86); vel.visible = u > 10.4
     for (const m of velStof) { const a = gl(10.4, 11, u); m.material.opacity = a * (m.userData.schaduw ? 0.22 : 1); if (!m.userData.schaduw) m.material.color.setScalar((1 - 0.85 * dim * (1 - bijTafel)) * (1 - 0.8 * av)) }
     los.visible = u > 10.8
     // de punt van het potlood staat precies waar de lijn ontstaat
@@ -725,6 +729,8 @@ export function maakBeeld(doek, { klein }) {
     U.uLucht.value.copy(PAPIER).lerp(NACHT, av); if (dim) U.uLucht.value.multiplyScalar(1 - 0.9 * dim); s.background.copy(U.uLucht.value)
     hemel.intensity = 1.45 * (1 - av) + 0.42 * av; hemel.color.set("#f4f6fa").lerp(q2.set("#8fa0b8"), av); zon.intensity = 1.75 * (1 - av) + 0.1 * av
     for (const o of LAMPEN) { o.l.intensity = 11 * av; o.l.visible = av > 0; o.b.material.opacity = av }
+    const los_ = vrij && m > 0.5, volg = (cam.aspect < 0.8 ? 1 : 0.8) * gl(13.8, 14.15, route) * (1 - gl(14.5, 14.85, route)) + 0.3 * gl(18.6, 19, route) * (1 - gl(19.4, 20, route))
+    kar.zet(los_ ? { x: vrij.x, z: vrij.z, h: vrij.kar, s: vrij.gereden } : ritBij(route), los_ ? 14.8 : route, 1 - 0.85 * dim)
     baan.getPoint(klem(route / EIND), p); blik.getPoint(klem((route > 15 && route < 16 ? 15 + zacht(0.02, 0.72, route - 15) : route) / EIND), q)   // eerst de tafel zien, dan ernaartoe
     // schuif de tuin opzij of omlaag waar tekst staat, zodat die in de lege ruimte valt
     const smal = cam.aspect < 0.8, op = 1 - gl(1.0, 2.0, route), tk = max(gl(7.9, 8.5, route) * (1 - gl(11.3, 11.8, route)), gl(19, 19.7, route)), W = doek.clientWidth, H = doek.clientHeight
@@ -733,10 +739,12 @@ export function maakBeeld(doek, { klein }) {
     if (bijTafel) p.lerp(q, -bijTafel * (0.1 + 0.16 * klem((cam.aspect - 1.4) / 0.3) + max(0, min(1.7 / cam.aspect, 1.5) - 1) * 0.75 + 0.06))
     if (route < 3.2 && cam.aspect < 0.8) p.lerp(q, -0.35 * (1 - gl(2, 3.2, route)))
     if (cam.aspect < 0.8) for (const o of panelen) if (o.g.visible) { q2v.copy(o.g.position); q2v.y -= 0.35; q.lerp(q2v, 1 - zacht(0.1, 0.8, Math.abs(route - o.f.bij))) }
+    const mee = meerijden(route, kar.st, q2v, smal), dw = smal ? 0.05 : 0.22; if (mee) { p.lerp(q2v, mee); q.lerp(q2v.set(kar.st.x + (VIJVER[0] - kar.st.x) * dw, kar.st.y + (smal ? 0.9 : 0.75), kar.st.z + (VIJVER[1] - kar.st.z) * dw), mee) }
+    if (volg) q.lerp(q2v.set(kar.st.x, kar.st.y + 0.5, kar.st.z), volg)   // de camera houdt de kruiwagen in beeld
     cam.position.copy(p); cam.lookAt(q)
-    if (m) { p.set(vrij.x, vrij.y, vrij.z); draai.setFromEuler(hoek.set(vrij.kantel, vrij.richting, 0, "YXZ")); if (hg) { const o = cam.aspect < 0.8 ? 1 : 0; p.lerp(OVER[o], hg); draai.slerp(overKijk[o], hg) } const ver = p.distanceTo(cam.position); cam.position.lerp(p, m); cam.position.y += sin(PI * m) * min(3, ver * 0.2) * (m < 1 ? 1 : 0); cam.quaternion.slerp(draai, m) }
+    if (m) { p.set(vrij.cx, vrij.cy, vrij.cz); draai.setFromEuler(hoek.set(vrij.ck, vrij.richting, 0, "YXZ")); if (hg) { const o = cam.aspect < 0.8 ? 1 : 0; p.lerp(OVER[o], hg); draai.slerp(overKijk[o], hg) } const ver = p.distanceTo(cam.position); cam.position.lerp(p, m); cam.position.y += sin(PI * m) * min(3, ver * 0.2) * (m < 1 ? 1 : 0); cam.quaternion.slerp(draai, m) }
     cam.updateProjectionMatrix(); cam.updateMatrixWorld(); leven.zet(tijd, u, H, hand)
-    if (Math.abs(schaduwBij - U.uWit.value) > (U.uWit.value > 0 && U.uWit.value < 1 ? 0.03 : 0)) { schaduwBij = U.uWit.value; r.shadowMap.needsUpdate = true }
+    const af = U.uWit.value + U.uKleur.value; if (Math.abs(schaduwBij - af) > (af % 1 ? 0.03 : 0)) { schaduwBij = af; r.shadowMap.needsUpdate = true }
     r.render(s, cam)
   }
   const OVER = [new THREE.Vector3(-3.4, 5.4, 8.2), new THREE.Vector3(-3.6, 6.8, 8.6)], overKijk = [[-0.9, 0, -1.8], [-1.1, 0, -1.6]].map((k, i) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(OVER[i], new THREE.Vector3(...k), new THREE.Vector3(0, 1, 0))))   // breed scherm, telefoon
@@ -763,6 +771,7 @@ export function maakBeeld(doek, { klein }) {
   const opWater = (x, y) => { if (U.uGeen.value > 0 || U.uKleur.value < 0.5) return null; straal.setFromCamera({ x, y }, cam); const { origin: o, direction: d } = straal.ray, t = (WATER - o.y) / d.y; if (!(t > 0.2 && t < 26)) return null; const a = o.x + d.x * t, b = o.z + d.z * t; return vanOever(a, b) < -0.1 ? [a, b] : null }
   /** het water aanraken: een kring, en de vissen komen kijken */
   const aai = ([x, z]) => { U.uPlons.value[beurt++ % 6].set(x, z, U.uTijd.value); hand.x = x; hand.z = z; hand.tot = U.uTijd.value + 5 }
+  const opKar = (x, y) => { straal.setFromCamera({ x, y }, cam); return kar.raakt(straal.ray) }
   const opScherm = (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(cam); return { x: (v.x + 1) / 2, y: (1 - v.y) / 2, voor: v.z < 1 } }
   const botsing = () => { let m = { d: 9 }; for (const { v, u } of baanPunten) { const g = v.y - hoogte(v.x, v.z); if (g < m.d) m = { d: g, u: u * EIND, wat: "grond" }; for (const o of [...STENEN.map((o) => ({ ...o, h: o.r * 1.5, soort: "steen" })), ...PLANTEN]) { const y = v.y - hoogte(o.x, o.z), a = hypot(v.x - o.x, v.z - o.z) - (o.soort === "krentenboom" ? (y > o.h * 0.5 ? 1.75 : 0.4) : o.r); const d = y > o.h ? hypot(max(a, 0), y - o.h) : a; if (d < m.d) m = { d, u: u * EIND, wat: o.soort } } } return m }
   // van drie soorten is er geen foto; die krijgen een beeld uit deze tuin zelf
@@ -781,5 +790,5 @@ export function maakBeeld(doek, { klein }) {
     }
     weg.forEach((o) => (o.visible = true)); schrijf.visible = false; r.setPixelRatio(pr); schaduwBij = -1; maat()
   }
-  return { net, netten: NETTEN, keuze, licht, hand, opPlant, opWater, aai, opBord, opGrond: opGrond3, scherpte, botsing, zet, maat, raakt, opScherm, muis, cam, U, r, s, punt: () => (schrijf.visible ? schrijf.position : null), tellen: () => ({ driehoeken: vlak.p.length / 9, lijnen: lijn.p.length / 6, planten: PLANTEN.length }) }
+  return { kar: kar.st, opKar, net, netten: NETTEN, keuze, licht, hand, opPlant, opWater, aai, opBord, opGrond: opGrond3, scherpte, botsing, zet, maat, raakt, opScherm, muis, cam, U, r, s, punt: () => (schrijf.visible ? schrijf.position : null), tellen: () => ({ driehoeken: vlak.p.length / 9, lijnen: lijn.p.length / 6, planten: PLANTEN.length }) }
 }
