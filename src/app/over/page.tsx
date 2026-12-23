@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { T } from "@/components/taal"
 import { ArchBlok, ArchGalerij, ArchIntro, ArchOpening, ArchStappen } from "@/components/architect/architect"
 import { Opkomst } from "@/components/landschap/opkomst"
-import { NICK, ZITMUUR, type Beeld as BeeldData } from "@/components/landschap/beelden"
+import { NICK, type Beeld as BeeldData } from "@/components/landschap/beelden"
 import { STAPPEN } from "@/components/landschap/voorpagina"
 import "@/components/landschap/landschap.css"
 import { OVER_MIJ } from "@/lib/data/teksten"
@@ -45,7 +45,7 @@ export default function Over() {
     <div className="ls">
       <Opkomst />
       <ArchOpening
-        beeld={ZITMUUR}
+        scenes={["werkplaats"]}
         titel={{ nl: "Van ontwerp tot uitvoering: één aanspreekpunt.", en: "From design to build: one point of contact." }}
         zin={{ nl: "Hovenier en ecologisch ontwerper, in Stein en omgeving", en: "Gardener and ecological designer, in and around Stein" }}
       />

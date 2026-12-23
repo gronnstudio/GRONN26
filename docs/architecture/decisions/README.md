@@ -23,3 +23,4 @@ Een nieuw ADR krijgt het volgende vrije nummer; een nummer wordt nooit hergebrui
 | [0015](0015-lenis-op-desktop.md) | Lenis voor zachter scrollen op desktop | Aangenomen |
 | [0016](0016-pdfjs-voor-het-moodboard.md) | pdf.js voor het moodboard | Aangenomen |
 | [0017](0017-mediabunny-voor-video-op-het-moodboard.md) | mediabunny voor video op het moodboard | Aangenomen |
+| [0018](0018-gsap-voor-de-scroll-reis.md) | GSAP voor de scroll-reis | Proef |

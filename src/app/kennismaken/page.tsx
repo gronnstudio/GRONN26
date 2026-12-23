@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { KennismakenFormulier } from "@/components/kennismaken/formulier"
-import { Opening } from "@/components/wereld/opening"
+import { ArchOpening } from "@/components/architect/architect"
 import Link from "next/link"
 import { T } from "@/components/taal"
 import { KENNISMAKING_VRIJBLIJVEND } from "@/lib/data/teksten"
@@ -16,10 +16,10 @@ export default function Kennismaken() {
   return (
     <>
       <div className="ls">
-        <Opening
-          label={{ nl: "Kennismaken", en: "Get in touch" }}
+        <ArchOpening
+          scenes={["terras"]}
           titel={{ nl: "Vertel wat je buiten wilt.", en: "Tell me what you want outside." }}
-          zin={<T t={{ nl: "Ik reageer meestal binnen twee werkdagen.", en: "I usually reply within two working days." }} />}
+          zin={{ nl: "Ik reageer meestal binnen twee werkdagen.", en: "I usually reply within two working days." }}
         />
       </div>
       <div className="ls-raster ls-kennis">

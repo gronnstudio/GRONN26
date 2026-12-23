@@ -6,7 +6,6 @@ import { STUKKEN, THEMAS, beeldVan, datumTekst } from "@/lib/data/blog"
 import { JournaalRaster } from "@/components/journaal/raster"
 import { Pijl } from "@/components/pijl"
 import { ArchBlok, ArchOpening } from "@/components/architect/architect"
-import { BEPLANTING } from "@/components/landschap/beelden"
 import { Opkomst } from "@/components/landschap/opkomst"
 import "@/components/landschap/landschap.css"
 
@@ -25,7 +24,7 @@ export default function JournaalPagina() {
     <div className="ls">
       <Opkomst />
       <ArchOpening
-        beeld={BEPLANTING}
+        scenes={["herfst", "winter"]}
         titel={{ nl: "Journaal", en: "Journal" }}
         zin={{ nl: "Wat ik zie in vijvers en tuinen, en wat jij nu kunt doen", en: "What I see in ponds and gardens, and what you can do now" }}
       />

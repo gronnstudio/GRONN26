@@ -1,7 +1,8 @@
-import type { CSSProperties, ReactNode } from "react"
+import type { ComponentProps, CSSProperties, ReactNode } from "react"
 import { Beide, T, type Tekst } from "@/components/taal"
 import { Kruimelpad } from "@/components/kruimelpad"
 import { Beeld } from "@/components/landschap/beeld"
+import { ReisOpening } from "@/components/landschap/reis-opening"
 import type { Beeld as BeeldData } from "@/components/landschap/beelden"
 import type { Service } from "@/lib/data/services"
 import type { L } from "@/lib/i18n"
@@ -14,19 +15,23 @@ import "./architect.css"
 // horen: een beeld over de hele breedte met de kop linksonder. Alleen
 // sfeerbeelden dragen tekst; Nicks eigen foto's staan nooit onder tekst.
 
-/** Opening: beeld over de volle breedte, kruimelpad, kop linksonder, één zin rechtsonder. */
-export function ArchOpening({ titel, zin, beeld }: { titel: Tekst; zin: Tekst; beeld: BeeldData }) {
+/** Opening: beeld over de volle breedte, kruimelpad, kop linksonder, één zin rechtsonder. Met `scenes` in 3D (reis-opening.tsx). */
+export function ArchOpening({ titel, zin, beeld, scenes }: { titel: Tekst; zin: Tekst } & ({ beeld: BeeldData; scenes?: undefined } | { beeld?: undefined; scenes: ComponentProps<typeof ReisOpening>["scenes"] })) {
   const vlak = (t: string) => t.replace(/\n/g, " ")
+  const over = (
+    <div className="ls-raster ca-opening-over">
+      <div className="ls-label ca-opening-pad"><Kruimelpad /></div>
+      <h1 id="pagina-titel" className="ls-display ca-opening-kop" tabIndex={-1}>
+        {typeof titel === "string" ? vlak(titel) : <Beide nl={vlak(titel.nl)} en={vlak(titel.en)} />}
+      </h1>
+      <p className="ca-opening-zin"><span aria-hidden="true" className="ca-punt" /> <T t={zin} /></p>
+    </div>
+  )
+  if (scenes) return <ReisOpening scenes={scenes}>{over}</ReisOpening>
   return (
     <section className="ca-opening" aria-labelledby="pagina-titel" data-opening>
       <Beeld beeld={beeld} priority sizes="100vw" className="ca-opening-beeld" />
-      <div className="ls-raster ca-opening-over">
-        <div className="ls-label ca-opening-pad"><Kruimelpad /></div>
-        <h1 id="pagina-titel" className="ls-display ca-opening-kop" tabIndex={-1}>
-          {typeof titel === "string" ? vlak(titel) : <Beide nl={vlak(titel.nl)} en={vlak(titel.en)} />}
-        </h1>
-        <p className="ca-opening-zin"><span aria-hidden="true" className="ca-punt" /> <T t={zin} /></p>
-      </div>
+      {over}
     </section>
   )
 }

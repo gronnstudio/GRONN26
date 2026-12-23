@@ -18,7 +18,7 @@ import "./beleving.css"
 // Elke lopende alinea in .ls telt, behalve in kaarten, lijsten, knoppen,
 // formulieren, beeld en de opening over een foto. Browsers zonder
 // scroll-timeline en "minder beweging" tonen gewoon de tekst.
-const NIET = "li, a, button, label, form, figure, figcaption, nav, footer, header, table, dialog, summary, .ca-opening, .ls-hero, [data-links], .ls-kaart, .ca-stuk, .ca-prijs-rij, .ls-film, .ink-uit"
+const NIET = "li, a, button, label, form, figure, figcaption, nav, footer, header, table, dialog, summary, .ca-opening, .ro, .ls-hero, [data-links], .ls-kaart, .ca-stuk, .ca-prijs-rij, .ls-film, .ink-uit"
 
 export function Inkleur() {
   const pad = usePathname()

@@ -1,0 +1,72 @@
+/* De voorpagina als 3D-reis (reis.tsx, 22 dec 2026). Alles in witte tekst op beeld, in
+   beide thema's gelijk; alleen het eerste hoofdstuk staat donker op de tekening. */
+.rs { position: relative; background: #1b1f1c; color: #f8f9fa; }
+.rs-doek, .rs-waas { display: none; }
+
+/* zonder camera: hoofdstukken onder elkaar, elk met een stil beeld */
+.rs-deel { position: relative; min-height: 100svh; display: flex; align-items: flex-end; overflow: hidden; }
+.rs-stil img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 58% 50%; }
+.rs-deel::after, .rs-waas { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to top, rgb(14 18 16 / .86), rgb(14 18 16 / .72) 34%, rgb(14 18 16 / .28) 62%, rgb(14 18 16 / 0) 80%); }
+.rs-tekst { position: relative; z-index: 1; width: 100%; max-width: calc(1280px + 2 * var(--g, 24px)); margin-inline: auto; padding: 0 var(--g, 24px) calc(112px + env(safe-area-inset-bottom)); }
+.rs-tekst > * { max-width: 620px; }
+.rs-tekst .ls-body { max-width: 34rem; }
+.rs-tekst .ls-label { color: inherit; margin-bottom: 12px; }
+.rs-tekst :is(h1, h2) { color: inherit; max-width: 18ch; font-size: var(--t-kop); line-height: var(--t-kop-r); }
+.rs-tekst .ls-body { color: inherit; margin-top: 14px; }
+.rs-tekst .ls-knop { margin-top: 24px; }
+.rs-tekst .ls-knop-lijn { color: inherit; }
+.rs-tekst .ls-knop:not(.ls-knop-lijn):hover, .rs-tekst .ls-knop-lijn:hover { background: #f8f9fa; color: #212529; border-color: #f8f9fa; }
+.rs-stappen { list-style: none; margin: 16px 0 0; padding: 0; }
+.rs-stappen li { padding: 9px 0; border-top: 1px solid rgb(248 249 250 / .32); font: 600 var(--t-tekst)/1.4 var(--font-montserrat), sans-serif; }
+@media (min-width: 768px) {
+  .rs-deel::after, .rs-waas { background:
+    linear-gradient(to right, rgb(14 18 16 / .8), rgb(14 18 16 / .62) 32%, rgb(14 18 16 / 0) 64%),
+    linear-gradient(to top, rgb(14 18 16 / .5), rgb(14 18 16 / 0) 45%); }
+  /* links vrij van de ronde knoppen aan de rand */
+  .rs-tekst { padding-bottom: 128px; padding-left: max(var(--g, 24px), min(92px, 796px - 50vw)); }
+}
+
+/* met camera: één scherm dat blijft staan; 100lvh, zodat de adresbalk van Safari het canvas niet laat springen */
+.rs[data-aan] { height: calc(var(--schermen) * 100svh + var(--voet, 0px)); margin-bottom: calc(-1 * var(--voet, 0px)); }
+/* de voet schuift over de avondtuin, die erachter doorloopt (Nick, 22 dec 2026: "het beeld achterlangs laten lopen") */
+html:has(.rs[data-aan]) .ls-voet { position: relative; z-index: 2; border-top: 0; background: linear-gradient(rgb(14 18 16 / 0), rgb(14 18 16 / .62) 220px, rgb(14 18 16 / .8)); }
+.rs[data-aan] .rs-plak { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; margin-bottom: calc(100svh - 100lvh); }
+.rs[data-aan] .rs-doek { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.rs[data-klaar] .rs-doek { opacity: 1; }
+.rs[data-aan] .rs-waas { display: block; opacity: var(--waas, 0); }
+.rs[data-aan] .rs-deel { position: absolute; inset: 0 0 auto; height: 100svh; opacity: 0; will-change: opacity, translate; }
+.rs[data-aan] .rs-deel::after { display: none; }
+.rs[data-aan] .rs-stil { display: none; }
+.rs[data-aan] .rs-deel[data-weg] { pointer-events: none; }
+/* op de tekening: donkere tekst op een licht waas */
+.rs[data-aan] { background: #f1f0ee; }
+.rs[data-aan] .rs-deel:nth-of-type(1) { opacity: 1; color: #212529; }
+.rs[data-aan] .rs-plak::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; opacity: calc(1 - var(--licht, 0));
+  background: linear-gradient(to top, rgb(244 243 240 / .94), rgb(244 243 240 / .8) 30%, rgb(244 243 240 / 0) 60%); }
+.rs[data-aan] .rs-deel { z-index: 2; }
+.rs[data-aan] .rs-deel:nth-of-type(1) .ls-knop:hover { background: #212529; color: #f8f9fa; }
+/* geen logo en geen balk over de opening; het dock komt na de eerste scroll (Nick, 16 dec 2026) */
+html:has(.rs) .ls-kop { display: none; }
+.ar-dock { transition: border-radius 600ms var(--ar-ease), background-color 400ms, translate 500ms var(--ar-ease), opacity 400ms; }
+html.dock-later .ar-dock:not(:focus-within):not([data-open]) { translate: -50% calc(100% + 40px); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .ar-dock { transition: none; } }
+
+/* bediening: de reis afspelen linksboven, de hoofdstukken als rondjes rechts */
+.rs-speel, .rs-rondjes { display: none; }
+.rs[data-aan] .rs-speel { display: inline-flex; position: absolute; z-index: 3; right: auto; left: 12px; }
+.rs[data-aan] .rs-rondjes { display: grid; gap: 8px; position: absolute; z-index: 3; right: 12px; top: 50svh; translate: 0 -50%; }
+.rs-rondje { position: relative; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 999px; background: #212529; cursor: pointer; box-shadow: 0 0 0 1px rgb(248 249 250 / .6); transition: box-shadow 300ms; }
+.rs-rondje::after { content: ""; position: absolute; inset: -4px; border-radius: inherit; } /* tikvlak 44px */
+.rs-rondje img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; opacity: .72; transition: opacity 300ms; }
+.rs-rondje:is(:hover, :focus-visible, [aria-current]) img { opacity: 1; }
+.rs-rondje[aria-current] { box-shadow: 0 0 0 2px #212529, 0 0 0 4px #ff5b04; }
+.rs-rondje:focus-visible { outline: 2px solid #ff5b04; outline-offset: 5px; }
+.rs-rondje span { position: absolute; right: calc(100% + 12px); top: 50%; translate: 0 -50%; padding: 8px 12px; border-radius: 999px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 200ms; color: #f8f9fa; background: rgb(33 37 41 / .9); font: 500 13px/1 var(--font-montserrat), sans-serif; }
+.rs-rondje:is(:hover, :focus-visible) span { opacity: 1; }
+@media (hover: none) { .rs-rondje:not(:focus-visible) span { opacity: 0; } }
+/* op de telefoon boven de tekst, die onderaan staat */
+@media (max-width: 767px) { .rs[data-aan] .rs-rondjes { top: calc(76px + env(safe-area-inset-top, 0px)); translate: none; } }
+/* onder de voet verdwijnt de bediening */
+.rs-speel, .rs-rondjes { transition: opacity 300ms, visibility 300ms; }
+.rs[data-voet] :is(.rs-speel, .rs-rondjes) { opacity: 0; visibility: hidden; }
