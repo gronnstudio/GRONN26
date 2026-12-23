@@ -30,6 +30,7 @@ Alleen in Vercel (en lokaal in `.env.local`, die niet in git staat).
 | `MOLLIE_API_KEY` | betalen van borderpakketten en cadeaubon | geen online betaling |
 | `APPLE_PASS_TYPE_ID`, `APPLE_TEAM_ID`, `APPLE_PASS_CERT`, `APPLE_PASS_KEY` | visitekaartje in Apple Wallet | geen Apple-pas |
 | `GOOGLE_WALLET_ISSUER_ID`, `GOOGLE_WALLET_SERVICE_ACCOUNT` | visitekaartje in Google Wallet | geen Google-pas |
+| `ELEVENLABS_API_KEY`, `ELEVENLABS_STEM` (mag weg) | Greun verstaat en praat, ook op de iPhone | Greun gebruikt de spraak van de browser; typen werkt altijd |
 | `OPENAI_API_KEY` (of `OPENAI_API_KEY_FILE`), `GPT_MODEL` | alleen `scripts/gpt.mjs`, lokaal of in een sessie, niet op Vercel | geen GPT-review via het script |
 
 - `CRM_LOKAAL=1` zet de opslag op een map (`.crm-data/`) voor tests en lokaal

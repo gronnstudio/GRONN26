@@ -44,7 +44,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <div data-links className={`${syne.variable} ${montserrat.variable} ${mono.variable}`}>
-      <Schil index={index} tellers={tellers}>
+      <Schil index={index} tellers={tellers} spraak={Boolean(process.env.ELEVENLABS_API_KEY)}>
         {children}
       </Schil>
     </div>

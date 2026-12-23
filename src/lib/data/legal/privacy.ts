@@ -98,6 +98,7 @@ export const PRIVACY: LegalDocument = {
         "Wij verkopen je gegevens niet en delen ze niet voor commerciële doelen van anderen. Wij schakelen wel partijen in die voor ons gegevens verwerken:",
         "· **Vercel Inc.** — hosting van de website, afgeschermde opslag van aanvragen en foto's, en de bezoekers- en snelheidsmeting zonder cookies.",
         "· **Anthropic PBC** — de eerste inschatting van een foto die je bij het formulier meestuurt, en hulp bij het uitwerken van onze eigen opnames en werkomschrijvingen. Wij sturen daarbij geen e-mailadres, telefoonnummer of adres mee.",
+        "· **ElevenLabs** — zet om in tekst wat wij zelf inspreken in ons klantensysteem en leest antwoorden voor. Daarin kan je naam voorkomen; je e-mailadres, telefoonnummer en adres sturen wij niet mee.",
         "· **FormSubmit (formsubmit.co)** — bezorgt de ingevulde formuliervelden per e-mail bij ons. Het formulier post rechtstreeks vanuit je browser naar deze dienst.",
         "· **Mollie B.V.** — betalingen via een betaallink, voor een online bestelling of een factuur (iDEAL, Wero, creditcard).",
         "· **Bird B.V.** — koppelt ons WhatsApp-nummer aan ons klantdossier. Eén-op-één-gesprekken met dat nummer lopen ook via Bird, dat ze 30 dagen bewaart. Van klanten bewaren wij de berichten in het klantdossier, in onze afgeschermde opslag bij Vercel. Claude (Anthropic) kan ons helpen die berichten te lezen en een antwoord voor te bereiden; wij versturen het zelf.",

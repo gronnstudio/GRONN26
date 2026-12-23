@@ -6,7 +6,7 @@ import { expect, test } from "./fixtures"
 
 test("desktop @1440: het logo bovenaan, het dock onderin, Werk gaat naar /werk", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto("/over")
+  await page.goto("/")
   await expect(page.getByRole("link", { name: /GRØNN Studio, naar de voorpagina/ }).first()).toBeVisible()
   const nav = page.getByRole("navigation", { name: "Hoofdmenu" })
   const box = (await nav.boundingBox())!
@@ -24,7 +24,7 @@ test("donker thema werkt op de voorpagina", async ({ page }) => {
 // Het dock van de live site (eigenaar, 22 nov 2026), met een groot uitklappend menu waarin ook Shop staat.
 test("telefoon @390: het logo bovenin, het dock onderin, Menu klapt groot uit met Shop", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto("/over")
+  await page.goto("/")
   await expect(page.getByRole("link", { name: /GRØNN Studio, naar de voorpagina/ }).first()).toBeVisible()
   const nav = page.getByRole("navigation", { name: "Hoofdmenu" })
   const menu = nav.getByRole("button", { name: "Menu" })
@@ -40,12 +40,12 @@ test("telefoon @390: het logo bovenin, het dock onderin, Menu klapt groot uit me
   await expect(menu).toBeFocused()
 })
 
-// De opening sinds 22 dec 2026 (nieuwe voorpagina, Nick): alleen Start een project, geen Bekijk het werk.
-test("voorpagina: de opening met alleen Start een project", async ({ page }) => {
+// De opening uit de bouwbrief: de gekozen tuin met label, Kennismaken en Bekijk het werk.
+test("voorpagina: de opening met Kennismaken en Bekijk het werk", async ({ page }) => {
   await page.goto("/")
-  await expect(page.locator("#ls-titel")).toContainText("Natuurlijke tuinen en vijvers in Zuid-Limburg.")
-  await expect(page.locator(".ls-hero").getByRole("link", { name: "Start een project" })).toHaveAttribute("href", "/start-een-project")
-  await expect(page.locator(".ls-hero").getByRole("link", { name: "Bekijk het werk" })).toHaveCount(0)
+  await expect(page.locator("#ls-titel")).toContainText("Een tuin die met je meegroeit.")
+  await expect(page.locator(".ls-hero").getByRole("link", { name: "Kennismaken" })).toHaveAttribute("href", "/kennismaken")
+  await expect(page.locator(".ls-hero").getByRole("link", { name: "Bekijk het werk" })).toHaveAttribute("href", "/werk")
 })
 
 // Sfeer en AI dragen altijd hun label; een projectkaart nooit (brief §08).
@@ -127,7 +127,7 @@ test("Werk in de kop: de pagina schuift binnen met een view transition van het t
     }) as typeof document.startViewTransition
   })
   // pas klikken na hydratatie: anders is het een gewone paginalading zonder view transition
-  await page.goto("/over", { waitUntil: "networkidle" })
+  await page.goto("/", { waitUntil: "networkidle" })
   // Werk is een gewone link (Vijvers en Tuinen zijn er sinds 13 dec 2026 in opgegaan)
   const nav = page.getByRole("navigation", { name: "Hoofdmenu" })
   await nav.locator(".ar-dock-rij").getByRole("link", { name: "Werk", exact: true }).click()

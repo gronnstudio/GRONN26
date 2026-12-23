@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { after } from "next/server"
+import { GreunRegel } from "@/components/crm/greun/greun"
 import { Agenda, Deel, hoofd, kort } from "@/components/crm/schil/delen"
 import { Doe } from "@/components/crm/schil/venster"
 import { geplandeUren, hoortBij, leesKlanten } from "@/lib/beheer/klanten"
@@ -74,6 +75,7 @@ export default async function Vandaag({ searchParams }: { searchParams: Promise<
           </>
         )}
       </section>
+      <GreunRegel />
 
       <div className="twee">
         <div>
