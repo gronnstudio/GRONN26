@@ -1,143 +1,84 @@
 import type { Metadata } from "next"
-import { Kop } from "@/components/crm/kop"
-import { leesCatalogus } from "@/lib/beheer/catalogus"
-import { BTW_TARIEVEN, EENHEDEN, SOORTEN, type Soort } from "@/lib/crm/calculatie"
-import { toonDecimaal, toonEuro } from "@/lib/crm/geld"
-import { sleutel } from "@/lib/crm/klant"
-import { zoekItems } from "@/lib/crm/catalogus"
 import { CatalogusImport } from "@/components/crm/catalogus-import"
+import { Kop, Tabel, hoofd, kort } from "@/components/crm/schil/delen"
+import { Doe, Venster } from "@/components/crm/schil/venster"
+import { leesCatalogus } from "@/lib/beheer/catalogus"
+import { BTW_TARIEVEN, EENHEDEN, SOORTEN, isSoort, type Soort } from "@/lib/crm/calculatie"
+import { zoekItems, type Item } from "@/lib/crm/catalogus"
+import { toonDecimaal } from "@/lib/crm/geld"
+import { vandaagNL } from "@/lib/crm/overzicht"
+import { euro } from "@/lib/format"
 import { bewaarCatalogusItem, catalogusItemWeg, importeerCatalogus, nieuwCatalogusItem } from "./acties"
 
-// De catalogus (masterprompt CRM, module 07): wat je inkoopt, per eenheid,
-// met leverancier en de historie van de prijs. Het rekenblad leest hieruit;
-// "★ Onthoud" in het rekenblad schrijft hierin terug.
+// Wat je inkoopt en wat het kost. Het rekenblad leest hieruit. Een andere prijs bewaart de oude erbij.
 export const metadata: Metadata = { title: "Catalogus" }
 export const dynamic = "force-dynamic"
 
-const lbl = "crm-label"
-const klein = "crm-veld !px-2 !py-1 !text-[13px]"
-// Met de prijslijsten erin zijn het duizenden items; de tabel toont er zoveel tegelijk.
+// Met de prijslijsten erin zijn het duizenden regels; zoveel tegelijk is genoeg om te lezen.
 const TONEN = 100
-const datum = (d: string) => new Date(`${d}T12:00`).toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" })
 
-export default async function Catalogus({ searchParams }: { searchParams: Promise<{ soort?: string; q?: string }> }) {
-  const { soort, q } = await searchParams
-  const alle = await leesCatalogus()
-  const gevonden = zoekItems(alle, q ?? "")
-    .filter((i) => !soort || i.soort === soort)
-    .sort((a, b) => a.soort.localeCompare(b.soort) || a.naam.localeCompare(b.naam))
-  const items = gevonden.slice(0, TONEN)
-
+function Velden({ i }: { i?: Item }) {
   return (
     <>
-      <Kop pad={[{ naam: "Rekenen" }, { naam: "Catalogus" }]} titel="Catalogus" sub="Je inkoopprijzen per eenheid, excl. btw. Pas je een prijs aan, dan blijft de oude in de historie. Een bewaarde calculatie houdt de prijs van toen.">
-        <a href="/dashboard/catalogus/export" className="crm-knop-rand">CSV downloaden</a>
-        <a href="#nieuw" className="crm-knop">+ Item</a>
-      </Kop>
-      <main className="mx-auto max-w-[1440px] px-8 py-6">
-        <form className="flex flex-wrap items-center gap-2" action="/dashboard/catalogus">
-          <input name="q" defaultValue={q} type="search" placeholder="Zoek op naam, leverancier, artikelnummer, groep…" aria-label="Zoeken" className="crm-veld w-[min(100%,360px)]" />
-          <select name="soort" defaultValue={soort ?? ""} aria-label="Soort" className="crm-veld">
-            <option value="">Alle soorten</option>
-            {Object.entries(SOORTEN).map(([id, s]) => (
-              <option key={id} value={id}>{s.naam}</option>
-            ))}
-          </select>
-          <button className="crm-knop-rand">Zoek</button>
-          <span className="text-[13px] text-gedempt" role="status" data-stil>
-            {gevonden.length > TONEN
-              ? `${TONEN} van ${gevonden.length.toLocaleString("nl-NL")} getoond, zoek verder om te verfijnen`
-              : `${gevonden.length.toLocaleString("nl-NL")} van ${alle.length.toLocaleString("nl-NL")} items`}
-          </span>
-        </form>
-        <CatalogusImport actie={importeerCatalogus} />
-
-        <datalist id="eenheden">
-          {EENHEDEN.map((e) => (
-            <option key={e} value={e} />
-          ))}
-        </datalist>
-        <table className="crm-tabel mt-6">
-          <thead>
-            <tr>
-              {["Naam", "Soort", "Eenheid", "Inkoop", "Opslag %", "Afval %", "Btw", "Leverancier", "Bijgewerkt", ""].map((h, i) => (
-                <th key={i} className="">{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((i) => {
-              const formId = `item-${i.id}`
-              return (
-                <tr key={`${i.id}-${sleutel(i)}`}>
-                  <td className="!py-1.5">
-                    <form id={formId} action={bewaarCatalogusItem.bind(null, i.id)} />
-                    <input form={formId} name="naam" defaultValue={i.naam} aria-label="Naam" className={`${klein} w-full`} />
-                    {(i.groep || i.sku) && <span className="mt-1 block text-[12px] text-gedempt">{[i.groep, i.sku && `art. ${i.sku}`].filter(Boolean).join(", ")}</span>}
-                    {i.notitie && <span className="mt-1 block text-[12px] text-gedempt">{i.notitie}</span>}
-                    {i.historie.length > 0 && (
-                      <details className="mt-1 text-[12px]">
-                        <summary className="cursor-pointer text-gedempt">{i.historie.length} eerdere prijs{i.historie.length === 1 ? "" : "zen"}</summary>
-                        <ul className="m-0 mt-1 list-none p-0 crm-cijfer">
-                          {i.historie.map((h, n) => (
-                            <li key={n}>{datum(h.datum)}, {toonEuro(h.inkoop)}{h.leverancier ? `, ${h.leverancier}` : ""}</li>
-                          ))}
-                        </ul>
-                      </details>
-                    )}
-                  </td>
-                  <td className="!py-1.5">
-                    <select form={formId} name="soort" defaultValue={i.soort} aria-label="Soort" className={`${klein} w-[150px] bg-grond`}>
-                      {(Object.keys(SOORTEN) as Soort[]).map((s) => (
-                        <option key={s} value={s}>{SOORTEN[s].naam}</option>
-                      ))}
-                    </select>
-                  </td>
-                  <td className="!py-1.5"><input form={formId} name="eenheid" list="eenheden" defaultValue={i.eenheid} aria-label="Eenheid" className={`${klein} w-[64px]`} /></td>
-                  <td className="!py-1.5"><input form={formId} name="inkoop" inputMode="decimal" defaultValue={toonDecimaal(i.inkoop, 2, 2)} aria-label="Inkoop" className={`${klein} w-[90px] crm-cijfer`} /></td>
-                  <td className="!py-1.5"><input form={formId} name="opslag" inputMode="decimal" defaultValue={toonDecimaal(i.opslag, 2)} aria-label="Opslag" className={`${klein} w-[60px]`} /></td>
-                  <td className="!py-1.5"><input form={formId} name="afval" inputMode="decimal" defaultValue={toonDecimaal(i.afval, 2)} aria-label="Afval" className={`${klein} w-[56px]`} /></td>
-                  <td className="!py-1.5">
-                    <select form={formId} name="btw" defaultValue={i.btw} aria-label="Btw" className={`${klein}`}>
-                      {BTW_TARIEVEN.map((b) => (
-                        <option key={b} value={b}>{b / 100} %</option>
-                      ))}
-                    </select>
-                  </td>
-                  <td className="!py-1.5"><input form={formId} name="leverancier" defaultValue={i.leverancier} aria-label="Leverancier" className={`${klein} w-[130px]`} /></td>
-                  <td className="!py-1.5 whitespace-nowrap text-gedempt">{datum(i.bijgewerkt)}</td>
-                  <td className="py-1.5 whitespace-nowrap">
-                    <button form={formId} className="crm-knop-rand">Bewaar</button>
-                    <form action={catalogusItemWeg.bind(null, i.id)} className="inline">
-                      <button aria-label={`${i.naam} weghalen`} className="px-2 text-gedempt hover:text-inkt">×</button>
-                    </form>
-                  </td>
-                </tr>
-              )
-            })}
-            {!items.length && (
-              <tr>
-                <td colSpan={10} className="py-6 text-center text-gedempt">Niets gevonden. Voeg hieronder een item toe, of gebruik ★ in het rekenblad.</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-
-        <form id="nieuw" action={nieuwCatalogusItem} className="mt-8 grid grid-cols-2 items-end gap-2 crm-paneel p-5 lg:grid-cols-[2fr_1.3fr_80px_100px_100px_1fr_auto]">
-          <p className={`${lbl} col-span-full m-0 text-gedempt`}>Nieuw item</p>
-          <input name="naam" required placeholder="bijv. Waaltjes antraciet" aria-label="Naam" className={`crm-veld`} />
-          <select name="soort" aria-label="Soort" className="crm-veld">
-            {(Object.keys(SOORTEN) as Soort[]).map((s) => (
-              <option key={s} value={s}>{SOORTEN[s].naam}</option>
-            ))}
-          </select>
-          <input name="eenheid" list="eenheden" placeholder="m²" aria-label="Eenheid" className={`crm-veld`} />
-          <input name="inkoop" inputMode="decimal" placeholder="€ inkoop" aria-label="Inkoop" className={`crm-veld`} />
-          <input name="afval" inputMode="decimal" placeholder="afval %" aria-label="Afval" className={`crm-veld`} />
-          <input name="leverancier" placeholder="Leverancier" aria-label="Leverancier" className={`crm-veld`} />
-          <button className="crm-knop">+ Toevoegen</button>
-        </form>
-      </main>
+      <label className="heel">Naam<input name="naam" required maxLength={120} defaultValue={i?.naam} /></label>
+      <label>Inkoop zonder btw, in euro<input name="inkoop" inputMode="decimal" required defaultValue={i && toonDecimaal(i.inkoop, 2, 2)} /></label>
+      <label>Per<input name="eenheid" list="eenheden" maxLength={12} defaultValue={i?.eenheid ?? "st"} /></label>
+      <label>Soort<select name="soort" defaultValue={i?.soort}>{(Object.keys(SOORTEN) as Soort[]).map((s) => <option key={s} value={s}>{SOORTEN[s].naam}</option>)}</select></label>
+      <label>Leverancier<input name="leverancier" maxLength={80} defaultValue={i?.leverancier} /></label>
+      <label>Opslag, in procent<input name="opslag" inputMode="decimal" defaultValue={i && toonDecimaal(i.opslag, 2)} /></label>
+      <label>Snijverlies, in procent<input name="afval" inputMode="decimal" defaultValue={i && toonDecimaal(i.afval, 2)} /></label>
+      <label>Btw<select name="btw" defaultValue={i?.btw ?? 2100}>{BTW_TARIEVEN.map((b) => <option key={b} value={b}>{b / 100}%</option>)}</select></label>
+      <label>Artikelnummer<input name="sku" maxLength={40} defaultValue={i?.sku} /></label>
+      <label className="heel">Link<input name="link" type="url" maxLength={300} defaultValue={i?.link} /></label>
+      <label className="heel">Notitie<input name="notitie" maxLength={300} defaultValue={i?.notitie} /></label>
     </>
+  )
+}
+
+export default async function Catalogus({ searchParams }: { searchParams: Promise<{ soort?: string; q?: string; nieuw?: string }> }) {
+  const [{ soort, q, nieuw }, alle] = await Promise.all([searchParams, leesCatalogus()])
+  const nu = vandaagNL()
+  const gevonden = zoekItems(alle, q ?? "").filter((i) => !soort || i.soort === soort).sort((a, b) => a.naam.localeCompare(b.naam, "nl"))
+  const items = gevonden.slice(0, TONEN)
+  const nl = (n: number) => n.toLocaleString("nl-NL")
+  return (
+    <main className="nc">
+      <Kop titel="Catalogus" sub="Je inkoopprijzen zonder btw. Een calculatie die al bewaard is, houdt de prijs van toen.">
+        <Venster key={nieuw ?? "dicht"} knop="Artikel erbij" className="knop vol" titel="Artikel erbij" actie={nieuwCatalogusItem} begin={nieuw === "1"}><Velden /></Venster>
+        <a href="/dashboard/catalogus/export" download className="knop">Naar Excel</a>
+      </Kop>
+      <datalist id="eenheden">{EENHEDEN.map((e) => <option key={e} value={e} />)}</datalist>
+      <form action="/dashboard/catalogus" role="search" className="rij los zoekrij" style={{ marginTop: 22 }}>
+        <input name="q" type="search" defaultValue={q} aria-label="Zoek een artikel" placeholder="Naam, leverancier of nummer" />
+        <select name="soort" defaultValue={soort && isSoort(soort) ? soort : ""} aria-label="Soort"><option value="">Alle soorten</option>{Object.entries(SOORTEN).map(([id, s]) => <option key={id} value={id}>{s.naam}</option>)}</select>
+        <button className="knop">Zoek</button>
+      </form>
+      <p role="status" data-stil className="dim klein" style={{ marginTop: 12 }}>
+        {gevonden.length > TONEN ? `De eerste ${TONEN} van ${nl(gevonden.length)} artikelen. Zoek om er minder te zien.` : `${nl(gevonden.length)} van ${nl(alle.length)} artikelen`}
+      </p>
+      <Tabel
+        kop={["Artikel", "Soort", "Leverancier", "Bijgewerkt", "Inkoop", ""]}
+        rechts={[4, 5]}
+        leeg="Niets gevonden. Zoek op iets anders of zet het artikel erbij."
+        rijen={items.map((i) => ({
+          id: i.id,
+          cellen: [
+            <span key="n">{i.naam}<small>{[i.groep, i.sku && `art. ${i.sku}`, i.notitie].filter(Boolean).join(", ")}</small></span>,
+            SOORTEN[i.soort].naam,
+            i.leverancier || null,
+            <span key="d" className="dag">{hoofd(kort(i.bijgewerkt, nu))}</span>,
+            <span key="p">{euro(i.inkoop / 100)} per {i.eenheid}{i.historie[0] && <small>Eerder {euro(i.historie[0].inkoop / 100)}</small>}</span>,
+            <span key="a" className="rij acties">
+              <Venster knop={<>Wijzig<span className="weg-uit-beeld">: {i.naam}</span></>} titel={i.naam} actie={bewaarCatalogusItem.bind(null, i.id)}>
+                <Velden i={i} />
+                {i.historie.length > 0 && <p className="heel dim klein" style={{ marginTop: 14 }}>Eerder: {i.historie.map((h) => `${euro(h.inkoop / 100)} op ${kort(h.datum, nu)}${h.leverancier ? ` bij ${h.leverancier}` : ""}`).join("; ")}</p>}
+              </Venster>
+              <Doe actie={catalogusItemWeg.bind(null, i.id)} klaar="Weggehaald" className="link">Weg<span className="weg-uit-beeld">: {i.naam}</span></Doe>
+            </span>,
+          ],
+        }))}
+      />
+      <CatalogusImport actie={importeerCatalogus} />
+    </main>
   )
 }

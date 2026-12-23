@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { STAPPEN } from "@/components/crm/kop"
+import { STAPPEN } from "@/lib/crm/klant"
 import { Bord } from "@/components/crm/schil/bord"
 import { Chips, Kop, Tabel } from "@/components/crm/schil/delen"
 import { leesInkoop } from "@/lib/beheer/inkoop"

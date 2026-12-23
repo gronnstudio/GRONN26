@@ -1,8 +1,9 @@
 "use client"
 
 import { useRouter } from "next/navigation"
-import { useEffect, useState, useTransition } from "react"
+import { useEffect, useState } from "react"
 import { INTAKE_ZONES, type IntakeZones } from "@/components/crm/intake"
+import { Venster } from "@/components/crm/schil/venster"
 import type { Foto } from "@/lib/crm/klant"
 import type { Zone } from "@/lib/crm/vragenlijst"
 
@@ -84,7 +85,6 @@ export function TuinFotos({ klant, tuin, fotos, zones: begin = [], weg }: { klan
   const [voortgang, setVoortgang] = useState("")
   const [stand, setStand] = useState<"" | "bezig" | "fout">("")
   const [fout, setFout] = useState("")
-  const [, start] = useTransition()
 
   async function stuur(jpg: Blob, tijd?: string) {
     const body = new FormData()
@@ -109,10 +109,10 @@ export function TuinFotos({ klant, tuin, fotos, zones: begin = [], weg }: { klan
           await stuur(await verklein(bestand))
           continue
         }
-        setVoortgang("Beelden uit de video halen…")
+        setVoortgang("Beelden uit de video halen")
         const beelden = await beeldenUit(bestand)
         for (const [i, b] of beelden.entries()) {
-          setVoortgang(`Beeld ${i + 1} van ${beelden.length} uploaden…`)
+          setVoortgang(`Beeld ${i + 1} van ${beelden.length} uploaden`)
           await stuur(b.jpg, tijdcode(b.tijd))
         }
       }
@@ -127,57 +127,38 @@ export function TuinFotos({ klant, tuin, fotos, zones: begin = [], weg }: { klan
     }
   }
 
+  const bezig = stand === "bezig"
   return (
-    <section className="crm-paneel p-5">
-      <p className="m-0 text-[13px] font-semibold text-gedempt">Foto&apos;s</p>
-      <div className="mt-3 grid gap-2">
-        <div className="flex gap-1" role="radiogroup" aria-label="Moment">
-          {MOMENTEN.map((m) => (
-            <button key={m} type="button" role="radio" aria-checked={m === moment} onClick={() => setMoment(m)} className={`rounded-full border px-3 py-1 text-[12px] font-semibold ${m === moment ? "border-accent bg-accent text-op-accent" : "border-lijn"}`}>
-              {m}
-            </button>
-          ))}
-        </div>
-        {zones.length > 0 && (
-          <select value={zone} onChange={(e) => setZone(e.target.value)} aria-label="Zone" className="min-w-0 rounded-[12px] border border-lijn bg-grond px-3 py-2 text-[14px]">
-            <option value="">Geen zone</option>
-            {zones.map((z) => (
-              <option key={z.id} value={z.id}>{z.naam}</option>
-            ))}
-          </select>
-        )}
-        <input value={bijschrift} onChange={(e) => setBijschrift(e.target.value)} placeholder="Bijschrift (optioneel)" aria-label="Bijschrift" className="min-w-0 rounded-[12px] border border-lijn bg-transparent px-3 py-2 text-[14px]" />
-        <label className="cursor-pointer rounded-full border border-lijn px-4 py-2 text-center text-[14px] font-semibold hover:border-accent has-[:focus-visible]:outline-2">
-          {stand === "bezig" ? "Uploaden…" : "+ Foto's kiezen of maken"}
-          <input type="file" accept="image/*" multiple className="sr-only" disabled={stand === "bezig"} onChange={(e) => kies(e.target.files)} />
-        </label>
-        <label className="cursor-pointer rounded-full border border-lijn px-4 py-2 text-center text-[14px] font-semibold hover:border-accent has-[:focus-visible]:outline-2">
-          + Video (beelden eruit halen)
-          <input type="file" accept="video/*" className="sr-only" aria-label="Video" disabled={stand === "bezig"} onChange={(e) => kies(e.target.files, true)} />
-        </label>
-        {voortgang && <p role="status" className="m-0 text-[13px] text-gedempt">{voortgang}</p>}
-        {fout && <p role="alert" className="m-0 text-[13px] text-let">{fout}</p>}
+    <section aria-labelledby="fotos-kop">
+      <h2 id="fotos-kop">Foto&apos;s</h2>
+      <div role="group" aria-label="Moment" className="keuze" style={{ marginTop: 10 }}>
+        {MOMENTEN.map((m) => <button key={m} type="button" aria-pressed={m === moment} onClick={() => setMoment(m)}>{m}</button>)}
       </div>
+      <div className="vorm">
+        {zones.length > 0 && <label>Zone<select value={zone} onChange={(e) => setZone(e.target.value)}><option value="">Geen</option>{zones.map((z) => <option key={z.id} value={z.id}>{z.naam}</option>)}</select></label>}
+        <label>Bijschrift, mag leeg<input value={bijschrift} onChange={(e) => setBijschrift(e.target.value)} /></label>
+      </div>
+      <div className="rij" style={{ marginTop: 14 }}>
+        <label className="knop vol kiezer">{bezig ? "Bezig met uploaden" : "Foto's kiezen of maken"}<input type="file" accept="image/*" multiple className="weg-uit-beeld" disabled={bezig} onChange={(e) => kies(e.target.files)} /></label>
+        <label className="knop kiezer">Beelden uit een video<input type="file" accept="video/*" className="weg-uit-beeld" disabled={bezig} onChange={(e) => kies(e.target.files, true)} /></label>
+      </div>
+      {voortgang && <p role="status" className="dim" style={{ marginTop: 10 }}>{voortgang}</p>}
+      {fout && <p role="alert" className="rood fout">{fout}</p>}
       {MOMENTEN.filter((m) => fotos.some((f) => f.moment === m)).map((m) => (
-        <div key={m} className="mt-4">
-          <p className="m-0 text-[12px] font-semibold text-gedempt">{m}</p>
-          <ul className="m-0 mt-2 grid list-none grid-cols-2 gap-2 p-0">
-            {fotos
-              .filter((f) => f.moment === m)
-              .map((f) => (
-                <li key={f.id} className="group relative">
-                  <a href={`/api/crm/foto?id=${f.id}`} target="_blank" rel="noreferrer">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- privé foto achter de inlog, niet via next/image */}
-                    <img src={`/api/crm/foto?id=${f.id}`} alt={f.bijschrift || `${m}-foto`} loading="lazy" className="block aspect-[4/3] w-full rounded-[10px] object-cover" />
-                  </a>
-                  {(f.bijschrift || f.tijd || f.zone) && (
-                    <p className="m-0 mt-1 text-[12px] text-gedempt">
-                      {[f.tijd && `Video ${f.tijd}`, zones.find((z) => z.id === f.zone)?.naam, f.bijschrift].filter(Boolean).join(", ")}
-                    </p>
-                  )}
-                  <button type="button" onClick={() => start(async () => { await weg(f.id); router.refresh() })} aria-label="Foto weghalen" className="absolute top-1 right-1 size-[28px] rounded-full bg-grond/90 text-[14px] opacity-0 group-hover:opacity-100 focus-visible:opacity-100">×</button>
+        <div key={m} style={{ marginTop: 18 }}>
+          <h3>{m}</h3>
+          <ul className="fotos">
+            {fotos.filter((f) => f.moment === m).map((f) => {
+              const bij = [f.tijd && `Video ${f.tijd}`, zones.find((z) => z.id === f.zone)?.naam, f.bijschrift].filter(Boolean).join(", ")
+              return (
+                <li key={f.id}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- privé foto achter de inlog, niet via next/image */}
+                  <a href={`/api/crm/foto?id=${f.id}`} target="_blank" rel="noreferrer"><img src={`/api/crm/foto?id=${f.id}`} alt={f.bijschrift || `Foto ${m.toLowerCase()}`} loading="lazy" /></a>
+                  {bij && <p className="klein">{bij}</p>}
+                  <Venster knop={<>Weg<span className="weg-uit-beeld"> met foto {bij}</span></>} className="link klein" titel="Foto weggooien?" bewaar="Weggooien" klaar="Weggegooid" actie={async () => { await weg(f.id); router.refresh() }}>{null}</Venster>
                 </li>
-              ))}
+              )
+            })}
           </ul>
         </div>
       ))}

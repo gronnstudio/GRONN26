@@ -19,15 +19,15 @@ const log = (k: Klant, t: string): Klant => ({ ...k, activiteit: [gebeurtenis("S
  * termijn uit een akkoorde offerte (percentage), of een vrije regel. Het
  * nummer is voorgesteld maar aan te passen, zodat het aansluit op DigiBoox.
  */
-export async function maakFactuur(klantId: string, d: FormData) {
+export async function maakFactuur(klantId: string, d: FormData): Promise<string | void> {
   await eisEigenaar()
   const klanten = await leesKlanten()
   const k = klanten.find((x) => x.id === klantId)
   const nummer = tekst(d, "nummer", 40)
   const datum = /^\d{4}-\d{2}-\d{2}$/.test(tekst(d, "datum", 10)) ? tekst(d, "datum", 10) : ""
-  if (!k || !nummer || !datum) return
+  if (!k || !nummer || !datum) return "Vul een factuurnummer en een datum in."
   // Hetzelfde nummer twee keer kan niet: een factuurnummer is uniek in de hele administratie.
-  if (klanten.some((x) => x.stukken.some((s) => s.soort === "Factuur" && s.nummer.trim().toLowerCase() === nummer.toLowerCase()))) return
+  if (klanten.some((x) => x.stukken.some((s) => s.soort === "Factuur" && s.nummer.trim().toLowerCase() === nummer.toLowerCase()))) return `Nummer ${nummer} bestaat al. Kies een ander nummer.`
 
   const bron = tekst(d, "bron", 40)
   let regels: FactuurRegel[] = []
@@ -37,11 +37,11 @@ export async function maakFactuur(klantId: string, d: FormData) {
   if (bron) {
     const o = await leesOfferte(bron)
     const deel = leesBp(tekst(d, "procent", 8))
-    if (!o || o.klantId !== k.id || !deel || deel <= 0 || deel > 10000) return
+    if (!o || o.klantId !== k.id || !deel || deel <= 0 || deel > 10000) return "Vul een deel in tussen 0 en 100%."
     // Eerdere termijnen van deze offerte: samen niet boven 100 %.
     const eerder = (await Promise.all(k.stukken.filter((s) => s.factuur).map((s) => leesFactuur(s.factuur!)))).filter((f): f is Factuur => !!f && f.offerte?.token === o.token && !!f.deel)
     const r = termijnRegels(o, deel, tekst(d, "label", 60), eerder.map((f) => ({ deel: f.deel!, regels: f.regels })))
-    if (!r) return
+    if (!r) return "Van deze offerte is al zoveel gefactureerd dat dit deel er niet meer bij past."
     regels = r
     termijn = deel
     offerte = { nummer: o.nummer, token: o.token }
@@ -50,12 +50,12 @@ export async function maakFactuur(klantId: string, d: FormData) {
     const ingevoerd = leesCenten(tekst(d, "bedrag", 20))
     const btw = (leesBp(tekst(d, "btw", 4)) ?? 2100) as Bp
     const omschrijving = tekst(d, "omschrijving", 200)
-    if (!ingevoerd || !omschrijving || !BTW_TARIEVEN.includes(btw)) return
+    if (!ingevoerd || !omschrijving || !BTW_TARIEVEN.includes(btw)) return "Vul een omschrijving en een bedrag in."
     regels = [{ omschrijving, bedrag: tekst(d, "metbtw", 1) === "1" ? zonderProcent(ingevoerd, btw) : ingevoerd, btw }]
   }
-  if (!regels.length) return
+  if (!regels.length) return "Er staat niets op deze factuur."
   const som = factuurTotaal(regels)
-  if (som.totaal <= 0) return
+  if (som.totaal <= 0) return "Het bedrag moet hoger zijn dan nul."
 
   const token = nieuwToken()
   const stuk = { id: crypto.randomUUID(), soort: "Factuur" as const, nummer, bedrag: som.totaal / 100, datum, factuur: token, ...(offerte && termijn ? { termijn: { offerte: offerte.token, deel: termijn } } : {}) }
@@ -76,7 +76,7 @@ export async function maakFactuur(klantId: string, d: FormData) {
     gelukt = true
     return lijst.map((y) => (y.id === k.id ? log({ ...y, stukken: [...y.stukken, stuk].sort((a, b) => a.datum.localeCompare(b.datum)) }, `${offerte ? "Termijnfactuur" : "Factuur"} ${nummer} gemaakt`) : y))
   })
-  if (!gelukt) return
+  if (!gelukt) return "De factuur is niet gemaakt: het nummer of dit deel van de offerte is intussen al gebruikt."
 
   const basis = "https://gronn.studio"
   let betaallink: string | undefined
