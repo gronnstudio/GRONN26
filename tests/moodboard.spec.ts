@@ -337,3 +337,32 @@ test("moodboard: alleen bekende vragen met een antwoord gaan mee", () => {
   expect(a).toEqual({ stoort: "De klimop" })
   expect(alsTekst(a)).toBe("Wat stoort je nu het meest?\nDe klimop")
 })
+
+test("moodboard: een online bewaard bord staat in het dashboard, een ouder bord zonder die melding niet", async ({ page, request, browser }) => {
+  const oud = (await (await request.post("/api/moodboard/bord")).json()).sleutel as string
+  const notitie = { id: crypto.randomUUID(), soort: "notitie", x: 0, y: 0, b: 240, h: 58, tekst: "Van voor de melding" }
+  expect((await request.put("/api/moodboard/bord", { headers: { "x-moodboard": oud }, data: { versie: 0, stukken: [notitie] } })).ok()).toBe(true)
+
+  await metTweeFotos(page)
+  await expect(page.getByText("Dan kan ik het ook bekijken.")).toBeVisible()
+  await page.getByRole("button", { name: "Bewaar online" }).click()
+  await expect(page.getByText("Je moodboard staat online.")).toBeVisible()
+  const sleutel = /#([0-9a-f-]{36})$/.exec(page.url())![1]
+
+  const vanNick = await browser.newContext({ serviceWorkers: "block" })
+  await vanNick.addCookies([{ name: KOEKJE, value: await maakKoekje("hello@gronn.studio"), url: "http://localhost:3210" }])
+  const nick = await vanNick.newPage()
+  await nick.goto("/dashboard/aanvragen")
+  await expect(nick.locator(`a[href="/moodboard#${oud}"]`)).toHaveCount(0)
+  const [bord] = await Promise.all([vanNick.waitForEvent("page"), nick.locator(`a[href="/moodboard#${sleutel}"]`).click()])
+  await expect(bord.locator(".mb-foto")).toHaveCount(2)
+
+  // bewaart de klant opnieuw, dan ziet Nick die versie
+  await page.locator(".mb-foto").first().focus()
+  await page.keyboard.press("Delete")
+  await page.getByRole("button", { name: "Bewaar online" }).click()
+  await expect(page.getByText("Je moodboard staat online.")).toBeVisible()
+  await bord.reload()
+  await expect(bord.locator(".mb-foto")).toHaveCount(1)
+  await vanNick.close()
+})
