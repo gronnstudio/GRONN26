@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Assistent } from "@/components/beheer/assistent"
 import { VAKKEN, plekVan } from "@/lib/crm/navigatie"
 import { Icoon } from "../iconen"
@@ -13,7 +13,7 @@ import "./nieuw.css"
 
 // Het menu om elk scherm (Nick, 23 dec 2026): vijf vakken bovenin, de onderdelen van dat vak eronder,
 // zoeken en Nieuw rechts. Op de telefoon staan de vakken onderaan met Nieuw in het midden en Meer
-// bovenin. De bestaande schermen staan er zolang in zoals ze zijn, tot ze ook opnieuw gemaakt zijn.
+// bovenin.
 const GREUN = "gronn-greun-open"
 
 export function Schil({ index, tellers, children }: { index: Treffer[]; tellers: { aanvragen: number; facturen: number }; children: React.ReactNode }) {
@@ -26,6 +26,12 @@ export function Schil({ index, tellers, children }: { index: Treffer[]; tellers:
     const t = setTimeout(() => setGreun(sessionStorage.getItem(GREUN) === "1"), 0)
     return () => clearTimeout(t)
   }, [])
+  // Op de telefoon past de onderste rij niet altijd: schuif het gekozen onderdeel in beeld.
+  const sub = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const nu = sub.current?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (nu) sub.current!.scrollLeft = nu.offsetLeft - 20
+  }, [pad])
   const zetGreun = (aan: boolean) => {
     setGreun(aan)
     sessionStorage.setItem(GREUN, aan ? "1" : "0")
@@ -63,7 +69,7 @@ export function Schil({ index, tellers, children }: { index: Treffer[]; tellers:
           {vakLink("Meer", "rand smal")}
         </div>
         {plek && plek.vak.onderdelen.length > 1 && (
-          <nav aria-label={`Onderdelen van ${plek.vak.naam}`} className="sub">
+          <nav aria-label={`Onderdelen van ${plek.vak.naam}`} className="sub" ref={sub}>
             {plek.vak.onderdelen.map((o) => (
               <Link key={o.href} href={o.href} aria-current={plek.onderdeel === o ? "page" : undefined}>
                 {o.naam}
@@ -74,8 +80,7 @@ export function Schil({ index, tellers, children }: { index: Treffer[]; tellers:
         )}
       </header>
 
-      {/* @container: de bestaande schermen kiezen hun kolommen op de breedte van dit vak. */}
-      <div className="inhoud @container">{children}</div>
+      <div className="inhoud">{children}</div>
 
       {greun && (
         <aside aria-label="Greun" className="greun print:hidden">

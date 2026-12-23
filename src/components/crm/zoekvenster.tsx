@@ -70,10 +70,10 @@ export function Zoekvenster({ index }: { index: Treffer[] }) {
       ref={doos}
       aria-label="Zoeken en doen"
       onClick={(e) => e.target === e.currentTarget && doos.current?.close()}
-      className="crm-paneel fixed top-[12vh] mx-auto w-[min(640px,92vw)] max-w-none overflow-hidden p-0 text-inkt shadow-[0_24px_60px_-20px_rgb(0_0_0/.35)] backdrop:bg-black/30"
+      className="zoekvenster"
     >
-      <div className="flex items-center gap-3 border-b border-lijn px-4">
-        <Icoon naam="zoek" className="size-[18px] text-gedempt" />
+      <div className="zoekveld">
+        <Icoon naam="zoek" />
         <input
           ref={veld}
           value={q}
@@ -98,32 +98,20 @@ export function Zoekvenster({ index }: { index: Treffer[] }) {
           aria-controls="crm-treffers"
           aria-activedescendant={lijst[keuze] ? `crm-treffer-${keuze}` : undefined}
           aria-label="Zoek een klant, tuin, calculatie of onderdeel"
-          placeholder="Zoek een klant, tuin, calculatie, product…"
-          className="h-[52px] min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-voorbeeld"
         />
-        <kbd className="crm-badge-stil crm-badge font-sans">Esc</kbd>
+        <button type="button" onClick={() => doos.current?.close()}>Sluit</button>
       </div>
-      <ul id="crm-treffers" role="listbox" aria-label="Treffers" className="m-0 max-h-[56vh] list-none overflow-y-auto p-2">
+      <ul id="crm-treffers" role="listbox" aria-label="Treffers">
         {lijst.map((t, i) => (
           <li key={`${t.groep}-${t.href}-${t.titel}`}>
-            {(i === 0 || lijst[i - 1].groep !== t.groep) && <p className="crm-label m-0 px-3 pt-3 pb-1">{t.groep}</p>}
-            <div
-              id={`crm-treffer-${i}`}
-              role="option"
-              aria-selected={i === keuze}
-              onMouseMove={() => setKeuze(i)}
-              onClick={() => ga(t)}
-              className={`flex cursor-pointer items-center justify-between gap-4 rounded-[8px] px-3 py-2 ${i === keuze ? "bg-accent/10" : ""}`}
-            >
-              <span className="min-w-0">
-                <span className="block truncate font-semibold">{t.titel}</span>
-                {t.sub && <span className="block truncate text-[12px] text-gedempt">{t.sub}</span>}
-              </span>
-              {i === keuze && <Icoon naam="pijl" className="size-[16px] text-accent-tekst" />}
+            {(i === 0 || lijst[i - 1].groep !== t.groep) && <p>{t.groep}</p>}
+            <div id={`crm-treffer-${i}`} role="option" aria-selected={i === keuze} onMouseMove={() => setKeuze(i)} onClick={() => ga(t)}>
+              <b>{t.titel}</b>
+              {t.sub && <span>{t.sub}</span>}
             </div>
           </li>
         ))}
-        {!lijst.length && <li className="px-3 py-6 text-center text-gedempt">Niets gevonden voor &ldquo;{q}&rdquo;.</li>}
+        {!lijst.length && <li className="niets">Niets gevonden voor {q}.</li>}
       </ul>
     </dialog>
   )

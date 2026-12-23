@@ -14,8 +14,8 @@ process.env.AUTH_SECRET = "alleen-voor-tests"
 // Zo kan geen andere test tussen lezen en schrijven door.
 test.describe.configure({ mode: "default" })
 
-/** Een tab boven de vragen van de intake (categorie, Zones, Open punten). */
-const tab = (page: Page, naam: RegExp) => page.getByRole("navigation", { name: "Categorieën" }).getByRole("button", { name: naam })
+/** Een onderwerp van de opname (een categorie, Zones en maten, Nog open). */
+const tab = (page: Page, naam: RegExp) => page.getByRole("navigation", { name: "Onderwerpen" }).getByRole("button", { name: naam })
 
 async function log(page: Page) {
   await page.context().addCookies([{ name: KOEKJE, value: await maakKoekje("hello@gronn.studio"), url: "http://localhost:3210" }])
@@ -26,6 +26,18 @@ const naarTab = async (page: Page, tab: string) => {
   await page.waitForURL(/\/dashboard\/klanten\/[^/?]+(\?.*)?$/)
   await page.goto(`${page.url().split("?")[0]}${tab === "overzicht" ? "" : `?tab=${tab}`}`)
 }
+
+/** Zet een tuin bij de klant die nu openstaat en begint de opname. */
+const tuinErbij = async (page: Page, naam: string) => {
+  await naarTab(page, "tuinen")
+  await page.getByRole("button", { name: "Tuin erbij" }).click()
+  await page.getByLabel("Naam", { exact: true }).fill(naam)
+  await page.getByRole("button", { name: "Begin de opname" }).click()
+  await expect(page).toHaveURL(/\/tuin\//)
+}
+
+/** Of de opname bewaard is, rechts boven de vragen. */
+const stand = (page: Page) => page.locator(".opnamekop").getByRole("status")
 
 test("zonder inlog: dashboard dicht, API's weigeren", async ({ request }) => {
   const r = await request.get("/dashboard/klanten", { maxRedirects: 0 })
@@ -46,22 +58,25 @@ test("inkoop: factuur met PDF erbij, staat bij te betalen, afvinken haalt hem we
   expect((await page.request.post("/api/crm/inkoop", { multipart: { leverancier: "x", datum: "2026-11-05", bedrag: "121", metbtw: "1", btwbedrag: "21,0x" } })).status()).toBe(400)
   await page.goto("/dashboard/inkoop")
   const nummer = `T-${Date.now()}`
+  await page.getByRole("button", { name: "Inkoop erbij" }).click()
   await page.getByLabel("Leverancier").fill("Bomat testleverancier")
-  await page.getByLabel("Factuurnummer").fill(nummer)
-  await page.getByLabel("Bedrag (€)", { exact: true }).fill("121,00")
-  await page.getByLabel(/Factuur \(PDF/).setInputFiles({ name: "factuur.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n%test\n") })
-  await page.getByRole("button", { name: "Inkoop toevoegen" }).click()
+  await page.getByText("Factuurnummer en btw").click()
+  await page.getByLabel("Factuurnummer", { exact: true }).fill(nummer)
+  await page.getByLabel("Bedrag in euro", { exact: true }).fill("121,00")
+  await page.getByLabel(/Factuur als PDF/).setInputFiles({ name: "factuur.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n%test\n") })
+  await page.getByRole("button", { name: "Opslaan" }).click()
   const rij = page.getByRole("row").filter({ hasText: nummer })
   await expect(rij).toBeVisible()
   await expect(rij).toContainText("€ 100,00") // 121 incl. → 100 excl. btw
-  const href = await rij.getByRole("link", { name: /Factuur bekijken/ }).getAttribute("href")
+  const href = await rij.getByText("Factuur bekijken").getAttribute("href")
   const r = await page.request.get(href!)
   expect(r.status()).toBe(200)
   expect(r.headers()["content-type"]).toBe("application/pdf")
-  await rij.getByRole("button", { name: "Betaald", exact: true }).click()
+  await rij.getByRole("button", { name: /^Betaald/ }).click()
   await expect(page.getByRole("row").filter({ hasText: nummer })).toHaveCount(0)
   await page.goto("/dashboard/inkoop?tab=alle")
-  await page.getByRole("row").filter({ hasText: nummer }).getByRole("button", { name: /weghalen/ }).click()
+  await rij.getByText("Meer", { exact: false }).first().click()
+  await rij.getByRole("button", { name: "Weghalen" }).click()
   await expect(page.getByRole("row").filter({ hasText: nummer })).toHaveCount(0)
 })
 
@@ -100,71 +115,70 @@ test("van aanvraag tot calculatie", async ({ page, request }) => {
   await naarTab(page, "gegevens")
   await page.locator('select[name="fase"]').selectOption("Opname")
   await page.locator('input[name="kans"]').fill("60")
-  await page.getByRole("button", { name: "Bewaren", exact: true }).click()
+  await page.getByRole("button", { name: "Opslaan", exact: true }).click()
+  await expect(page.getByText("Opgeslagen", { exact: true })).toBeVisible() // pas weg als het bewaard is
   await naarTab(page, "overzicht")
   await expect(page.getByText("Aanvraag naar Opname")).toBeVisible()
   await expect(page.getByText(/Nog een vraag/)).toBeVisible()
 
   // 4. Tuin met opname en een foto.
-  await naarTab(page, "tuinen")
-  await page.locator('input[name="naam"]').fill("Oprit")
-  await page.getByRole("button", { name: "+ Tuin en opname" }).click()
-  await expect(page.locator('input[name="naam"]')).toHaveValue("Oprit")
+  await tuinErbij(page, "Oprit")
+  await expect(page.locator("h1")).toHaveText("Oprit")
   // De intake bewaart zichzelf: werkzaamheden, maten, ja/nee, aandachtspunt, notitie.
-  const bewaard = page.getByRole("status").filter({ hasText: /Bewaard ✓|Bewaren…|Nog niet bewaard/ })
-  await expect(tab(page, /E · Bestrating/)).toHaveCount(0)
+  const bewaard = stand(page)
+  await expect(tab(page, /^Bestrating/)).toHaveCount(0)
   await page.getByRole("button", { name: "Bestrating", exact: true }).click()
-  await expect(tab(page, /E · Bestrating/)).toBeVisible()
-  await tab(page, /C · Bestaande situatie/).click()
+  await expect(tab(page, /^Bestrating/)).toBeVisible()
+  await tab(page, /^Bestaande situatie/).click()
   await page.getByLabel(/^Oppervlak totaal/).fill("55")
   await page.getByLabel(/^Grondsoort/).selectOption("Onbekend")
   const grond = page.locator("#v-grond")
-  await grond.getByRole("button", { name: "Markeer als aandachtspunt" }).click()
-  await grond.getByRole("button", { name: "+ Notitie" }).click()
+  await grond.getByRole("button", { name: "Let op" }).click()
+  await grond.getByRole("button", { name: "Notitie", exact: true }).click()
   await grond.getByLabel("Notitie bij Grondsoort").fill("Proefgat maken bij de schuur")
-  await tab(page, /B · Bereikbaarheid/).click()
+  await tab(page, /^Bereikbaarheid/).click()
   await page.getByLabel(/^Toegang/).selectOption("Minigraver past (≥ 1 m)")
   await page.getByRole("group", { name: /minigraver naar de werkplek/ }).getByRole("button", { name: "Ja" }).click()
-  await expect(bewaard).toHaveText("Bewaard ✓")
+  await expect(bewaard).toHaveText("Bewaard")
 
   // Zonder bereik blijft het in de browser staan en gaat het mee zodra er weer verbinding is.
-  await tab(page, /C · Bestaande situatie/).click()
+  await tab(page, /^Bestaande situatie/).click()
   await page.context().setOffline(true)
   await page.getByLabel(/^Oppervlak totaal/).fill("56")
   await expect(bewaard).toContainText("Nog niet bewaard")
   await page.context().setOffline(false)
-  await expect(bewaard).toHaveText("Bewaard ✓", { timeout: 20_000 })
+  await expect(bewaard).toHaveText("Bewaard", { timeout: 20_000 })
 
   await page.reload()
-  await tab(page, /C · Bestaande situatie/).click()
+  await tab(page, /^Bestaande situatie/).click()
   await expect(page.getByLabel(/^Oppervlak totaal/)).toHaveValue("56")
-  await expect(page.locator("#v-grond").getByRole("button", { name: "! Aandachtspunt" })).toBeVisible()
+  await expect(page.locator("#v-grond").getByRole("button", { name: "Staat op let op" })).toBeVisible()
   await expect(page.locator("#v-grond").getByLabel("Notitie bij Grondsoort")).toHaveValue("Proefgat maken bij de schuur")
   await expect(page.getByRole("button", { name: "Bestrating", exact: true })).toHaveAttribute("aria-pressed", "true")
   await expect(page.getByText("56 m²").first()).toBeVisible()
 
-  // Open punten: het aandachtspunt bovenaan. Vervolginspectie toont alleen wat open is.
-  await tab(page, /^Open punten/).click()
-  await expect(page.locator("#open-kop ~ ul button").first()).toContainText("Grondsoort")
-  await page.getByRole("button", { name: "Vervolg", exact: true }).click()
-  await tab(page, /C · Bestaande situatie/).click()
+  // Nog open: wat op let op staat bovenaan. "Wat nog open is" toont alleen wat open is.
+  await tab(page, /^Nog open/).click()
+  await expect(page.locator(".openpunt").first()).toContainText("Grondsoort")
+  await page.getByRole("button", { name: "Wat nog open is", exact: true }).click()
+  await tab(page, /^Bestaande situatie/).click()
   await expect(page.locator("#v-grond")).toBeVisible()
   await expect(page.locator("#v-oppervlak")).toHaveCount(0)
   await page.getByRole("button", { name: "Snel", exact: true }).click()
   await expect(page.locator("#v-grond")).toHaveCount(0)
-  // Een open punt dat Snel niet toont, schakelt naar Uitgebreid en opent die vraag.
-  await tab(page, /^Open punten/).click()
-  await page.locator("#open-kop ~ ul button").filter({ hasText: "Gewenste uitstraling en stijl" }).click()
-  await expect(page.getByRole("button", { name: "Uitgebreid", exact: true })).toHaveAttribute("aria-pressed", "true")
+  // Een open punt dat Snel niet toont, schakelt naar Alles en opent die vraag.
+  await tab(page, /^Nog open/).click()
+  await page.locator(".openpunt").filter({ hasText: "Gewenste uitstraling en stijl" }).click()
+  await expect(page.getByRole("button", { name: "Alles", exact: true })).toHaveAttribute("aria-pressed", "true")
   await expect(page.locator("#v-stijl")).toBeVisible()
 
   // Een zone met maten: 7 × 10 = 70 m².
   await tab(page, /^Zones/).click()
-  await page.getByRole("button", { name: "+ Zone toevoegen" }).click()
-  await page.getByLabel("Lengte").fill("7")
-  await page.getByLabel("Breedte").fill("10")
-  await expect(page.getByText("70 m² (lengte × breedte)")).toBeVisible()
-  await expect(bewaard).toHaveText("Bewaard ✓")
+  await page.getByRole("button", { name: "Zone erbij" }).click()
+  await page.getByLabel("Lengte in meter").fill("7")
+  await page.getByLabel("Breedte in meter").fill("10")
+  await expect(page.getByText("70 m²", { exact: true })).toBeVisible()
+  await expect(bewaard).toHaveText("Bewaard")
 
   const jpg = await page.evaluate(async () => {
     const c = document.createElement("canvas")
@@ -175,7 +189,7 @@ test("van aanvraag tot calculatie", async ({ page, request }) => {
     return Array.from(new Uint8Array(await b.arrayBuffer()))
   })
   // De zone die net in de intake ontstond, is zonder herladen te kiezen bij de foto.
-  await page.getByLabel("Zone", { exact: true }).selectOption({ label: "Zone A" })
+  await page.getByRole("combobox", { name: "Zone", exact: true }).selectOption({ label: "Zone A" })
   await page.locator('input[type="file"][accept="image/*"]').setInputFiles({ name: "voor.jpg", mimeType: "image/jpeg", buffer: Buffer.from(jpg) })
   const foto = page.locator('img[src^="/api/crm/foto?id="]')
   await expect(foto).toHaveCount(1, { timeout: 15_000 })
@@ -185,32 +199,34 @@ test("van aanvraag tot calculatie", async ({ page, request }) => {
   // een ander (zonder inlog) krijgt de foto niet
   expect((await request.get(src)).status()).toBe(401)
   // Analyseren: zonder sleutel in de test zegt de knop dat Claude niet is ingesteld, en er verandert niets.
-  await page.getByRole("button", { name: "Analyseer 1 nieuwe foto met Claude" }).click()
+  await page.getByRole("button", { name: "Laat Claude kijken naar 1 foto" }).click()
   await expect(page.getByRole("status").filter({ hasText: "Claude is niet ingesteld" })).toBeVisible()
 
   // 5. Calculatie met de maten uit de opname: rekenhulp 56 m² + 7 % = 59,92 m².
-  await page.getByRole("link", { name: "Calculatie met deze maten" }).click()
+  await page.getByRole("link", { name: "Calculatie maken" }).click()
   await expect(page.getByRole("heading", { name: "Nieuwe calculatie" })).toBeVisible()
+  await page.getByText("Hulp bij het uitrekenen van hoeveelheden").click()
   await page.getByLabel("Oppervlak m²").fill("56")
-  await expect(page.getByText("= 59,92 m²")).toBeVisible()
-  await page.getByRole("button", { name: "+ Als regel" }).click()
-  const regel = page.locator("tbody").first().locator("tr").last()
+  await expect(page.getByText(/= 59,92 m²/)).toBeVisible()
+  await page.getByRole("button", { name: "Zet in de lijst" }).click()
+  const regel = page.getByRole("group", { name: "Materiaal" }).locator("li").last()
   await expect(regel.getByLabel("Aantal")).toHaveValue("59,92")
   await regel.getByLabel("Inkoop per eenheid").fill("25")
-  await page.getByPlaceholder("bijv. 24").fill("40")
+  await page.getByLabel("Uren, met laden en rijden").fill("40")
   // 59,92 × € 28,75 = € 1.722,70 verkoop; arbeid 40 × € 50 = € 2.000
   await expect(regel.getByText("€ 1.722,70")).toBeVisible()
   await expect(page.locator("aside").getByText("€ 3.722,70", { exact: true })).toBeVisible()
   await page.getByRole("button", { name: "Bewaar als concept" }).click()
   await expect(page).toHaveURL(/\/calculatie\/[0-9a-f-]{36}$/)
   await expect(page.getByRole("navigation", { name: "Concept of definitief" }).getByRole("link", { name: /^Definitief/ })).toBeVisible()
-  await page.getByPlaceholder("bijv. 24").fill("44")
+  await page.getByLabel("Uren, met laden en rijden").fill("44")
   await page.getByRole("button", { name: "Bewaar als definitief" }).click()
-  await expect(page.getByRole("status")).toHaveText("Bewaard als definitief.")
+  await expect(page.locator("aside").getByRole("status")).toHaveText("Bewaard als definitief.")
 
-  // 6. ★ zet de prijs in de catalogus.
-  await page.locator("tbody").first().locator("tr").last().getByRole("button", { name: "Prijs onthouden in de catalogus" }).click()
-  await expect(page.getByRole("status")).toContainText("staat in de catalogus")
+  // 6. Onder Meer zet je de prijs in de catalogus.
+  await regel.getByRole("button", { name: /^Meer/ }).click()
+  await regel.getByRole("button", { name: "Prijs onthouden in de catalogus" }).click()
+  await expect(page.locator("aside").getByRole("status")).toContainText("staat in de catalogus")
 
   // 7. De klant staat in de tabel met de calculatie als waarde.
   await page.goto(`/dashboard/klanten`)
@@ -222,9 +238,9 @@ test("van aanvraag tot calculatie", async ({ page, request }) => {
   await rij.getByRole("link", { name: naam }).click()
   await naarTab(page, "calculaties")
   await page.getByRole("link", { name: /Oprit/ }).first().click()
-  await page.getByRole("button", { name: "Offerte met link maken (definitief)" }).click()
+  await page.getByRole("button", { name: "Maak de offerte" }).click()
   await expect(page).toHaveURL(/tab=stukken/)
-  const href = (await page.getByRole("link", { name: "Bekijk als klant" }).getAttribute("href"))!
+  const href = (await page.getByText("Bekijk als klant").getAttribute("href"))!
   expect(href).toMatch(/^\/offerte\/[A-Za-z0-9_-]{32}$/)
   const klant = await page.context().browser()!.newContext({ baseURL: "http://localhost:3210" })
   const kp = await klant.newPage()
@@ -243,16 +259,20 @@ test("van aanvraag tot calculatie", async ({ page, request }) => {
   await expect(kp.getByRole("heading", { name: "Akkoord, dank je wel" })).toBeVisible()
   await klant.close()
   await page.reload()
-  await expect(page.getByRole("button", { name: "Akkoord ✓" })).toBeVisible()
+  const stuk = page.getByRole("row").filter({ hasText: "GR-O" })
+  await expect(stuk).toContainText("akkoord")
+  await expect(stuk.getByRole("button", { name: /^Akkoord/ })).toHaveCount(0)
   // een verzonnen sleutel geeft niets
   expect((await request.get("/offerte/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")).status()).toBe(404)
-  // weggooien met de prullenbak: pas na het woord "verwijderen", daarna is ook de link weg
-  await page.getByRole("button", { name: /^Verwijderen offerte/ }).click()
-  const weg = page.getByRole("button", { name: "Weg" })
-  await expect(weg).toBeDisabled()
-  await page.getByLabel(/Typ verwijderen/).fill("verwijderen")
-  await weg.click()
-  await expect(page.getByRole("link", { name: "Bekijk als klant" })).toHaveCount(0)
+  // verwijderen pas na het woord "verwijderen", daarna is ook de link weg
+  await stuk.locator("summary").click()
+  await stuk.getByRole("button", { name: "Verwijderen" }).click()
+  const venster = page.getByRole("dialog")
+  await venster.getByRole("button", { name: "Verwijderen" }).click()
+  await expect(venster).toBeVisible()
+  await venster.getByLabel(/Typ het woord verwijderen/).fill("verwijderen")
+  await venster.getByRole("button", { name: "Verwijderen" }).click()
+  await expect(page.getByText("Bekijk als klant")).toHaveCount(0)
   expect((await request.get(href)).status()).toBe(404)
 })
 
@@ -261,36 +281,35 @@ test("vragenlijst: een nieuwe vraag verschijnt in de intake, vervallen haalt hem
   const vraag = `Ladder mee ${Date.now()}?`
   await page.goto("/dashboard/vragenlijst")
   await page.locator("summary").filter({ hasText: "Meenemen" }).click()
-  const meenemen = page.locator("details").filter({ hasText: "Meenemen" })
+  const meenemen = page.locator("details.categorie").filter({ has: page.locator("summary", { hasText: "Meenemen" }) })
   await meenemen.getByLabel("Nieuwe vraag").fill(vraag)
-  await meenemen.getByRole("button", { name: "Meenemen bewaren" }).click()
+  await meenemen.getByRole("button", { name: "Opslaan" }).click()
   await expect(page.locator("summary").filter({ hasText: "Meenemen" })).toContainText("5 vragen")
-  await expect(page.getByLabel(`Vraag: ${vraag}`)).toBeVisible()
+  await expect(meenemen.getByRole("group", { name: vraag })).toBeVisible()
 
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.goto("/dashboard/klanten?nieuw=1")
   await page.getByLabel("Naam", { exact: true }).fill(`Vragenlijst ${Date.now()}`)
   await page.getByRole("button", { name: "Opslaan" }).click()
-  await naarTab(page, "tuinen")
-  await page.locator('input[name="naam"]').fill("Voortuin")
-  await page.getByRole("button", { name: "+ Tuin en opname" }).click()
+  await tuinErbij(page, "Voortuin")
   await tab(page, /^Meenemen/).click()
   await expect(page.getByRole("group", { name: vraag })).toBeVisible()
   await page.getByRole("group", { name: vraag }).getByRole("button", { name: "Ja" }).click()
-  await expect(page.getByRole("status").filter({ hasText: "Bewaard ✓" })).toBeVisible()
+  await expect(stand(page)).toHaveText("Bewaard")
   const tuin = page.url()
 
   await page.goto("/dashboard/vragenlijst")
   await page.locator("summary").filter({ hasText: "Meenemen" }).click()
-  const rij = page.locator("details").filter({ hasText: "Meenemen" }).locator("div.border-t").filter({ has: page.getByLabel(`Vraag: ${vraag}`) })
-  await rij.getByLabel("Vervallen").check()
-  await page.getByRole("button", { name: "Meenemen bewaren" }).click()
-  await expect(page.getByText(/vragen in \d+ categorieën, versie/)).toBeVisible()
+  const rij = meenemen.getByRole("group", { name: vraag })
+  await rij.getByText("Meer over deze vraag").click()
+  await rij.getByLabel("Niet meer stellen").check()
+  await meenemen.getByRole("button", { name: "Opslaan" }).click()
+  await expect(page.locator("summary").filter({ hasText: "Meenemen" })).toContainText("4 vragen")
   await page.goto(tuin)
   await tab(page, /^Meenemen/).click()
   await expect(page.getByRole("group", { name: vraag })).toHaveCount(0)
   // Het antwoord op de vervallen vraag blijft terug te lezen.
-  await expect(page.locator("section").filter({ hasText: "Niet in de huidige vragen" })).toContainText(`${vraag}: Ja`)
+  await expect(page.locator("section, details").filter({ hasText: "Antwoorden op oude vragen" }).last()).toContainText(`${vraag}: Ja`)
 
   // Op de telefoon: niets loopt buiten beeld, knoppen zijn groot genoeg om te tikken.
   await page.setViewportSize({ width: 390, height: 844 })
@@ -311,7 +330,7 @@ test("vragenlijst: een nieuwe vraag verschijnt in de intake, vervallen haalt hem
   expect(buffer).toContain("meetwiel-of-rolmaat-30-m-duimstok-waterp")
   expect(buffer).toContain("telefoon-met-volle-batterij-voor-foto-s")
   await page.unrouteAll({ behavior: "wait" })
-  await expect(page.getByRole("status").filter({ hasText: "Bewaard ✓" })).toBeVisible({ timeout: 20_000 })
+  await expect(stand(page)).toHaveText("Bewaard", { timeout: 20_000 })
   expect(await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith("gronn-intake-")))).toBe(false)
 
   // Een offline antwoord dat niet meer in de vragenlijst past, wordt gemeld en niet stil overgeslagen.
@@ -332,7 +351,7 @@ test("catalogus: prijslijst inlezen, bijwerken met historie, zoeken", async ({ p
         `"";"";"";"";"";"";"";"";"";"";"";""\r\n"zonder prijs";"";"";"";"";"";"";"";"";"";"";""`,
     )
   await page.goto("/dashboard/catalogus")
-  await page.getByText("Prijslijst inlezen (CSV)").click()
+  await page.getByText("Prijslijst van een leverancier inlezen").click()
   await page.getByLabel("CSV-bestand").setInputFiles({ name: "proef.csv", mimeType: "text/csv", buffer: csv("2,28") })
   await page.getByRole("button", { name: "Inlezen" }).click()
   await expect(page.getByRole("status").filter({ hasText: "Klaar" })).toContainText("1 nieuw item, 0 bijgewerkt, 0 ongewijzigd. 1 regel overgeslagen")
@@ -344,10 +363,10 @@ test("catalogus: prijslijst inlezen, bijwerken met historie, zoeken", async ({ p
   await page.locator('input[name="q"]').fill(`proef banden ${sku}`)
   await page.getByRole("button", { name: "Zoek", exact: true }).click()
   await expect(page.locator("tbody tr")).toHaveCount(1)
-  await expect(page.locator("tbody").getByLabel("Inkoop")).toHaveValue("2,54")
+  await expect(page.locator("tbody")).toContainText("€ 2,54 per st")
   await expect(page.locator("tbody")).toContainText(`PROEF / BANDEN, art. ${sku}`)
-  await expect(page.locator("tbody")).toContainText("1 eerdere prijs")
-  await expect(page.getByRole("status").filter({ hasText: "items" })).toContainText("1 van")
+  await expect(page.locator("tbody")).toContainText("Eerder € 2,28")
+  await expect(page.getByRole("status").filter({ hasText: "artikelen" })).toContainText("1 van")
 })
 
 test("opname: beelden uit een video, een voorstel bevestigen zet het antwoord in de intake", async ({ page }) => {
@@ -357,17 +376,15 @@ test("opname: beelden uit een video, een voorstel bevestigen zet het antwoord in
   await page.goto("/dashboard/klanten?nieuw=1")
   await page.getByLabel("Naam", { exact: true }).fill(`Video Klant ${Date.now()}`)
   await page.getByRole("button", { name: "Opslaan" }).click()
-  await naarTab(page, "tuinen")
-  await page.locator('input[name="naam"]').fill("Achtertuin")
-  await page.getByRole("button", { name: "+ Tuin en opname" }).click()
+  await tuinErbij(page, "Achtertuin")
   await expect(page).toHaveURL(/\/tuin\//)
   const [, klantId, tuinId] = page.url().match(/klanten\/([^/]+)\/tuin\/([^/?#]+)/)!
 
   // Video van 7 seconden: elke 3 seconden een beeld, dus 0:00, 0:03 en 0:06.
-  await page.getByLabel("Video").setInputFiles("tests/media/tuin.webm")
+  await page.getByLabel("Beelden uit een video").setInputFiles("tests/media/tuin.webm")
   await expect(page.locator('img[src^="/api/crm/foto?id="]')).toHaveCount(3, { timeout: 20_000 })
   for (const t of ["0:00", "0:03", "0:06"]) await expect(page.getByText(`Video ${t}`, { exact: true })).toBeVisible()
-  await expect(page.getByRole("button", { name: "Analyseer 3 nieuwe foto's met Claude" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Laat Claude kijken naar 3 foto's" })).toBeVisible()
 
   // Een voorstel zoals de analyse het bewaart (Claude zelf draait niet in de test).
   const { readFile, writeFile } = await import("node:fs/promises")
@@ -384,9 +401,9 @@ test("opname: beelden uit een video, een voorstel bevestigen zet het antwoord in
     await expect(page.getByText("Tegels liggen scheef bij de schuur.")).toBeVisible({ timeout: 2000 })
   }).toPass({ timeout: 20_000 })
 
-  await page.getByRole("button", { name: "Bevestigen" }).click()
+  await page.getByRole("button", { name: "Klopt", exact: true }).click()
   await expect(page.getByText("1 bevestigd")).toBeVisible()
-  await expect(page.getByRole("status").filter({ hasText: "Bewaard ✓" })).toBeVisible({ timeout: 10_000 })
+  await expect(stand(page)).toHaveText("Bewaard", { timeout: 10_000 })
   const t = JSON.parse(await readFile(pad, "utf8")).find((k: { id: string }) => k.id === klantId).tuinen.find((x: { id: string }) => x.id === tuinId)
   expect(t.antwoorden["telefoon-met-volle-batterij-voor-foto-s"]).toBe("Ja")
   expect(t.bevindingen[0].status).toBe("bevestigd")
@@ -399,28 +416,26 @@ test("meetstaat: zonematen worden regels in de calculatie", async ({ page }) => 
   await page.goto("/dashboard/klanten?nieuw=1")
   await page.getByLabel("Naam", { exact: true }).fill(`Meet Klant ${Date.now()}`)
   await page.getByRole("button", { name: "Opslaan" }).click()
-  await naarTab(page, "tuinen")
-  await page.locator('input[name="naam"]').fill("Terras")
-  await page.getByRole("button", { name: "+ Tuin en opname" }).click()
+  await tuinErbij(page, "Terras")
   await tab(page, /^Zones/).click()
-  await page.getByRole("button", { name: "+ Zone toevoegen" }).click()
-  await page.getByLabel("Lengte").fill("7")
-  await page.getByLabel("Breedte").fill("10")
+  await page.getByRole("button", { name: "Zone erbij" }).click()
+  await page.getByLabel("Lengte in meter").fill("7")
+  await page.getByLabel("Breedte in meter").fill("10")
   // De meetstaat rekent meteen mee, zonder herladen.
   await expect(page.getByText("70 m² × 300 mm = 21 m³ vast")).toBeVisible()
-  await expect(page.getByRole("status").filter({ hasText: "Bewaard ✓" })).toBeVisible({ timeout: 10_000 })
-  await page.getByRole("link", { name: "Zet in calculatie" }).click()
+  await expect(stand(page)).toHaveText("Bewaard", { timeout: 10_000 })
+  await page.getByRole("link", { name: "Zet in een calculatie" }).click()
   await expect(page.getByRole("heading", { name: "Nieuwe calculatie" })).toBeVisible()
-  const bestrating = page.locator("tbody tr").filter({ has: page.locator('input[value="Bestrating · Zone A"]') })
+  const bestrating = page.locator("li.rekenregel").filter({ has: page.locator('input[value="Bestrating · Zone A"]') })
   await expect(bestrating.getByLabel("Aantal", { exact: true })).toHaveValue("73,5")
   await expect(page.locator('input[value="Opsluitband · Zone A"]')).toBeVisible()
 
   // Fase 5: planning uit de meetstaat, als werkvolgorde op de offerte.
-  await page.getByRole("button", { name: "Planning uit de meetstaat" }).click()
+  await page.getByRole("button", { name: "Maak een planning uit de maten" }).click()
   await expect(page.locator('input[value="Afgraven en grond afvoeren"]')).toBeVisible()
   await expect(page.getByText("21 m³ ÷ 20 m³ per dag")).toBeVisible()
-  await page.getByRole("button", { name: "Zet in werkomschrijving" }).click()
-  await page.getByRole("button", { name: "Zet in werkomschrijving" }).click()
+  await page.getByRole("button", { name: "Zet in de omschrijving" }).click()
+  await page.getByRole("button", { name: "Zet in de omschrijving" }).click()
   const omschrijving = await page.getByLabel(/Wat moet er gebeuren/).inputValue()
   expect(omschrijving.match(/Werkvolgorde:/g)).toHaveLength(1)
   expect(omschrijving).toContain("1. Afgraven en grond afvoeren (1,5 dagen)")
@@ -430,8 +445,8 @@ test("meetstaat: zonematen worden regels in de calculatie", async ({ page }) => 
   await page.reload()
   await expect(page.locator('input[value="Afgraven en grond afvoeren"]')).toBeVisible()
   const calcUrl = page.url()
-  await page.getByRole("button", { name: "Offerte met link maken (definitief)" }).click()
-  const href = (await page.getByRole("link", { name: "Bekijk als klant" }).getAttribute("href"))!
+  await page.getByRole("button", { name: "Maak de offerte" }).click()
+  const href = (await page.getByText("Bekijk als klant").getAttribute("href"))!
   await page.goto(href)
   await expect(page.getByRole("heading", { name: "Planning" })).toBeVisible()
   await expect(page.getByRole("row", { name: "Afgraven en grond afvoeren 1,5 werkdagen" })).toBeVisible()
@@ -447,18 +462,17 @@ test("factuur: vrije factuur maken, de klant ziet hem zonder inlog, betaald staa
   await page.getByRole("button", { name: "Opslaan" }).click()
   await expect(page.getByRole("heading", { level: 1, name: naam })).toBeVisible()
   await page.goto(`${page.url().split("?")[0]}?tab=stukken`)
-  await page.getByLabel("Waar komt hij uit?").selectOption("")
-  await page.getByText("Bij een vrije factuur").click()
+  await page.getByRole("button", { name: "Factuur maken" }).click()
   await page.getByLabel("Omschrijving").fill("Snoeiwerk")
-  await page.getByLabel("Bedrag (€)").fill("121")
+  await page.getByLabel("Bedrag in euro").fill("121")
   const nummer = `GR-F // T${Date.now()}`
   await page.getByLabel("Factuurnummer").fill(nummer)
-  await page.getByRole("button", { name: "Factuur maken" }).click()
-  const link = page.getByRole("link", { name: "Factuur bekijken" })
-  await expect(link).toBeVisible()
+  await page.getByRole("button", { name: "Maak de factuur" }).click()
+  const link = page.getByText("Factuur bekijken")
+  await expect(link).toHaveCount(1)
   const href = (await link.getAttribute("href"))!
   // Mailen opent het mailprogramma met onderwerp en de volledige link.
-  const mail = await page.getByRole("link", { name: "Mailen" }).first().getAttribute("href")
+  const mail = await page.getByRole("link", { name: /^Mailen/ }).first().getAttribute("href")
   expect(decodeURIComponent(mail!)).toContain(`Factuur ${nummer} van GRØNN Studio`)
   expect(decodeURIComponent(mail!)).toContain(`https://gronn.studio${href}`)
   // De klant opent de link zonder inlog.
@@ -472,16 +486,18 @@ test("factuur: vrije factuur maken, de klant ziet hem zonder inlog, betaald staa
   await klant.goto(`${href}?betaald=1`)
   await expect(klant.getByRole("status")).toContainText("Je betaling is onderweg")
   // Een gemaakte factuur kan niet weg; alleen op betaald zetten.
-  await expect(page.getByRole("button", { name: new RegExp(`Factuur ${nummer.replace(/[/]/g, "\\/")} weghalen`) })).toHaveCount(0)
-  await page.getByRole("button", { name: "Betaald?" }).click()
-  await expect(page.getByRole("button", { name: "Betaald ✓" })).toBeVisible()
+  const rij = page.getByRole("row").filter({ hasText: nummer })
+  await expect(rij.getByText("Een verstuurde factuur blijft altijd bewaard.")).toHaveCount(1)
+  await expect(rij.getByText("Weghalen")).toHaveCount(0)
+  await rij.getByRole("button", { name: /^Betaald/ }).click()
+  await expect(rij.getByText("Toch niet betaald")).toHaveCount(1)
   await klant.reload()
   await expect(klant.getByText("Betaald, dank je wel")).toBeVisible()
   await klant.close()
   expect((await page.request.get("/factuur/onzin")).status()).toBe(404)
   // Een klant met een uitgegeven factuur kan ook niet meer weg.
   await page.goto(`${page.url().split("?")[0]}?tab=gegevens`)
-  await expect(page.getByText("Heeft facturen, blijft bewaard")).toBeVisible()
+  await expect(page.getByText("Deze klant heeft facturen en blijft daarom bewaard.")).toBeVisible()
   await expect(page.getByRole("button", { name: "Klant verwijderen" })).toHaveCount(0)
 })
 
@@ -494,9 +510,10 @@ test("werkbon: maken, de klant tekent op de telefoon, daarna staat hij vast", as
   await page.getByRole("button", { name: "Opslaan" }).click()
   await expect(page.getByRole("heading", { level: 1, name: naam })).toBeVisible()
   await page.goto(`${page.url().split("?")[0]}?tab=stukken`)
+  await page.getByRole("button", { name: "Werkbon maken" }).click()
   await page.getByLabel("Wat is er gedaan?").fill("Keermuur gestort")
   await page.getByLabel("Uren", { exact: true }).fill("6,5")
-  await page.getByRole("button", { name: "Werkbon maken" }).click()
+  await page.getByRole("button", { name: "Maak de werkbon" }).click()
   const link = page.getByRole("link", { name: "Laten tekenen" })
   await expect(link).toBeVisible()
   const href = (await link.getAttribute("href"))!
@@ -522,8 +539,10 @@ test("werkbon: maken, de klant tekent op de telefoon, daarna staat hij vast", as
   await page.reload()
   await expect(page.getByText("Getekend door Test Klant")).toBeVisible()
   // Weghalen trekt ook de link in.
-  await page.getByRole("button", { name: /^Werkbon .* weghalen$/ }).click()
-  await expect(page.getByRole("link", { name: "Laten tekenen" })).toHaveCount(0)
+  const bon = page.getByRole("row").filter({ hasText: "Getekend door" })
+  await bon.locator("summary").click()
+  await bon.getByRole("button", { name: "Weghalen" }).click()
+  await expect(bon).toHaveCount(0)
   await expect.poll(async () => (await page.request.get(href)).status()).toBe(404)
 })
 
@@ -572,6 +591,8 @@ test("systeem: elke pagina één h1, geen fouten, geen overloop, licht en donker
     "/dashboard/planning?weergave=bord",
     "/dashboard/uren",
     "/dashboard/social",
+    "/dashboard/instagram",
+    "/dashboard/media",
     "/dashboard/links",
   ]
   for (const pad of paden) {
@@ -632,12 +653,12 @@ test("agendalink: zonder de juiste sleutel 404, met de sleutel een agenda", asyn
   expect((await request.get("/api/agenda/fout.ics")).status()).toBe(404)
   await log(page)
   await page.goto("/dashboard/planning")
-  const link = await page.getByRole("link", { name: "Toevoegen aan Google Agenda" }).getAttribute("href")
+  const link = await page.getByRole("link", { name: "Google Agenda" }).getAttribute("href")
   const url = decodeURIComponent(new URL(link!).searchParams.get("cid")!).replace(/^webcal:\/\/[^/]+/, "")
   const r = await request.get(url)
   expect(r.status()).toBe(200)
   expect(await r.text()).toContain("BEGIN:VCALENDAR")
-  const apple = await page.getByRole("link", { name: "Toevoegen aan Apple Agenda" }).getAttribute("href")
+  const apple = await page.getByRole("link", { name: "Apple Agenda" }).getAttribute("href")
   expect(apple).toMatch(/^webcal:\/\/[^/]+\/api\/agenda\/[0-9a-f]{40}\.ics$/)
 })
 
@@ -659,6 +680,7 @@ test("telefoon: menu onderaan, Nieuw en Meer, pagina's vallen niet van het scher
   await page.getByRole("link", { name: /Afspraak/ }).click()
   await expect(page).toHaveURL(/nieuw=1/)
   await expect(page.getByRole("dialog", { name: "Nieuw" })).toHaveCount(0)
+  await page.getByRole("button", { name: "Niet doen" }).click()
   await page.getByRole("link", { name: "Meer", exact: true }).click()
   await expect(page).toHaveURL(/\/dashboard\/instellingen/)
   await ctx.close()
@@ -687,17 +709,21 @@ test("rekenblad: regel naar door klant en terug, verschuiven binnen een deel", a
   const oms = page.locator("input[aria-label=\"Omschrijving\"]") // met catalogus is het een combobox
   const waarden = async () => oms.evaluateAll((l) => l.map((x) => (x as HTMLInputElement).value))
   await oms.first().fill("Tegels eruit halen")
-  await page.getByRole("button", { name: "+ Materiaal" }).click()
+  await page.getByRole("button", { name: "Materiaal erbij" }).click()
   await oms.nth(1).fill("Zand")
-  await page.getByRole("button", { name: "Door klant" }).first().click()
+  await page.getByRole("button", { name: "Meer bij Tegels eruit halen" }).click()
+  await page.getByRole("button", { name: "De klant doet dit zelf" }).click()
   await expect(page.getByRole("button", { name: "Terug in de prijs" })).toHaveCount(1)
   expect(await waarden()).toEqual(["Zand", "Tegels eruit halen"])
   // Omhoog springt naar de vorige regel van hetzelfde deel, ook als er een klantregel tussen zit.
-  await page.getByRole("button", { name: "+ Materiaal" }).click()
+  await page.getByRole("button", { name: "Materiaal erbij" }).click()
   await oms.nth(1).fill("Grind")
-  await page.getByRole("button", { name: "Regel omhoog" }).nth(1).click()
+  await page.getByRole("button", { name: "Meer bij Grind" }).click()
+  await page.getByRole("button", { name: "Omhoog" }).click()
   expect(await waarden()).toEqual(["Grind", "Zand", "Tegels eruit halen"])
-  await expect(page.getByRole("button", { name: "Regel omlaag" }).nth(1)).toBeDisabled()
+  await page.getByRole("button", { name: "Meer bij Zand" }).click()
+  await expect(page.getByRole("button", { name: "Omlaag" })).toBeDisabled()
+  await page.getByRole("button", { name: "Meer bij Tegels eruit halen" }).click()
   await page.getByRole("button", { name: "Terug in de prijs" }).click()
   expect(await waarden()).toEqual(["Tegels eruit halen", "Grind", "Zand"])
 })

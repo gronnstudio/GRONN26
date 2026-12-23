@@ -134,66 +134,34 @@ export function Assistent({ klantId, snel = SNEL }: { klantId?: string; snel?: s
     h.start();
   };
 
-  const label = { rust: "Praat met Greun", luistert: "Ik luister…", denkt: "Even denken…", praat: "Greun praat" }[stand];
+  const label = { rust: "of typ hieronder", luistert: "Ik luister", denkt: "Even denken", praat: "Greun praat" }[stand];
 
   return (
-    <section aria-label="Gesprek met Greun" className="flex min-h-full flex-col gap-4">
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={luister}
-          aria-label={stand === "luistert" ? "Stop met luisteren" : "Spreek een vraag in"}
-          className={`grid size-[44px] shrink-0 cursor-pointer place-items-center rounded-full transition-colors ${stand === "luistert" ? "bg-let text-grond" : "bg-accent text-op-accent"}`}
-        >
-          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
-            <rect x="7" y="2.5" width="6" height="10" rx="3" />
-            <path d="M4 9.5a6 6 0 0 0 12 0M10 15.5v2.5" />
-          </svg>
-        </button>
-        <p className="m-0 flex-1 font-semibold" aria-live="polite">{label}</p>
-        {beurten.length > 0 && (
-          <button type="button" onClick={() => setBeurten([])} className="crm-knop-stil crm-knop-klein">
-            Wis gesprek
-          </button>
-        )}
+    <section aria-label="Gesprek met Greun" className="gesprek">
+      <div className="spreek">
+        <button type="button" onClick={luister} data-luistert={stand === "luistert" || undefined}>{stand === "luistert" ? "Klaar met praten" : "Praat"}</button>
+        <p aria-live="polite">{label}</p>
+        {beurten.length > 0 && <button type="button" onClick={() => setBeurten([])}>Wis gesprek</button>}
       </div>
-      {beurten.length > 0 && (
-        <ol className="m-0 flex list-none flex-col gap-3 p-0 text-[14px] leading-[1.55]">
-          {beurten.map((b, i) => (
-            <li key={i} className={b.rol === "nick" ? "self-end rounded-[12px] bg-accent/10 px-3 py-2" : "whitespace-pre-line"}>
-              {b.tekst}
-            </li>
-          ))}
-          {stand === "denkt" && <li className="text-gedempt">Greun denkt na…</li>}
+      {beurten.length > 0 ? (
+        <ol>
+          {beurten.map((b, i) => <li key={i} data-nick={b.rol === "nick" || undefined}>{b.tekst}</li>)}
         </ol>
-      )}
-      {beurten.length === 0 && (
-        <div className="grid gap-1.5">
-          <p className="crm-label m-0">Vaak gevraagd</p>
-          {snel.map((v) => (
-            <button key={v} type="button" onClick={() => vraag(v)} className="cursor-pointer rounded-[8px] border border-lijn bg-grond px-3 py-2 text-left text-[13px] hover:border-accent">
-              {v}
-            </button>
-          ))}
-        </div>
+      ) : (
+        <ul>
+          {snel.map((v) => <li key={v}><button type="button" onClick={() => vraag(v)}>{v}</button></li>)}
+        </ul>
       )}
       <form
-        className="sticky bottom-0 mt-auto flex gap-2 bg-vlak pt-2"
         onSubmit={(e) => {
           e.preventDefault();
           vraag(tekst);
         }}
       >
-        <input
-          value={tekst}
-          onChange={(e) => setTekst(e.target.value)}
-          placeholder="Vraag iets aan Greun…"
-          aria-label="Vraag aan Greun"
-          className="crm-veld flex-1"
-        />
-        <button type="submit" className="crm-knop">Vraag</button>
+        <input value={tekst} onChange={(e) => setTekst(e.target.value)} aria-label="Vraag aan Greun" />
+        <button type="submit">Vraag</button>
       </form>
-      <p className="m-0 text-[11px] text-gedempt">Greun leest je klanten en calculaties, zonder telefoon of e-mail. Greun wijzigt niets zelf.</p>
+      <p className="klein">Greun ziet je klanten en calculaties, zonder telefoon of e-mail, en past zelf niets aan.</p>
     </section>
   );
 }

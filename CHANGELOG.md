@@ -10,6 +10,10 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 - **23 dec 2026 · Voorpagina terug** (preview, Nick: "zet website terug naar een tuin die groeit, met de hero die krimp na scrollen"):
   - De opening is weer "Een tuin die met je meegroeit.", met de foto die bij het scrollen krimpt tot een kader. Voorpagina en voet zijn die van voor 22 dec.
   - Seizoenen, schakelaar, vergelijking, grote werkwijze en Lenis zijn eraf. Moodboard, dashboard en de Beek-foto's blijven.
+- **23 dec 2026 · Dashboard, deel 2: elk scherm opnieuw gemaakt**:
+  - Klant, geld, offertes, facturen, inkoop, calculaties, planning, uren, aanvragen, catalogus, leveranciers, vragenlijst, media, social, Instagram, links en instellingen zijn van nul opgebouwd.
+  - De opname van een tuin en het rekenblad ook: per regel zie je alleen wat, hoeveel en voor hoeveel, de rest staat onder Meer.
+  - Toevoegen en weghalen gaat overal via een venster. Niets van de oude schermen en opmaak is over; gegevens en rekenregels zijn hetzelfde gebleven.
 - **23 dec 2026 · Dashboard vervangen**:
   - Nieuw menu met vijf vakken: Vandaag, Klanten, Werk, Geld en Meer. Op de telefoon staat het onderaan.
   - Vandaag toont één taak groot en de rest eronder; een offerte zonder antwoord komt na zeven dagen vanzelf terug.

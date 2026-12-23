@@ -115,63 +115,50 @@ export function Uploader() {
   const klaar = items.filter((x) => x.status === "klaar").length
   const fouten = items.filter((x) => x.status === "fout").length
 
+  const stand = { wacht: "Wacht", bezig: "", klaar: "Klaar", fout: "Mislukt" }
   return (
-    <div>
+    <section className="erbij" aria-label="Erbij zetten">
       <label
         onDragOver={(e) => { e.preventDefault(); setOver(true) }}
         onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); voegToe(e.dataTransfer.files) }}
-        className={`flex min-h-[160px] cursor-pointer flex-col items-center justify-center gap-2 rounded-[16px] border-2 border-dashed p-6 text-center ${over ? "border-inkt bg-vlak" : "border-lijn"}`}
+        data-over={over || undefined}
+        className="sleepvak"
       >
-        <span className="text-[17px] font-semibold">Kies of sleep foto&apos;s en video&apos;s</span>
-        <span className="text-[14px] text-gedempt">JPG, PNG, WebP, HEIC, MP4 of MOV, tot 1 GB per bestand. Je kunt er ook bij kiezen terwijl het uploadt.</span>
+        <b>Kies foto&apos;s en video&apos;s, of sleep ze hierheen</b>
+        <span className="dim klein">Tot 1 GB per bestand. Je kunt er bij kiezen terwijl het uploadt.</span>
         <input
           type="file"
           multiple
           accept="image/*,video/mp4,video/quicktime,video/webm"
-          className="sr-only"
+          className="weg-uit-beeld"
           onChange={(e) => { voegToe(e.target.files); e.target.value = "" }}
         />
       </label>
       {items.length > 0 && (
-        <div className="mt-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[14px]">
-            <p className="m-0" aria-live="polite">
-              {klaar} van {items.length} klaar{fouten > 0 && `, ${fouten} mislukt`}
-              {bezig && ", houd deze pagina open"}
+        <>
+          <div className="kop" style={{ marginTop: 18 }}>
+            <p aria-live="polite">
+              {klaar} van {items.length} klaar{fouten > 0 && `, ${fouten} mislukt`}{bezig && ". Houd deze pagina open."}
             </p>
-            {fouten > 0 && !bezig && (
-              <button type="button" onClick={() => opnieuw()} className="knop-klein border border-inkt/30">
-                Mislukte opnieuw proberen
-              </button>
-            )}
+            {fouten > 0 && !bezig && <button type="button" onClick={() => opnieuw()} className="knop">Mislukte opnieuw proberen</button>}
           </div>
-          <ul className="m-0 mt-3 list-none space-y-2 p-0">
+          <ul className="lijst">
             {items.map((x) => (
-              <li key={x.id} className="text-[14px]">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="min-w-0 truncate" title={x.bestand.name}>{x.bestand.name}</span>
-                  <span className="shrink-0 text-gedempt">
-                    {x.status === "wacht" && `wacht, ${mb(x.bestand.size)}`}
-                    {x.status === "bezig" && `${x.pct}%`}
-                    {x.status === "klaar" && "klaar"}
-                    {x.status === "fout" && "mislukt"}
-                  </span>
+              <li key={x.id} style={{ padding: "10px 0" }}>
+                <div className="kort" style={{ minHeight: 0, padding: 0 }}>
+                  <span style={{ overflowWrap: "anywhere" }}>{x.bestand.name}</span>
+                  <span className="dim">{x.status === "bezig" ? `${x.pct}%` : stand[x.status]}{x.status === "wacht" && `, ${mb(x.bestand.size)}`}</span>
                 </div>
-                <progress max={100} value={x.pct} aria-label={x.bestand.name} className="mt-1 block w-full accent-inkt" />
+                {x.status !== "klaar" && <progress max={100} value={x.pct} aria-label={x.bestand.name} />}
                 {x.status === "fout" && (
-                  <div className="mt-1 flex items-center justify-between gap-2">
-                    <span role="alert" className="min-w-0 truncate text-gedempt">{x.fout}</span>
-                    <button type="button" onClick={() => opnieuw(x.id)} className="knop-klein shrink-0 border border-inkt/30">
-                      Opnieuw
-                    </button>
-                  </div>
+                  <div className="kop"><span role="alert" className="rood">{x.fout}</span><button type="button" onClick={() => opnieuw(x.id)} className="knop">Opnieuw</button></div>
                 )}
               </li>
             ))}
           </ul>
-        </div>
+        </>
       )}
-    </div>
+    </section>
   )
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { STAPPEN } from "@/components/crm/kop"
+import { STAPPEN } from "@/lib/crm/klant"
 import { Agenda, Deel, Feiten, Kop, Tabel, hoofd, kort } from "@/components/crm/schil/delen"
 import { Stukkenlijst } from "@/components/crm/schil/stukken"
 import { Doe, Knop, Venster } from "@/components/crm/schil/venster"
