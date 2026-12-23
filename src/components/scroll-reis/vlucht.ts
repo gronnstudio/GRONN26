@@ -5,9 +5,8 @@ import { meng } from "@/components/landschap/klank"
 // Scrollen kiest het moment; tussen twee beelden vloeit het over. Op een iPhone loopt dit rustiger
 // dan een video die mee moet spoelen. In het geheugen staan alleen de beelden rond het moment.
 
-/** aantal beelden en de tijd ertussen, gelijk aan de render */
-const AANTAL = 166
-const STAP = 0.1
+/** map, aantal beelden en de tijd ertussen, gelijk aan de render */
+export type Film = { map: string; aantal: number; stap: number }
 const RUIMTE = 12
 
 /** scrollweg in schermen → moment in de vlucht: kuil, water stijgt, onder water, avond */
@@ -24,10 +23,9 @@ function tussen<T>(rij: [number, T][], x: number, mix: (a: T, b: T, m: number) =
 export const momentBij = (p: number) => tussen(WEG, p, (a, b, m) => a + (b - a) * m)
 export const klankBij = (t: number) => tussen(KLANK, t, meng)
 
-export function maakVlucht(doek: HTMLCanvasElement, telefoon: boolean) {
+export function maakVlucht(doek: HTMLCanvasElement, telefoon: boolean, { map, aantal: AANTAL, stap: STAP }: Film = { map: `/tuinvlucht/${telefoon ? "s" : "b"}/`, aantal: 166, stap: 0.1 }) {
   const ctx = doek.getContext("2d", { alpha: false })
   if (!ctx) return
-  const map = `/tuinvlucht/${telefoon ? "s" : "b"}/`
   const bestanden: (Blob | undefined)[] = Array(AANTAL)
   const beelden = new Map<number, ImageBitmap>()
   const bezig = new Set<number>()

@@ -7,6 +7,7 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Nog niet uitgebracht
 
+- **23 dec 2026 · Proefpagina één film, één tuin** (preview, `/proef/tuinfilm`, noindex): nieuw ontwerp. Eén film van 45 seconden in één opname loopt achter de hele pagina door, van kale grond via het tuinpad en onder water naar de avond; scrollen stuurt de camera en bij stilstaan beweegt het beeld langzaam door. Proefkwaliteit: 480p, 541 losse beelden (15 MB) in `public/tuinfilm`. Minder beweging: per onderdeel een stil beeld.
 - **23 dec 2026 · Proefpagina tuinvlucht** (preview, `/proef/tuinvlucht`, noindex): dezelfde opzet als de scroll-reis, maar met één doorlopende cameravlucht door een 3D-model van de tuin, van lege kuil tot avondtuin. Het model en de camera staan in `scripts/blender-tuin`; de site toont losse beelden op een canvas (`vlucht.ts`), liggend en staand.
 - **22 dec 2026 · Proefpagina scroll-reis** (preview, `/proef/scroll-reis`, noindex): opzet van Nick, los van de huidige site, met eigen kleuren en letters. Poort met geluidskeuze en laadpercentage, zes hoofdstukken van kale tuin tot avondtuin, een plattegrond die zichzelf tekent, een vijver die volloopt bij het scrollen, hoofdstukbalk, uitnodiging en voet. GSAP ScrollTrigger (ADR 0018). Minder beweging: stille beelden met een fade.
 - **22 dec 2026 · Hele site in 3D** (preview):
