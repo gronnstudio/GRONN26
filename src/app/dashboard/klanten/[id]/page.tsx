@@ -31,6 +31,8 @@ import { haalWerkbonWeg, maakWerkbon } from "../werkbon-acties"
 import { leesWerkbonnen } from "@/lib/beheer/werkbon"
 import { volgendFactuurNummer } from "@/lib/crm/factuur-reken"
 import { klusdagen } from "@/lib/crm/agenda"
+import { leesWhatsapp, whatsappAan } from "@/lib/beheer/whatsapp"
+import { naarE164 } from "@/lib/crm/whatsapp"
 
 // De klantpagina: één werkplek per klant, met tabbladen als gewone links (?tab=).
 // Richting C uit het herontwerp (23 dec 2026): je leest eerst waar de klant staat,
@@ -45,6 +47,7 @@ const tijd = (d: string) => new Date(d).toLocaleString("nl-NL", { day: "numeric"
 
 const TABS = [
   { id: "overzicht", naam: "Overzicht" },
+  { id: "whatsapp", naam: "WhatsApp" },
   { id: "tuinen", naam: "Tuinen" },
   { id: "calculaties", naam: "Calculaties" },
   { id: "stukken", naam: "Offertes en facturen" },
@@ -82,6 +85,7 @@ export default async function Klantkaart({ params, searchParams }: { params: Pro
           </p>
         )}
         {actief === "overzicht" && <Overzicht k={k} lijst={lijst} />}
+        {actief === "whatsapp" && <Whatsapp k={k} />}
         {actief === "tuinen" && <Tuinen k={k} lijst={lijst} />}
         {actief === "calculaties" && <Calculaties k={k} />}
         {actief === "stukken" && <Stukken k={k} nummer={volgendFactuurNummer(klanten, vandaagNL())} />}
@@ -610,6 +614,38 @@ async function Stukken({ k, nummer }: { k: Klant; nummer: string }) {
       </form>
       </div>
     </div>
+  )
+}
+
+/** Het gesprek met deze klant, nieuwste bovenaan. Antwoorden doe je in WhatsApp zelf (knop bovenaan). */
+async function Whatsapp({ k }: { k: Klant }) {
+  const { berichten, bijgewerkt } = await leesWhatsapp(k)
+  const melding = !whatsappAan()
+    ? "WhatsApp is nog niet gekoppeld."
+    : !k.telefoon
+      ? "Vul bij Gegevens een telefoonnummer in, dan komt het gesprek hier vanzelf."
+      : !naarE164(k.telefoon)
+        ? "Het telefoonnummer bij Gegevens klopt niet. Schrijf het als 06 12345678 of +32 470 12 34 56."
+        : !bijgewerkt
+          ? "Nieuwe berichten ophalen lukte niet. Je ziet wat al bewaard was."
+          : !berichten.length
+            ? "Nog geen berichten sinds de koppeling."
+            : ""
+  return (
+    <Blok titel="WhatsApp">
+      {melding && <p role="status" className="m-0 py-3 text-gedempt">{melding}</p>}
+      <ol className="m-0 max-w-[760px] list-none p-0">
+        {berichten.map((b) => (
+          <li key={b.id} className="grid gap-x-5 border-b border-lijn py-3 sm:grid-cols-[112px_minmax(0,1fr)]">
+            <p className="m-0 text-[13px] text-gedempt"><time dateTime={b.datum}>{tijd(b.datum)}</time></p>
+            <div className="min-w-0">
+              <p className="m-0 text-[13px] font-semibold">{b.van === "klant" ? k.naam : "Nick"}{b.soort && <span className="font-normal text-gedempt">, {b.soort}</span>}</p>
+              {b.tekst && <p className="m-0 whitespace-pre-line [overflow-wrap:anywhere]">{b.tekst}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </Blok>
   )
 }
 

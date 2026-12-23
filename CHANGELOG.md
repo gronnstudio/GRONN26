@@ -7,6 +7,7 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Nog niet uitgebracht
 
+- **23 dec 2026 · WhatsApp op de klantpagina**: nieuw tabblad WhatsApp met het gesprek per klant, opgehaald via Bird en bewaard in het CRM. Alleen nummers van klanten; groepen en andere gesprekken worden niet bewaard. Privacyverklaring aangevuld.
 - **22 dec 2026 · Moodboard** (preview):
   - Nieuwe pagina `/moodboard`: foto's toevoegen, slepen, plakken, schalen en notities op een canvas; het bord blijft in de browser bewaard.
   - Het canvas zelf is rechtsonder groter te slepen; de maat blijft bewaard in de browser.

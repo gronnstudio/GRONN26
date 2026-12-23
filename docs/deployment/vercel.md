@@ -26,6 +26,7 @@ Alleen in Vercel (en lokaal in `.env.local`, die niet in git staat).
 | `EDITOR_ALLOWED_EMAIL` | het ene adres dat mag inloggen | niemand komt binnen |
 | `BLOB_READ_WRITE_TOKEN` | privé Vercel Blob: CRM, aanvragen, foto's | niets wordt bewaard |
 | `ANTHROPIC_API_KEY` | Grønn, urenvoorstel, vijverfoto | die functies werken niet |
+| `BIRD_API_KEY` | WhatsApp-gesprekken op de klantpagina (sleutel met alleen `whatsapp: read`) | tab WhatsApp zegt dat er niets gekoppeld is |
 | `MOLLIE_API_KEY` | betalen van borderpakketten en cadeaubon | geen online betaling |
 | `APPLE_PASS_TYPE_ID`, `APPLE_TEAM_ID`, `APPLE_PASS_CERT`, `APPLE_PASS_KEY` | visitekaartje in Apple Wallet | geen Apple-pas |
 | `GOOGLE_WALLET_ISSUER_ID`, `GOOGLE_WALLET_SERVICE_ACCOUNT` | visitekaartje in Google Wallet | geen Google-pas |

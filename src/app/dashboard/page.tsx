@@ -1,10 +1,12 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { redirect } from "next/navigation"
+import { after } from "next/server"
 import { Blok, FaseLijn, Kop, Leeg } from "@/components/crm/kop"
 import { NieuwKnop } from "@/components/crm/nieuw"
 import { leesKlanten } from "@/lib/beheer/klanten"
 import { leesStand } from "@/lib/beheer/stand"
+import { bewaarAlleWhatsapp } from "@/lib/beheer/whatsapp"
 import { klusdagen, onderhoudsbeurten } from "@/lib/crm/agenda"
 import { LOPEND, geldOverzicht, nuDoen, pijplijn, plusDagen, vandaagNL, type Actie } from "@/lib/crm/overzicht"
 import { euro } from "@/lib/format"
@@ -28,6 +30,7 @@ export default async function Vandaag({ searchParams }: { searchParams: Promise<
 
   const [klanten, stand] = await Promise.all([leesKlanten(), leesStand()])
   const nu = vandaagNL()
+  after(() => bewaarAlleWhatsapp(klanten, nu))
   const tot = plusDagen(nu, 14)
   const doen = nuDoen(klanten, stand, nu)
   const geld = geldOverzicht(klanten, nu)
