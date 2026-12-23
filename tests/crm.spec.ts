@@ -100,10 +100,9 @@ test("van aanvraag tot calculatie", async ({ page, request }) => {
   await naarTab(page, "gegevens")
   await page.locator('select[name="fase"]').selectOption("Opname")
   await page.locator('input[name="kans"]').fill("60")
-  // Pas weg als het bewaard is: eerder weggaan breekt het versturen af.
-  const bewaren = page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/dashboard/klanten/"))
   await page.getByRole("button", { name: "Bewaren", exact: true }).click()
-  await (await bewaren).finished()
+  // Pas weg als de nieuwe fase er staat: eerder weggaan breekt het bewaren af.
+  await expect(page.locator('[aria-current="step"]')).toHaveAccessibleName("Opname", { timeout: 20_000 })
   await naarTab(page, "overzicht")
   await expect(page.getByText("Aanvraag naar Opname")).toBeVisible()
   await expect(page.getByText(/Nog een vraag/)).toBeVisible()
