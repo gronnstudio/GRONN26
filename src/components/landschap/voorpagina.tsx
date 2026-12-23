@@ -4,10 +4,12 @@ import { T } from "@/components/taal"
 import { Pijl } from "@/components/pijl"
 import { TelLink } from "@/components/handoff/klant"
 import type { L } from "@/lib/i18n"
+import { NaReis } from "./na-reis"
 import { Reis } from "./reis"
 import "./landschap.css"
 
 // Sinds 22 dec 2026 is de voorpagina één 3D-reis (reis.tsx). De tekst is de bestaande copy.
+// Daarna schuift een vel met het werk en de diensten over de avondtuin (na-reis.tsx).
 //
 // Korter sinds 13 dec 2026 ("hoger niveau zonder gimmicks", Nick koos alle
 // vijf voorstellen): standpunt, "Zelf doen" (staat in Shop) en de werkwijze
@@ -20,11 +22,11 @@ import "./landschap.css"
 // gedeelde slot onderaan elke pagina (voet.tsx). Copy uit de brief; de
 // werkwijze is de bestaande, door Nick vastgestelde (14 nov 2026).
 
-const ROUTES: { href: string; naam: L; zin: L; tags: L[] }[] = [
-  { href: "/werk#tuinen", naam: { nl: "Ontwerp & advies", en: "Design & advice" }, zin: { nl: "Eerst helder krijgen wat past bij je tuin, je gebruik en je wensen.", en: "First getting clear on what suits your garden, how you use it and what you want." }, tags: [{ nl: "Tuinontwerp", en: "Garden design" }, { nl: "Beplantingsplan", en: "Planting plan" }, { nl: "Vijverscan", en: "Pond scan" }] },
-  { href: "/werk#tuinen", naam: { nl: "Tuinen & renovatie", en: "Gardens & renovation" }, zin: { nl: "Een bestaande buitenruimte opnieuw inrichten, van plan tot uitvoering.", en: "Redesigning an existing outdoor space, from plan to build." }, tags: [{ nl: "Aanleg", en: "Build" }, { nl: "Renovatie", en: "Renovation" }, { nl: "Bestrating", en: "Paving" }, { nl: "Onderhoud", en: "Maintenance" }] },
-  { href: "/werk#vijvers", naam: { nl: "Vijvers & water", en: "Ponds & water" }, zin: { nl: "Aandacht voor aanleg, renovatie en het samenspel van water, planten en techniek.", en: "Building, renovation and the interplay of water, plants and technology." }, tags: [{ nl: "Nieuwe vijver", en: "New pond" }, { nl: "Renovatie", en: "Renovation" }, { nl: "Filtering", en: "Filtration" }, { nl: "Onderhoud", en: "Maintenance" }] },
-  { href: "/tuinen/borderpakketten", naam: { nl: "Zelf aan de slag", en: "Do it yourself" }, zin: { nl: "Een duidelijk plan en gerichte hulp als je zelf wilt aanleggen.", en: "A clear plan and focused help if you want to build it yourself." }, tags: [{ nl: "Borderpakketten", en: "Border kits" }, { nl: "Plan op papier", en: "Plan on paper" }, { nl: "Materialen", en: "Materials" }] },
+const ROUTES: { href: string; naam: L; zin: L; tags: L[]; beeld: string }[] = [
+  { href: "/werk#tuinen", naam: { nl: "Ontwerp & advies", en: "Design & advice" }, zin: { nl: "Eerst helder krijgen wat past bij je tuin, je gebruik en je wensen.", en: "First getting clear on what suits your garden, how you use it and what you want." }, tags: [{ nl: "Tuinontwerp", en: "Garden design" }, { nl: "Beplantingsplan", en: "Planting plan" }, { nl: "Vijverscan", en: "Pond scan" }], beeld: "/reis/b6.webp" },
+  { href: "/werk#tuinen", naam: { nl: "Tuinen & renovatie", en: "Gardens & renovation" }, zin: { nl: "Een bestaande buitenruimte opnieuw inrichten, van plan tot uitvoering.", en: "Redesigning an existing outdoor space, from plan to build." }, tags: [{ nl: "Aanleg", en: "Build" }, { nl: "Renovatie", en: "Renovation" }, { nl: "Bestrating", en: "Paving" }, { nl: "Onderhoud", en: "Maintenance" }], beeld: "/reis/b14.webp" },
+  { href: "/werk#vijvers", naam: { nl: "Vijvers & water", en: "Ponds & water" }, zin: { nl: "Aandacht voor aanleg, renovatie en het samenspel van water, planten en techniek.", en: "Building, renovation and the interplay of water, plants and technology." }, tags: [{ nl: "Nieuwe vijver", en: "New pond" }, { nl: "Renovatie", en: "Renovation" }, { nl: "Filtering", en: "Filtration" }, { nl: "Onderhoud", en: "Maintenance" }], beeld: "/reis/b10.webp" },
+  { href: "/tuinen/borderpakketten", naam: { nl: "Zelf aan de slag", en: "Do it yourself" }, zin: { nl: "Een duidelijk plan en gerichte hulp als je zelf wilt aanleggen.", en: "A clear plan and focused help if you want to build it yourself." }, tags: [{ nl: "Borderpakketten", en: "Border kits" }, { nl: "Plan op papier", en: "Plan on paper" }, { nl: "Materialen", en: "Materials" }], beeld: "/reis/b13.webp" },
 ]
 
 export const STAPPEN: [L, L][] = [
@@ -37,7 +39,7 @@ export const STAPPEN: [L, L][] = [
 
 
 export function LandschapVoorpagina() {
-  const [ontwerp, tuinen, vijvers] = ROUTES
+  const [ontwerp, tuinen, vijvers, zelf] = ROUTES
   const dienst = (r: (typeof ROUTES)[number]) => (
     <>
       <h2 className="ls-display"><T t={r.naam} /></h2>
@@ -85,6 +87,7 @@ export function LandschapVoorpagina() {
           </div>,
         ]}
       />
+      <NaReis diensten={[vijvers, tuinen, ontwerp, zelf]} />
     </div>
   )
 }

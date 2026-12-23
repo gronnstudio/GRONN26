@@ -1,0 +1,54 @@
+/* Het vel na de 3D-reis (na-reis.tsx, 23 dec 2026). */
+.nr { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(96px, 40px + 14vw, 220px);
+  padding-block: clamp(80px, 30px + 12vw, 180px); border-radius: var(--foto-hoek); background: var(--grond); color: var(--inkt); }
+.nr-kop { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: clamp(32px, 16px + 4vw, 72px); }
+
+/* de strook: begint op de kolom, loopt rechts van het scherm af */
+.nr-strook { list-style: none; margin: 0; display: flex; gap: clamp(16px, 2vw, 32px); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory;
+  --rand: max(var(--g), calc((100vw - 1280px) / 2)); padding: 0 var(--rand); scroll-padding-inline: var(--rand); overscroll-behavior-x: contain; user-select: none; }
+.nr-strook::-webkit-scrollbar { display: none; }
+.nr-strook[data-sleept] { scroll-snap-type: none; }
+.nr-strook li { flex: 0 0 min(82vw, 760px); scroll-snap-align: start; }
+.nr-kaart { display: grid; gap: 6px; color: inherit; text-decoration: none; }
+.nr-kaart .nr-beeld { aspect-ratio: 4 / 3; margin-bottom: 14px; }
+.nr-beeld img { transition: scale 1200ms var(--ls-ease); }
+.nr-kaart:hover .ls-h3 { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
+.nr-plek, .nr-tags { font: 400 var(--t-klein)/var(--t-klein-r) var(--font-montserrat), sans-serif; }
+.nr-kaart:focus-visible, .nr-dienst:focus-visible { outline: 2px solid var(--oranje); outline-offset: 6px; border-radius: var(--foto-hoek); }
+/* alleen met een muis: twee pijlen bij de cursor, zodat je ziet dat je kunt slepen */
+.nr-wijzer { position: fixed; z-index: 5; left: -36px; top: -36px; width: 72px; height: 72px; display: none; align-items: center; justify-content: center; gap: 6px; border-radius: 999px;
+  background: var(--oranje); color: #212529; font-size: 20px; pointer-events: none; opacity: 0; scale: .6; transition: opacity 200ms, scale 300ms var(--ls-ease); }
+@media (hover: hover) and (pointer: fine) {
+  .nr-wijzer { display: flex; }
+  .nr-wijzer[data-zicht] { opacity: 1; scale: 1; }
+  .nr-strook, .nr-strook a { cursor: grab; }
+  .nr-strook[data-sleept], .nr-strook[data-sleept] a { cursor: grabbing; }
+  .nr-kaart:hover img { scale: 1.03; }
+}
+
+/* de diensten */
+.nr-diensten ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 56px; }
+.nr-dienst { display: grid; gap: 8px; color: inherit; text-decoration: none; }
+.nr-naam { display: flex; align-items: center; justify-content: space-between; gap: 16px; font: 700 var(--t-tussen)/var(--t-tussen-r) var(--font-syne), sans-serif; letter-spacing: -.015em; }
+.nr-naam svg { transition: translate 400ms var(--ls-ease); }
+.nr-dienst:hover .nr-naam svg { translate: 6px 0; }
+.nr-beeld-rij { position: relative; display: block; aspect-ratio: 4 / 3; margin-bottom: 12px; overflow: hidden; border-radius: var(--foto-hoek); }
+.nr-diensten img { object-fit: cover; }
+.nr-plak { display: none; }
+@media (min-width: 1024px) {
+  .nr-diensten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 96px; }
+  .nr-diensten ul { gap: 0; }
+  .nr-beeld-rij { display: none; }
+  .nr-diensten li { position: relative; border-top: 1px solid var(--lijn); }
+  .nr-diensten li:last-child { border-bottom: 1px solid var(--lijn); }
+  .nr-dienst { padding-block: clamp(56px, 11svh, 112px); }
+  .nr-naam { font-size: clamp(28px, 2.8vw, 40px); }
+  /* de lijn boven de gekozen regel trekt zich */
+  .nr-diensten li::before { content: ""; position: absolute; inset: -1px 0 auto; height: 1px; background: var(--inkt); scale: 0 1; transform-origin: left; transition: scale 900ms var(--ls-ease); }
+  .nr-diensten li[data-nu]::before { scale: 1 1; }
+  .nr-plak { display: block; position: sticky; top: calc((100svh - min(76svh, 720px)) / 2); height: min(76svh, 720px); overflow: hidden; border-radius: var(--foto-hoek); }
+  .nr-plak img { opacity: 0; scale: 1.08; transition: opacity 700ms, scale 1600ms var(--ls-ease); }
+  .nr-plak img[data-nu] { opacity: 1; scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .nr *, .nr *::before { transition: none !important; } }
+html.stil :is(.nr *, .nr *::before) { transition: none !important; }

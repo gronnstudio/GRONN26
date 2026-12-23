@@ -12,8 +12,9 @@ test("reis: elk hoofdstuk komt in beeld, een voor een", async ({ page }) => {
   const zichtbaar = page.locator(".rs-deel:not([data-weg])")
   for (const [i, plek] of [0, 2.4, 4.1, 5.7, 7.3, 9, 11.3].entries()) {
     await page.evaluate((p) => {
-      // de voet ligt aan het eind over de avondtuin en telt niet mee als scrollweg
-      const weg = document.querySelector(".rs")!.clientHeight - document.querySelector(".ls-voet")!.getBoundingClientRect().height
+      // het vel en de voet liggen aan het eind over de avondtuin en tellen niet mee als scrollweg
+      const hoog = (s: string) => document.querySelector(s)!.getBoundingClientRect().height
+      const weg = document.querySelector(".rs")!.clientHeight - hoog(".nr") - hoog(".ls-voet")
       scrollTo({ top: (p * weg) / 12.3, behavior: "instant" })
     }, plek)
     await expect(zichtbaar).toHaveCount(1, { timeout: 15_000 })
@@ -70,4 +71,34 @@ test("reis: minder beweging toont stille beelden onder elkaar", async ({ page })
   await expect(page.locator(".rs-doek")).toBeHidden()
   await page.getByRole("heading", { name: "Ontwerp & advies" }).scrollIntoViewIfNeeded()
   await expect(page.getByRole("heading", { name: "Ontwerp & advies" })).toBeVisible()
+})
+
+test("na de reis: de projectstrook sleep je met de muis zonder door te klikken, een klik opent het project", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 700 })
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/")
+  const strook = page.locator(".nr-strook")
+  await strook.scrollIntoViewIfNeeded()
+  await strook.evaluate((el) => el.scrollIntoView({ block: "center" }))
+  const vak = (await strook.boundingBox())!
+  const y = vak.y + 200
+  await page.mouse.move(700, y)
+  await page.mouse.down()
+  await page.mouse.move(100, y, { steps: 8 })
+  await page.mouse.up()
+  await expect.poll(() => strook.evaluate((el) => el.scrollLeft)).toBeGreaterThan(300)
+  await expect(page).toHaveURL(/\/$/)
+  await strook.getByRole("link", { name: "Terras Geulle" }).click()
+  await expect(page).toHaveURL(/terras-geulle/)
+})
+
+test("na de reis: het grote beeld wisselt mee met de dienst", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/")
+  const lijst = page.locator(".nr-diensten")
+  for (const [naam, beeld] of [["Tuinen & renovatie", "b14"], ["Zelf aan de slag", "b13"]]) {
+    await lijst.getByRole("link", { name: naam }).focus()
+    await expect(lijst.locator(".nr-plak img[data-nu]")).toHaveAttribute("src", new RegExp(beeld))
+  }
 })
