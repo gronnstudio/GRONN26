@@ -45,6 +45,21 @@ const PAKKETTEN: { id: string; label: L }[] = [
   { id: "op-maat", label: { nl: "Op maat", en: "Made to measure" } },
 ]
 
+// ?tuin=<vijver>-<terras>-<beplanting> komt van "Stel je tuin samen" in de
+// 3D-tuin (public/tuin3d). Alleen deze waarden tellen; de zin staat dan al in
+// het berichtveld, waar de bezoeker hem kan aanvullen of weghalen.
+const TUINKEUZES: Record<string, L>[] = [
+  { waterval: { nl: "een vijver met waterval", en: "a pond with a waterfall" }, stil: { nl: "een vijver met stil water", en: "a still pond" }, geen: { nl: "geen vijver", en: "no pond" } },
+  { zandsteen: { nl: "een terras van zandsteen", en: "a sandstone terrace" }, grijs: { nl: "een terras met grijze tegels", en: "a terrace with grey tiles" }, hout: { nl: "een houten terras", en: "a wooden terrace" } },
+  { kleurrijk: { nl: "kleurrijke beplanting", en: "colourful planting" }, wit: { nl: "witte en zachte beplanting", en: "white and soft planting" }, paars: { nl: "paarse en roze beplanting", en: "purple and pink planting" } },
+]
+function tuinzin(tuin: string | null): L | null {
+  const delen = (tuin ?? "").split("-")
+  if (delen.length !== TUINKEUZES.length || !delen.every((d, i) => Object.hasOwn(TUINKEUZES[i], d))) return null
+  const [a, b, c] = delen.map((d, i) => TUINKEUZES[i][d])
+  return { nl: `Mijn keuze in de 3D-tuin: ${a.nl}, ${b.nl} en ${c.nl}.`, en: `My choice in the 3D garden: ${a.en}, ${b.en} and ${c.en}.` }
+}
+
 type Status = "invullen" | "bezig" | "verzonden" | "terugval"
 // soort en budget in beide talen: de samenvatting volgt de taal, de mail naar mij blijft Nederlands.
 type Velden = { naam: string; email: string; telefoon: string; plaats: string; soort: L; pakket: L; budget: L; bericht: string }
@@ -241,6 +256,15 @@ export function KennismakenFormulier() {
     }
   }, [])
 
+  // De gekozen tuin staat vast klaar in het bericht, zolang er nog niets getypt is.
+  const formRef = useRef<HTMLFormElement>(null)
+  useEffect(() => {
+    const zin = tuinzin(new URLSearchParams(window.location.search).get("tuin"))
+    const vak = formRef.current?.elements.namedItem("bericht")
+    if (!zin || !(vak instanceof HTMLTextAreaElement)) return
+    if (["", zin.nl, zin.en].includes(vak.value.trim())) vak.value = `${kies(zin, taal)}\n`
+  }, [taal])
+
   // Na verzenden komt de melding op de plek van het formulier: focus erheen.
   useEffect(() => {
     if (status === "verzonden" || status === "terugval") kopRef.current?.focus()
@@ -371,7 +395,7 @@ export function KennismakenFormulier() {
   return (
     <div className="mt-[clamp(64px,8vw,120px)] grid items-start gap-y-14 md:grid-cols-[7fr_1fr_4fr] lg:grid-cols-[5fr_1fr_6fr]">
       {/* desktop: contact groot en vast links, het formulier breed rechts (eigenaar, 14 nov 2026: "loop desktop na") */}
-      <form onSubmit={verstuur} noValidate aria-label={kies({ nl: "Kennismaken", en: "Get in touch" }, taal)} className="relative flex flex-col gap-6 lg:col-start-3 lg:row-start-1">
+      <form ref={formRef} onSubmit={verstuur} noValidate aria-label={kies({ nl: "Kennismaken", en: "Get in touch" }, taal)} className="relative flex flex-col gap-6 lg:col-start-3 lg:row-start-1">
         {/* E-mail is type="text" met inputMode="email" (zelfde toetsenbord):
             type="email" haalt spaties stil weg vóór de controle ze ziet. */}
         <Veld label={{ nl: "Naam", en: "Name" }} {...veld("naam")} verplicht autoComplete="name" />

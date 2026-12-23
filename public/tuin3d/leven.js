@@ -78,7 +78,7 @@ export function maakLeven({ s, cam, U, MASKER, klein, oever, VIJVER, WATER, PLAN
         #include <colorspace_fragment>
         }` })); m.renderOrder = 1; m.frustumCulled = false; m.scale.setScalar(0.4 + 0.2 * los(i + 3)); groep.add(m)
     const baan = (t) => { const h = i * 0.9 + t * (0.1 + 0.035 * los(i)) * (i % 3 ? 1 : -1) + 0.35 * sin(t * 0.21 + i), q = (0.3 + 0.36 * los(i + 11) + 0.1 * sin(t * 0.17 + i * 2)) * oever(h); return [VIJVER[0] + cos(h) * q, VIJVER[1] + sin(h) * q] }
-    return { m, baan }
+    return { m, baan, x: 0, z: 0 }
   })
 
   // vlinders en vogels: twee vleugels per dier
@@ -101,11 +101,11 @@ export function maakLeven({ s, cam, U, MASKER, klein, oever, VIJVER, WATER, PLAN
   strooi(0, klein ? 70 : 150); strooi(1, klein ? 40 : 80); strooi(2, klein ? 50 : 110)
   const pg = new THREE.BufferGeometry(), uSchaal = { value: 800 }; pg.setAttribute("position", new THREE.Float32BufferAttribute(pp, 3)); pg.setAttribute("aS", new THREE.Float32BufferAttribute(pa, 4))
   const stof = new THREE.Points(pg, new THREE.ShaderMaterial({ uniforms: { ...U, uSchaal }, transparent: true, depthWrite: false,
-    vertexShader: `attribute vec4 aS;uniform float uTijd,uSchaal,uKleur,uWit,uAvond,uDim;varying vec4 vK;varying float vS,vR;
+    vertexShader: `attribute vec4 aS;uniform float uTijd,uSchaal,uKleur,uWit,uAvond,uDim,uVal,uGeen;varying vec4 vK;varying float vS,vR;
       void main(){vec3 p=position;float g=.02,a=0.;vec3 k=vec3(1.);vS=aS.x;vR=uTijd*(1.+aS.y*2.)+aS.z*6.;
       if(aS.x<.5){float h=mod(position.y*3.6-uTijd*(.13+.1*aS.y),3.6);p.y=h+.1;p.x+=sin(uTijd*.7+aS.z*6.)*.35+uTijd*.12;p.z+=cos(uTijd*.55+aS.w*6.)*.3;p.x=mod(p.x+10.5,21.)-10.5;g=.026+.014*aS.y;k=mix(vec3(.96,.92,.86),vec3(.93,.66,.64),step(.55,aS.w));a=.95*uKleur*(1.-uAvond)*(1.-uDim)*smoothstep(0.,.3,h)*(1.-smoothstep(3.,3.6,h));}
       else if(aS.x<1.5){p.y=.35+position.y*1.3+sin(uTijd*.6+aS.y*6.)*.25;p.x+=sin(uTijd*.35+aS.z*6.)*.9;p.z+=cos(uTijd*.3+aS.w*6.)*.9;g=.07;k=vec3(1.,.80,.30);a=uAvond*(1.-uDim)*pow(max(.0001,sin(uTijd*(.7+aS.y*.8)+aS.z*6.3)),3.);}
-      else{float l=fract(uTijd*(1.1+aS.y*.7)+aS.z);float zij=(aS.w-.5)*1.1;p=vec3(3.36+zij*.7071,-.14,-3.36+zij*.7071)+vec3(-.7071,0.,.7071)*(l*.42*aS.y+.02)+vec3(aS.z-.5,0.,aS.w-.5)*l*.3;p.y+=l*(.75+.5*aS.z)-l*l*1.25;g=.013+.012*aS.z;k=vec3(.95);a=.7*step(.6,uWit)*(1.-l)*mix(1.,.35,uAvond)*(1.-.9*uDim);}
+      else{float l=fract(uTijd*(1.1+aS.y*.7)+aS.z);float zij=(aS.w-.5)*1.1;p=vec3(3.36+zij*.7071,-.14,-3.36+zij*.7071)+vec3(-.7071,0.,.7071)*(l*.42*aS.y+.02)+vec3(aS.z-.5,0.,aS.w-.5)*l*.3;p.y+=l*(.75+.5*aS.z)-l*l*1.25;g=.013+.012*aS.z;k=vec3(.95);a=.7*uVal*step(uGeen,.02)*step(.6,uWit)*(1.-l)*mix(1.,.35,uAvond)*(1.-.9*uDim);}
       vec4 m=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;float px=g*uSchaal/max(.3,-m.z);gl_PointSize=clamp(px,1.5,60.);vK=vec4(k,a*min(1.,px/1.5)*smoothstep(.25,.7,-m.z));}`,
     fragmentShader: `varying vec4 vK;varying float vS,vR;void main(){vec2 p=gl_PointCoord*2.-1.;float a;
       if(vS<.5){float c=cos(vR),s=sin(vR);p=mat2(c,-s,s,c)*p;p.y/=.35+.4*abs(sin(vR*.8));a=1.-smoothstep(.8,1.,length(p));}
@@ -121,12 +121,17 @@ export function maakLeven({ s, cam, U, MASKER, klein, oever, VIJVER, WATER, PLAN
     const D = 5 + los(i) * 4, f = t / D + los(i + 5) * 9, n = floor(f), d = f - n, a = stuk(i * 31 + n), b = stuk(i * 31 + n + 1), w = max(0, min(1, (d - 0.35) / 0.65)), z = w * w * (3 - 2 * w), l = min(1, w * 6, (1 - w) * 6), ya = hoogte(a.x, a.z) + a.h, yb = hoogte(b.x, b.z) + b.h
     uit.set(a.x + (b.x - a.x) * z + sin(t * 2.1 + i) * 0.3 * l, ya + (yb - ya) * z + l * (0.45 + 0.18 * sin(t * 5.3 + i * 2)) + 0.03, a.z + (b.z - a.z) * z + cos(t * 1.7 + i) * 0.3 * l); return l
   }
+  let vorig = 0
   return { groep,
-    zet(tijd, u, H) {
+    zet(tijd, u, H, hand) {
       const dim = U.uDim.value, uit = max(0, min(1, (u - 10.7) / 0.9)), overdag = max(0, 1 - U.uAvond.value * 1.6) * uit
       lucht.visible = u > 10; groep.visible = u > 8.5; if (!groep.visible) return
       uSchaal.value = H * r.getPixelRatio() / (2 * Math.tan(cam.fov * Math.PI / 360))
-      for (const { m, baan } of VISSEN) { m.visible = u > 10.3; const a = baan(tijd), b = baan(tijd + 0.12); m.position.set(a[0], WATER + 0.006, a[1]); m.rotation.y = atan2(-(b[1] - a[1]), b[0] - a[0]) }
+      const dt = max(0, min(0.1, tijd - vorig)); vorig = tijd
+      for (const [i, f] of VISSEN.entries()) { const { m, baan } = f; m.visible = u > 10.3 && U.uGeen.value < 0.05; const a = baan(tijd), b = baan(tijd + 0.12)
+        // raakt iemand het water aan, dan komen ze in een kring kijken
+        const g = i * 0.9 + tijd * 0.22, d = 0.34 + 0.07 * i, tx = (hand.x + cos(g) * d - a[0]) * hand.k * 0.92, tz = (hand.z + sin(g) * d - a[1]) * hand.k * 0.92, s = 1 - Math.exp(-dt * (0.8 + 0.12 * i)), ox = f.x, oz = f.z; f.x += (tx - f.x) * s; f.z += (tz - f.z) * s
+        if (dt > 0) { b[0] += (f.x - ox) / dt * 0.12; b[1] += (f.z - oz) / dt * 0.12 } for (const p of [a, b]) { p[0] += f.x; p[1] += f.z } m.position.set(a[0], WATER + 0.006, a[1]); m.rotation.y = atan2(-(b[1] - a[1]), b[0] - a[0]) }
       vlinder.visible = bij.visible = overdag > 0.02; vogel.visible = overdag > 0.4 && dim < 0.5
       if (vlinder.visible) {
         for (let i = 0; i < NV; i++) { const l = vlucht(i, tijd, v); vlucht(i, tijd + 0.08, v2); o.position.copy(v); o.rotation.set(0, l > 0.02 ? atan2(v.x - v2.x, v.z - v2.z) : i, 0); zetVleugels(vlinder, i, l > 0.02 ? 0.25 + sin(tijd * 19 + i) : 0.95 + 0.35 * sin(tijd * 1.6 + i), (0.05 + 0.02 * los(i)) * overdag) }
