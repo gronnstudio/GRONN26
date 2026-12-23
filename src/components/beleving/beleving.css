@@ -15,23 +15,6 @@
 
 /* de keuzeknoppen voor het object, alleen op de preview */
 
-/* tekst die inkleurt bij scrollen (11 dec 2026, sitebreed 15 dec 2026).
-   De span .ink-r loopt als één lange regel: de verloopkant schuift er
-   regel voor regel overheen. 230% breed, zodat begin en eind helemaal
-   grijs of helemaal vol zijn. */
-@supports ((animation-timeline: view()) and ((background-clip: text) or (-webkit-background-clip: text))) {
-  @media (prefers-reduced-motion: no-preference) {
-    html:not(.stil) .ls-inkleur { view-timeline: --inkleur block; }
-    html:not(.stil) .ls-inkleur > .ink-r {
-      background-image: linear-gradient(90deg, currentColor 46%, color-mix(in srgb, currentColor 26%, transparent) 54%);
-      background-size: 230% 100%;
-      background-repeat: no-repeat;
-      -webkit-background-clip: text; background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: ink-vul linear both;
-      animation-timeline: --inkleur;
-      animation-range: entry 15% cover 50%;
-    }
-  }
-}
-@keyframes ink-vul { from { background-position: 100% 0; } to { background-position: 0 0; } }
+/* zinnen die woord voor woord inkleuren (11 dec 2026) */
+.bl-inkleur .bl-k { opacity: .3; transition: opacity .35s ease; }
+.bl-inkleur .bl-k.bl-aan { opacity: 1; }
