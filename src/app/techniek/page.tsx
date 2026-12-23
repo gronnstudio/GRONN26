@@ -1,3 +1,4 @@
+import { BLAUWE_UUR } from "@/components/landschap/beelden"
 import type { Metadata } from "next"
 import { Opening } from "@/components/wereld/opening"
 import { T } from "@/components/taal"
@@ -34,6 +35,7 @@ export default function Techniek() {
   return (
     <>
       <Opening
+        vol={BLAUWE_UUR}
         label={{ nl: `Techniek · ${AANTAL} onderdelen`, en: `Technology · ${AANTAL} parts` }}
         titel={{ nl: "Waar deze\nsite op draait", en: "What this\nsite runs on" }}
         zin={<T t={{ nl: "Vijf lagen, van je scherm tot de controle achter elke wijziging. Tik op een laag, typ, schuif en stuur zelf iets door.", en: "Five layers, from your screen to the checks behind every change. Tap a layer, type, slide and send something through yourself." }} />}

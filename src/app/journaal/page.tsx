@@ -4,7 +4,6 @@ import Link from "next/link"
 import { Foto } from "@/components/foto"
 import { STUKKEN, THEMAS, beeldVan, datumTekst } from "@/lib/data/blog"
 import { JournaalRaster } from "@/components/journaal/raster"
-import { Pijl } from "@/components/pijl"
 import { ArchBlok, ArchOpening } from "@/components/architect/architect"
 import { BEPLANTING } from "@/components/landschap/beelden"
 import { Opkomst } from "@/components/landschap/opkomst"
@@ -27,7 +26,7 @@ export default function JournaalPagina() {
       <ArchOpening
         beeld={BEPLANTING}
         titel={{ nl: "Journaal", en: "Journal" }}
-        zin={{ nl: "Wat ik zie in vijvers en tuinen, en wat jij nu kunt doen", en: "What I see in ponds and gardens, and what you can do now" }}
+        zin={<T t={{ nl: "Wat ik zie in vijvers en tuinen, en wat jij nu kunt doen", en: "What I see in ponds and gardens, and what you can do now" }} />}
       />
 
       {nieuw ? (
@@ -35,10 +34,10 @@ export default function JournaalPagina() {
           <Link href={`/journaal/${nieuw.slug}`} transitionTypes={["schuif"]}>
             <Foto foto={beeldVan(nieuw)} priority sizes="(min-width: 1024px) 60vw, 100vw" className="ca-nieuw-foto" />
             <div className="ca-nieuw-tekst">
-              <p className="ca-label"><span aria-hidden="true" className="ca-punt" /> <T t={{ nl: "Nieuw", en: "New" }} /> · {nieuw.rubriek}</p>
+              <p className="ca-label"><span aria-hidden="true" className="ca-punt" /> <T t={{ nl: "Nieuw", en: "New" }} />, {nieuw.rubriek}</p>
               <h2 id="journaal-nieuw" className="ca-nieuw-titel">{nieuw.titel}</h2>
               <p className="ca-nieuw-zin">{nieuw.beschrijving}</p>
-              <p className="ca-link"><T t={{ nl: "Lees verder", en: "Read more" }} /> <Pijl richting="e" /></p>
+              <p className="ca-link"><T t={{ nl: "Lees verder", en: "Read more" }} /></p>
             </div>
           </Link>
         </section>

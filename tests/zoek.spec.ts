@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./fixtures"
 
 // Zoeken en sneltoetsen (zoek.tsx): ⌘K/Ctrl K en "/" openen, typen geeft
 // treffers, Enter opent, Esc sluit en geeft de focus terug, g + letter navigeert.

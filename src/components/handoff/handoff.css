@@ -18,11 +18,11 @@
 .ho-kolom { width: calc(100% - 2 * var(--ho-goot)); max-width: calc(1440px - 2 * var(--ho-goot)); margin-inline: auto; }
 .ho-lbl {
   margin: 0;
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-family: var(--font-montserrat), sans-serif;
   font-weight: 600;
   font-size: .6875rem;
-  letter-spacing: .12em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  
   color: var(--gedempt);
 }
 .ho-h2 {
@@ -316,7 +316,7 @@ body:has(.ho-wizard) :is(.ho-kop, .ho-voet, .ho-dock, .ls-kop) { display: none !
 .hw { min-height: 100svh; padding: 0 var(--ho-goot) 64px; background: var(--linnen); color: var(--inkt); }
 .hw-kop { display: flex; align-items: center; justify-content: space-between; max-width: 720px; height: var(--ho-kop); margin-inline: auto; }
 .hw-kop a { display: inline-flex; align-items: center; min-height: 44px; }
-.hw-stapnr { margin: 0; font-family: var(--font-geist-mono), monospace; font-weight: 600; font-size: 13px !important; letter-spacing: .12em; text-transform: uppercase; }
+.hw-stapnr { margin: 0; font-family: var(--font-montserrat), sans-serif; font-weight: 600; font-size: 13px !important; letter-spacing: 0;  }
 .hw-balk { max-width: 720px; height: 4px; margin: 0 auto; border-radius: 999px; background: var(--lijn); overflow: hidden; }
 .hw-balk span { display: block; height: 100%; border-radius: inherit; background: var(--bos); transition: width 300ms var(--ho-ease); }
 .hw-inhoud { max-width: 720px; margin: 0 auto; padding-top: clamp(40px, 7vw, 80px); }
@@ -411,7 +411,7 @@ body:has(.ho-wizard) :is(.ho-kop, .ho-voet, .ho-dock, .ls-kop) { display: none !
 .ho-haak { font-weight: 600; color: var(--inkt) !important; }
 .ho-knoppen { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .ho-eind .ho-knoppen { justify-content: center; }
-.ho-prijs { font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 13px; letter-spacing: 0.02em; color: var(--bos) !important; }
+.ho-prijs { font-family: var(--font-montserrat), sans-serif; font-size: 13px; letter-spacing: 0; color: var(--bos) !important; }
 .ho-voorna { margin: 0 0 48px; display: grid; gap: 24px; }
 .ho-voorna-paar { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ho-voorna-paar .ho-lbl { margin-top: 8px; }
@@ -467,7 +467,7 @@ body:has(.ho-wizard) :is(.ho-kop, .ho-voet, .ho-dock, .ls-kop) { display: none !
 /* Geen schuifovergang van of naar een pagina met de vijverfilm: Safari op de
    iPhone legt de hele pagina vast als beeld, en met de film erin liep de
    telefoon vast (Nick, 11 dec 2026: "Iphone locked zichzelf"). */
-.vt-pagina:has(.ls-film) { view-transition-name: none !important; }
+.vt-pagina:has(.ls-film, .sz) { view-transition-name: none !important; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 ::view-transition-group(.schuif-in) { z-index: 2; }
 ::view-transition-new(.schuif-in) { animation: ho-schuif-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both; box-shadow: -24px 0 48px rgb(0 0 0 / .14); will-change: translate; }

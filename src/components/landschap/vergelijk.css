@@ -65,7 +65,10 @@ html.stil .ls-dienst-plus, html.stil .ls-dienst-plus::after { transition: none; 
 /* footer A (Nick, 17 dec 2026): het woordmerk over de volle rasterbreedte, onderrand
    afgesneden door de pagina; de dock zweeft eroverheen */
 .ls-voet .ls-voet-merk { overflow: hidden; margin-top: clamp(40px, 6vw, 96px); }
-.ls-voet .ls-voet-merk img { margin-bottom: -6%; }
+/* klein en heel, niet meer schermbreed afgesneden (Nick, 22 dec 2026: één groot moment per pagina) */
+.ls-voet .ls-voet-onder:has(+ .ls-voet-merk) { padding-bottom: 16px; }
+.ls-voet .ls-voet-merk.ls-voet-merk { margin-top: clamp(24px, 3vw, 40px); padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+.ls-voet .ls-voet-merk img { width: clamp(180px, 28vw, 400px); margin-bottom: 0; }
 .ls-voet .ls-voet-onder { padding-bottom: 16px; }
 .ls-uitnodiging .ls-label { color: var(--gedempt); }
 

@@ -1,6 +1,5 @@
 import Link from "next/link"
 import { T, type Tekst } from "@/components/taal"
-import { Pijl } from "@/components/pijl"
 
 /** Kop boven een werkblok, als de sectiekoppen van de voorpagina: "Vijverwerk" links, "Alle werk" met pijl rechts. */
 export function WerkKop({ id, children }: { id: string; children: React.ReactNode }) {
@@ -10,7 +9,7 @@ export function WerkKop({ id, children }: { id: string; children: React.ReactNod
         {children}<b className="ar-punt" aria-hidden>.</b>
       </h2>
       <Link href="/werk" className="ar-lbl w-lijnlink">
-        <T t={{ nl: "Alle werk", en: "All work" }} /> <Pijl richting="e" />
+        <T t={{ nl: "Alle werk", en: "All work" }} />
       </Link>
     </div>
   )

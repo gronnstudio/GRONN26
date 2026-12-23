@@ -68,8 +68,9 @@ test("weergave: donker kiezen zet html.donker en blijft bewaard", async ({ page 
   await zonderIntro(page)
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/over")
-  // desktop: Weergave rechts aan de rand onder Sneltoetsen (ar/kop.tsx) opent het paneel boven de pil
-  await page.getByRole("button", { name: "Weergave" }).click()
+  // sinds 16 dec 2026 geen rand meer: Weergave zit in het Menu van het dock
+  await page.locator('button[aria-controls="ar-dock-menu"]:visible').first().click()
+  await page.locator(".ar-rondknop").click()
   await page.click('#ar-dock-menu label:has(input[value="donker"])')
   await expect(page.locator("html")).toHaveClass(/donker/)
   await page.reload()
@@ -106,7 +107,7 @@ test("werk: vijvers en tuinen bovenaan, zonder prijzen; /vijvers en /tuinen stur
 })
 
 // Het dock (ar/kop.tsx, eigenaar 14 nov 2026): op de telefoon Werk, Studio,
-// Prijzen, Menu en Omhoog (Vijvers en Tuinen gingen op in Werk, 13 dec 2026);
+// Prijzen, Journaal, Shop (15 dec 2026), Menu en Omhoog (Vijvers en Tuinen gingen op in Werk, 13 dec 2026);
 // Menu klapt de pil open met de rest. Op desktop staat alles direct in de rij
 // en is er geen Menu-knop.
 // Elke breedte een eigen test: twee keer goto op één pagina brak op CI af met ERR_ABORTED.
@@ -119,39 +120,20 @@ for (const b of [390, 1440]) {
     for (const naam of ["Werk", "Studio", "Prijzen"]) await expect(nav.getByRole("link", { name: naam, exact: true })).toBeVisible()
     await expect(nav.getByRole("link", { name: "Werk", exact: true })).toHaveAttribute("aria-current", "page")
     // telefoon en tablet: Omhoog in het dock; desktop: los rechtsonder (eigenaar, 13 dec 2026)
-    const omhoog = b < 1024 ? nav.getByRole("button", { name: "Terug naar boven" }) : page.locator(".ar-omhoog-los")
+    // sinds 15 dec 2026 één dock op elke breedte (eigenaar: "geen uitzonderingen"): Omhoog in het dock
+    const omhoog = nav.getByRole("button", { name: "Terug naar boven" })
     await expect(omhoog).toBeDisabled()
     await page.mouse.wheel(0, 800)
     await expect(omhoog).toBeEnabled()
-    if (b >= 1024) {
-      await expect(nav.getByRole("button", { name: "Terug naar boven" })).toHaveCount(0)
-      const los = (await omhoog.boundingBox())!, dock = (await page.locator(".ar-dock").boundingBox())!
-      expect(los.x).toBeGreaterThanOrEqual(dock.x + dock.width)
-    }
     await expect(nav.getByRole("link", { name: "Prijzen", exact: true })).toBeInViewport()
     const menu = page.locator("#ar-dock-menu")
-    if (b < 1024) {
-      await expect(nav.locator(".ar-dock-rij").getByRole("link", { name: "Journaal", exact: true })).toBeHidden()
+    {
+      // sinds 15 dec 2026 zeven vakken: Journaal en Shop staan ook op de telefoon in de rij (eigenaar)
+      for (const naam of ["Journaal", "Shop"]) await expect(nav.locator(".ar-dock-rij").getByRole("link", { name: naam, exact: true })).toBeVisible()
       await nav.getByRole("button", { name: "Menu" }).click()
       for (const naam of ["Home", "Journaal", "Shop", "Vragen"]) await expect(menu.getByRole("link", { name: naam, exact: true })).toBeVisible()
       await page.keyboard.press("Escape")
       await expect(nav.getByRole("button", { name: "Menu" })).toBeFocused()
-      await expect(menu).toHaveAttribute("inert", "")
-    } else {
-      await expect(nav.getByRole("button", { name: "Menu" })).toBeHidden()
-      // Prijzen kwam erbij en Vragen ging uit de rij (11 dec 2026): de rij was vol
-      for (const naam of ["Home", "Studio", "Journaal", "Prijzen"]) await expect(nav.getByRole("link", { name: naam, exact: true })).toBeVisible()
-      // een klik opent het megamenu (aanwijzen niet meer, 11 dec 2026); open wisselt aanwijzen van sectie
-      const rij = nav.locator(".ar-dock-rij")
-      await rij.getByRole("link", { name: "Shop", exact: true }).hover()
-      await expect(menu).toHaveAttribute("inert", "")
-      await rij.getByRole("link", { name: "Shop", exact: true }).click()
-      await expect(menu.getByRole("link", { name: /Borderpakketten/ })).toBeVisible()
-      await expect(page).toHaveURL(/terras-geulle$/)
-      // Werk is een gewone link (Vijvers en Tuinen staan sinds 13 dec 2026 op de pagina zelf)
-      await expect(rij.getByRole("link", { name: "Werk", exact: true })).not.toHaveAttribute("aria-expanded", /.*/)
-      // Escape sluit het weer
-      await page.keyboard.press("Escape")
       await expect(menu).toHaveAttribute("inert", "")
     }
   })
@@ -193,26 +175,15 @@ for (const route of ["/", "/vijvers/aanleggen", "/werk", "/kennismaken", "/merk"
   })
 }
 
-test("borderpakket @390: een tik op de kaart opent het pakket onder de stapel", async ({ page }) => {
+test("borderpakket @390: Plan en planten klapt het plan uit", async ({ page }) => {
   await zonderIntro(page)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto("/tuinen/borderpakketten")
-  await expect(page.locator("#open-plukborder")).toBeHidden()
-  await page.click('a[href="#open-plukborder"]')
-  await expect(page.locator("#open-plukborder")).toBeVisible()
-  await expect(page.locator('#open-plukborder img[src="/borderpakketten/plan-plukborder.svg"]')).toBeVisible()
-})
-
-test("borderpakket @1280: het pakket schuift over de foto bij hover", async ({ page }) => {
-  await zonderIntro(page)
-  await page.setViewportSize({ width: 1280, height: 900 })
-  await page.goto("/tuinen/borderpakketten")
-  const kaart = page.locator("article", { has: page.locator("#pakket-vlinderborder") })
-  const paneel = kaart.locator(".bp-paneel")
-  await kaart.scrollIntoViewIfNeeded()
-  await expect(paneel).toHaveCSS("opacity", "0")
-  await kaart.hover()
-  await expect(paneel).toHaveCSS("opacity", "1")
+  const pakket = page.locator("#open-plukborder")
+  const plan = pakket.locator('img[src="/borderpakketten/plan-plukborder.svg"]')
+  await expect(plan).toBeHidden()
+  await pakket.locator("summary").click()
+  await expect(plan).toBeVisible()
 })
 
 test("borderpakket: de knop vult het pakket in en de mail noemt het", async ({ page }) => {
@@ -220,10 +191,7 @@ test("borderpakket: de knop vult het pakket in en de mail noemt het", async ({ p
   let body = ""
   await page.route("**/formsubmit.co/**", (r) => { body = r.request().postData() ?? ""; r.fulfill({ status: 200, contentType: "application/json", body: '{"success":"true"}' }) })
   await page.goto("/tuinen/borderpakketten")
-  // Desktop: het pakket schuift over de foto zodra de muis erop staat.
-  const kaart = page.locator("article", { has: page.locator("#pakket-plukborder") })
-  await kaart.hover()
-  await kaart.locator('a[href="/kennismaken?pakket=plukborder"]').click()
+  await page.locator('#open-plukborder a[href="/kennismaken?pakket=plukborder"]').click()
   await expect(page).toHaveURL(/pakket=plukborder/)
   await expect(page.locator('input[name="pakket"][value="plukborder"]')).toBeChecked()
   await page.fill('input[name="naam"]', "Test Persoon")
@@ -384,7 +352,8 @@ test("layout: Weergave in het dock heeft geen Blueprint-keuze", async ({ page })
   await zonderIntro(page)
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/over")
-  await page.getByRole("button", { name: "Weergave" }).click()
+  await page.locator('button[aria-controls="ar-dock-menu"]:visible').first().click()
+  await page.locator(".ar-rondknop").click()
   await expect(page.locator('#ar-dock-menu input[value="donker"]')).toBeAttached()
   await expect(page.locator('#ar-dock-menu input[value="plan"]')).toHaveCount(0)
 })

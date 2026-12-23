@@ -1,8 +1,8 @@
+import { BEEKLOOP, POEL, VIJVER_TERRAS, type Beeld as BeeldData } from "@/components/landschap/beelden"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { T } from "@/components/taal"
-import { Pijl } from "@/components/pijl"
 import { TelLink } from "@/components/handoff/klant"
 import { Opening } from "@/components/wereld/opening"
 import { Opkomst } from "@/components/landschap/opkomst"
@@ -29,6 +29,10 @@ export async function generateMetadata({ params }: { params: Promise<{ dienst: s
     openGraph: { title: p.seoTitel, description: p.beschrijving, url: `/vijvers/${p.slug}`, images: [{ url: p.foto.src, alt: p.foto.alt }] },
   }
 }
+
+// Het sfeerbeeld over de volle breedte bovenaan (Creative Architect, dec 2026);
+// de eigen projectfoto staat eronder, nooit onder tekst.
+const VOL: Record<string, BeeldData> = { aanleggen: POEL, "renoveren-en-onderhoud": VIJVER_TERRAS, "waterval-en-beekloop": BEEKLOOP }
 
 export default async function VijverDienstPagina({ params }: { params: Promise<{ dienst: string }> }) {
   const p = vijverPagina((await params).dienst)
@@ -57,7 +61,7 @@ export default async function VijverDienstPagina({ params }: { params: Promise<{
     <div className="ls">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(schema) }} />
       <Opkomst />
-      <Opening label={p.label} titel={p.titel} zin={<T t={p.zin} />} foto={p.foto} />
+      <Opening vol={VOL[p.slug] ?? POEL} label={p.label} titel={p.titel} zin={<T t={p.zin} />} foto={p.foto} />
 
       <section className="ls-raster ls-sectie ls-twee" aria-labelledby="dienst-wat">
         <div className="ls-twee-kop ls-op">
@@ -111,12 +115,12 @@ export default async function VijverDienstPagina({ params }: { params: Promise<{
           <ul className="ls-lijnlijst">
             {p.links.map((l) => (
               <li key={l.href}>
-                <Link href={l.href}><T t={l.naam} /> <Pijl richting="e" /></Link>
+                <Link href={l.href}><T t={l.naam} /></Link>
               </li>
             ))}
           </ul>
           <TelLink href="/kennismaken" gebeurtenis="cta_kennismaken" plek={`vijvers-${p.slug}`} className="ls-knop ls-knop-actie">
-            <T t={{ nl: "Kennismaken", en: "Get in touch" }} /> <Pijl richting="ne" />
+            <T t={{ nl: "Kennismaken", en: "Get in touch" }} />
           </TelLink>
         </div>
       </section>

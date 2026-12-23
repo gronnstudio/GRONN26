@@ -8,6 +8,7 @@ import { Waterroute } from "@/components/werk/waterroute"
 import { Galerij } from "@/components/werk/diashow"
 import { Foto } from "@/components/foto"
 import "@/components/werk/werk.css"
+import { ProjectKort } from "@/components/werk/kort"
 import { Pijl } from "@/components/pijl"
 import {
 
@@ -105,6 +106,7 @@ export default function Vijverrenovatie() {
             ...(INVESTERING ? [[nlEn("Investering", "Investment"), nlEn(`rond € ${INVESTERING}`, `around €${INVESTERING.replace(/\./g, ",")}`)] as [Tekst, Tekst]] : []),
           ]}
         />
+        <ProjectKort href="/werk/vijverrenovatie" />
 
         <section aria-labelledby="inleiding-kop" className="w-sectie">
           <span id="inleiding-kop" className="sr-only"><T t={nlEn("Inleiding", "Introduction")} /></span>

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./fixtures"
 
 // Wat AI-assistenten en zoekmachines lezen: /llms.txt en de JSON-LD.
 test("llms.txt noemt positionering, prijzen, journaal en geen adres", async ({ request }) => {
