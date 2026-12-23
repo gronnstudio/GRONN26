@@ -7,6 +7,11 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Nog niet uitgebracht
 
+- **23 dec 2026 · Greun, de assistent in het dashboard**:
+  - Greun kent de agenda, het geld, de uren en elke klant, en zoekt zelf een klant op als dat nodig is.
+  - Vertel wat je deed of afsprak en Greun zet het klaar: notitie, volgende stap, fase, uren, afspraak of nieuwe klant. Pas na Doen of "ja" gebeurt het, en het kan weer ongedaan.
+  - Praten: Greun stopt met opnemen als je stil bent, antwoordt hardop en luistert na een vraag vanzelf weer. In Chrome kan hij luisteren naar zijn naam.
+  - Het blok over één klant is uit de vaste tekst voor de assistent gehaald: daar stond een adres in.
 - **23 dec 2026 · Dashboard, deel 2: elk scherm opnieuw gemaakt**:
   - Klant, geld, offertes, facturen, inkoop, calculaties, planning, uren, aanvragen, catalogus, leveranciers, vragenlijst, media, social, Instagram, links en instellingen zijn van nul opgebouwd.
   - De opname van een tuin en het rekenblad ook: per regel zie je alleen wat, hoeveel en voor hoeveel, de rest staat onder Meer.

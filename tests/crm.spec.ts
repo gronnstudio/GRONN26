@@ -644,7 +644,7 @@ test("Greun opent op de klantkaart met die klant en blijft open", async ({ page 
   await page.goto("/dashboard/klanten/noah-goffin")
   await page.getByRole("button", { name: "Vraag Greun" }).click()
   const paneel = page.getByRole("complementary", { name: "Greun" })
-  await expect(paneel).toContainText("kent deze klant")
+  await expect(paneel).toContainText("Vat deze klant samen")
   await page.reload()
   await expect(paneel).toBeVisible()
 })
