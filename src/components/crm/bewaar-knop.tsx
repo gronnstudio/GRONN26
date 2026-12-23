@@ -5,7 +5,7 @@ import { useFormStatus } from "react-dom"
 
 // Een bewaarknop die laat zien dat hij iets doet: "Bewaren…" zolang het
 // formulier verstuurd wordt, daarna twee tellen "Bewaard ✓".
-export function BewaarKnop({ children, className = "crm-knop" }: { children: React.ReactNode; className?: string }) {
+export function BewaarKnop({ children, className }: { children: React.ReactNode; className: string }) {
   const { pending } = useFormStatus()
   const [klaar, setKlaar] = useState(false)
   const bezig = useRef(false)

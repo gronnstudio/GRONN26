@@ -14,11 +14,11 @@ async function wijzig(f: (r: Regel[]) => Regel[]) {
 
 const tekst = (d: FormData, k: string, n: number) => String(d.get(k) ?? "").trim().slice(0, n)
 
-export async function nieuweRegel(d: FormData) {
+export async function nieuweRegel(d: FormData): Promise<string | void> {
   const datum = tekst(d, "datum", 10)
   const uren = Math.round(Number(String(d.get("uren") ?? "").replace(",", ".")) * 4) / 4
   const soort = tekst(d, "soort", 40) as Soort
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(datum) || !(uren > 0 && uren <= 16) || !SOORTEN.includes(soort)) return
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(datum) || !(uren > 0 && uren <= 16) || !SOORTEN.includes(soort)) return "Vul uren in tussen een kwartier en 16 uur."
   const regel: Regel = { id: crypto.randomUUID(), datum, soort, klant: tekst(d, "klant", 80), wat: tekst(d, "wat", 300), uren }
   await wijzig((r) => [regel, ...r])
 }

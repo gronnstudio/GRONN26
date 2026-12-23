@@ -1,261 +1,150 @@
-import { toonNummer } from "@/lib/crm/nummer"
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Blok, Cijfer, Cijfers, Kop, Leeg } from "@/components/crm/kop"
-import { TE_BETALEN, TODOS } from "@/lib/beheer/data"
-import { betaalstand, leesKlanten } from "@/lib/beheer/klanten"
-import { DOCUMENTEN } from "@/lib/data/legal"
-import { geldOverzicht, jaarOverzicht, vandaagNL, type Openstaand } from "@/lib/crm/overzicht"
+import { Deel, Feiten, Kop, Tabel, hoofd, kort } from "@/components/crm/schil/delen"
+import { Inkooplijst } from "@/components/crm/schil/inkooplijst"
+import { Stand, StukActies, padVan } from "@/components/crm/schil/stukken"
+import { Venster } from "@/components/crm/schil/venster"
+import { leesInkoop } from "@/lib/beheer/inkoop"
+import { leesKlanten } from "@/lib/beheer/klanten"
 import { RECONSTRUCTIE, leesUren, weekTotaal } from "@/lib/beheer/uren"
+import { documentRijen, somEuro } from "@/lib/crm/documenten"
+import { metBtw, teBetalen } from "@/lib/crm/inkoop"
+import { toonNummer } from "@/lib/crm/nummer"
+import { geldOverzicht, jaarOverzicht, vandaagNL } from "@/lib/crm/overzicht"
 import { euro } from "@/lib/format"
 import { lijstBetalingen } from "@/lib/mollie"
-import { BewaarKnop } from "@/components/crm/bewaar-knop"
-import { bewaarVasteTeksten, koppelMollie } from "./acties"
-import { leesTeksten } from "@/lib/beheer/teksten"
-import { leesInkoop } from "@/lib/beheer/inkoop"
-import { teBetalen } from "@/lib/crm/inkoop"
-import { InkoopTabel } from "@/components/crm/inkoop-tabel"
-import { Icoon } from "@/components/crm/iconen"
+import { koppelMollie } from "./acties"
 
-// Geld en papieren: wat je nog krijgt en wat er aan offertes openstaat (uit de
-// klantkaarten), wat je zelf nog moet betalen, en de kleine letters. Facturen
-// maken en boeken blijft in DigiBoox; hier zie je wat er openstaat.
-export const metadata: Metadata = { title: "Geld en papieren" }
+// Geld in één oogopslag: wat je nog krijgt, wat je zelf nog moet betalen en hoe het jaar loopt.
+export const metadata: Metadata = { title: "Geld" }
 export const dynamic = "force-dynamic"
 
-const datum = (d: string) => new Date(`${d.slice(0, 10)}T12:00`).toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" })
-const dagenGeleden = (d: string, nu: string) => Math.round((Date.parse(`${nu}T12:00Z`) - Date.parse(`${d.slice(0, 10)}T12:00Z`)) / 86_400_000)
+const STATUS: Record<string, string> = { paid: "Betaald", open: "Open", pending: "Bezig", authorized: "Goedgekeurd", canceled: "Geannuleerd", expired: "Verlopen", failed: "Mislukt" }
+const uur = (n: number) => n.toLocaleString("nl-NL", { maximumFractionDigits: 1 })
+const maandNaam = (m: string) => hoofd(new Date(`${m}-15T12:00Z`).toLocaleDateString("nl-NL", { month: "long" }))
 
 export default async function Geld() {
-  const [klanten, uren, mollie, inkoop, teksten] = await Promise.all([leesKlanten(), leesUren(), lijstBetalingen(), leesInkoop(), leesTeksten()])
-  const open = teBetalen(inkoop)
+  const [klanten, uren, mollie, inkoop] = await Promise.all([leesKlanten(), leesUren(), lijstBetalingen(), leesInkoop()])
   const nu = vandaagNL()
-  const g = geldOverzicht(klanten, nu)
   const jaar = nu.slice(0, 4)
+  const g = geldOverzicht(klanten, nu)
+  const krijgen = documentRijen(klanten, "Factuur", nu).filter((r) => r.status !== "Betaald").sort((a, b) => a.stuk.datum.localeCompare(b.stuk.datum))
+  const wachten = documentRijen(klanten, "Offerte", nu).filter((r) => r.status === "Open")
+  const betalen = teBetalen(inkoop)
+  const dezeMaand = inkoop.filter((i) => i.datum.startsWith(nu.slice(0, 7)))
   const maanden = jaarOverzicht(klanten, [...RECONSTRUCTIE.map((r) => ({ datum: r.maandag, uren: weekTotaal(r) })), ...uren], jaar)
     .filter((m) => m.maand <= nu.slice(0, 7))
     .filter((m, i, l) => l.slice(0, i + 1).some((x) => x.gefactureerd || x.uren)) // lege maanden vóór de start weg
+  const som = maanden.reduce((t, m) => ({ fact: t.fact + m.gefactureerd, binnen: t.binnen + m.ontvangen, uren: t.uren + m.uren }), { fact: 0, binnen: 0, uren: 0 })
+
   const gekoppeld = new Map(klanten.flatMap((k) => k.stukken.filter((x) => x.mollie).map((x) => [x.mollie!, k] as const)))
+  const los = (mollie ?? []).filter((b) => b.status === "paid" && !gekoppeld.has(b.id))
   const doelen = klanten.flatMap((k) => [
-    ...k.stukken.filter((x) => x.soort === "Factuur" && !x.rond).map((x) => ({ waarde: `${k.id}|${x.id}`, naam: `${k.naam}, factuur ${x.nummer} (${euro(x.bedrag)})` })),
-    { waarde: `${k.id}|`, naam: `${k.naam}, nieuw ontvangen bedrag` },
+    ...k.stukken.filter((x) => x.soort === "Factuur" && !x.rond).map((x) => ({ waarde: `${k.id}|${x.id}`, naam: `${k.naam}, factuur ${toonNummer(x.nummer)}, ${euro(x.bedrag)}` })),
+    { waarde: `${k.id}|`, naam: `${k.naam}, zonder factuur` },
   ])
 
   return (
-    <>
-      <Kop pad={[{ naam: "Bedrijf" }, { naam: "Geld en papieren" }]} titel="Geld en papieren" sub="Openstaand uit de klantkaarten (incl. btw). Vink een factuur af op de klantkaart als hij betaald is; de bank en de btw-aangifte zie je in DigiBoox.">
-        <a href="https://account.digiboox.app" target="_blank" rel="noreferrer" className="crm-knop-rand">DigiBoox <Icoon naam="extern" className="inline size-[13px]" /></a>
+    <main className="nc">
+      <Kop titel={krijgen.length ? `Je krijgt nog ${euro(somEuro(krijgen))}` : "Alles is betaald"} sub={g.teLaat.length ? <span className="rood">Daarvan is {euro(g.teLaatSom)} te laat.</span> : krijgen.length ? "Niets is te laat." : "Er staat geen factuur meer open."}>
+        <a href="https://account.digiboox.app" target="_blank" rel="noreferrer" className="knop">DigiBoox</a>
+        <a href="https://my.mollie.com/dashboard" target="_blank" rel="noreferrer" className="knop">Mollie</a>
       </Kop>
-      <main className="mx-auto grid max-w-[1440px] gap-8 px-8 py-6">
-        <Cijfers>
-          <Cijfer label="Te ontvangen" waarde={euro(g.teOntvangenSom)} let={g.teOntvangenSom > 0} uitleg={`${g.teOntvangen.length} facturen`} />
-          <Cijfer label="Te laat" waarde={euro(g.teLaatSom)} let={g.teLaatSom > 0} uitleg={g.teLaat.length ? `${g.teLaat.length} zonder herinnering, na 14 dagen` : "niets over de 14 dagen"} />
-          <Cijfer label="Offertes open" waarde={euro(g.offertesOpenSom)} uitleg={`${g.offertesOpen.length} zonder akkoord`} />
-          <Cijfer label="Gefactureerd deze maand" waarde={euro(g.dezeMaand)} />
-          <Cijfer label="Daarvan afgevinkt" waarde={euro(g.betaaldDezeMaand)} />
-        </Cijfers>
 
-        <div className="grid gap-8 2xl:grid-cols-2">
-          <Blok titel="Te ontvangen">
-            <Lijst rijen={g.teOntvangen} nu={nu} leeg="Alle facturen zijn afgevinkt." oud />
-          </Blok>
-          <div id="offertes">
-            <Blok titel="Offertes zonder akkoord">
-              <Lijst rijen={g.offertesOpen} nu={nu} leeg="Geen offertes die nog op akkoord wachten." />
-            </Blok>
-          </div>
+      <div className="twee dicht">
+        <div>
+          {los.length > 0 && (
+            <Deel titel={los.length === 1 ? "Een betaling zonder klant" : `${los.length} betalingen zonder klant`}>
+              <ul className="lijst">
+                {los.map((b) => (
+                  <li key={b.id} className="regel">
+                    <span><b>{euro(b.bedrag)}{b.naam && ` van ${b.naam}`}</b><span className="dim">{b.omschrijving}</span></span>
+                    <span className="dim klein wanneer">{hoofd(kort(b.betaald ?? b.datum, nu))}</span>
+                    <Venster knop="Bij welke klant?" titel={`${euro(b.bedrag)} koppelen`} uitleg={b.omschrijving} bewaar="Koppelen" klaar="Gekoppeld" actie={koppelMollie.bind(null, b.id)}>
+                      <label className="heel">Klant en factuur<select name="doel" required defaultValue=""><option value="" disabled>Kies</option>{doelen.map((d) => <option key={d.waarde} value={d.waarde}>{d.naam}</option>)}</select></label>
+                    </Venster>
+                  </li>
+                ))}
+              </ul>
+            </Deel>
+          )}
+          <Deel titel="Nog te krijgen" rechts={<Link href="/dashboard/facturen" className="link">Alle facturen</Link>}>
+            <Tabel
+              kop={["Klant", "Factuur", "Stand", "Met btw", ""]}
+              rechts={[3, 4]}
+              leeg="Alle facturen zijn betaald."
+              rijen={krijgen.map((r) => ({
+                id: r.stuk.id,
+                cellen: [
+                  <Link key="k" href={`/dashboard/klanten/${r.klant.id}`}>{r.klant.naam}</Link>,
+                  padVan(r.stuk) ? <a key="f" href={padVan(r.stuk)}>{toonNummer(r.stuk.nummer)}</a> : toonNummer(r.stuk.nummer),
+                  <span key="s"><Stand s={r.stuk} nu={nu} /></span>,
+                  euro(r.stuk.bedrag),
+                  <StukActies key="a" klant={r.klant} s={r.stuk} nu={nu} vast={false} />,
+                ],
+              }))}
+            />
+          </Deel>
+          <Deel titel="Zelf te betalen" rechts={<Link href="/dashboard/inkoop" className="link">Alle inkoop</Link>}>
+            <Inkooplijst lijst={betalen} namen={new Map(klanten.map((k) => [k.id, k.naam]))} nu={nu} leeg="Je hebt niets meer te betalen." />
+          </Deel>
+          <Deel titel={`Hoe ${jaar} loopt`}>
+            <Tabel
+              kop={["Maand", "Gefactureerd", "Betaald", "Uren", "Per uur"]}
+              rechts={[1, 2, 3, 4]}
+              leeg="Nog geen facturen of uren dit jaar."
+              rijen={[
+                ...maanden.map((m) => ({
+                  id: m.maand,
+                  cellen: [maandNaam(m.maand), m.gefactureerd ? euro(m.gefactureerd) : null, m.gefactureerd ? <span key="b" className={m.ontvangen < m.gefactureerd ? "rood" : undefined}>{euro(m.ontvangen)}</span> : null, m.uren ? uur(m.uren) : null, m.perUur ? euro(m.perUur) : null],
+                })),
+                ...(maanden.length ? [{ id: "samen", cellen: ["Samen", ...[euro(Math.round(som.fact * 100) / 100), euro(Math.round(som.binnen * 100) / 100), uur(som.uren), som.uren && som.fact ? euro(Math.round(som.fact / 1.21 / som.uren)) : null].map((w, i) => <b key={i}>{w}</b>)] }] : []),
+              ]}
+            />
+            <p className="dim klein" style={{ marginTop: 10 }}>Per uur is wat je factureerde zonder 21% btw, gedeeld door je uren. Materiaal zit er nog in.</p>
+          </Deel>
         </div>
-
-        <Blok titel={`Jaaroverzicht ${jaar}`} rechts={<span className="text-gedempt">per uur = gefactureerd excl. 21 % btw ÷ uren</span>}>
-          {maanden.length ? <Jaar maanden={maanden} /> : <Leeg>Nog geen facturen of uren dit jaar.</Leeg>}
-        </Blok>
-
-        <Blok titel="Betalingen via Mollie" rechts={<a href="https://my.mollie.com/dashboard" target="_blank" rel="noreferrer" className="text-accent-tekst">Mollie <Icoon naam="extern" className="inline size-[13px]" /></a>}>
-          {!mollie ? (
-            <Leeg>Mollie is niet bereikbaar (geen sleutel of geen verbinding).</Leeg>
-          ) : !mollie.length ? (
-            <Leeg>Nog geen betalingen in Mollie.</Leeg>
-          ) : (
-            <table className="crm-tabel">
-              <thead>
-                <tr><th>Datum</th><th>Omschrijving</th><th>Status</th><th className="text-right">Bedrag</th><th>Klant</th></tr>
-              </thead>
-              <tbody>
-                {mollie.map((b) => {
+        <aside>
+          <Deel titel="Deze maand">
+            <Feiten
+              lijst={[
+                ["Gefactureerd, met btw", euro(g.dezeMaand)],
+                ["Daarvan betaald", euro(g.betaaldDezeMaand)],
+                ["Inkoop, zonder btw", euro(dezeMaand.reduce((t, i) => t + i.bedrag, 0) / 100)],
+                ["Btw die je terugvraagt", euro(dezeMaand.reduce((t, i) => t + metBtw(i) - i.bedrag, 0) / 100)],
+              ]}
+            />
+          </Deel>
+          <Deel titel="Offertes die wachten" rechts={<Link href="/dashboard/offertes" className="link">Alle offertes</Link>}>
+            {wachten.length ? (
+              <ul className="lijst">
+                {wachten.map((r) => (
+                  <li key={r.stuk.id}><Link href={`/dashboard/klanten/${r.klant.id}?tab=stukken`} className="kort"><span>{r.klant.naam}<br /><span className="dim klein">{hoofd(kort(r.stuk.datum, nu))}</span></span><span>{euro(r.stuk.bedrag)}</span></Link></li>
+                ))}
+              </ul>
+            ) : (
+              <p className="leeg">Er wacht geen offerte op antwoord.</p>
+            )}
+          </Deel>
+          <Deel titel="Betalingen in Mollie">
+            {mollie?.length ? (
+              <ul className="lijst">
+                {mollie.slice(0, 10).map((b) => {
                   const k = gekoppeld.get(b.id)
                   return (
-                    <tr key={b.id}>
-                      <td className="crm-cijfer text-[13px] text-gedempt">{datum(b.betaald ?? b.datum)}</td>
-                      <td>{b.omschrijving}{b.naam && <span className="ml-2 text-[13px] text-gedempt">{b.naam}</span>}</td>
-                      <td className={`text-[13px] ${b.status === "paid" ? "" : "text-gedempt"}`}>{STATUS[b.status] ?? b.status}</td>
-                      <td className="crm-cijfer text-right">{euro(b.bedrag)}</td>
-                      <td>
-                        {k ? (
-                          <Link href={`/dashboard/klanten/${k.id}?tab=stukken`} className="crm-link">{k.naam}</Link>
-                        ) : b.status === "paid" ? (
-                          <form action={koppelMollie.bind(null, b.id)} className="flex gap-1">
-                            <select name="doel" required defaultValue="" aria-label="Koppel aan" className="crm-veld crm-knop-klein max-w-[260px]">
-                              <option value="" disabled>Koppel aan…</option>
-                              {doelen.map((d) => <option key={d.waarde} value={d.waarde}>{d.naam}</option>)}
-                            </select>
-                            <BewaarKnop className="crm-knop-rand crm-knop-klein">Koppel</BewaarKnop>
-                          </form>
-                        ) : (
-                          <span className="text-gedempt">—</span>
-                        )}
-                      </td>
-                    </tr>
+                    <li key={b.id} className="kort">
+                      <span>{k ? <Link href={`/dashboard/klanten/${k.id}?tab=stukken`}>{k.naam}</Link> : b.omschrijving}<br /><span className="dim klein">{STATUS[b.status] ?? b.status}, {kort(b.betaald ?? b.datum, nu)}</span></span>
+                      <span>{euro(b.bedrag)}</span>
+                    </li>
                   )
                 })}
-              </tbody>
-            </table>
-          )}
-        </Blok>
-
-        <Blok titel="Zelf te betalen" rechts={<Link href="/dashboard/inkoop" className="text-accent-tekst">Inkoop toevoegen</Link>}>
-          {open.length ? <InkoopTabel lijst={open} naam={new Map(klanten.map((k) => [k.id, k.naam]))} nu={vandaagNL()} /> : <p className="m-0 text-[13px] text-gedempt">Geen open inkoopfacturen. Zet ze onder Inkoop, met de PDF erbij.</p>}
-          <details className="mt-3">
-            <summary className="cursor-pointer text-[13px] text-gedempt">Oude lijst uit de mail (stand 7 okt 2026)</summary>
-          <table className="crm-tabel">
-            <thead>
-              <tr><th>Van</th><th>Waarvoor</th><th>Stand</th><th>Vervaldag</th><th className="text-right">Bedrag</th></tr>
-            </thead>
-            <tbody>
-              {TE_BETALEN.map((f) => (
-                <tr key={f.nummer}>
-                  <td className="font-semibold">{toonNummer(f.nummer)}</td>
-                  <td>{f.aan}</td>
-                  <td className="text-[13px] text-let">{f.stand}</td>
-                  <td className="crm-cijfer text-[13px] text-gedempt">{datum(f.vervalt)}</td>
-                  <td className="crm-cijfer text-right">{f.bedrag ? euro(f.bedrag) : "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          </details>
-        </Blok>
-
-        <Blok titel="Vaste teksten op offertes" rechts={<span className="text-gedempt">{"{naam}"} wordt de naam van de klant</span>}>
-          <form action={bewaarVasteTeksten} className="grid gap-4 @min-[900px]:grid-cols-2">
-            <label className="grid gap-1 text-[13px]">Boven de offerte<textarea name="begin" rows={5} defaultValue={teksten.begin} className="crm-veld resize-y leading-[1.5]" /></label>
-            <label className="grid gap-1 text-[13px]">Onder de offerte<textarea name="slot" rows={5} defaultValue={teksten.slot} className="crm-veld resize-y leading-[1.5]" /></label>
-            <div><BewaarKnop>Teksten bewaren</BewaarKnop></div>
-          </form>
-        </Blok>
-
-        <Blok titel="Te regelen">
-          <ul className="crm-lijst m-0 grid list-none divide-y divide-lijn p-0">
-            {TODOS.map((t) => (
-              <li key={t.wat} className="px-4 py-3">
-                <div className="flex items-start justify-between gap-3">
-                  <b className="font-semibold">{t.wat}</b>
-                  {t.dringend && <span className="crm-badge crm-badge-let">Eerst</span>}
-                </div>
-                <p className="m-0 mt-1 text-[13px] text-gedempt">{t.waarom}</p>
-                <p className="crm-cijfer m-0 mt-1 text-[13px]">{t.kosten}</p>
-              </li>
-            ))}
-          </ul>
-        </Blok>
-
-        <Blok titel="Kleine letters" rechts={<a href="/documenten/GRONN-bijlagen-particulier.zip" download className="text-accent-tekst">Bijlagen voor een particuliere offerte (zip) <Icoon naam="download" className="inline size-[13px]" /></a>}>
-          <table className="crm-tabel">
-            <thead>
-              <tr><th>Document</th><th>Stand</th><th /></tr>
-            </thead>
-            <tbody>
-              {[
-                ...DOCUMENTEN.map(({ doc, pagina, pdf }) => ({ titel: doc.title, sub: `${doc.status === "vastgesteld" ? "Vastgesteld" : "Concept"}, ${datum(doc.updated)}`, pagina, pdf })),
-                { titel: "Fototoestemming", sub: "Leeg formulier", pagina: "", pdf: "GRONN-fototoestemming.pdf" },
-              ].map((d) => (
-                <tr key={d.titel}>
-                  <td className="font-semibold">{d.titel}</td>
-                  <td className="text-gedempt">{d.sub}</td>
-                  <td className="text-right whitespace-nowrap">
-                    {d.pagina && <Link href={d.pagina} className="crm-knop-stil crm-knop-klein">Bekijk</Link>}
-                    <a href={`/documenten/${d.pdf}`} download className="crm-knop-rand crm-knop-klein ml-1">PDF <Icoon naam="download" className="inline size-[13px]" /></a>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Blok>
-      </main>
-    </>
-  )
-}
-
-const maandNaam = (m: string) => new Date(`${m}-15T12:00Z`).toLocaleDateString("nl-NL", { month: "long" })
-const uur = (n: number) => n.toLocaleString("nl-NL", { maximumFractionDigits: 1 })
-
-// Omzet, betaald en uren per maand van dit jaar, met onderaan het totaal. Een marge staat er
-// niet bij, want een factuur weet niet wat de inkoop was (zie jaarOverzicht).
-function Jaar({ maanden }: { maanden: ReturnType<typeof jaarOverzicht> }) {
-  const som = maanden.reduce((t, m) => ({ gefactureerd: t.gefactureerd + m.gefactureerd, ontvangen: t.ontvangen + m.ontvangen, uren: t.uren + m.uren }), { gefactureerd: 0, ontvangen: 0, uren: 0 })
-  const perUur = som.uren > 0 && som.gefactureerd > 0 ? Math.round(som.gefactureerd / 1.21 / som.uren) : undefined
-  return (
-    <table className="crm-tabel">
-      <thead>
-        <tr><th>Maand</th><th className="text-right">Gefactureerd</th><th className="text-right">Afgevinkt</th><th className="text-right">Uren</th><th className="text-right">Per uur</th></tr>
-      </thead>
-      <tbody>
-        {maanden.map((m) => (
-          <tr key={m.maand}>
-            <td className="capitalize">{maandNaam(m.maand)}</td>
-            <td className="crm-cijfer text-right">{m.gefactureerd ? euro(m.gefactureerd) : "—"}</td>
-            <td className={`crm-cijfer text-right ${m.ontvangen < m.gefactureerd ? "text-let" : ""}`}>{m.gefactureerd ? euro(m.ontvangen) : "—"}</td>
-            <td className="crm-cijfer text-right">{m.uren ? uur(m.uren) : "—"}</td>
-            <td className="crm-cijfer text-right">{m.perUur ? euro(m.perUur) : "—"}</td>
-          </tr>
-        ))}
-      </tbody>
-      <tfoot>
-        <tr className="font-semibold">
-          <td>Totaal</td>
-          <td className="crm-cijfer text-right">{euro(Math.round(som.gefactureerd * 100) / 100)}</td>
-          <td className="crm-cijfer text-right">{euro(Math.round(som.ontvangen * 100) / 100)}</td>
-          <td className="crm-cijfer text-right">{uur(som.uren)}</td>
-          <td className="crm-cijfer text-right">{perUur ? euro(perUur) : "—"}</td>
-        </tr>
-      </tfoot>
-    </table>
-  )
-}
-
-const STATUS: Record<string, string> = { paid: "Betaald", open: "Open", pending: "Bezig", authorized: "Goedgekeurd", canceled: "Geannuleerd", expired: "Verlopen", failed: "Mislukt" }
-
-/** Betaalstand volgens de voorwaarden: 14 dagen termijn, daarna een kosteloze herinnering met weer 14 dagen. */
-function Stand({ s, nu }: { s: Openstaand; nu: string }) {
-  const b = betaalstand({ ...s, rond: false }, nu)
-  if (b.stand === "te laat") return <span className="block font-semibold text-let">{b.dagen} {b.dagen === 1 ? "dag" : "dagen"} te laat</span>
-  if (b.stand === "herinnerd") return <span className={`block ${b.voorbij ? "font-semibold text-let" : ""}`}>herinnerd, uiterlijk {datum(b.uiterlijk)}</span>
-  if (b.stand === "open") return <span className="block">vervalt {datum(b.vervalt)}</span>
-  return null
-}
-
-function Lijst({ rijen, nu, leeg, oud }: { rijen: Openstaand[]; nu: string; leeg: string; oud?: boolean }) {
-  if (!rijen.length) return <Leeg>{leeg}</Leeg>
-  return (
-    <table className="crm-tabel">
-      <thead>
-        <tr><th>Nummer</th><th>Klant</th><th>Datum</th><th className="text-right">Bedrag</th></tr>
-      </thead>
-      <tbody>
-        {rijen.map((s) => {
-          const dagen = dagenGeleden(s.datum, nu)
-          return (
-            <tr key={`${s.klant.id}-${s.nummer}`}>
-              <td className="crm-cijfer text-[13px]">{toonNummer(s.nummer)}</td>
-              <td><Link href={`/dashboard/klanten/${s.klant.id}?tab=stukken`} className="crm-link">{s.klant.naam}</Link></td>
-              <td className="crm-cijfer text-[13px] text-gedempt">
-                {datum(s.datum)}
-                {oud ? <Stand s={s} nu={nu} /> : dagen > 14 && <span className="block">{dagen} dagen</span>}
-              </td>
-              <td className="crm-cijfer text-right">{euro(s.bedrag)}</td>
-            </tr>
-          )
-        })}
-      </tbody>
-    </table>
+              </ul>
+            ) : (
+              <p className="leeg">{mollie ? "Nog geen betalingen." : "Mollie geeft nu geen antwoord."}</p>
+            )}
+          </Deel>
+        </aside>
+      </div>
+    </main>
   )
 }

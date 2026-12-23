@@ -35,5 +35,5 @@ export async function koppelMollie(betaling: string, d: FormData) {
 export async function bewaarVasteTeksten(d: FormData) {
   await eisEigenaar()
   await bewaarTeksten({ begin: String(d.get("begin") ?? ""), slot: String(d.get("slot") ?? "") })
-  revalidatePath("/dashboard/geld")
+  revalidatePath("/dashboard/instellingen")
 }

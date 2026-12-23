@@ -78,7 +78,3 @@ export function naarCsv(rijen: DocRij[]): string {
   const regels = rijen.map((r) => [...[r.stuk.nummer, r.stuk.soort, r.klant.naam, r.stuk.datum.slice(0, 10), r.vervalt ?? "", r.status].map(cel), bedragCel(r.stuk.bedrag)])
   return "﻿" + [kop.map(cel), ...regels].map((r) => r.join(";")).join("\r\n")
 }
-
-/** De klasse van de statuspil: groen = rond, rood = te laat, oranje = er moet iets gebeuren. */
-export const statusKlasse = (s: DocStatus) =>
-  s === "Akkoord" || s === "Betaald" ? "crm-status crm-status-goed" : s === "Te laat" || s === "Herinnerd" ? "crm-status crm-status-let" : "crm-status crm-status-open"
