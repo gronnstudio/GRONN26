@@ -85,13 +85,11 @@ export function Reis({ hoofdstukken }: { hoofdstukken: ReactNode[] }) {
         const d = Math.min(devicePixelRatio || 1, 2, Math.sqrt(1.7e6 / Math.max(1, b * h))) * scherpte
         reis.maat(Math.round(b * d), Math.round(h * d))
       }
-      // het vel met werk en diensten en de voet schuiven aan het eind over de avondtuin heen;
-      // hun hoogte telt niet mee als scrollweg
-      const vel = document.querySelector<HTMLElement>(".nr")
-      const overheen = [vel, document.querySelector<HTMLElement>(".ls-voet")].filter((x) => x !== null)
+      // de voet schuift aan het eind over de avondtuin heen; zijn hoogte telt niet mee als scrollweg
+      const voet = document.querySelector<HTMLElement>(".ls-voet")
       let voetHoog = 0
       const meetVoet = () => {
-        voetHoog = overheen.reduce((h, x) => h + x.getBoundingClientRect().height, 0)
+        voetHoog = voet?.getBoundingClientRect().height ?? 0
         el.style.setProperty("--voet", `${voetHoog}px`)
       }
       const scherm = () => Math.max(1, (el.clientHeight - voetHoog) / (EINDE + 1))
@@ -127,9 +125,6 @@ export function Reis({ hoofdstukken }: { hoofdstukken: ReactNode[] }) {
         const dt = Math.min(100, duur)
         vorige = nu
         rijd(dt)
-        // ligt het vel over het hele scherm, dan hoeft er niets getekend te worden
-        const v = vel?.getBoundingClientRect()
-        if (v && v.top <= 0 && v.bottom >= innerHeight) { traag = 0; frame = requestAnimationFrame(zet); return }
         const doel = Math.min(EINDE + 1, Math.max(0, doelPlek()))
         // de camera loopt zacht achter de scroll aan, zo zijn schokjes van de vinger weg
         plek = plek < 0 || Math.abs(doel - plek) > 3 ? doel : plek + (doel - plek) * (1 - Math.exp(-dt / 220))
@@ -200,7 +195,7 @@ export function Reis({ hoofdstukken }: { hoofdstukken: ReactNode[] }) {
       maatKijker.observe(vers)
       meetVoet()
       const voetKijker = new ResizeObserver(meetVoet)
-      overheen.forEach((x) => voetKijker.observe(x))
+      if (voet) voetKijker.observe(voet)
       vers.addEventListener("webglcontextlost", opVerlies)
       el.addEventListener("focusin", naarFocus)
       void (async () => {
