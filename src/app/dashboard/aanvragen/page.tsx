@@ -70,7 +70,7 @@ export default async function Aanvragen({ searchParams }: { searchParams: Promis
                     )}
                     {a.moodboardOnline && (
                       <a href={a.moodboardOnline} target="_blank" rel="noreferrer" className="mt-2 inline-block text-[13px] font-semibold underline underline-offset-4">
-                        Moodboard met video openen
+                        Open het moodboard op het canvas
                       </a>
                     )}
                   </li>

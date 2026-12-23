@@ -810,12 +810,11 @@ function Versturen({ antwoorden, leeg, metVideo, maakBeeld, zetOnline }: { antwo
     if (mis.bord) return
     setStand("bezig")
     try {
-      if (metVideo) {
-        // op de afbeelding staat een video stil, dus Nick krijgt ook de link naar het online bord
-        const sleutel = await zetOnline()
-        if (!sleutel) throw new Error("online")
-        data.append("online", sleutel)
-      }
+      // Nick krijgt ook de link naar het online bord, dan ziet hij hetzelfde canvas (23 dec 2026).
+      // Op de afbeelding staat een video stil, dus dan kan het niet zonder.
+      const sleutel = await zetOnline()
+      if (sleutel) data.append("online", sleutel)
+      else if (metVideo) throw new Error("online")
       data.append("antwoorden", JSON.stringify(antwoorden))
       data.append("bord", await maakBeeld(), "moodboard.jpg")
       const r = await fetch("/api/moodboard", { method: "POST", body: data })
@@ -903,7 +902,7 @@ function Versturen({ antwoorden, leeg, metVideo, maakBeeld, zetOnline }: { antwo
             </strong>
           ) : (
             <>
-              {metVideo ? <><T t={{ nl: "Omdat er een video op staat, bewaar ik je moodboard bij het versturen ook online en krijg ik de link.", en: "Because it has a video, sending also saves your moodboard online and gives me the link." }} />{" "}</> : null}
+              <T t={{ nl: "Bij het versturen bewaar ik je moodboard ook online en krijg ik de link, zodat ik hetzelfde canvas zie als jij.", en: "Sending also saves your moodboard online and gives me the link, so I see the same canvas as you." }} />{" "}
               <T t={{ nl: "Alleen ik zie wat je stuurt. Lees in de", en: "Only I see what you send. Read in the" }} />{" "}
               <Link href="/privacy"><T t={{ nl: "privacyverklaring", en: "privacy statement" }} /></Link>{" "}
               <T t={{ nl: "hoe lang ik het bewaar.", en: "how long I keep it." }} />

@@ -16,7 +16,7 @@ export type Aanvraag = {
   foto?: string
   /** id van het moodboard in Blob (moodboards/<id>.jpg), verstuurd vanaf /moodboard */
   moodboard?: string
-  /** De persoonlijke link naar het online bord, als er een video op staat. */
+  /** De persoonlijke link naar het online bord, zodat Nick hetzelfde canvas ziet. */
   moodboardOnline?: string
 }
 export type Plan = { id: string; datum: string; wat: string }
