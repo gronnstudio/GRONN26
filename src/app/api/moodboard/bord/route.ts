@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto"
 import { NextResponse, type NextRequest } from "next/server"
 import { bewaarBestand, leesBestand, leesJson, lijstBestanden, opslagAan, verwijderBestand, wijzigJson } from "@/lib/crm/opslag"
-import { schoneAntwoorden, type Antwoorden } from "@/lib/data/moodboard-vragen"
+import { verlopen, type Bord, type Stuk } from "@/lib/beheer/moodborden"
+import { schoneAntwoorden } from "@/lib/data/moodboard-vragen"
 
 // Een moodboard online bewaren met een persoonlijke link, zonder inlog (Nick,
 // 22 dec 2026). De sleutel in de link is het enige bewijs van toegang. Hij staat
@@ -17,7 +18,6 @@ import { schoneAntwoorden, type Antwoorden } from "@/lib/data/moodboard-vragen"
 //
 // Alles staat privé in Blob onder moodborden/<sleutel>/.
 
-const DAGEN = 90 // na de laatste keer bewaren (privacyverklaring)
 const MAX_STUKKEN = 60
 const MAX_FOTO = 4_000_000
 const MAX_VIDEOS = 5
@@ -26,10 +26,6 @@ const MAX_BESTANDEN = 220 // ook wat net van het bord af is
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
 const DEEL = /^([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})-(\d|1[0-4])$/
 const map = (sleutel: string) => `moodborden/${sleutel}/`
-const verlopen = (datum: string | Date) => Date.now() - new Date(datum).getTime() > DAGEN * 86_400_000
-
-type Stuk = { id: string; soort: "foto" | "video" | "notitie"; x: number; y: number; b: number; h: number; naam?: string; tekst?: string; delen?: number }
-type Bord = { versie: number; bewaard: string; stukken: Stuk[]; antwoorden?: Antwoorden }
 
 const pogingen = new Map<string, number[]>() // per serverinstantie, zoals bij het versturen
 function teVaak(request: NextRequest, wat: string, perUur: number) {
@@ -142,7 +138,7 @@ async function bewaarFoto(request: NextRequest, sleutel: string, foto: string) {
 
 async function bewaarHetBord(request: NextRequest, sleutel: string) {
   if (teVaak(request, "bord", 200)) return antwoord({ fout: "te-vaak" }, 429)
-  const invoer = (await request.json().catch(() => null)) as { versie?: unknown; stukken?: unknown; antwoorden?: unknown } | null
+  const invoer = (await request.json().catch(() => null)) as { versie?: unknown; stukken?: unknown; antwoorden?: unknown; gedeeld?: unknown } | null
   const stukken = controleer(invoer?.stukken)
   if (!stukken) return antwoord({ fout: "bord" }, 400)
 
@@ -163,7 +159,7 @@ async function bewaarHetBord(request: NextRequest, sleutel: string) {
       throw new Error("botst")
     }
     versie = bord.versie + 1
-    return { versie, bewaard: new Date().toISOString(), stukken, antwoorden: schoneAntwoorden(invoer?.antwoorden) }
+    return { versie, bewaard: new Date().toISOString(), stukken, antwoorden: schoneAntwoorden(invoer?.antwoorden), ...(invoer?.gedeeld === true || bord.gedeeld ? { gedeeld: true } : {}) }
   }).catch((fout) => {
     if (botst === null) throw fout
   })

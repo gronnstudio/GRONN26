@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { Blok, Kop, Leeg } from "@/components/crm/kop"
 import { leesStand } from "@/lib/beheer/stand"
+import { bewaardeBorden } from "@/lib/beheer/moodborden"
 import { euro } from "@/lib/format"
 import { aanvraagKlaar, aanvraagNaarKlant, bestellingKlaar, bonIngewisseld, bonVerstuurd, nieuweAanvraag } from "../acties"
 
@@ -12,11 +13,13 @@ export const metadata: Metadata = { title: "Aanvragen" }
 export const dynamic = "force-dynamic"
 
 const dag = (d: string) => new Date(`${d.slice(0, 10)}T12:00`).toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" })
+const tijd = (d: string) => new Date(d).toLocaleString("nl-NL", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" })
+const tel = (n: number, een: string, meer: string) => (n ? `${n} ${n === 1 ? een : meer}` : "")
 const isTel = (s: string) => /^[\d\s+()-]+$/.test(s)
 
 export default async function Aanvragen({ searchParams }: { searchParams: Promise<{ nieuw?: string }> }) {
   const { nieuw } = await searchParams
-  const stand = await leesStand()
+  const [stand, borden] = await Promise.all([leesStand(), bewaardeBorden().catch(() => null)])
   const open = stand.aanvragen.filter((a) => !a.klaar)
   const gedaan = stand.aanvragen.filter((a) => a.klaar)
   const bestellingen = stand.bestellingen.filter((b) => b.status === "betaald")
@@ -78,6 +81,31 @@ export default async function Aanvragen({ searchParams }: { searchParams: Promis
               </ul>
             )}
           </Blok>
+
+          {borden === null ? (
+            <Blok titel="Online bewaarde moodboards">
+              <Leeg>De moodboards konden niet worden geladen. Laad de pagina opnieuw.</Leeg>
+            </Blok>
+          ) : borden.length > 0 && (
+            <Blok titel={`Online bewaarde moodboards · ${borden.length}`}>
+              <ul className="crm-paneel m-0 list-none divide-y divide-lijn p-0">
+                {borden.map((b) => {
+                  const van = stand.aanvragen.find((a) => a.moodboardOnline?.endsWith(`#${b.sleutel}`))?.naam
+                  return (
+                    <li key={b.sleutel} className="flex items-center justify-between gap-4 px-4 py-3">
+                      <div className="min-w-0">
+                        <b className="block truncate text-[14px] font-semibold">{van ?? (b.herken || "Nog niet verstuurd, naam onbekend")}</b>
+                        <span className="mt-0.5 block text-[12px] text-gedempt">
+                          {["Bewaard " + tijd(b.bewaard), tel(b.fotos, "foto", "foto's"), tel(b.videos, "video", "video's"), tel(b.notities, "notitie", "notities"), tel(b.antwoorden, "antwoord", "antwoorden")].filter(Boolean).join(", ")}
+                        </span>
+                      </div>
+                      <a href={`/moodboard#${b.sleutel}`} target="_blank" rel="noreferrer" className="crm-knop-rand crm-knop-klein shrink-0">Open bord</a>
+                    </li>
+                  )
+                })}
+              </ul>
+            </Blok>
+          )}
 
           {bestellingen.length > 0 && (
             <Blok titel="Borderpakketten, online betaald" rechts={<span className="text-gedempt">{bestellingen.filter((b) => !b.klaar).length} te leveren</span>}>

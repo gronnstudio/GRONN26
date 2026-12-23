@@ -33,7 +33,7 @@ export async function haalOp(sleutel: string, hier: Stuk[]): Promise<{ stukken: 
   return { stukken: compleet, antwoorden, link: { sleutel, versie } }
 }
 
-/** Bewaart het bord. Zonder link maakt dit er een. `botst` geeft de versie die een ander intussen bewaarde. */
+/** Bewaart het bord. `gedeeld`: op de pagina staat dat Nick een online bord ook ziet. Zonder link maakt dit er een. `botst` geeft de versie die een ander intussen bewaarde. */
 export async function zetOnline(stukken: Stuk[], antwoorden: Antwoorden, link: Link | null): Promise<{ link: Link } | { botst: number }> {
   const plat = stukken.map((s) => (s.soort === "notitie" ? s : { ...s, beeld: undefined }))
   let nu = link
@@ -44,7 +44,7 @@ export async function zetOnline(stukken: Stuk[], antwoorden: Antwoorden, link: L
       nu = (await r.json()) as Link
     }
     const { sleutel, versie } = nu
-    const r = await fetch(ADRES, { method: "PUT", headers: { ...kop(sleutel), "Content-Type": "application/json" }, body: JSON.stringify({ versie, stukken: plat, antwoorden }) })
+    const r = await fetch(ADRES, { method: "PUT", headers: { ...kop(sleutel), "Content-Type": "application/json" }, body: JSON.stringify({ versie, stukken: plat, antwoorden, gedeeld: true }) })
     if (r.ok) return { link: { sleutel, versie: ((await r.json()) as { versie: number }).versie } }
     if (r.status === 404) {
       nu = null // verlopen: het bord krijgt een nieuwe link
