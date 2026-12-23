@@ -13,6 +13,7 @@ import { WERK } from "@/components/werk/projecten"
 import { BUSINESS } from "@/lib/business"
 import { FOTOS, type Foto } from "@/lib/data/vijverrenovatie"
 import type { L } from "@/lib/i18n"
+import LIJSTEN from "./lijsten.json"
 import MOMENTEN from "./momenten.json"
 import "./tuinfilm.css"
 
@@ -20,7 +21,8 @@ import "./tuinfilm.css"
 // loopt over de kale grond, lijnen worden wit en dan tuin, en je wandelt er rond tot het avond is.
 // Het scrollen stuurt de camera. De film is gemaakt van 21 vaste beelden; `bij` in momenten.json
 // zegt op welke seconde elk beeld valt. De tuin is een AI-beeld; Nicks eigen foto's staan er los
-// in, zonder tekst eroverheen.
+// in lijsten in de tuin, zonder tekst eroverheen. lijsten.json zegt per filmbeeld waar zo'n lijst
+// staat, zodat hij op zijn plek blijft als de camera loopt (scripts/tuinfilm/volg.py).
 
 const FILM = { map: "/tuinfilm/", aantal: MOMENTEN.aantal, stap: MOMENTEN.stap }
 /** de seconde waarop vast beeld n (1 t/m 21) in de film staat */
@@ -31,7 +33,7 @@ const LAMPEN = 19
 const WEG = 17
 
 /** welk deel van het beeld op een smal scherm in het midden staat: [vast beeld, 0 links tot 1 rechts] */
-const FOCUS: [number, number][] = [[1, 0.52], [2, 0.5], [3, 0.3], [4, 0.45], [5, 0.55], [8, 0.52], [10, 0.5], [12, 0.58], [13, 0.62], [14, 0.5], [16, 0.5], [17, 0.4], [18, 0.5], [21, 0.5]]
+const FOCUS: [number, number][] = [[1, 0.52], [2, 0.5], [3, 0.3], [4, 0.45], [5, 0.55], [8, 0.52], [10, 0.62], [12, 0.5], [13, 0.27], [14, 0.5], [16, 0.42], [17, 0.4], [18, 0.34], [21, 0.5]]
 /** geluid bij de film: [vast beeld, mix] */
 const KLANK: [number, Mix][] = [
   [1, [0, 0, 0, 0, 1]], [2, [0, 0, 0, 0, 1]], [3, [0.4, 0, 0, 0]], [7, [0.35, 0, 0, 0]], [8, [0.4, 0.3, 0, 0]], [11, [0.35, 0.35, 0, 0]], [13, [0.2, 0.9, 0, 0]],
@@ -50,7 +52,7 @@ const MENU: [string, L][] = [["/werk", { nl: "Werk", en: "Work" }], ["/prijzen",
 
 const project = (naam: string) => WERK.find((p) => p.href.endsWith(naam))!
 const EIGEN: { bij: number; foto: Foto; href: string; naam: L }[] = [
-  { bij: 11, foto: FOTOS.F11 as Foto, href: "/werk/vijverrenovatie", naam: { nl: "Aan het werk bij de beekloop in Elsloo", en: "At work on the stream in Elsloo" } },
+  { bij: 10, foto: FOTOS.F11 as Foto, href: "/werk/vijverrenovatie", naam: { nl: "Beekloop, Elsloo", en: "Stream, Elsloo" } },
   { bij: 13, foto: FOTOS.F10 as Foto, href: "/werk/vijverrenovatie", naam: { nl: "Waterval, Elsloo", en: "Waterfall, Elsloo" } },
   { bij: 16, foto: project("terras-geulle").foto, href: "/werk/terras-geulle", naam: project("terras-geulle").naam },
   { bij: 18, foto: project("parkeerplaats-beek").foto, href: "/werk/parkeerplaats-beek", naam: project("parkeerplaats-beek").naam },
@@ -102,6 +104,26 @@ export function TuinFilm() {
     const delen = [...el.querySelectorAll<HTMLElement>("[data-bij]")]
     const vastBeeld = (d: HTMLElement) => Number(d.dataset.bij)
     const planten = el.querySelector<HTMLElement>(".tf-planten")!
+    const lijsten = [...el.querySelectorAll<HTMLElement>(".tf-lijst")]
+    /** linkerkant en breedte van het filmbeeld op het scherm, zoals het canvas het bijsnijdt */
+    const vlak = (focus: number) => {
+      const w = vast.clientWidth, h = vast.clientHeight, b = Math.max(w, (h * 848) / 480)
+      return { w, h, b, links: Math.min(0, Math.max(w - b, w / 2 - b * focus)) }
+    }
+    /** zet lijst i op zijn plek in de tuin bij filmbeeld f; `kan` is hoeveel hij te zien mag zijn */
+    const plaats = (i: number, f: number, focus: number, kan: number) => {
+      const { van, pad } = LIJSTEN[i], tot = van + pad.length - 1
+      const zicht = Math.min(kan, 1, Math.max(0, (f - van) / 5), Math.max(0, (tot - f) / 5))
+      const n = Math.min(pad.length - 1.001, Math.max(0, f - van)), a = pad[Math.floor(n)], c = pad[Math.floor(n) + 1], m = n % 1
+      const [x, y, br] = a.map((v, k) => v + (c[k] - v) * m)
+      const { w, h, b, links } = vlak(focus), l = lijsten[i]
+      // de maat hoort bij het vaste beeld: nooit breder dan het scherm en nooit boven de rand uit
+      const vast0 = pad[Math.min(pad.length - 1, Math.round(S(EIGEN[i].bij) / FILM.stap) - van)], hoog = (h - (b * 480) / 848) / 2 + (vast0[1] * b * 480) / 848
+      l.style.width = `${Math.min(vast0[2] * b, w * 0.8, (hoog - h * 0.07) / (EIGEN[i].foto.height / EIGEN[i].foto.width + 0.18))}px`
+      l.style.transform = `translate(${(links + x * b).toFixed(1)}px, ${((h - (b * 480) / 848) / 2 + (y * b * 480) / 848).toFixed(1)}px) translate(-50%, -100%) scale(${(br / vast0[2]).toFixed(4)})`
+      l.toggleAttribute("data-staat", zicht > 0.5)
+      return zicht > 0.5
+    }
     const past = () => el.style.setProperty("--tafel", String(Math.max(innerWidth / 1600, innerHeight / 904)))
 
     // minder beweging: per onderdeel één stil beeld
@@ -113,6 +135,11 @@ export function TuinFilm() {
         if (!e.isIntersecting) return
         const d = e.target as HTMLElement
         stil.src = beeld(vastBeeld(d))
+        const focus = vast.clientWidth > vast.clientHeight ? 0.5 : tussen(FOCUS, S(vastBeeld(d)), (a, b, m) => a + (b - a) * m)
+        stil.style.objectPosition = `${vlak(focus).links}px 50%`
+        const nr = lijsten.findIndex((l) => d.contains(l))
+        lijsten.forEach((_, i) => plaats(i, S(EIGEN[i].bij) / FILM.stap, focus, i === nr ? 1 : 0))
+        vast.toggleAttribute("data-dim", nr >= 0)
         vast.style.setProperty("--donker", d.dataset.waas === "donker" ? "1" : "0")
         vast.style.setProperty("--licht-waas", d.dataset.waas === "licht" ? "1" : "0")
       }), { rootMargin: "-45% 0px" })
@@ -158,14 +185,22 @@ export function TuinFilm() {
     const muis = (e: PointerEvent) => { if (e.pointerType === "mouse") { doel[0] = 0.5 - e.clientX / innerWidth; doel[1] = 0.5 - e.clientY / innerHeight } }
     addEventListener("pointermove", muis, { passive: true })
 
-    const loop = (nu: number) => {
+    const loop = () => {
       if (stop) return
       const wil = bij(scrollY)
       t += (wil - t) * 0.12
-      // op de tafel ligt het beeld stil, zodat de kaartjes erop blijven liggen; elders drijft het langzaam door
-      const los = Math.min(1, Math.abs(t - S(TAFEL)) / 0.8)
-      const nuT = t + los * 0.3 * (1 - Math.cos(nu / 1900))
-      film.teken(nuT, doek.width > doek.height ? 0.5 : tussen(FOCUS, nuT, (a, b, m) => a + (b - a) * m))
+      // stilstaan is ook echt stil: alleen scrollen beweegt de film (Nick, 23 dec 2026)
+      if (Math.abs(wil - t) < 0.004) t = wil
+      const focus = doek.width > doek.height ? 0.5 : tussen(FOCUS, t, (a, b, m) => a + (b - a) * m)
+      film.teken(t, focus)
+      // bij een eigen foto wordt de tuin eromheen donker, zodat je naar het werk kijkt
+      let dim = false
+      lijsten.forEach((l, i) => {
+        const r = l.parentElement!.getBoundingClientRect(), h = innerHeight
+        const af = Math.max(r.top - h * 0.3, h * 0.7 - r.bottom, 0) / (h * 0.4)
+        if (plaats(i, t / FILM.stap, focus, 1 - af)) dim = true
+      })
+      vast.toggleAttribute("data-dim", dim)
       planten.toggleAttribute("data-ligt", Math.abs(t - S(TAFEL)) < 0.12)
       kijk[0] += (doel[0] - kijk[0]) * 0.05
       kijk[1] += (doel[1] - kijk[1]) * 0.05
@@ -202,9 +237,9 @@ export function TuinFilm() {
   const foto = (i: number, na: number) => {
     const e = EIGEN[i]
     return (
-      <figure className="tf-deel tf-eigen" data-bij={e.bij} style={weg(na, e.bij)}>
-        <button type="button" className="tf-foto" data-liggend={e.foto.width > e.foto.height ? "" : undefined} onClick={() => naarDia(i)}>
-          <Image src={e.foto.src} alt={e.foto.alt} fill sizes="(min-width: 768px) 40vw, 88vw" />
+      <figure className="tf-deel tf-eigen" data-bij={e.bij} data-staat style={weg(na, e.bij)}>
+        <button type="button" className="tf-lijst" onClick={() => naarDia(i)} onFocus={(v) => { if (v.currentTarget.matches(":focus-visible")) v.currentTarget.parentElement!.scrollIntoView({ block: "center" }) }}>
+          <span className="tf-foto" style={{ aspectRatio: `${e.foto.width} / ${e.foto.height}` }}><Image src={e.foto.src} alt={e.foto.alt} fill sizes="(min-width: 768px) 40vw, 80vw" /></span>
         </button>
         <figcaption><Link href={e.href} className="tf-link"><T t={e.naam} /> <Pijl richting="e" /></Link></figcaption>
       </figure>
@@ -217,6 +252,7 @@ export function TuinFilm() {
       <div className="tf-film" aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element -- het eerste filmbeeld, al op maat */}
         <img src={beeld(1)} alt="" fetchPriority="high" />
+        <div className="tf-dim" />
       </div>
 
       <header className="tf-kop">
@@ -241,7 +277,7 @@ export function TuinFilm() {
       <Deel naam="grond" bij={4.6} na={2} kop={{ nl: "Dan begint het werk", en: "Then the work begins" }} zin={{ nl: "Van kale grond naar een tuin waar je doorheen loopt.", en: "From bare ground to a garden you walk through." }} />
       <Deel naam="tuinen" bij={9} na={4.6} kop={{ nl: "Tuinen", en: "Gardens" }} zin={{ nl: "Volle borders, natuursteen en een pad dat je er rustig doorheen brengt.", en: "Full borders, natural stone and a path that leads you through at your own pace." }} link={["/werk#tuinen", { nl: "Bekijk tuinen", en: "See gardens" }]} />
       {foto(0, 9)}
-      <Deel naam="vijvers" bij={12} na={11} kop={{ nl: "Vijvers", en: "Ponds" }} zin={{ nl: "Een nieuwe vijver, een renovatie of vast onderhoud, zodat het water helder blijft.", en: "A new pond, a renovation or regular maintenance, so the water stays clear." }} link={["/werk#vijvers", { nl: "Bekijk vijvers", en: "See ponds" }]} />
+      <Deel naam="vijvers" bij={12} na={10} kop={{ nl: "Vijvers", en: "Ponds" }} zin={{ nl: "Een nieuwe vijver, een renovatie of vast onderhoud, zodat het water helder blijft.", en: "A new pond, a renovation or regular maintenance, so the water stays clear." }} link={["/werk#vijvers", { nl: "Bekijk vijvers", en: "See ponds" }]} />
       {foto(1, 12)}
       {foto(2, 13)}
 

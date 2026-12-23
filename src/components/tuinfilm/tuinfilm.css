@@ -48,14 +48,21 @@ body:has(.tf) { padding-bottom: 0; background: #212529; }
 .tf .tf-knop { display: inline-flex; align-items: center; min-height: 48px; padding: 0 26px; border-radius: 999px; background: var(--oranje); color: var(--inkt); font: 600 1em/1.2 var(--font-montserrat), sans-serif; border: 0; cursor: pointer; }
 .tf-knop:hover { background: var(--licht); }
 
-/* Nicks eigen foto's: los in de film, klik opent ze groot */
-.tf-eigen { align-items: flex-end; gap: 6px; }
-.tf-foto { position: relative; width: min(100%, 400px); aspect-ratio: 3 / 4; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: var(--inkt); cursor: zoom-in; }
-.tf-foto[data-liggend] { width: min(100%, 620px); aspect-ratio: 4 / 3; }
-.tf-foto img { object-fit: cover; transition: scale .8s cubic-bezier(.2, .7, .2, 1); }
-.tf-foto:hover img { scale: 1.03; }
+/* Nicks eigen foto's: in een lijst op twee poten in de tuin. De film loopt eromheen, klik opent de foto groot */
+.tf-dim { position: absolute; z-index: 1; inset: 0; background: var(--inkt); opacity: 0; transition: opacity .6s; }
+.tf-film[data-dim] .tf-dim { opacity: .72; }
+.tf-eigen { display: block; height: 170svh; }
+.tf-lijst { --rand-lijst: clamp(5px, .5vw, 8px); position: fixed; left: 0; top: 0; padding: 0; border: 0; background: none; opacity: 0; pointer-events: none; cursor: zoom-in; transform-origin: 50% 100%; will-change: transform; transition: opacity .45s; }
+.tf-lijst[data-staat] { opacity: 1; pointer-events: auto; }
+/* poten en schaduw op de grond */
+.tf-lijst::before { content: ""; position: absolute; inset: 50% 14% 0; border: solid #14171a; border-width: 0 clamp(4px, .4vw, 6px); }
+.tf-lijst::after { content: ""; position: absolute; z-index: -1; inset: auto 2% -9px; height: 18px; background: radial-gradient(closest-side, rgb(0 0 0 / .6), rgb(0 0 0 / 0)); }
+.tf-foto { position: relative; display: block; margin-bottom: 16%; border: var(--rand-lijst) solid #14171a; box-sizing: content-box; overflow: hidden; background: #14171a; box-shadow: 0 18px 50px rgb(0 0 0 / .45); }
+.tf-foto img { object-fit: cover; border-radius: 0 !important; transition: scale .8s cubic-bezier(.2, .7, .2, 1); }
+.tf-lijst:hover img { scale: 1.03; }
+.tf-eigen figcaption { position: sticky; top: calc(100svh - 64px - env(safe-area-inset-bottom, 0px)); }
 .tf-eigen figcaption { width: fit-content; }
-.tf-eigen .tf-link { padding: 0 16px; border-radius: 999px; background: var(--inkt); font-size: 14px; }
+.tf-eigen .tf-link { padding: 0 16px; border-radius: 999px; background: var(--inkt); box-shadow: 0 0 0 1px rgb(248 249 250 / .35); font-size: 14px; }
 
 /* de tafel: de film staat stil en de plantkaartjes vallen op het tafelblad */
 .tf-tafel { display: block; height: 230svh; max-width: none; padding: 0; }
@@ -103,5 +110,5 @@ body:has(.tf) { padding-bottom: 0; background: #212529; }
   .tf-deel { margin-top: 60svh; }
   .tf-opening { margin-top: 0; }
   .tf-tafel { height: 100svh; }
-  .tf-link svg, .tf-foto img, .tf-planten li > span { transition: none; }
+  .tf-link svg, .tf-dim, .tf-lijst, .tf-foto img, .tf-planten li > span { transition: none; }
 }
