@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import { geistMono as mono, montserrat, syne } from "@/fonts"
-import { Schil } from "@/components/crm/schil"
+import { cookies } from "next/headers"
+import { SchilKeuze } from "@/components/crm/nieuwe-schil/keuze"
+import { NIEUW_KOEKJE } from "@/lib/crm/nieuw-dashboard"
 import type { Treffer } from "@/components/crm/zoekvenster"
 import { leesCatalogus } from "@/lib/beheer/catalogus"
 import { isEigen } from "@/lib/crm/catalogus"
@@ -24,7 +26,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic"
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const [klanten, catalogus, stand] = await Promise.all([leesKlanten(), leesCatalogus(), leesStand()])
+  const [klanten, catalogus, stand, koekjes] = await Promise.all([leesKlanten(), leesCatalogus(), leesStand(), cookies()])
   const nu = vandaagNL()
 
   // Wat het zoekvenster kan vinden. Bewust zonder telefoon, e-mail of adres.
@@ -45,9 +47,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <div data-links className={`${syne.variable} ${montserrat.variable} ${mono.variable}`}>
-      <Schil index={index} tellers={tellers} namen={Object.fromEntries(klanten.map((k) => [k.id, k.naam]))}>
+      <SchilKeuze nieuw={koekjes.has(NIEUW_KOEKJE)} index={index} tellers={tellers} namen={Object.fromEntries(klanten.map((k) => [k.id, k.naam]))}>
         {children}
-      </Schil>
+      </SchilKeuze>
     </div>
   )
 }

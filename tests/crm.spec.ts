@@ -747,3 +747,98 @@ test("rekenblad: regel naar door klant en terug, verschuiven binnen een deel", a
   await page.getByRole("button", { name: "Terug in de prijs" }).click()
   expect(await waarden()).toEqual(["Tegels eruit halen", "Grind", "Zand"])
 })
+
+// Het nieuwe dashboard naast het oude (Nick, 23 dec 2026).
+test("nieuw dashboard: zonder inlog dicht", async ({ request }) => {
+  for (const pad of ["/dashboard/nieuw", "/dashboard/nieuw/klanten", "/dashboard/nieuw/projecten/clannad-stijn"]) {
+    const r = await request.get(pad, { maxRedirects: 0 })
+    expect(r.status()).toBe(307)
+    expect(r.headers().location).toContain("/api/inloggen")
+  }
+})
+
+test("nieuw dashboard: klant, stap, project en terug naar het oude", async ({ page }) => {
+  test.setTimeout(90_000)
+  await log(page)
+  const naam = `Nieuw Menu ${Date.now()}`
+  const menu = page.getByRole("navigation", { name: "Hoofdmenu" })
+
+  // Zonder het nieuwe te openen blijft alles zoals het was.
+  await page.goto("/dashboard")
+  await expect(menu).toHaveCount(0)
+
+  // Klant erbij, en meteen op de nieuwe klantpagina.
+  await page.goto("/dashboard/nieuw/klanten")
+  await page.getByRole("button", { name: "Klant erbij" }).click()
+  await page.getByLabel("Naam", { exact: true }).fill(naam)
+  await page.getByLabel("Wat wil de klant?").fill("Vijver met beekloop")
+  await page.getByRole("button", { name: "Opslaan" }).click()
+  await expect(page).toHaveURL(/\/dashboard\/nieuw\/klanten\/[0-9a-f-]{36}$/)
+  await expect(page.locator("h1")).toHaveText(naam)
+  const id = page.url().split("/").at(-1)!
+
+  // Een stap voor vandaag staat op Vandaag, en is daar af te vinken.
+  await page.getByRole("button", { name: "Stap erbij" }).click()
+  await page.getByLabel("Wat ga je doen?").fill("bellen over de maten")
+  await page.getByRole("dialog", { name: "Volgende stap" }).getByLabel("Wanneer").fill(new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" }))
+  await page.getByRole("button", { name: "Opslaan" }).click()
+  await expect(page.getByText("Bellen over de maten")).toBeVisible()
+  await menu.getByRole("link", { name: "Vandaag" }).click()
+  await expect(page).toHaveURL(/\/dashboard\/nieuw$/)
+  await expect(page.getByText("Bellen over de maten").first()).toBeVisible()
+  await page.goto(`/dashboard/nieuw/klanten/${id}`)
+  await page.getByRole("button", { name: "Gedaan", exact: true }).click()
+  await expect(page.getByText("Gedaan: bellen over de maten")).toBeVisible()
+
+  // Gesprek met een vervolg.
+  await page.getByRole("button", { name: "Gesprek opschrijven" }).click()
+  await page.getByLabel("Wat is er besproken?").fill("Wil een beekloop van drie meter")
+  await page.getByLabel("Volgende stap, als die er is").fill("Offerte maken")
+  await page.getByRole("button", { name: "Opslaan" }).click()
+  await expect(page.getByText("Wil een beekloop van drie meter")).toBeVisible()
+  await expect(page.getByText("Offerte maken", { exact: true })).toBeVisible()
+
+  // Project: fase, stappen en uren.
+  await page.getByRole("link", { name: "Open project" }).click()
+  await page.getByRole("button", { name: "Akkoord", exact: true }).click()
+  await expect(page.getByRole("button", { name: "Akkoord", exact: true })).toHaveAttribute("aria-current", "step")
+  await page.getByRole("button", { name: "Zet in de lijst" }).click()
+  const klic = page.getByRole("checkbox", { name: "KLIC-melding doen" })
+  await klic.click()
+  await expect(klic).toHaveAttribute("aria-checked", "true")
+  await page.getByRole("button", { name: "Uren erbij" }).click()
+  await page.getByRole("textbox", { name: "Uren", exact: true }).fill("2,5")
+  await page.getByLabel("Wat heb je gedaan?").fill("Uitgezet")
+  await page.getByRole("button", { name: "Opslaan" }).click()
+  await expect(page.getByRole("row").filter({ hasText: "Uitgezet" })).toContainText("2,5 uur")
+
+  // Slepen op het bord.
+  await page.goto("/dashboard/nieuw/projecten")
+  await page.getByRole("link", { name: new RegExp(naam) }).dragTo(page.getByRole("region", { name: "Gepland" }).getByRole("heading"))
+  await expect(page.getByRole("region", { name: "Gepland" }).getByText(naam)).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole("region", { name: "Gepland" }).getByText(naam)).toBeVisible()
+
+  // Bestaande schermen staan in het nieuwe menu, oude klantlinks gaan naar de nieuwe pagina, tabbladen blijven.
+  await page.goto("/dashboard/facturen")
+  await expect(menu.getByRole("link", { name: "Geld" })).toHaveAttribute("aria-current", "page")
+  await page.goto(`/dashboard/klanten/${id}`)
+  await expect(page).toHaveURL(new RegExp(`/dashboard/nieuw/klanten/${id}$`))
+  await page.goto(`/dashboard/klanten/${id}?tab=gegevens`)
+  await expect(page).toHaveURL(/tab=gegevens/)
+
+  // En weer terug.
+  await page.goto("/dashboard/nieuw/instellingen")
+  await page.getByRole("button", { name: "Terug naar het oude dashboard" }).click()
+  await expect(page).toHaveURL(/\/dashboard$/)
+  await expect(menu).toHaveCount(0)
+})
+
+test("nieuw dashboard: niets valt van het scherm op de telefoon", async ({ page }) => {
+  await log(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const pad of ["", "/klanten", "/klanten/clannad-stijn", "/projecten", "/projecten?toon=Lijst", "/projecten/clannad-stijn", "/instellingen"]) {
+    await page.goto(`/dashboard/nieuw${pad}`)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), pad).toBeLessThanOrEqual(390)
+  }
+})
