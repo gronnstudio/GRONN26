@@ -26,6 +26,14 @@ export function mailVoor(soort: MailSoort, g: { naam: string; nummer: string; pa
   return { onderwerp: t.onderwerp, tekst: `${hoi}\n\n${t.kern}\n\n${groet}` }
 }
 
+/** Korte berichten voor WhatsApp of mail, zonder groet: die zet Nick er zelf onder. Eén makkelijke vraag per bericht. */
+export const BERICHTEN = {
+  aanvraag: (naam: string) => `Hoi ${voornaamVan(naam)}, bedankt voor je aanvraag. Ik kijk er graag naar. Wanneer kan ik je even bellen?`,
+  offerte: (naam: string, wat: string) => `Hoi ${voornaamVan(naam)}, heb je de offerte${wat ? ` (${wat})` : ""} kunnen bekijken? Wil je er iets aan veranderen, of heb je nog een vraag?`,
+  // Google: vragen mag, een beloning niet, en niet alleen aan tevreden klanten (support.google.com/business/answer/3474122).
+  nazorg: (naam: string, review: string) => `Hoi ${voornaamVan(naam)}, hoe bevalt het nu het een paar weken klaar is? Is er iets waar ik nog naar moet kijken? Je helpt me ook met een korte review op Google${review ? `: ${review}` : "."}`,
+}
+
 export function mailtoLink(aan: string, onderwerp: string, tekst: string) {
   const adres = /^[^\s@<>"]+@[^\s@<>"]+$/.test(aan.trim()) ? aan.trim() : ""
   return `mailto:${encodeURIComponent(adres).replace(/%40/g, "@")}?subject=${encodeURIComponent(onderwerp)}&body=${encodeURIComponent(tekst)}`

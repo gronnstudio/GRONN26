@@ -7,6 +7,7 @@ import { leesUren, schrijfUren } from "@/lib/beheer/uren"
 import { maakVoorstel, type Terug, type Voorstel } from "@/lib/crm/greun"
 import { vandaagNL } from "@/lib/crm/overzicht"
 import { eisEigenaar } from "@/lib/crm/toegang"
+import { metFase } from "@/lib/crm/werkdag"
 
 // Wat Greun klaarzette en Nick bevestigde. Het voorstel komt uit de browser terug en wordt hier
 // opnieuw nagekeken. Elk voorstel is terug te draaien; `Terug` is wat daarvoor nodig is.
@@ -52,7 +53,7 @@ export async function doeVoorstel(ruw: Voorstel): Promise<{ terug: Terug } | { f
 }
 
 const zetFase = (id: string, fase: Klant["fase"]) =>
-  pasAan(id, (k) => (k.fase === fase ? k : { ...k, fase, activiteit: [gebeurtenis("Fase", `${k.fase} → ${fase}`), ...k.activiteit].slice(0, 500) }))
+  pasAan(id, (k) => (k.fase === fase ? k : { ...metFase(k, fase, vandaagNL()), activiteit: [gebeurtenis("Fase", `${k.fase} → ${fase}`), ...k.activiteit].slice(0, 500) }))
 
 export async function draaiTerug(t: Terug): Promise<string | void> {
   await eisEigenaar()

@@ -7,7 +7,7 @@ import { TODOS } from "@/lib/beheer/data"
 import { leesTeksten } from "@/lib/beheer/teksten"
 import { vandaagNL } from "@/lib/crm/overzicht"
 import { DOCUMENTEN } from "@/lib/data/legal"
-import { bewaarVasteTeksten } from "../geld/acties"
+import { bewaarReviewLink, bewaarVasteTeksten } from "../geld/acties"
 
 export const metadata: Metadata = { title: "Instellingen" }
 export const dynamic = "force-dynamic"
@@ -32,6 +32,12 @@ export default async function Instellingen() {
             <Vorm key={teksten.begin + teksten.slot} actie={bewaarVasteTeksten}>
               <label>Bovenaan<textarea name="begin" rows={5} defaultValue={teksten.begin} /></label>
               <label>Onderaan<textarea name="slot" rows={5} defaultValue={teksten.slot} /></label>
+            </Vorm>
+          </Deel>
+          <Deel titel="Reviews op Google">
+            <p className="dim">Deze link komt in het bericht dat twee weken na een oplevering voor je klaarstaat. Je vindt hem in je Bedrijfsprofiel, bij Om reviews vragen.</p>
+            <Vorm key={teksten.review} actie={bewaarReviewLink}>
+              <label>Link naar je reviews<input name="review" type="url" inputMode="url" maxLength={300} defaultValue={teksten.review} placeholder="https://g.page/r/…/review" /></label>
             </Vorm>
           </Deel>
           <Deel titel="Nog te regelen">

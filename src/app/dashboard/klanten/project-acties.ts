@@ -5,6 +5,7 @@ import { redirect } from "next/navigation"
 import { gebeurtenis, leesKlanten, wijzigKlanten, type Klant } from "@/lib/beheer/klanten"
 import { leesCenten, leesMilli } from "@/lib/crm/geld"
 import { normaliseerProject, nieuwProject, splitsProject, type Project } from "@/lib/crm/project"
+import { metFase } from "@/lib/crm/werkdag"
 import { eisEigenaar } from "@/lib/crm/toegang"
 
 // Een project uitvoeren: starten uit een calculatieversie, taken afvinken,
@@ -94,7 +95,7 @@ export async function projectActie(klantId: string, pid: string, soort: Soort, d
       if (soort !== "opgeleverd") return uit
       // De klant is pas klaar als elk project is opgeleverd.
       const allesKlaar = uit.projecten.every((p) => p.opgeleverd)
-      return nieuw.opgeleverd ? log(allesKlaar ? { ...uit, fase: "Opgeleverd" } : uit, `Project "${nieuw.titel}" opgeleverd`) : log({ ...uit, fase: "Uitvoering" }, `Project "${nieuw.titel}" weer in uitvoering`)
+      return nieuw.opgeleverd ? log(allesKlaar ? metFase(uit, "Opgeleverd", vandaag()) : uit, `Project "${nieuw.titel}" opgeleverd`) : log(metFase(uit, "Uitvoering", vandaag()), `Project "${nieuw.titel}" weer in uitvoering`)
     }),
   )
   revalidatePath(`/dashboard/klanten/${klantId}`, "layout")

@@ -1,18 +1,34 @@
 import { klusdagen, onderhoudsbeurten } from "./agenda"
 import { betaalstand, geld, hoortBij, isOpen, type Klant, type KlantFase } from "./klant"
 import { metBtw, type Inkoop } from "./inkoop"
-import { dagenTussen, geldOverzicht, opTeVolgen, plusDagen, vandaagNL } from "./overzicht"
+import { BERICHTEN } from "./mail"
+import { berichtLink, dagenTussen, geldOverzicht, opTeVolgen, plusDagen, vandaagNL } from "./overzicht"
 
 // Rekenwerk voor het nieuwe dashboard: wat er vandaag moet, wat er in de agenda staat en alles wat
 // er bij een klant gebeurde op één rij. Puur, zonder opslag, net als overzicht.ts.
 
 const hoofd = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-/** Na zoveel dagen zonder antwoord komt een offerte vanzelf op Vandaag. */
-export const OFFERTE_NABELLEN = 7
+/** Na zoveel dagen zonder antwoord komt een offerte vanzelf op Vandaag (Jobber raadt 2 tot 3 dagen aan). */
+export const OFFERTE_NABELLEN = 3
+/** Een klant zonder volgende stap waar zo lang niets gebeurde, komt vanzelf boven (idee uit Pipedrive). */
+export const STIL_NA = 7
+/** Hooguit zoveel stille klanten tegelijk, zodat Vandaag kort blijft. */
+const STIL_MAX = 3
+/** Nazorg: twee weken na de oplevering vragen hoe het bevalt. */
+export const NAZORG = "Vraag hoe het bevalt en om een review"
+export const NAZORG_NA = 14
+
+/** Naar een andere fase. Opgeleverd zet de nazorg klaar, tenzij er al een stap staat; terugzetten haalt hem weer weg. */
+export function metFase(k: Klant, fase: KlantFase, nu: string): Klant {
+  if (k.fase === fase) return k
+  if (fase === "Opgeleverd" && !k.volgende && !k.opvolgen) return { ...k, fase, volgende: NAZORG, opvolgen: plusDagen(nu, NAZORG_NA) }
+  if (k.fase === "Opgeleverd" && k.volgende === NAZORG) return { ...k, fase, volgende: "", opvolgen: "" }
+  return { ...k, fase }
+}
 
 export type Dagtaak = {
   id: string
-  soort: "stap" | "offerte" | "factuur" | "aanvraag" | "agenda"
+  soort: "stap" | "offerte" | "factuur" | "aanvraag" | "stil" | "agenda"
   /** Wat je doet, als opdracht: "Bel de familie Jansen". */
   kop: string
   naam: string
@@ -24,6 +40,8 @@ export type Dagtaak = {
   telefoon?: string
   /** Stuk-id van de factuur of aanvraag-id, voor de knop Gedaan. */
   doel?: string
+  /** Bericht dat al geschreven is; opent WhatsApp of de mail. */
+  bericht?: { label: string; href: string }
 }
 
 type Bakje = {
@@ -35,17 +53,23 @@ const euro = (n: number) => `€ ${n.toLocaleString("nl-NL", { minimumFractionDi
 const klantPad = (id: string) => `/dashboard/klanten/${id}`
 
 function stapKop(naam: string, stap: string) {
+  if (stap === NAZORG) return `Vraag ${naam} hoe het bevalt`
   if (/^(na|terug|op)?bel/i.test(stap) || /\b(na|terug|op)?bellen\b/i.test(stap)) return `Bel ${naam}`
   if (/^(app|stuur een app)/i.test(stap)) return `App ${naam}`
   if (/^mail/i.test(stap)) return `Mail ${naam}`
   return naam
 }
 
-/** Wat er vandaag moet, wat het langst wacht eerst; nieuwe aanvragen en de agenda van vandaag daarna. */
-export function dagtaken(klanten: Klant[], stand: Bakje, nu: string): Dagtaak[] {
+/**
+ * Wat er vandaag moet. Nieuwe aanvragen eerst, want wie snel antwoordt krijgt de klus; dan wat het
+ * langst wacht, dan de agenda van vandaag, en onderaan klanten waar het stil is.
+ */
+export function dagtaken(klanten: Klant[], stand: Bakje, nu: string, review = ""): Dagtaak[] {
+  const overOfferte = (k: Klant) => berichtLink(k, "Offerte van GRØNN Studio", BERICHTEN.offerte(k.naam, k.wat))
   const geldNu = geldOverzicht(klanten, nu)
   const stappen: Dagtaak[] = opTeVolgen(klanten, nu).map((k) => ({
-    id: `stap-${k.id}`, soort: "stap", kop: stapKop(k.naam, k.volgende), naam: k.naam, wat: k.volgende || "Opvolgen", laat: dagenTussen(k.opvolgen, nu), href: klantPad(k.id), klantId: k.id, telefoon: k.telefoon,
+    id: `stap-${k.id}`, soort: "stap", kop: stapKop(k.naam, k.volgende), naam: k.naam, wat: k.volgende === NAZORG ? "Een paar weken klaar. Vraag ook om een review op Google" : k.volgende || "Opvolgen", laat: dagenTussen(k.opvolgen, nu), href: klantPad(k.id), klantId: k.id, telefoon: k.telefoon,
+    bericht: k.volgende === NAZORG ? berichtLink(k, "Hoe bevalt het?", BERICHTEN.nazorg(k.naam, review)) : /offerte/i.test(k.volgende) && geldNu.offertesOpen.some((s) => s.klant.id === k.id) ? overOfferte(k) : undefined,
   }))
   // Een offerte zonder antwoord, tenzij je bij deze klant zelf al een dag hebt gezet. Eén per klant.
   const gezien = new Set<string>()
@@ -53,7 +77,7 @@ export function dagtaken(klanten: Klant[], stand: Bakje, nu: string): Dagtaak[] 
     const oud = dagenTussen(s.datum, nu)
     if (s.klant.opvolgen || oud < OFFERTE_NABELLEN || gezien.has(s.klant.id) || !["Aanvraag", "Opname", "Offerte"].includes(s.klant.fase)) return []
     gezien.add(s.klant.id)
-    return [{ id: `offerte-${s.klant.id}`, soort: "offerte" as const, kop: `Vraag ${s.klant.naam} naar de offerte`, naam: s.klant.naam, wat: `Offerte van ${euro(s.bedrag)}, ${oud} dagen geleden, nog geen antwoord`, laat: oud - OFFERTE_NABELLEN, href: klantPad(s.klant.id), klantId: s.klant.id, telefoon: s.klant.telefoon }]
+    return [{ id: `offerte-${s.klant.id}`, soort: "offerte" as const, kop: `Vraag ${s.klant.naam} naar de offerte`, naam: s.klant.naam, wat: `Offerte van ${euro(s.bedrag)}, ${oud} dagen geleden, nog geen antwoord`, laat: oud - OFFERTE_NABELLEN, href: klantPad(s.klant.id), klantId: s.klant.id, telefoon: s.klant.telefoon, bericht: overOfferte(s.klant) }]
   })
   const facturen: Dagtaak[] = klanten.flatMap((k) =>
     k.stukken.flatMap((s) => {
@@ -65,9 +89,18 @@ export function dagtaken(klanten: Klant[], stand: Bakje, nu: string): Dagtaak[] 
   )
   const aanvragen: Dagtaak[] = stand.aanvragen.filter((a) => !a.klaar).map((a) => ({
     id: `aanvraag-${a.id}`, soort: "aanvraag", kop: `Nieuwe aanvraag van ${a.naam}`, naam: a.naam, wat: a.wat.split("\n")[0] || "Geen bericht erbij", laat: Math.max(0, dagenTussen(vandaagNL(new Date(a.datum)), nu) - 1), href: "/dashboard/aanvragen", doel: a.id, telefoon: a.contact.includes("@") ? "" : a.contact,
+    bericht: berichtLink(a.contact.includes("@") ? { telefoon: "", email: a.contact } : { telefoon: a.contact, email: "" }, "Je aanvraag bij GRØNN Studio", BERICHTEN.aanvraag(a.naam)),
   }))
+  const stil: Dagtaak[] = klanten
+    .filter((k) => ["Aanvraag", "Opname", "Offerte", "Akkoord"].includes(k.fase) && !k.volgende && !k.opvolgen && !gezien.has(k.id))
+    .map((k) => ({ k, dagen: dagenTussen([...k.activiteit, ...k.stukken].reduce((d, g) => (g.datum > d ? g.datum : d), k.aangemaakt), nu) }))
+    .filter(({ k, dagen }) => dagen >= STIL_NA && !agendaBij(k, stand, nu).length)
+    .sort((a, b) => b.dagen - a.dagen)
+    .slice(0, STIL_MAX)
+    .map(({ k, dagen }) => ({ id: `stil-${k.id}`, soort: "stil", kop: `Hoe gaat het verder met ${k.naam}?`, naam: k.naam, wat: `Al ${dagen} dagen niets gebeurd en geen volgende stap`, laat: 0, href: klantPad(k.id), klantId: k.id, telefoon: k.telefoon }))
   const agenda: Dagtaak[] = agendaVan(klanten, stand, nu, nu).map((a) => ({ id: `agenda-${a.id}`, soort: "agenda", kop: a.wat, naam: a.wat, wat: "Staat vandaag in de agenda", laat: 0, href: a.href }))
-  return [...[...stappen, ...offertes, ...facturen, ...aanvragen].sort((a, b) => b.laat - a.laat), ...agenda]
+  const opLaat = (a: Dagtaak, b: Dagtaak) => b.laat - a.laat
+  return [...aanvragen.sort(opLaat), ...[...stappen, ...offertes, ...facturen].sort(opLaat), ...agenda, ...stil]
 }
 
 export type Agendaregel = { id: string; datum: string; wat: string; href: string }

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 import { eisEigenaar } from "@/lib/crm/toegang"
 import { gebeurtenis, wijzigKlanten, type Stuk } from "@/lib/beheer/klanten"
 import { haalRegel } from "@/lib/mollie"
-import { bewaarTeksten } from "@/lib/beheer/teksten"
+import { isReviewLink, bewaarTeksten } from "@/lib/beheer/teksten"
 
 // Koppel een betaalde Mollie-betaling aan een klant: aan een open factuur (die
 // wordt betaald), of als nieuw ontvangen bedrag (bijv. een aanbetaling).
@@ -34,6 +34,14 @@ export async function koppelMollie(betaling: string, d: FormData) {
 /** Vaste begin- en slottekst voor nieuwe offertes. */
 export async function bewaarVasteTeksten(d: FormData) {
   await eisEigenaar()
-  await bewaarTeksten({ begin: String(d.get("begin") ?? ""), slot: String(d.get("slot") ?? "") })
+  await bewaarTeksten({ begin: String(d.get("begin") ?? "").slice(0, 2000), slot: String(d.get("slot") ?? "").slice(0, 2000) })
   revalidatePath("/dashboard/instellingen")
+}
+
+export async function bewaarReviewLink(d: FormData): Promise<string | void> {
+  await eisEigenaar()
+  const review = String(d.get("review") ?? "").trim()
+  if (review && !isReviewLink(review)) return "Dit is geen link van Google. Kopieer hem uit je Bedrijfsprofiel, bij Om reviews vragen."
+  await bewaarTeksten({ review })
+  revalidatePath("/dashboard", "layout")
 }

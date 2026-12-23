@@ -405,6 +405,8 @@
     .regel { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }
     .regel > .wanneer { grid-row: 2; }
     .regel > :last-child { grid-column: 2; grid-row: 1 / 3; }
+    /* Twee knoppen naast de tekst past niet: dan een eigen rij eronder. */
+    .regel:has(> .rij > :nth-child(2)) > .rij { grid-column: 1 / -1; grid-row: 3; margin: 6px 0 4px; }
     .log li { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }
     .log li > :first-child { grid-column: 1 / 3; }
 
