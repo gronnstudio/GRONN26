@@ -49,10 +49,10 @@ export function maakVlucht(doek: HTMLCanvasElement, telefoon: boolean, { map, aa
     for (const k of beelden.keys()) if (beste < 0 || Math.abs(k - i) < Math.abs(beste - i)) beste = k
     return beste
   }
-  const zet = (b: ImageBitmap, dekking: number) => {
+  const zet = (b: ImageBitmap, dekking: number, focus: number) => {
     const s = Math.max(doek.width / b.width, doek.height / b.height)
     ctx.globalAlpha = dekking
-    ctx.drawImage(b, (doek.width - b.width * s) / 2, (doek.height - b.height * s) / 2, b.width * s, b.height * s)
+    ctx.drawImage(b, Math.min(0, Math.max(doek.width - b.width * s, doek.width / 2 - b.width * s * focus)), (doek.height - b.height * s) / 2, b.width * s, b.height * s)
   }
 
   return {
@@ -64,9 +64,19 @@ export function maakVlucht(doek: HTMLCanvasElement, telefoon: boolean, { map, aa
       const eerst = Array.from({ length: Math.ceil(AANTAL / 4) }, (_, i) => i * 4)
       const klaar = (r: number[]) => { if (r === eerst && !weg) voortgang(Math.round((++af / eerst.length) * 100)) }
       await rij(eerst)
-      await rij(Array.from({ length: AANTAL }, (_, i) => i).filter((i) => i % 4))
+      // daarna steeds het beeld dat het dichtst bij de bezoeker ligt
+      const rest = new Set(Array.from({ length: AANTAL }, (_, i) => i).filter((i) => i % 4))
+      await Promise.all(Array.from({ length: 6 }, async () => {
+        while (rest.size && !weg) {
+          let i = -1
+          for (const k of rest) if (i < 0 || Math.abs(k - midden) < Math.abs(i - midden)) i = k
+          rest.delete(i)
+          await haal(i).catch(() => {})
+        }
+      }))
     },
-    teken(t: number) {
+    /** focus: welk deel van het beeld (0 links, 1 rechts) in het midden komt als de zijkanten eraf vallen */
+    teken(t: number, focus = 0.5) {
       const x = Math.min(AANTAL - 1, Math.max(0, t / STAP))
       midden = Math.round(x)
       for (const [k, b] of beelden) if (Math.abs(k - midden) > RUIMTE + 4) { b.close(); beelden.delete(k) }
@@ -74,11 +84,11 @@ export function maakVlucht(doek: HTMLCanvasElement, telefoon: boolean, { map, aa
       const a = bij(Math.floor(x)), b = bij(Math.ceil(x))
       if (a < 0) return
       const m = a === b ? 0 : Math.min(1, Math.max(0, (x - a) / (b - a)))
-      const nu = `${a} ${b} ${m.toFixed(2)}`
+      const nu = `${a} ${b} ${m.toFixed(2)} ${focus.toFixed(3)}`
       if (nu === laatst) return
       laatst = nu
-      zet(beelden.get(a)!, 1)
-      if (m > 0) zet(beelden.get(b)!, m)
+      zet(beelden.get(a)!, 1, focus)
+      if (m > 0) zet(beelden.get(b)!, m, focus)
     },
     stop() { weg = true; for (const b of beelden.values()) b.close(); beelden.clear() },
   }
