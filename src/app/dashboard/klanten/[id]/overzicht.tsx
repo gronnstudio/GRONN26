@@ -78,6 +78,7 @@ export default async function Overzicht({ params, searchParams }: { params: Prom
               <Venster knop="Notitie" titel="Notitie" actie={nieuweNotitie.bind(null, k.id)}>
                 <label className="heel">Wat wil je onthouden?<textarea name="tekst" required maxLength={1000} /></label>
               </Venster>
+              <Link href={oud("whatsapp")} className="knop">WhatsApp lezen</Link>
             </div>
             <ul className="lijst log" style={{ marginTop: 14 }}>
               {(alles ? lijn : lijn.slice(0, EERST)).map((r) => (

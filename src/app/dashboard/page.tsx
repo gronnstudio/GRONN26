@@ -1,12 +1,14 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { redirect } from "next/navigation"
+import { after } from "next/server"
 import { GreunRegel } from "@/components/crm/greun/greun"
 import { Agenda, Deel, hoofd, kort } from "@/components/crm/schil/delen"
 import { Doe } from "@/components/crm/schil/venster"
 import { geplandeUren, hoortBij, leesKlanten } from "@/lib/beheer/klanten"
 import { leesStand } from "@/lib/beheer/stand"
 import { leesUren } from "@/lib/beheer/uren"
+import { bewaarAlleWhatsapp } from "@/lib/beheer/whatsapp"
 import { LOPEND, geldOverzicht, plusDagen, vandaagNL } from "@/lib/crm/overzicht"
 import { agendaVan, dagtaken, eersteStap, type Dagtaak } from "@/lib/crm/werkdag"
 import { euro } from "@/lib/format"
@@ -50,6 +52,7 @@ export default async function Vandaag({ searchParams }: { searchParams: Promise<
 
   const [klanten, stand, uren] = await Promise.all([leesKlanten(), leesStand(), leesUren()])
   const nu = vandaagNL()
+  after(() => bewaarAlleWhatsapp(klanten, nu))
   const [eerst, ...daarna] = dagtaken(klanten, stand, nu)
   const lopend = klanten.filter((k) => LOPEND.includes(k.fase))
   const agenda = agendaVan(klanten, stand, nu, plusDagen(nu, 60)).slice(0, 5)

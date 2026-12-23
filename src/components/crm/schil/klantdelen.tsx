@@ -5,6 +5,7 @@ import { Kop } from "./delen"
 
 /** De onderdelen van een klant die een eigen pagina hebben; het overzicht is de voorkant. */
 export const KLANTDELEN = [
+  { id: "whatsapp", naam: "WhatsApp" },
   { id: "stukken", naam: "Offertes en facturen" },
   { id: "calculaties", naam: "Calculaties" },
   { id: "tuinen", naam: "Tuinen" },

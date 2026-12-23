@@ -7,6 +7,7 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Nog niet uitgebracht
 
+- **23 dec 2026 · WhatsApp op de klantpagina**: nieuw tabblad WhatsApp met het gesprek per klant, opgehaald via Bird en bewaard in het CRM. Alleen nummers van klanten; groepen en andere gesprekken worden niet bewaard. Privacyverklaring aangevuld.
 - **23 dec 2026 · Greun, de assistent in het dashboard**:
   - Greun kent de agenda, het geld, de uren en elke klant, en zoekt zelf een klant op als dat nodig is.
   - Vertel wat je deed of afsprak en Greun zet het klaar: notitie, volgende stap, fase, uren, afspraak of nieuwe klant. Pas na Doen of "ja" gebeurt het, en het kan weer ongedaan.

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { eisEigenaar } from "@/lib/crm/toegang"
 import { leesCenten } from "@/lib/crm/geld"
+import { wisWhatsapp } from "@/lib/beheer/whatsapp"
 import {
   BRONNEN,
   KLANT_FASEN,
@@ -172,6 +173,7 @@ export async function stukWeg(id: string, stuk: string) {
 export async function klantWeg(id: string) {
   // Een klant met een uitgegeven factuur blijft: anders wordt die factuurlink een 404 en verdwijnt het openstaande bedrag (Codex, PR #215).
   await wijzig((k) => k.filter((x) => x.id !== id || x.stukken.some((s) => s.factuur)))
+  if (!(await leesKlanten()).some((x) => x.id === id)) await wisWhatsapp(id)
   redirect("/dashboard/klanten")
 }
 
