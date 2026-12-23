@@ -1,6 +1,6 @@
 # ADR 0015 · Lenis voor zachter scrollen op desktop
 
-18 dec 2026 · **Aangenomen** (Nick: "Lenis voor desktop en langere scrollweg op mobiel?").
+18 dec 2026 · **Vervallen op 23 dec 2026** (de voorpagina ging terug naar "Een tuin die met je meegroeit", zonder Lenis). Eerder aangenomen (Nick: "Lenis voor desktop en langere scrollweg op mobiel?").
 
 **Vraag.** De voorpagina bestaat uit scrollgestuurde overgangen (seizoenen, schakelaar, fades,
 de lijn die tekent). Met een muiswiel of trackpad schoot je er te snel doorheen.

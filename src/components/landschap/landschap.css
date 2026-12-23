@@ -16,12 +16,6 @@ html:root:not(:has([data-links])) {
   --veld: #e4e3de;
   --foto-hoek: 24px;
   --g: 24px;
-  /* één kolom voor elke sectie (Nick, 17 dec 2026: "alle secties dezelfde breedtes en
-     binnenbreedtes"): 1280 breed, of het scherm min de marge. --vw is de breedte zonder
-     schuifbalk (gezet in Seizoenen). --in is de afstand van de rand van een vlak dat
-     midden op de pagina staat tot die kolom, voor absoluut geplaatste inhoud. */
-  --kolom: min(1280px, var(--vw, 100vw) - 2 * var(--g));
-  --in: calc((100% - var(--kolom)) / 2);
   --ls-ease: cubic-bezier(.2, .7, .2, 1);
   --ls-donker-vlak: #2b2b2b;
 }
@@ -46,18 +40,12 @@ html:root:not(:has([data-links])) .ar-lbl { font-family: var(--font-montserrat),
   --t-groot: clamp(40px, 20.28px + 5.056vw, 88px);   --t-groot-r: 1.04;
   --t-kop: clamp(32px, 21.48px + 2.697vw, 56px);     --t-kop-r: 1.08;
   --t-tussen: clamp(21px, 17.93px + .787vw, 28px);   --t-tussen-r: 1.2;
-  /* het reuzenwoord (seizoen, dienstnamen): dezelfde vloeiende lijn, 390px → 1440px */
-  --t-reus: clamp(80px, 28px + 13.333vw, 220px);
-  /* en de tekst zelf (Nick, 16 dec 2026: "fluid scale voor alle tekst") */
-  --t-tekst: clamp(16px, 15.12px + .2247vw, 18px);  --t-tekst-r: 1.6;
-  --t-klein: clamp(14px, 13.12px + .2247vw, 16px);  --t-klein-r: 1.45;
-  --t-label: clamp(12px, 11.56px + .1124vw, 13px);
 }
 .ls-display { font-size: var(--t-groot); line-height: var(--t-groot-r); letter-spacing: -.035em; }
 .ls-h1, .ls-h2 { font-size: var(--t-kop); line-height: var(--t-kop-r); letter-spacing: -.03em; }
 .ls-h3 { font-size: var(--t-tussen); line-height: var(--t-tussen-r); letter-spacing: -.015em; }
-.ls-body { margin: 0; font-family: var(--font-montserrat), sans-serif; font-weight: 400; font-size: var(--t-tekst); line-height: clamp(26px, 24.69px + .337vw, 29px); }
-.ls-annotatie, .ls-label { margin: 0; font-family: var(--font-montserrat), sans-serif; font-size: var(--t-label); line-height: 1.5; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--gedempt); }
+.ls-body { margin: 0; font-family: var(--font-montserrat), sans-serif; font-weight: 400; font-size: clamp(16px, 15.12px + .2247vw, 18px); line-height: clamp(26px, 24.69px + .337vw, 29px); }
+.ls-annotatie, .ls-label { margin: 0; font-family: var(--font-montserrat), sans-serif; font-size: 12px; line-height: 18px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--gedempt); }
 .ls-label { font-weight: 600; color: var(--inkt); }
 .ls-lees { max-width: 34em; }
 
@@ -328,12 +316,9 @@ a.ls-werkkaart:hover .ls-werkbeeld img { scale: 1.03; }
 }
 
 /* ── 07 · kennismaken en voet (altijd antraciet) ─────────────────── */
-/* footer A altijd antraciet, zodat het oranje-witte logo erop kan (Nick, 17 dec 2026) */
 .ls-voet { --grond: #202020; --inkt: #efeeea; --oranje-tekst: var(--oranje); --gedempt: rgb(239 238 234 / .72); --lijn: rgb(239 238 234 / .18); background: var(--grond); color: var(--inkt); }
-/* het beeld van de opening achter de voet, onder een antraciet laag: de voet blijft antraciet (Nick, 22 dec 2026) */
-.ls-voet { background: linear-gradient(rgb(32 32 32 / .8), rgb(32 32 32 / .95) 70%), url(/seizoenen/lente-voet.webp) center 40% / cover #202020; }
 html.donker .ls-voet { border-top: 1px solid var(--lijn); }
-.ls-uitnodiging { display: grid; gap: 24px; justify-items: start; padding-block: clamp(64px, 22px + 10.79vw, 144px) clamp(48px, 6vw, 96px); }
+.ls-uitnodiging { display: grid; gap: 40px; padding-block: clamp(64px, 22px + 10.79vw, 144px) clamp(48px, 6vw, 96px); }
 .ls-uitnodiging-tekst { display: grid; gap: 20px; justify-items: start; }
 .ls-uitnodiging-tekst .ls-label { color: var(--gedempt); }
 .ls-uitnodiging-tekst .ls-body { color: var(--gedempt); }
@@ -343,6 +328,7 @@ html.donker .ls-voet { border-top: 1px solid var(--lijn); }
 .ls-uitnodiging-contact a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; }
 .ls-uitnodiging-contact a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .ls-uitnodiging-tijden { margin: 4px 0 0; color: var(--gedempt); font: 500 15px/1.6 var(--font-montserrat), sans-serif; }
+@media (min-width: 1024px) { .ls-uitnodiging { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 64px; } }
 .ls-voet-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; padding-block: 40px; border-top: 1px solid var(--lijn); }
 .ls-voet-links .ls-label { margin-bottom: 8px; color: var(--gedempt); }
 .ls-voet-links ul { list-style: none; margin: 0; padding: 0; display: grid; }
