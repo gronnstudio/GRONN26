@@ -87,7 +87,7 @@ export default async function Aanvragen({ searchParams }: { searchParams: Promis
               <Leeg>De moodboards konden niet worden geladen. Laad de pagina opnieuw.</Leeg>
             </Blok>
           ) : borden.length > 0 && (
-            <Blok titel={`Online bewaarde moodboards · ${borden.length}`}>
+            <Blok titel={`Online bewaarde moodboards ${borden.length}`}>
               <ul className="crm-paneel m-0 list-none divide-y divide-lijn p-0">
                 {borden.map((b) => {
                   const van = stand.aanvragen.find((a) => a.moodboardOnline?.endsWith(`#${b.sleutel}`))?.naam
