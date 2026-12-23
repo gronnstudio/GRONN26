@@ -22,30 +22,25 @@ export function Meetstaat({ tuin, zones: begin, naarCalculatie }: { tuin: string
   const staat = meetstaat(zones)
   if (!staat.length) return null
   return (
-    <section className="crm-paneel p-5" aria-labelledby="meetstaat-kop">
-      <p id="meetstaat-kop" className="crm-label m-0">Meetstaat</p>
-      <p className="m-0 mt-1 text-[13px] text-gedempt">Uitgerekend uit de maten van de zones. De aangenomen laagdikte staat in elke formule.</p>
+    <section aria-labelledby="meetstaat-kop">
+      <h2 id="meetstaat-kop">Wat je nodig hebt</h2>
+      <p className="dim klein">Uitgerekend uit de maten van de zones.</p>
       {staat.map((z) => (
-        <div key={z.zone} className="mt-4">
-          <p className="m-0 text-[13px] font-semibold">{z.zone}</p>
-          {z.mist && <p className="m-0 mt-1 text-[13px] text-gedempt">{z.mist}</p>}
-          <ul className="m-0 mt-1 flex list-none flex-col gap-1.5 p-0 text-[13px]">
+        <div key={z.zone} style={{ marginTop: 14 }}>
+          <h3>{z.zone}</h3>
+          {z.mist && <p className="dim">{z.mist}</p>}
+          <ul className="lijst">
             {z.regels.map((r) => (
-              <li key={r.wat}>
-                <span className="flex justify-between gap-3">
-                  <span>{r.wat}</span>
-                  <span className="crm-cijfer whitespace-nowrap">{r.hoeveelheid ? `${toonDecimaal(r.hoeveelheid, 3)} ${r.eenheid}` : "—"}</span>
-                </span>
-                <span className="block text-[12px] text-gedempt">{r.formule}</span>
+              <li key={r.wat} style={{ padding: "8px 0" }}>
+                <span className="kort" style={{ minHeight: 0, padding: 0 }}><span>{r.wat}</span><b>{r.hoeveelheid ? `${toonDecimaal(r.hoeveelheid, 3)} ${r.eenheid}` : "Onbekend"}</b></span>
+                <span className="dim klein">{r.formule}</span>
               </li>
             ))}
           </ul>
         </div>
       ))}
-      {/* Altijd: ook een lege meetstaat haalt oude meetregels uit de calculatie. Een gewone link: wacht de intake nog op bewaren, dan waarschuwt de browser eerst. */}
-      <a href={naarCalculatie} className="mt-4 block rounded-full border border-lijn px-5 py-2.5 text-center text-[14px] font-semibold hover:border-accent">
-        Zet in calculatie
-      </a>
+      {/* Altijd: ook een lege meetstaat haalt oude meetregels uit de calculatie. Een gewone link: wacht de opname nog op bewaren, dan waarschuwt de browser eerst. */}
+      <a href={naarCalculatie} className="knop" style={{ marginTop: 14 }}>Zet in een calculatie</a>
     </section>
   )
 }

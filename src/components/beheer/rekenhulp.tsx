@@ -62,47 +62,23 @@ export function Rekenhulp({ catalogus, onRegel, onUren }: { catalogus: Item[]; o
   }
 
   return (
-    <section className="crm-paneel p-5">
-      <p className="m-0 text-[13px] font-semibold text-gedempt">Rekenhulp</p>
-      <div className="mt-3 flex flex-wrap items-end gap-3">
-        <label className="grid gap-1 text-[13px]">
-          Wat reken je uit?
-          <select value={id} onChange={(e) => { setId(e.target.value); setItem("") }} className="min-w-0 rounded-[12px] border border-lijn bg-grond px-3 py-2 text-[14px]">
-            {HULPEN.map((x) => (
-              <option key={x.id} value={x.id}>{x.naam}</option>
-            ))}
-          </select>
-        </label>
-        {hulp.velden.map((f) => (
-          <label key={f.id} className="grid gap-1 text-[13px]">
-            {f.label}
-            <input
-              inputMode="decimal"
-              value={v[f.id]}
-              onChange={(e) => setWaarden({ ...waarden, [`${hulp.id}.${f.id}`]: e.target.value })}
-              className="w-[110px] min-w-0 rounded-[12px] border border-lijn bg-transparent px-3 py-2 text-[14px]"
-            />
-          </label>
-        ))}
-      </div>
-      {uit && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-[13px]">
-          <p className="m-0 crm-cijfer">{uit.formule}</p>
-          <div className="flex flex-wrap items-center gap-2">
-            {geschikt.length > 0 && (
-              <select aria-label="Prijs uit catalogus" value={item} onChange={(e) => setItem(e.target.value)} className="rounded-[10px] border border-lijn bg-grond px-2 py-1.5 text-[13px]">
-                <option value="">Zonder catalogusprijs</option>
-                {geschikt.map((i) => (
-                  <option key={i.id} value={i.id}>{i.naam}, {toonEuro(i.inkoop)}/{i.eenheid}</option>
-                ))}
-              </select>
-            )}
-            <button type="button" onClick={voegToe} className="crm-knop-rand">
-              {hulp.id === "arbeid" ? "+ Bij de uren" : "+ Als regel"}
-            </button>
-          </div>
+    <section>
+      <details className="uitklap">
+        <summary>Hulp bij het uitrekenen van hoeveelheden</summary>
+        <div className="vorm velden drie">
+          <label>Wat reken je uit?<select value={id} onChange={(e) => { setId(e.target.value); setItem("") }}>{HULPEN.map((x) => <option key={x.id} value={x.id}>{x.naam}</option>)}</select></label>
+          {hulp.velden.map((f) => <label key={f.id}>{f.label}<input inputMode="decimal" value={v[f.id]} onChange={(e) => setWaarden({ ...waarden, [`${hulp.id}.${f.id}`]: e.target.value })} /></label>)}
+          {uit && geschikt.length > 0 && (
+            <label>Prijs uit de catalogus<select value={item} onChange={(e) => setItem(e.target.value)}><option value="">Geen</option>{geschikt.map((i) => <option key={i.id} value={i.id}>{i.naam}, {toonEuro(i.inkoop)} per {i.eenheid}</option>)}</select></label>
+          )}
         </div>
-      )}
+        {uit && (
+          <div className="kop" style={{ marginTop: 14 }}>
+            <p>{uit.formule}</p>
+            <button type="button" onClick={voegToe} className="knop">{hulp.id === "arbeid" ? "Tel op bij je uren" : "Zet in de lijst"}</button>
+          </div>
+        )}
+      </details>
     </section>
   )
 }

@@ -1,10 +1,10 @@
 import { werkplan } from "@/lib/crm/planning"
-import { faseTotalen } from "@/lib/crm/werkomschrijving"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { labelVan, zichtbareVersies } from "@/lib/crm/versies"
 import { notFound } from "next/navigation"
-import { Kop } from "@/components/crm/kop"
+import { Kop } from "@/components/crm/schil/delen"
+import { Knop, Meer } from "@/components/crm/schil/venster"
 import { PrijsRekenaar, type Begin } from "@/components/beheer/prijs"
 import { leesCatalogus } from "@/lib/beheer/catalogus"
 import { voorRekenblad } from "@/lib/crm/catalogus"
@@ -13,7 +13,6 @@ import { leesKlanten } from "@/lib/beheer/klanten"
 import { STANDAARD } from "@/lib/crm/calculatie"
 import { oppervlakUit } from "@/lib/crm/vragenlijst"
 import { toonDecimaal, toonEuro } from "@/lib/crm/geld"
-import { BewaarKnop } from "@/components/crm/bewaar-knop"
 import { maakOfferteVan } from "../../../offerte-acties"
 
 // Een calculatie bij een klant: hetzelfde rekenblad als /dashboard/prijs, met
@@ -47,7 +46,7 @@ export default async function CalculatiePagina({ params, searchParams }: { param
   const begin: Begin = {
     klantId: k.id,
     calculatieId: c?.id,
-    titel: c?.titel ?? (t ? `${t.naam} · ${k.naam}` : k.wat),
+    titel: c?.titel ?? (t ? `${t.naam}, ${k.naam}` : k.wat),
     tuinId: t?.id,
     beschrijving: versie?.beschrijving ?? uitOpname,
     uren: versie?.uren ?? 0,
@@ -72,47 +71,38 @@ export default async function CalculatiePagina({ params, searchParams }: { param
   }
   const keuze = [{ id: k.id, naam: k.naam, tuinen: k.tuinen.map((x) => ({ id: x.id, naam: x.naam })) }]
 
-  return (
+  const kop = (
     <>
-      <Kop pad={[{ naam: "Klanten", href: "/dashboard/klanten" }, { naam: k.naam, href: `/dashboard/klanten/${k.id}?tab=calculaties` }, { naam: c?.titel ?? "Nieuwe calculatie" }]} titel={c ? c.titel : "Nieuwe calculatie"}>
-        {/* Drie vakken in plaats van versienummers (Nick, 5 nov 2026). */}
-        {c && c.versies.length > 0 && (
-          <nav aria-label="Concept of definitief" className="flex flex-wrap gap-1.5 text-[13px]">
-            {zichtbareVersies(c.versies).map((x) => (
-              <Link
-                key={x.label}
-                href={`/dashboard/klanten/${k.id}/calculatie/${c.id}?v=${x.versie.nr}`}
-                aria-current={x.versie.nr === versie?.nr ? "true" : undefined}
-                className="crm-chip"
-              >
-                {x.label} <span className="crm-cijfer text-gedempt">{toonEuro(x.versie.totaal)}, {tijd(x.versie.datum)}</span>
-              </Link>
-            ))}
-          </nav>
-        )}
+      <Kop titel={c ? c.titel : "Nieuwe calculatie"} sub={<>Voor <Link href={`/dashboard/klanten/${k.id}?tab=calculaties`} className="inzin">{k.naam}</Link></>}>
         {c && versie && (
-          <form action={maakOfferteVan.bind(null, k.id, c.id, versie.nr, "")}>
-            <BewaarKnop>Offerte met link maken ({labelVan(c.versies, versie.nr).toLowerCase()})</BewaarKnop>
-          </form>
+          <form action={maakOfferteVan.bind(null, k.id, c.id, versie.nr, "")}><Knop className="knop vol">Maak de offerte</Knop></form>
         )}
-        {c && versie && versie.fasen && versie.fasen.length > 1 &&
-          versie.fasen.map((f) => (
-            <form key={f.naam} action={maakOfferteVan.bind(null, k.id, c.id, versie.nr, f.naam)}>
-              <BewaarKnop className="crm-knop-rand">Offerte {f.naam.split(" — ")[0]}</BewaarKnop>
-            </form>
-          ))}
+        {c && versie?.fasen && versie.fasen.length > 1 && (
+          <Meer bij="deze calculatie">
+            {versie.fasen.map((f) => (
+              <form key={f.naam} action={maakOfferteVan.bind(null, k.id, c.id, versie.nr, f.naam)}><Knop className="link">Offerte voor {f.naam.split(" — ")[0].toLowerCase()}</Knop></form>
+            ))}
+          </Meer>
+        )}
       </Kop>
-      <main className="mx-auto max-w-[2200px] px-8 py-6 print:max-w-none print:p-0">
-        {c && versie && versie.nr !== laatste && (
-          <p role="status" data-stil className="crm-let m-0 px-4 py-2 text-[13px] print:hidden">
-            Je kijkt naar {labelVan(c.versies, versie.nr).toLowerCase()} van {tijd(versie.datum)}. Bewaren maakt een nieuw concept of definitief; deze blijft staan.
-          </p>
-        )}
-        <div className="mt-4 print:mt-0">
-          {/* key: een andere gekozen versie (?v=) begint met een schoon rekenblad; na bewaren blijft het blad staan */}
-          <PrijsRekenaar key={`${c?.id ?? "nieuw"}-${v ?? "laatste"}`} klanten={keuze} catalogus={voorRekenblad(catalogus)} begin={begin} />
-        </div>
-      </main>
+      {/* Drie vakken in plaats van versienummers (Nick, 5 nov 2026). */}
+      {c && c.versies.length > 0 && (
+        <nav aria-label="Concept of definitief" className="chips" style={{ marginTop: 16 }}>
+          {zichtbareVersies(c.versies).map((x) => (
+            <Link key={x.label} href={`/dashboard/klanten/${k.id}/calculatie/${c.id}?v=${x.versie.nr}`} aria-current={x.versie.nr === versie?.nr ? "true" : undefined}>
+              {x.label}, {toonEuro(x.versie.totaal)}
+            </Link>
+          ))}
+        </nav>
+      )}
+      {c && versie && versie.nr !== laatste && (
+        <p role="status" data-stil className="dim" style={{ marginTop: 10 }}>
+          Dit is {labelVan(c.versies, versie.nr).toLowerCase()} van {tijd(versie.datum)}. Als je bewaart, blijft deze ook staan.
+        </p>
+      )}
     </>
   )
+
+  // key: een andere gekozen versie (?v=) begint met een schoon rekenblad; na bewaren blijft het blad staan
+  return <PrijsRekenaar key={`${c?.id ?? "nieuw"}-${v ?? "laatste"}`} kop={kop} klanten={keuze} catalogus={voorRekenblad(catalogus)} begin={begin} />
 }

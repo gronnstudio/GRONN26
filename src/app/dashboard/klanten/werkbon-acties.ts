@@ -9,13 +9,13 @@ import { eisEigenaar } from "@/lib/crm/toegang"
 const tekst = (d: FormData, k: string, n: number) => String(d.get(k) ?? "").trim().slice(0, n)
 
 /** Een werkbon voor één dag; de klant tekent hem via de link. */
-export async function maakWerkbon(klantId: string, d: FormData) {
+export async function maakWerkbon(klantId: string, d: FormData): Promise<string | void> {
   await eisEigenaar()
   const k = (await leesKlanten()).find((x) => x.id === klantId)
   const datum = /^\d{4}-\d{2}-\d{2}$/.test(tekst(d, "datum", 10)) ? tekst(d, "datum", 10) : ""
   const werk = tekst(d, "werk", 2000)
   const uren = Number(tekst(d, "uren", 6).replace(",", "."))
-  if (!k || !datum || !werk || !Number.isFinite(uren) || uren < 0 || uren > 24) return
+  if (!k || !datum || !werk || !Number.isFinite(uren) || uren < 0 || uren > 24) return "Vul in wat er gedaan is en hoeveel uren (0 tot 24)."
   const w = await nieuweWerkbon({
     token: nieuwToken(),
     klantId: k.id,

@@ -1,5 +1,6 @@
 import Link from "next/link"
-import { Kop, hoofd, kort } from "@/components/crm/schil/delen"
+import { hoofd, kort } from "@/components/crm/schil/delen"
+import { KlantKop } from "@/components/crm/schil/klantdelen"
 import type { Klant } from "@/lib/beheer/klanten"
 import { leesWhatsapp, whatsappAan } from "@/lib/beheer/whatsapp"
 import { vandaagNL } from "@/lib/crm/overzicht"
@@ -12,7 +13,6 @@ const klok = (d: string) => new Date(d).toLocaleTimeString("nl-NL", { hour: "2-d
 export default async function Whatsapp({ k }: { k: Klant }) {
   const { berichten, bijgewerkt } = await leesWhatsapp(k)
   const nu = vandaagNL()
-  const pad = `/dashboard/klanten/${k.id}`
   const nummer = naarE164(k.telefoon)
   const melding = !whatsappAan()
     ? "WhatsApp is nog niet gekoppeld."
@@ -26,11 +26,11 @@ export default async function Whatsapp({ k }: { k: Klant }) {
             ? "Nog geen berichten sinds de koppeling."
             : ""
   return (
-    <main className="nc">
-      <Kop titel="WhatsApp" sub={<Link href={pad} className="link">Terug naar {k.naam}</Link>}>
+    <>
+      <KlantKop k={k} deel="whatsapp">
         {nummer && <a href={`https://wa.me/${nummer.slice(1)}`} target="_blank" rel="noreferrer" className="knop vol">Antwoord in WhatsApp</a>}
-        {!nummer && <Link href={`${pad}?tab=gegevens`} className="knop">Wijzig gegevens</Link>}
-      </Kop>
+        {!nummer && <Link href={`/dashboard/klanten/${k.id}?tab=gegevens`} className="knop">Wijzig gegevens</Link>}
+      </KlantKop>
       {melding && <p role="status" className="leeg">{melding}</p>}
       <ul className="lijst log">
         {berichten.map((b) => (
@@ -40,6 +40,6 @@ export default async function Whatsapp({ k }: { k: Klant }) {
           </li>
         ))}
       </ul>
-    </main>
+    </>
   )
 }

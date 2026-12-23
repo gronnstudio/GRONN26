@@ -86,10 +86,10 @@ export function PdfKnoppen({ naam, doel = ".offerte-druk", uit = false, classNam
           Terug
         </button>
       )}
-      <button type="button" onClick={pdf} disabled={bezig || uit} className={`${crm ? "crm-knop-groen" : "knop bg-oranje text-antraciet"} disabled:opacity-60`}>
+      <button type="button" onClick={pdf} disabled={bezig || uit} className={`${crm ? "knop" : "knop bg-oranje text-antraciet"} disabled:opacity-60`}>
         {bezig ? "PDF maken…" : "Download PDF"}
       </button>
-      <button type="button" onClick={() => window.print()} disabled={uit} className={`${crm ? "crm-knop-rand" : "knop border border-inkt"} disabled:opacity-50`}>
+      <button type="button" onClick={() => window.print()} disabled={uit} className={`${crm ? "knop" : "knop border border-inkt"} disabled:opacity-50`}>
         Printen
       </button>
     </div>

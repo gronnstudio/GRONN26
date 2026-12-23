@@ -1,55 +1,49 @@
 import type { Metadata } from "next"
-import { Blok, Cijfer, Cijfers, Kop, Leeg, Tabs } from "@/components/crm/kop"
-import { InkoopFormulier } from "@/components/crm/inkoop-formulier"
+import { Chips, Kop, Tabel, hoofd, kort } from "@/components/crm/schil/delen"
+import { InkoopErbij } from "@/components/crm/schil/inkoop"
+import { Inkooplijst } from "@/components/crm/schil/inkooplijst"
+import { TE_BETALEN } from "@/lib/beheer/data"
 import { leesInkoop } from "@/lib/beheer/inkoop"
 import { leesKlanten } from "@/lib/beheer/klanten"
 import { GROEPEN } from "@/lib/beheer/leveranciers"
 import { metBtw, teBetalen } from "@/lib/crm/inkoop"
-import { toonEuro } from "@/lib/crm/geld"
+import { toonNummer } from "@/lib/crm/nummer"
 import { vandaagNL } from "@/lib/crm/overzicht"
-import { InkoopTabel as Tabel } from "@/components/crm/inkoop-tabel"
+import { euro } from "@/lib/format"
 
-// Inkoop (idee uit Plancraft, "Inkomende facturen", 5 nov 2026): facturen van
-// leveranciers met de PDF erbij, per klant, zodat de klantkaart laat zien wat
-// het materiaal kostte en Geld wat je zelf nog moet betalen.
 export const metadata: Metadata = { title: "Inkoop" }
 export const dynamic = "force-dynamic"
 
-export default async function InkoopPagina({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  const { tab = "open" } = await searchParams
-  const [lijst, klanten] = await Promise.all([leesInkoop(), leesKlanten()])
+const KEUZES = { "Te betalen": "", Alles: "alle", "Zonder klant": "algemeen" } as const
+
+export default async function Inkoop({ searchParams }: { searchParams: Promise<{ tab?: string; nieuw?: string }> }) {
+  const [{ tab, nieuw }, lijst, klanten] = await Promise.all([searchParams, leesInkoop(), leesKlanten()])
   const nu = vandaagNL()
   const open = teBetalen(lijst)
-  const maand = nu.slice(0, 7)
-  const dezeMaand = lijst.filter((i) => i.datum.startsWith(maand))
-  const naam = new Map(klanten.map((k) => [k.id, k.naam]))
-  const zichtbaar = tab === "alle" ? lijst : tab === "algemeen" ? lijst.filter((i) => !i.klantId) : open
+  const keuze = (Object.keys(KEUZES) as (keyof typeof KEUZES)[]).find((k) => KEUZES[k] === tab) ?? "Te betalen"
+  const zichtbaar = keuze === "Alles" ? lijst : keuze === "Zonder klant" ? lijst.filter((i) => !i.klantId) : open
+  const laat = open.filter((i) => i.vervalt && i.vervalt < nu).length
   const leveranciers = [...new Set([...lijst.map((i) => i.leverancier), ...GROEPEN.flatMap((g) => g.leveranciers.map((l) => l.naam))])].sort((a, b) => a.localeCompare(b, "nl"))
-
   return (
-    <>
-      <Kop pad={[{ naam: "Bedrijf" }, { naam: "Inkoop" }]} titel="Inkoop" sub="Facturen van leveranciers, met de PDF erbij. Koppel ze aan een klant; de klantkaart rekent dan wat er overbleef. Boeken blijft in DigiBoox." />
-      <main className="mx-auto grid max-w-[1440px] gap-8 px-8 py-6">
-        <Cijfers>
-          <Cijfer label="Nog te betalen" waarde={toonEuro(open.reduce((s, i) => s + metBtw(i), 0))} let={open.some((i) => i.vervalt && i.vervalt < nu)} uitleg={`${open.length} facturen, incl. btw`} />
-          <Cijfer label="Inkoop deze maand" waarde={toonEuro(dezeMaand.reduce((s, i) => s + i.bedrag, 0))} uitleg="excl. btw" />
-          <Cijfer label="Voor klanten" waarde={toonEuro(dezeMaand.filter((i) => i.klantId).reduce((s, i) => s + i.bedrag, 0))} uitleg="deze maand, excl. btw" />
-          <Cijfer label="Te verrekenen btw" waarde={toonEuro(dezeMaand.reduce((s, i) => s + metBtw(i) - i.bedrag, 0))} uitleg="deze maand, voorbelasting" />
-        </Cijfers>
-        <div className="grid gap-8 @min-[1100px]:grid-cols-[minmax(0,1fr)_400px]">
-          <section className="min-w-0">
-            <Tabs label="Welke inkoop" tabs={[{ id: "open", naam: "Te betalen", aantal: open.length }, { id: "alle", naam: "Alles", aantal: lijst.length }, { id: "algemeen", naam: "Zonder klant", aantal: lijst.filter((i) => !i.klantId).length }]} actief={tab} href={(id) => `/dashboard/inkoop?tab=${id}`} />
-            <div className="mt-4">
-              {zichtbaar.length ? <Tabel lijst={zichtbaar} naam={naam} nu={nu} /> : <Leeg>{tab === "open" ? "Alles is betaald." : "Nog geen inkoopfacturen."}</Leeg>}
-            </div>
-          </section>
-          <Blok titel="Inkoop toevoegen">
-            <div className="crm-paneel p-5">
-              <InkoopFormulier klanten={klanten.map((k) => ({ id: k.id, naam: k.naam }))} leveranciers={leveranciers} vandaag={nu} />
-            </div>
-          </Blok>
-        </div>
-      </main>
-    </>
+    <main className="nc">
+      <Kop titel="Inkoop" sub={open.length ? <>Nog {euro(open.reduce((t, i) => t + metBtw(i), 0) / 100)} te betalen{laat > 0 && <span className="rood">, {laat} {laat === 1 ? "factuur is" : "facturen zijn"} te laat</span>}</> : "Alles is betaald"}>
+        <InkoopErbij key={nieuw ?? "dicht"} klanten={klanten.map((k) => ({ id: k.id, naam: k.naam }))} leveranciers={leveranciers} nu={nu} className="knop vol" begin={nieuw === "1"} />
+      </Kop>
+      <div style={{ marginTop: 22 }}>
+        <Chips label="Welke inkoop" keuzes={Object.keys(KEUZES)} nu={keuze} href={(k) => { const t = KEUZES[k as keyof typeof KEUZES]; return t ? `/dashboard/inkoop?tab=${t}` : "/dashboard/inkoop" }} />
+      </div>
+      <Inkooplijst lijst={zichtbaar} namen={new Map(klanten.map((k) => [k.id, k.naam]))} nu={nu} leeg={keuze === "Te betalen" ? "Je hebt niets meer te betalen." : "Nog geen inkoop."} />
+      {keuze === "Te betalen" && (
+        <details className="uitklap" style={{ marginTop: 26 }}>
+          <summary>Oude lijst uit je mail, van 7 oktober 2026</summary>
+          <Tabel
+            kop={["Van", "Waarvoor", "Stand", "Betalen voor", "Bedrag"]}
+            rechts={[4]}
+            leeg=""
+            rijen={TE_BETALEN.map((f) => ({ id: f.nummer, cellen: [toonNummer(f.nummer).replace(" · ", ", "), f.aan, f.stand, <span key="v" className="dag">{hoofd(kort(f.vervalt, nu))}</span>, f.bedrag ? euro(f.bedrag) : null] }))}
+          />
+        </details>
+      )}
+    </main>
   )
 }

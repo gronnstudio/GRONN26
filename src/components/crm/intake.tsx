@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { bewaarIntake, type IntakeWijziging } from "@/app/dashboard/klanten/intake-acties"
 import { toonDecimaal } from "@/lib/crm/geld"
+import { Venster } from "./schil/venster"
 import {
-  INTAKE_NAAM,
   INTAKE_SOORTEN,
   JNOV,
   ZONE_SOORTEN,
@@ -45,7 +45,9 @@ export type IntakeAntwoord = { tuin: string; vraag: string; antwoord: string }
 /** De zones zoals de intake ze nu kent, voor de foto's ernaast (die anders pas na herladen een nieuwe zone zien). */
 export const INTAKE_ZONES = "crm-intake-zones"
 export type IntakeZones = { tuin: string; zones: Zone[] }
-const KORT: Record<IntakeSoort, string> = { snel: "Snel", uitgebreid: "Uitgebreid", vervolg: "Vervolg" }
+const KORT: Record<IntakeSoort, string> = { snel: "Snel", uitgebreid: "Alles", vervolg: "Wat nog open is" }
+/** "C · Bestaande situatie" heet op het scherm gewoon "Bestaande situatie". */
+const kop = (naam: string) => naam.replace(/^[A-Z] · /, "")
 const opslagSleutel = (tuin: string) => `gronn-intake-${tuin}`
 
 function voegSamen(a: IntakeWijziging, b: IntakeWijziging): IntakeWijziging {
@@ -220,214 +222,121 @@ export function Intake({ klant, tuin, lijst, begin }: { klant: string; tuin: str
     setTimeout(() => document.getElementById(`v-${vraagId}`)?.scrollIntoView({ block: "center" }), 50)
   }
 
-  const statusTekst = { bewaard: "Bewaard ✓", bezig: "Bewaren…", wacht: "Nog niet bewaard, geen verbinding, wordt bewaard zodra die er is", fout: "Niet bewaard: deze tuin bestaat niet meer" }[bewaard]
+  const statusTekst = { bewaard: "Bewaard", bezig: "Bewaren", wacht: "Nog niet bewaard, geen verbinding. Dat gebeurt vanzelf zodra die er is.", fout: "Niet bewaard: deze tuin bestaat niet meer." }[bewaard]
+  const bladen = [
+    ...categorieen.map((c) => ({ id: c.id, naam: kop(c.naam), bij: `${c.vragen.filter((v) => !isOpenAntwoord(s.antwoorden[v.id])).length} van ${c.vragen.length}` })),
+    { id: "zones", naam: "Zones en maten", bij: String(s.zones.length) },
+    { id: "open", naam: "Nog open", bij: String(open.length) },
+  ]
+  const bladNr = bladen.findIndex((x) => x.id === huidig)
+  const ga = (id: string) => {
+    setBlad(id)
+    document.getElementById("vragen")?.scrollIntoView({ block: "start" })
+  }
 
   return (
-    <div className="flex min-w-0 flex-col gap-5">
-      <div className="sticky top-0 z-10 -mx-4 flex flex-col gap-3 border-b border-lijn bg-grond/95 px-4 py-3 backdrop-blur sm:mx-0 sm:px-0">
-        <div role="group" aria-label="Soort intake" className="grid grid-cols-3 gap-1 rounded-full border border-lijn bg-vlak p-1">
-          {INTAKE_SOORTEN.map((x) => (
-            <button
-              key={x}
-              type="button"
-              aria-pressed={s.soort === x}
-              onClick={() => kiesSoort(x)}
-              className={`min-h-[40px] cursor-pointer rounded-full px-2 text-[13px] font-semibold leading-tight ${s.soort === x ? "bg-accent text-op-accent" : "text-gedempt hover:text-inkt"}`}
-            >
-              {KORT[x]}
-            </button>
-          ))}
+    <div className="opname">
+      <div className="opnamekop">
+        <div role="group" aria-label="Welke vragen" className="keuze">
+          {INTAKE_SOORTEN.map((x) => <button key={x} type="button" aria-pressed={s.soort === x} onClick={() => kiesSoort(x)}>{KORT[x]}</button>)}
         </div>
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[13px]">
-          <span className="crm-cijfer text-gedempt">
-            {n.gevuld} van {n.van} beantwoord, {open.length} open
-          </span>
-          <span role="status" data-stil className={bewaard === "wacht" || bewaard === "fout" ? "font-semibold text-let" : "text-gedempt"}>
-            {statusTekst}
-          </span>
-        </div>
-        {afgewezen.length > 0 && (
-          <p role="alert" className="m-0 text-[13px] font-semibold text-let">
-            Niet bewaard, de vragenlijst is intussen veranderd: {afgewezen.join(", ")}. Herlaad de pagina en vul {afgewezen.length === 1 ? "die vraag" : "die vragen"} opnieuw in.
-          </p>
-        )}
+        <p className="dim">{n.gevuld} van {n.van} beantwoord</p>
+        <p role="status" data-stil className={bewaard === "wacht" || bewaard === "fout" ? "rood" : "dim"}>{statusTekst}</p>
       </div>
+      {afgewezen.length > 0 && (
+        <p role="alert" className="rood fout">
+          Niet bewaard, de vragenlijst is intussen veranderd: {afgewezen.join(", ")}. Ververs de pagina en vul {afgewezen.length === 1 ? "die vraag" : "die vragen"} opnieuw in.
+        </p>
+      )}
 
-      <p className="m-0 text-[13px] text-gedempt">{INTAKE_NAAM[s.soort].uitleg}</p>
-
-      <fieldset className="m-0 border-0 p-0">
-        <legend className="crm-label mb-2 p-0">Gewenste werkzaamheden</legend>
-        <div className="flex flex-wrap gap-2">
+      <fieldset className="werk">
+        <legend>Wat voor werk wordt het?</legend>
+        <div className="chips">
           {[...lijst.diensten, ...s.diensten.filter((x) => !lijst.diensten.includes(x))].map((dn) => {
             const aan = s.diensten.includes(dn)
-            return (
-              <button
-                key={dn}
-                type="button"
-                aria-pressed={aan}
-                onClick={() => wijzig({ diensten: aan ? s.diensten.filter((x) => x !== dn) : [...s.diensten, dn] })}
-                className={`min-h-[40px] cursor-pointer rounded-full border px-4 text-[14px] ${aan ? "border-accent bg-accent-zacht font-semibold text-accent-tekst" : "border-lijn-sterk bg-vlak"}`}
-              >
-                {aan && <span aria-hidden>✓ </span>}
-                {dn}
-              </button>
-            )
+            return <button key={dn} type="button" aria-pressed={aan} onClick={() => wijzig({ diensten: aan ? s.diensten.filter((x) => x !== dn) : [...s.diensten, dn] })}>{dn}</button>
           })}
         </div>
       </fieldset>
 
-      <nav aria-label="Categorieën" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        <div className="flex w-max gap-2 pb-1">
-          {categorieen.map((c) => {
-            const beantwoord = c.vragen.filter((v) => !isOpenAntwoord(s.antwoorden[v.id])).length
-            return (
-              <button
-                key={c.id}
-                type="button"
-                aria-current={huidig === c.id ? "step" : undefined}
-                onClick={() => setBlad(c.id)}
-                className={`flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full border px-4 text-[13px] ${huidig === c.id ? "border-inkt bg-inkt text-grond" : "border-lijn bg-vlak"}`}
-              >
-                {c.naam}
-                <span className="crm-cijfer opacity-70">
-                  {beantwoord}/{c.vragen.length}
-                </span>
-              </button>
-            )
-          })}
-          <button type="button" aria-current={huidig === "zones" ? "step" : undefined} onClick={() => setBlad("zones")} className={`min-h-[40px] cursor-pointer rounded-full border px-4 text-[13px] ${huidig === "zones" ? "border-inkt bg-inkt text-grond" : "border-lijn bg-vlak"}`}>
-            Zones <span className="crm-cijfer opacity-70">{s.zones.length}</span>
-          </button>
-          <button type="button" aria-current={huidig === "open" ? "step" : undefined} onClick={() => setBlad("open")} className={`min-h-[40px] cursor-pointer rounded-full border px-4 text-[13px] font-semibold ${huidig === "open" ? "border-inkt bg-inkt text-grond" : "border-let/40 bg-let-zacht text-let"}`}>
-            Open punten <span className="crm-cijfer">{open.length}</span>
-          </button>
+      <div className="bladen" id="vragen">
+        <nav aria-label="Onderwerpen">
+          {bladen.map((x) => <button key={x.id} type="button" aria-current={huidig === x.id ? "step" : undefined} onClick={() => ga(x.id)}><span>{x.naam}</span><span className="dim">{x.bij}</span></button>)}
+        </nav>
+        <div>
+          {categorie && (
+            <section aria-labelledby="blad-kop">
+              <h2 id="blad-kop">{kop(categorie.naam)}</h2>
+              {categorie.vragen.map((v) => <VraagRij key={v.id} v={v} s={s} wijzig={wijzig} />)}
+            </section>
+          )}
+          {huidig === "zones" && <Zones zones={s.zones} wijzig={(zones) => wijzig({ zones })} />}
+          {huidig === "open" && (
+            <section aria-labelledby="blad-kop">
+              <h2 id="blad-kop">Nog open</h2>
+              {!open.length && <p className="leeg">Alles is beantwoord.</p>}
+              <ul className="lijst">
+                {open.map(({ categorie: c, vraag: v, reden }) => (
+                  <li key={v.id}>
+                    <button type="button" onClick={() => naarVraag(c.id, v.id)} className="kort openpunt">
+                      <span><b>{v.tekst}</b><br /><span className="dim klein">{kop(c.naam)}</span></span>
+                      <span className={reden === "leeg" ? "dim" : "rood"}>{{ aandacht: "Let op", onbekend: "Onbekend", leeg: "Leeg" }[reden]}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {bladNr < bladen.length - 1 && <button type="button" onClick={() => ga(bladen[bladNr + 1].id)} className="knop vol verder">Verder met {bladen[bladNr + 1].naam.toLowerCase()}</button>}
         </div>
-      </nav>
-
-      {categorie && (
-        <section aria-labelledby={`cat-${categorie.id}`} className="flex flex-col gap-3">
-          <h2 id={`cat-${categorie.id}`} className="font-semibold m-0 text-[22px]">
-            {categorie.naam}
-          </h2>
-          {categorie.vragen.map((v) => (
-            <VraagKaart key={v.id} v={v} s={s} wijzig={wijzig} />
-          ))}
-          <div className="mt-2 flex justify-between gap-3">
-            <button type="button" disabled={plek <= 0} onClick={() => setBlad(categorieen[plek - 1]?.id ?? "")} className="crm-knop-rand min-h-[44px] disabled:invisible">
-              {categorieen[plek - 1]?.naam ?? ""}
-            </button>
-            <button type="button" onClick={() => setBlad(categorieen[plek + 1]?.id ?? "zones")} className="crm-knop min-h-[44px]">
-              {categorieen[plek + 1]?.naam ?? "Zones"}
-            </button>
-          </div>
-        </section>
-      )}
-
-      {huidig === "zones" && <Zones zones={s.zones} wijzig={(zones) => wijzig({ zones })} />}
-
-      {huidig === "open" && (
-        <section aria-labelledby="open-kop" className="flex flex-col gap-3">
-          <h2 id="open-kop" className="font-semibold m-0 text-[22px]">
-            Nog open
-          </h2>
-          <p className="m-0 text-[13px] text-gedempt">Gemarkeerd eerst, dan onbekend, dan nog leeg. Alleen vragen voor de gekozen werkzaamheden.</p>
-          {!open.length && <p className="crm-paneel m-0 p-5 text-[14px]">Alles is beantwoord. Mooi.</p>}
-          <ul className="m-0 grid list-none gap-2 p-0">
-            {open.map(({ categorie: c, vraag: v, reden }) => (
-              <li key={v.id}>
-                <button type="button" onClick={() => naarVraag(c.id, v.id)} className="crm-paneel flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-2 text-left text-[14px] hover:border-accent">
-                  <span>
-                    {v.tekst}
-                    <span className="block text-[12px] text-gedempt">{c.naam}</span>
-                  </span>
-                  <span className={reden === "leeg" ? "crm-badge crm-badge-stil" : "crm-badge crm-badge-let"}>{{ aandacht: "Aandacht", onbekend: "Onbekend", leeg: "Leeg" }[reden]}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      </div>
     </div>
   )
 }
 
-function VraagKaart({ v, s, wijzig }: { v: Vraag; s: Stand; wijzig: (w: IntakeWijziging) => void }) {
+function VraagRij({ v, s, wijzig }: { v: Vraag; s: Stand; wijzig: (w: IntakeWijziging) => void }) {
   const waarde = s.antwoorden[v.id] ?? ""
   const notitie = s.notities[v.id] ?? ""
-  const gemarkeerd = s.aandacht.includes(v.id)
+  const letOp = s.aandacht.includes(v.id)
   const [notitieOpen, setNotitieOpen] = useState(Boolean(notitie))
   const veldId = `i-${v.id}`
   const zet = (w: string) => wijzig({ antwoorden: { [v.id]: w } })
-  const label = (
-    <>
-      {v.tekst}
-      {v.eenheid && <span className="text-gedempt"> ({v.eenheid})</span>}
-    </>
-  )
+  const vraag = <>{v.tekst}{v.eenheid && <span className="dim"> in {v.eenheid}</span>}</>
+  const hulp = v.hulp && <p className="dim klein">{v.hulp}</p>
 
   return (
-    <div id={`v-${v.id}`} className={`crm-paneel scroll-mt-40 p-4 ${gemarkeerd ? "border-let" : ""}`}>
+    <div id={`v-${v.id}`} className="opnamevraag" data-let-op={letOp || undefined}>
       {v.soort === "jnov" ? (
-        <fieldset className="m-0 border-0 p-0">
-          <legend className="mb-2 p-0 text-[15px] font-semibold leading-snug">{label}</legend>
-          {v.hulp && <p className="m-0 mb-2 text-[13px] text-gedempt">{v.hulp}</p>}
-          <div className="grid grid-cols-4 gap-1.5">
-            {JNOV.map((o) => (
-              <button
-                key={o}
-                type="button"
-                aria-pressed={waarde === o}
-                onClick={() => zet(waarde === o ? "" : o)}
-                className={`min-h-[44px] cursor-pointer rounded-[10px] border px-1 text-[13px] font-semibold ${waarde === o ? "border-accent bg-accent text-op-accent" : "border-lijn-sterk bg-veld"}`}
-              >
-                {o}
-              </button>
-            ))}
+        <fieldset>
+          <legend>{vraag}</legend>
+          {hulp}
+          <div className="keuze">
+            {JNOV.map((o) => <button key={o} type="button" aria-pressed={waarde === o} onClick={() => zet(waarde === o ? "" : o)}>{o}</button>)}
           </div>
         </fieldset>
       ) : (
-        <div className="grid gap-2">
-          <label htmlFor={veldId} className="text-[15px] font-semibold leading-snug">
-            {label}
-          </label>
-          {v.hulp && <p className="m-0 -mt-1 text-[13px] text-gedempt">{v.hulp}</p>}
+        <div className="los">
+          <label htmlFor={veldId}>{vraag}</label>
+          {hulp}
           {v.soort === "keuze" ? (
-            <select id={veldId} value={waarde} onChange={(e) => zet(e.target.value)} className="crm-veld min-h-[44px] text-[16px]">
-              <option value="">—</option>
-              {v.opties?.map((o) => (
-                <option key={o}>{o}</option>
-              ))}
+            <select id={veldId} value={waarde} onChange={(e) => zet(e.target.value)}>
+              <option value="">Kies</option>
+              {v.opties?.map((o) => <option key={o}>{o}</option>)}
             </select>
           ) : v.soort === "lang" ? (
-            <textarea id={veldId} value={waarde} onChange={(e) => zet(e.target.value)} rows={3} className="crm-veld resize-y text-[16px] leading-[1.5]" />
+            <textarea id={veldId} value={waarde} onChange={(e) => zet(e.target.value)} />
           ) : (
-            <input
-              id={veldId}
-              value={waarde}
-              onChange={(e) => zet(e.target.value)}
-              type={v.soort === "datum" ? "date" : "text"}
-              inputMode={v.soort === "getal" ? "decimal" : undefined}
-              className="crm-veld min-h-[44px] text-[16px]"
-            />
+            <input id={veldId} value={waarde} onChange={(e) => zet(e.target.value)} type={v.soort === "datum" ? "date" : "text"} inputMode={v.soort === "getal" ? "decimal" : undefined} />
           )}
         </div>
       )}
-
-      {/* Een antwoord dat niet meer in dit soort vraag past (optie weg, soort veranderd) blijft leesbaar. */}
-      {waarde && schoonAntwoord(v, waarde) !== waarde && (
-        <p className="m-0 mt-2 text-[13px]">
-          Eerder ingevuld: <strong>{waarde}</strong>
-        </p>
-      )}
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" aria-expanded={notitieOpen} onClick={() => setNotitieOpen((x) => !x)} className="crm-knop-stil crm-knop-klein min-h-[36px]">
-          {notitie ? "Notitie ✓" : "+ Notitie"}
-        </button>
-        <button type="button" aria-pressed={gemarkeerd} onClick={() => wijzig({ aandacht: { [v.id]: !gemarkeerd } })} className={`crm-knop-klein min-h-[36px] cursor-pointer rounded-full border px-3 text-[12px] font-semibold ${gemarkeerd ? "border-let bg-let-zacht text-let" : "border-transparent text-gedempt hover:bg-accent-zacht"}`}>
-          {gemarkeerd ? "! Aandachtspunt" : "Markeer als aandachtspunt"}
-        </button>
+      {/* Een antwoord dat niet meer bij de vraag past (keuze weg, soort veranderd) blijft leesbaar. */}
+      {waarde && schoonAntwoord(v, waarde) !== waarde && <p className="klein">Eerder ingevuld: <b>{waarde}</b></p>}
+      <div className="rij">
+        <button type="button" aria-expanded={notitieOpen} onClick={() => setNotitieOpen((x) => !x)} className="link">Notitie</button>
+        <button type="button" aria-pressed={letOp} onClick={() => wijzig({ aandacht: { [v.id]: !letOp } })} className={`link${letOp ? " rood" : ""}`}>{letOp ? "Staat op let op" : "Let op"}</button>
       </div>
-      {notitieOpen && <Notitie id={`n-${v.id}`} label={`Notitie bij ${v.tekst}`} waarde={notitie} zet={(n) => wijzig({ notities: { [v.id]: n } })} />}
+      {notitieOpen && <Notitie id={`n-${v.id}`} label={`Notitie bij ${v.tekst}`} waarde={notitie} zet={(x) => wijzig({ notities: { [v.id]: x } })} />}
     </div>
   )
 }
@@ -474,87 +383,46 @@ function Notitie({ id, label, waarde, zet }: { id: string; label: string; waarde
   }
 
   return (
-    <div className="mt-2 flex items-start gap-2">
-      <label htmlFor={id} className="sr-only">
-        {label}
-      </label>
-      <textarea id={id} value={waarde} onChange={(e) => zet(e.target.value)} rows={2} placeholder="Eigen aantekening" className="crm-veld min-w-0 flex-1 resize-y text-[16px] leading-[1.5]" />
-      {kan && (
-        <button
-          type="button"
-          onClick={spreek}
-          aria-pressed={luistert}
-          className={`grid size-[44px] shrink-0 cursor-pointer place-items-center rounded-full ${luistert ? "bg-let text-grond" : "bg-accent-zacht text-accent-tekst"}`}
-        >
-          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
-            <rect x="7" y="2.5" width="6" height="10" rx="3" />
-            <path d="M4 9.5a6 6 0 0 0 12 0M10 15.5v2.5" />
-          </svg>
-          <span className="sr-only">{luistert ? "Stop met inspreken" : "Spreek in"}</span>
-        </button>
-      )}
+    <div className="los">
+      <label htmlFor={id} className="weg-uit-beeld">{label}</label>
+      <textarea id={id} value={waarde} onChange={(e) => zet(e.target.value)} />
+      {kan && <button type="button" onClick={spreek} aria-pressed={luistert} className="knop">{luistert ? "Stop met inspreken" : "Spreek in"}</button>}
     </div>
   )
 }
 
 function Zones({ zones, wijzig }: { zones: Zone[]; wijzig: (z: Zone[]) => void }) {
   const zet = (id: string, veld: keyof Zone, w: string) => wijzig(zones.map((z) => (z.id === id ? { ...z, [veld]: w } : z)))
-  const nieuw = () => {
-    const letter = String.fromCharCode(65 + (zones.length % 26))
-    wijzig([...zones, { id: crypto.randomUUID(), naam: `Zone ${letter}`, soort: "Terras", lengte: "", breedte: "", oppervlak: "", diepte: "", notitie: "" }])
-  }
-  const maat = (z: Zone, veld: "lengte" | "breedte" | "oppervlak" | "diepte", label: string, eenheid: string, voorbeeld?: string) => (
-    <label className="grid gap-1 text-[13px]">
-      <span>
-        {label} <span className="text-gedempt">({eenheid})</span>
-      </span>
-      <input value={z[veld]} onChange={(e) => zet(z.id, veld, e.target.value)} inputMode="decimal" placeholder={voorbeeld} className="crm-veld min-h-[44px] text-[16px]" />
-    </label>
+  const nieuw = () => wijzig([...zones, { id: crypto.randomUUID(), naam: `Zone ${String.fromCharCode(65 + (zones.length % 26))}`, soort: "Terras", lengte: "", breedte: "", oppervlak: "", diepte: "", notitie: "" }])
+  const maat = (z: Zone, veld: "lengte" | "breedte" | "oppervlak" | "diepte", label: string, voorbeeld?: string) => (
+    <label>{label}<input value={z[veld]} onChange={(e) => zet(z.id, veld, e.target.value)} inputMode="decimal" placeholder={voorbeeld} /></label>
   )
-
   return (
-    <section aria-labelledby="zones-kop" className="flex flex-col gap-3">
-      <h2 id="zones-kop" className="font-semibold m-0 text-[22px]">
-        Zones
-      </h2>
-      <p className="m-0 text-[13px] text-gedempt">Deel de tuin op, bijvoorbeeld A Terras, B Gazon, C Border. Per zone de maten; later rekent de meetstaat hiermee fundering, zand en planten uit.</p>
+    <section aria-labelledby="blad-kop">
+      <h2 id="blad-kop">Zones en maten</h2>
+      <p className="dim">Deel de tuin op in stukken, zoals terras, gazon en border. Uit de maten volgt vanzelf hoeveel zand, grond en steen je nodig hebt.</p>
       {zones.map((z) => {
         const opp = zoneOppervlak(z)
         return (
-          <fieldset key={z.id} className="crm-paneel m-0 grid gap-3 p-4 sm:grid-cols-2">
-            <legend className="sr-only">{z.naam}</legend>
-            <label className="grid gap-1 text-[13px]">
-              Naam
-              <input value={z.naam} onChange={(e) => zet(z.id, "naam", e.target.value)} className="crm-veld min-h-[44px] text-[16px] font-semibold" />
-            </label>
-            <label className="grid gap-1 text-[13px]">
-              Soort
-              <select value={z.soort} onChange={(e) => zet(z.id, "soort", e.target.value)} className="crm-veld min-h-[44px] text-[16px]">
-                {ZONE_SOORTEN.map((o) => (
-                  <option key={o}>{o}</option>
-                ))}
-              </select>
-            </label>
-            {maat(z, "lengte", "Lengte", "m")}
-            {maat(z, "breedte", "Breedte", "m")}
-            {maat(z, "oppervlak", "Oppervlak", "m²", opp && !z.oppervlak ? toonDecimaal(opp, 3) : undefined)}
-            {maat(z, "diepte", z.soort === "Vijver" ? "Diepte" : "Ophogen of afgraven", z.soort === "Vijver" ? "m" : "cm")}
-            <label className="grid gap-1 text-[13px] sm:col-span-2">
-              Notitie
-              <textarea value={z.notitie} onChange={(e) => zet(z.id, "notitie", e.target.value)} rows={2} className="crm-veld resize-y text-[16px]" />
-            </label>
-            <div className="flex items-center justify-between gap-3 sm:col-span-2">
-              <span className="crm-cijfer text-[13px] text-gedempt">{opp ? `${toonDecimaal(opp, 3)} m²${z.oppervlak ? "" : " (lengte × breedte)"}` : "Nog geen oppervlak"}</span>
-              <button type="button" onClick={() => confirm(`${z.naam} weghalen?`) && wijzig(zones.filter((x) => x.id !== z.id))} className="crm-knop-stil crm-knop-klein">
-                Weghalen
-              </button>
+          <fieldset key={z.id} className="vorm zone">
+            <legend className="weg-uit-beeld">{z.naam}</legend>
+            <div className="velden">
+              <label>Naam<input value={z.naam} onChange={(e) => zet(z.id, "naam", e.target.value)} /></label>
+              <label>Soort<select value={z.soort} onChange={(e) => zet(z.id, "soort", e.target.value)}>{ZONE_SOORTEN.map((o) => <option key={o}>{o}</option>)}</select></label>
+              {maat(z, "lengte", "Lengte in meter")}
+              {maat(z, "breedte", "Breedte in meter")}
+              {maat(z, "oppervlak", "Of het oppervlak in m²", opp && !z.oppervlak ? toonDecimaal(opp, 3) : undefined)}
+              {maat(z, "diepte", z.soort === "Vijver" ? "Diepte in meter" : "Ophogen of afgraven in cm")}
+              <label className="heel">Notitie<textarea value={z.notitie} onChange={(e) => zet(z.id, "notitie", e.target.value)} style={{ minHeight: 70 }} /></label>
+            </div>
+            <div className="kop">
+              <b>{opp ? `${toonDecimaal(opp, 3)} m²` : "Nog geen oppervlak"}</b>
+              <Venster knop={<>Zone weghalen<span className="weg-uit-beeld">: {z.naam}</span></>} className="link" titel={`${z.naam} weghalen?`} bewaar="Weghalen" klaar="Weggehaald" actie={async () => wijzig(zones.filter((x) => x.id !== z.id))}>{null}</Venster>
             </div>
           </fieldset>
         )
       })}
-      <button type="button" onClick={nieuw} className="crm-knop-rand min-h-[44px] self-start">
-        + Zone toevoegen
-      </button>
+      <button type="button" onClick={nieuw} className="knop" style={{ marginTop: 18 }}>Zone erbij</button>
     </section>
   )
 }

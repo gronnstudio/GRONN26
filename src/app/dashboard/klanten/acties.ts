@@ -124,11 +124,11 @@ export async function nieuweNotitie(id: string, d: FormData) {
   await pasAan(id, (k) => log(k, gebeurtenis(soort, t)))
 }
 
-export async function nieuwStuk(id: string, d: FormData) {
+export async function nieuwStuk(id: string, d: FormData): Promise<string | void> {
   const nummer = tekst(d, "nummer", 60)
   const b = bedrag(tekst(d, "bedrag", 20))
   const dt = datum(tekst(d, "datum", 10))
-  if (!nummer || !b || !dt) return
+  if (!nummer || !b || !dt) return "Vul een nummer, een bedrag en een datum in."
   const stuk: Stuk = { id: crypto.randomUUID(), soort: tekst(d, "soort", 10) === "Offerte" ? "Offerte" : "Factuur", nummer, bedrag: b, datum: dt }
   // Hetzelfde nummer twee keer telde dubbel bij Betaald (HairDiel, 2 nov 2026).
   await pasAan(id, (k) => k.stukken.some((s) => s.soort === stuk.soort && s.nummer.trim().toLowerCase() === nummer.trim().toLowerCase()) ? k : log({ ...k, stukken: [...k.stukken, stuk].sort((a, c) => a.datum.localeCompare(c.datum)) }, gebeurtenis("Stuk", `${stuk.soort} ${nummer} toegevoegd`)))

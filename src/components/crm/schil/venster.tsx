@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef } from "react"
+import { useRef, useState } from "react"
 import { useFormStatus } from "react-dom"
 import { meld } from "../melding"
 
@@ -26,40 +26,120 @@ export function Doe({ actie, klaar, className, children }: { actie: () => Promis
   )
 }
 
+/** Een actie mag een zin teruggeven als het niet kon; dan blijft het formulier staan met die zin erbij. */
+export type Bewaar = (d: FormData) => Promise<string | void>
+
 /** Een knop die een venster met een formulier opent. Het venster gaat pas dicht als het bewaard is. */
-export function Venster({ knop, className = "knop", titel, uitleg, bewaar = "Opslaan", actie, begin = false, children }: { knop: string; className?: string; titel: string; uitleg?: string; bewaar?: string; actie: (d: FormData) => Promise<void>; begin?: boolean; children: React.ReactNode }) {
+export function Venster({ knop, className = "knop", titel, uitleg, bewaar = "Opslaan", klaar = "Opgeslagen", actie, begin = false, children }: { knop: React.ReactNode; className?: string; titel: string; uitleg?: string; bewaar?: string; klaar?: string; actie: Bewaar; begin?: boolean; children: React.ReactNode }) {
   const doos = useRef<HTMLDialogElement | null>(null)
-  const eerste = useRef(begin)
+  // Dicht staat er niets op de pagina, dus elke keer openen begint met de velden van nu.
+  const [open, setOpen] = useState(begin)
+  const [fout, setFout] = useState("")
   return (
     <>
-      <button type="button" className={className} onClick={() => doos.current?.showModal()}>{knop}</button>
-      <dialog
-        ref={(d) => {
-          doos.current = d
-          if (d && eerste.current && !d.open) {
-            eerste.current = false
-            d.showModal()
-          }
-        }}
-        aria-label={titel}
-        onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
-      >
-        <form
-          action={async (d) => {
-            await actie(d)
-            doos.current?.close()
-            meld("Opgeslagen")
+      <button type="button" className={className} onClick={() => { setFout(""); setOpen(true) }}>{knop}</button>
+      {open && (
+        <dialog
+          ref={(d) => {
+            doos.current = d
+            if (d && !d.open) d.showModal()
           }}
+          aria-label={titel}
+          onClose={() => setOpen(false)}
+          onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
         >
-          <h2>{titel}</h2>
-          {uitleg && <p className="dim">{uitleg}</p>}
-          <div className="velden">{children}</div>
-          <div className="rij">
-            <Knop className="knop vol">{bewaar}</Knop>
-            <button type="button" className="knop" onClick={() => doos.current?.close()}>Niet doen</button>
-          </div>
-        </form>
-      </dialog>
+          <form
+            action={async (d) => {
+              const mis = await actie(d)
+              setFout(mis || "")
+              if (mis) return
+              doos.current?.close()
+              meld(klaar)
+            }}
+          >
+            <h2>{titel}</h2>
+            {uitleg && <p className="dim">{uitleg}</p>}
+            <div className="velden">{children}</div>
+            {fout && <p role="alert" className="rood fout">{fout}</p>}
+            <div className="rij">
+              <Knop className="knop vol">{bewaar}</Knop>
+              <button type="button" className="knop" onClick={() => doos.current?.close()}>Niet doen</button>
+            </div>
+          </form>
+        </dialog>
+      )}
     </>
+  )
+}
+
+/** Een formulier dat gewoon op de pagina staat, met onderaan één knop. */
+export function Vorm({ bewaar = "Opslaan", klaar = "Opgeslagen", actie, naast, children }: { bewaar?: string; klaar?: string; actie: Bewaar; naast?: React.ReactNode; children: React.ReactNode }) {
+  const [fout, setFout] = useState("")
+  return (
+    <form
+      className="vorm"
+      action={async (d) => {
+        const mis = await actie(d)
+        setFout(mis || "")
+        if (!mis) meld(klaar)
+      }}
+    >
+      {children}
+      {fout && <p role="alert" className="rood fout">{fout}</p>}
+      <div className="rij onderaan"><Knop className="knop vol">{bewaar}</Knop>{naast}</div>
+    </form>
+  )
+}
+
+/** Weghalen dat niet terug kan: eerst het woord "verwijderen" typen. De actie controleert dat woord zelf ook. */
+export function Verwijder({ wat, knop = "Verwijderen", className = "link", actie }: { wat: string; knop?: React.ReactNode; className?: string; actie: Bewaar }) {
+  return (
+    <Venster knop={knop} className={className} titel={`${wat} verwijderen`} uitleg="Dit kan niet terug." bewaar="Verwijderen" klaar="Verwijderd" actie={actie}>
+      <label className="heel">Typ het woord verwijderen<input name="bevestig" required pattern="\s*[Vv]erwijderen\s*" title="Typ het woord verwijderen" autoComplete="off" /></label>
+    </Venster>
+  )
+}
+
+/** Wat je niet elke dag nodig hebt, achter één knop. Dicht bij Escape en bij een klik ernaast. */
+export function Meer({ bij, children }: { bij: string; children: React.ReactNode }) {
+  const doos = useRef<HTMLDetailsElement>(null)
+  return (
+    <details
+      ref={doos}
+      className="meer"
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || !doos.current?.open || (e.target as Element).closest("dialog")) return
+        doos.current.open = false
+        doos.current.querySelector("summary")?.focus()
+      }}
+      onBlur={(e) => {
+        const naar = e.relatedTarget as Node | null
+        if (naar && !e.currentTarget.contains(naar)) e.currentTarget.open = false
+      }}
+    >
+      <summary className="knop">Meer<span className="weg-uit-beeld"> bij {bij}</span></summary>
+      <div>{children}</div>
+    </details>
+  )
+}
+
+/** Kopieert het hele adres van een pagina, bijvoorbeeld de privélink van een offerte. */
+export function Kopieer({ pad, className = "link", children = "Link kopiëren" }: { pad: string; className?: string; children?: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      className={className}
+      onClick={async () => {
+        const adres = new URL(pad, location.origin).toString()
+        try {
+          await navigator.clipboard.writeText(adres)
+          meld("Link gekopieerd")
+        } catch {
+          prompt("Kopieer de link:", adres)
+        }
+      }}
+    >
+      {children}
+    </button>
   )
 }
