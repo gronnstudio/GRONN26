@@ -7,6 +7,11 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Nog niet uitgebracht
 
+- **23 dec 2026 · Dashboard vervangen**:
+  - Nieuw menu met vijf vakken: Vandaag, Klanten, Werk, Geld en Meer. Op de telefoon staat het onderaan.
+  - Vandaag toont één taak groot en de rest eronder; een offerte zonder antwoord komt na zeven dagen vanzelf terug.
+  - Eén klantpagina met de volgende stap, alles wat er gebeurde en de gegevens. Projecten als bord of lijst, met een pagina per project.
+  - De oude zijbalk, startpagina en het klantenbord zijn weg. Alle gegevens en de andere schermen blijven.
 - **22 dec 2026 · Moodboard** (preview):
   - Nieuwe pagina `/moodboard`: foto's toevoegen, slepen, plakken, schalen en notities op een canvas; het bord blijft in de browser bewaard.
   - Het canvas zelf is rechtsonder groter te slepen; de maat blijft bewaard in de browser.

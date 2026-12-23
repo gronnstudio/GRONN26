@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// Praat met Grønn (spreek uit: greun). De browser zet spraak om in tekst
+// Praat met Greun. De browser zet spraak om in tekst
 // (Chrome en Safari), /api/assistent vraagt het Claude, en het antwoord wordt
 // voorgelezen met een Nederlandse stem van het apparaat. Typen kan altijd.
 type Beurt = { rol: "nick" | "grønn"; tekst: string };
@@ -24,7 +24,7 @@ const zetStand = (s: Stand) => document.documentElement.setAttribute("data-assis
 // Eén tik stelt een vraag die vaak terugkomt.
 const SNEL = ["Wat moet ik vandaag doen?", "Wat staat er open aan offertes?", "Wat is het dringendst?"];
 
-// Op een klantkaart krijgt Grønn die klant mee (alleen het id; de server zoekt
+// Op een klantkaart krijgt Greun die klant mee (alleen het id; de server zoekt
 // de gegevens zelf op en controleert de inlog), met eigen snelle vragen.
 export function Assistent({ klantId, snel = SNEL }: { klantId?: string; snel?: string[] } = {}) {
   const KEY = klantId ? `gronn-assistent-${klantId}` : "gronn-assistent";
@@ -134,10 +134,10 @@ export function Assistent({ klantId, snel = SNEL }: { klantId?: string; snel?: s
     h.start();
   };
 
-  const label = { rust: "Praat met Grønn", luistert: "Ik luister…", denkt: "Even denken…", praat: "Grønn praat" }[stand];
+  const label = { rust: "Praat met Greun", luistert: "Ik luister…", denkt: "Even denken…", praat: "Greun praat" }[stand];
 
   return (
-    <section aria-label="Gesprek met Grønn" className="flex min-h-full flex-col gap-4">
+    <section aria-label="Gesprek met Greun" className="flex min-h-full flex-col gap-4">
       <div className="flex items-center gap-3">
         <button
           type="button"
@@ -164,7 +164,7 @@ export function Assistent({ klantId, snel = SNEL }: { klantId?: string; snel?: s
               {b.tekst}
             </li>
           ))}
-          {stand === "denkt" && <li className="text-gedempt">Grønn denkt na…</li>}
+          {stand === "denkt" && <li className="text-gedempt">Greun denkt na…</li>}
         </ol>
       )}
       {beurten.length === 0 && (
@@ -187,13 +187,13 @@ export function Assistent({ klantId, snel = SNEL }: { klantId?: string; snel?: s
         <input
           value={tekst}
           onChange={(e) => setTekst(e.target.value)}
-          placeholder="Vraag iets aan Grønn…"
-          aria-label="Vraag aan Grønn"
+          placeholder="Vraag iets aan Greun…"
+          aria-label="Vraag aan Greun"
           className="crm-veld flex-1"
         />
         <button type="submit" className="crm-knop">Vraag</button>
       </form>
-      <p className="m-0 text-[11px] text-gedempt">Grønn leest je klanten en calculaties, zonder telefoon of e-mail. Grønn wijzigt niets zelf.</p>
+      <p className="m-0 text-[11px] text-gedempt">Greun leest je klanten en calculaties, zonder telefoon of e-mail. Greun wijzigt niets zelf.</p>
     </section>
   );
 }

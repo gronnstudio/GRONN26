@@ -9,14 +9,6 @@ import { Icoon } from "./iconen"
 // scherm op de computer, vanaf de onderkant op de telefoon.
 export const OPEN_NIEUW = "crm-nieuw"
 
-export function NieuwKnop() {
-  return (
-    <button type="button" onClick={() => dispatchEvent(new Event(OPEN_NIEUW))} className="crm-knop max-lg:hidden">
-      Nieuw
-    </button>
-  )
-}
-
 export function NieuwVenster() {
   const doos = useRef<HTMLDialogElement>(null)
   useEffect(() => {
