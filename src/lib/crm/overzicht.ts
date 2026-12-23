@@ -1,5 +1,5 @@
 import { KLANT_FASEN, betaalstand, geld, gewogen, isOpen, laatsteCalculatie, type Klant, type KlantFase } from "./klant"
-import { klusdagen, onderhoudsbeurten } from "./agenda"
+import { mailtoLink } from "./mail"
 
 // Wat Vandaag, Geld en de pijplijn laten zien, uitgerekend uit de klantkaarten
 // en niet in de pagina zelf (masterprompt CRM: rekenen los van tonen). Elk
@@ -31,9 +31,9 @@ export function waardeVan(k: Klant): number | undefined {
 export const LOPEND: KlantFase[] = ["Akkoord", "Gepland", "Uitvoering"]
 export const LEADS: KlantFase[] = ["Aanvraag", "Opname", "Offerte"]
 
-/** Klanten die je vandaag of eerder had moeten opvolgen, oudste eerst. */
+/** Klanten die je vandaag of eerder had moeten opvolgen, oudste eerst. Ook na de oplevering: daar hoort nazorg bij. */
 export const opTeVolgen = (klanten: Klant[], nu: string) =>
-  klanten.filter((k) => k.opvolgen && k.opvolgen <= nu && isOpen(k.fase)).sort((a, b) => a.opvolgen.localeCompare(b.opvolgen))
+  klanten.filter((k) => k.opvolgen && k.opvolgen <= nu && k.fase !== "Verloren").sort((a, b) => a.opvolgen.localeCompare(b.opvolgen))
 
 /** Leads (Aanvraag t/m Offerte) gewogen naar de kans die je zelf invult, in centen. */
 export const gewogenPijplijn = (klanten: Klant[]) => klanten.filter((k) => LEADS.includes(k.fase)).reduce((t, k) => t + gewogen(k), 0)
@@ -109,6 +109,13 @@ export function contactKnoppen(k: { telefoon: string; email: string; voorkeur?: 
   ]
   const liefst = { Telefoon: "Bellen", WhatsApp: "WhatsApp", "E-mail": "Mailen" }[k.voorkeur ?? ""]
   return knoppen.sort((a, b) => Number(b.label === liefst) - Number(a.label === liefst))
+}
+
+/** Een kant-en-klaar bericht: in WhatsApp als er een mobiel nummer is, anders per mail. Nick leest het na en verstuurt zelf. */
+export function berichtLink(k: { telefoon: string; email: string }, onderwerp: string, tekst: string): { label: string; href: string } | undefined {
+  const wa = contactKnoppen(k).find((c) => /wa\.me\/(316\d{8}|(?!31)\d{9,})$/.test(c.href))
+  if (wa) return { label: "Stuur appje", href: `${wa.href}?text=${encodeURIComponent(tekst)}` }
+  return k.email ? { label: "Stuur mail", href: mailtoLink(k.email, onderwerp, tekst) } : undefined
 }
 
 export const dagenTussen = (van: string, tot: string) => Math.round((Date.parse(`${tot.slice(0, 10)}T12:00Z`) - Date.parse(`${van.slice(0, 10)}T12:00Z`)) / 86_400_000)

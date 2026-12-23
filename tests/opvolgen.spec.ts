@@ -1,0 +1,81 @@
+import { expect, test } from "./fixtures"
+import { normaliseer, type Klant } from "../src/lib/crm/klant"
+import { berichtLink } from "../src/lib/crm/overzicht"
+import { NAZORG, dagtaken, metFase } from "../src/lib/crm/werkdag"
+import { KOEKJE, maakKoekje } from "../src/lib/eigenaar"
+
+// Niemand valt stil: aanvragen eerst, offertes na drie dagen, klanten zonder stap, en nazorg.
+
+process.env.AUTH_SECRET = "alleen-voor-tests"
+
+const NU = "2026-12-23"
+const LEEG = { aanvragen: [], planning: [] }
+const klant = (id: string, naam: string, meer: Partial<Klant> = {}) => normaliseer({ id, naam, aangemaakt: "2026-12-01", ...meer })
+const offerte = (datum: string) => [{ id: "s", soort: "Offerte" as const, nummer: "T-1", bedrag: 5000, datum }]
+
+test("een nieuwe aanvraag staat boven alles, met een antwoord dat klaarstaat", () => {
+  const stand = { planning: [], aanvragen: [{ id: "1", datum: "2026-12-23T08:00:00Z", naam: "Test Aanvraag", contact: "06 12345678", wat: "Vijver" }] }
+  const [eerst, tweede] = dagtaken([klant("a", "Test Klant", { volgende: "Bellen", opvolgen: "2026-12-10" })], stand, NU)
+  expect(eerst.soort).toBe("aanvraag")
+  expect(eerst.bericht?.href).toContain("https://wa.me/31612345678?text=Hoi%20Test")
+  expect(tweede.soort).toBe("stap")
+})
+
+test("een offerte komt na drie dagen terug, niet eerder", () => {
+  const na = (datum: string) => dagtaken([klant("a", "Test Klant", { fase: "Offerte", wat: "vijver", telefoon: "0612345678", stukken: offerte(datum) })], LEEG, NU).map((t) => t.soort)
+  expect(na("2026-12-21")).toEqual([])
+  expect(na("2026-12-20")).toEqual(["offerte"])
+})
+
+test("stille klanten komen onderaan, hooguit drie, het langst stil eerst", () => {
+  const stil = [1, 2, 3, 4].map((n) => klant(`s${n}`, `Stil ${n}`, { aangemaakt: `2026-12-0${n}` }))
+  const niet = [
+    klant("n1", "Net gesproken", { activiteit: [{ id: "g", datum: "2026-12-20T10:00:00Z", wie: "Nick", soort: "Gesprek", tekst: "x" }] }),
+    klant("n2", "Heeft een stap", { volgende: "Bellen", opvolgen: "2027-01-10" }),
+    klant("n3", "Verloren", { fase: "Verloren" }),
+    klant("n4", "Klaar", { fase: "Opgeleverd" }),
+  ]
+  expect(dagtaken([...niet, ...stil], LEEG, NU).map((t) => t.id)).toEqual(["stil-s1", "stil-s2", "stil-s3"])
+})
+
+test("opgeleverd zet nazorg klaar, terug haalt hem weg, een eigen stap blijft staan", () => {
+  const k = klant("a", "Test Klant", { fase: "Uitvoering", telefoon: "0612345678" })
+  const klaar = metFase(k, "Opgeleverd", NU)
+  expect(klaar).toMatchObject({ fase: "Opgeleverd", volgende: NAZORG, opvolgen: "2027-01-06" })
+  expect(metFase(klaar, "Uitvoering", NU)).toMatchObject({ volgende: "", opvolgen: "" })
+  expect(metFase({ ...k, volgende: "Voegen nalopen" }, "Opgeleverd", NU).volgende).toBe("Voegen nalopen")
+  expect(dagtaken([klaar], LEEG, "2027-01-05")).toEqual([])
+  const [t] = dagtaken([klaar], LEEG, "2027-01-06", "https://g.page/r/test/review")
+  expect(t.kop).toBe("Vraag Test Klant hoe het bevalt")
+  expect(decodeURIComponent(t.bericht!.href)).toContain("https://g.page/r/test/review")
+})
+
+test("bericht: mobiel via WhatsApp, vast nummer via mail, anders niets", () => {
+  const mail = "test@voorbeeld.nl"
+  expect(berichtLink({ telefoon: "+31 6 12345678", email: mail }, "o", "t")?.href).toBe("https://wa.me/31612345678?text=t")
+  expect(berichtLink({ telefoon: "046 1234567", email: mail }, "o", "t")?.href).toContain("mailto:test@voorbeeld.nl")
+  expect(berichtLink({ telefoon: "via Instagram", email: "" }, "o", "t")).toBeUndefined()
+})
+
+test("Vandaag en Instellingen: reviewlink alleen van Google, aanvraag met klaar antwoord", async ({ page }) => {
+  await page.context().addCookies([{ name: KOEKJE, value: await maakKoekje("hello@gronn.studio"), url: "http://localhost:3210" }])
+  await page.goto("/dashboard/instellingen")
+  const veld = page.getByLabel("Link naar je reviews")
+  const vorm = page.locator("form").filter({ has: veld })
+  await veld.fill("https://voorbeeld.nl/review")
+  await vorm.getByRole("button", { name: "Opslaan" }).click()
+  await expect(vorm.getByRole("alert")).toContainText("geen link van Google")
+  await veld.fill("https://g.page/r/test/review")
+  await vorm.getByRole("button", { name: "Opslaan" }).click()
+  await page.reload()
+  await expect(veld).toHaveValue("https://g.page/r/test/review")
+
+  const naam = `Snel Antwoord ${Date.now()}`
+  await page.goto("/dashboard/aanvragen?nieuw=1")
+  await page.getByLabel("Naam", { exact: true }).fill(naam)
+  await page.getByLabel("Telefoon of e-mail").fill("0612345678")
+  await page.getByRole("button", { name: "Opslaan" }).click()
+  await expect(page.getByRole("heading", { name: naam })).toBeVisible()
+  await page.goto("/dashboard")
+  await expect(page.getByRole("link", { name: `Stuur appje voor ${naam}` })).toHaveAttribute("href", /^https:\/\/wa\.me\/31612345678\?text=/)
+})

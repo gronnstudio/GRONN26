@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { eisEigenaar } from "@/lib/crm/toegang"
 import { leesCenten } from "@/lib/crm/geld"
+import { metFase } from "@/lib/crm/werkdag"
 import {
   BRONNEN,
   KLANT_FASEN,
@@ -68,14 +69,14 @@ export async function nieuweKlant(d: FormData) {
 }
 
 export async function zetFase(id: string, nieuw: string) {
-  await pasAan(id, (k) => (k.fase === fase(nieuw) ? k : log({ ...k, fase: fase(nieuw) }, gebeurtenis("Fase", `${k.fase} → ${fase(nieuw)}`))))
+  await pasAan(id, (k) => (k.fase === fase(nieuw) ? k : log(metFase(k, fase(nieuw), vandaag()), gebeurtenis("Fase", `${k.fase} → ${fase(nieuw)}`))))
 }
 
 export async function bewaarKlant(id: string, d: FormData) {
   await pasAan(id, (x) => {
     const nieuw = fase(tekst(d, "fase", 20))
     const kans = Math.min(100, Math.max(0, Math.round(Number(tekst(d, "kans", 3)) || 0)))
-    const k: Klant = {
+    const ingevuld: Klant = {
       ...x,
       naam: tekst(d, "naam", 80) || x.naam,
       soort: uit(KLANT_SOORTEN, tekst(d, "soort", 20), x.soort),
@@ -93,7 +94,6 @@ export async function bewaarKlant(id: string, d: FormData) {
         .map((t) => t.trim())
         .filter(Boolean)
         .slice(0, 20),
-      fase: nieuw,
       volgende: tekst(d, "volgende", 300),
       opvolgen: datum(tekst(d, "opvolgen", 10)),
       prioriteit: uit(PRIORITEITEN, tekst(d, "prioriteit", 10), "Normaal"),
@@ -102,6 +102,7 @@ export async function bewaarKlant(id: string, d: FormData) {
       verlorenReden: nieuw === "Verloren" ? tekst(d, "verlorenReden", 200) : "",
       notities: tekst(d, "notities", 8000),
     }
+    const k = metFase(ingevuld, nieuw, vandaag())
     return nieuw === x.fase ? k : log(k, gebeurtenis("Fase", `${x.fase} → ${nieuw}${k.verlorenReden ? ` (${k.verlorenReden})` : ""}`))
   })
 }

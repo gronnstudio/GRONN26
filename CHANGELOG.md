@@ -7,6 +7,12 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Nog niet uitgebracht
 
+- **23 dec 2026 · Niemand valt stil** (Nick: "zoek naar bronnen op internet om CRM te verbeteren"):
+  - Een nieuwe aanvraag staat bovenaan op Vandaag, met een antwoord dat klaarstaat voor WhatsApp of mail.
+  - Een offerte zonder antwoord komt na drie dagen terug in plaats van na zeven, met het bericht erbij.
+  - Klanten zonder volgende stap waar een week niets gebeurde, komen onderaan Vandaag, hooguit drie tegelijk.
+  - Twee weken na een oplevering staat nazorg klaar, met een vraag om een review. De link naar Google zet je bij Instellingen.
+  - Een stap bij een opgeleverde klant kwam nooit op Vandaag. Dat is hersteld.
 - **23 dec 2026 · Greun, de assistent in het dashboard**:
   - Greun kent de agenda, het geld, de uren en elke klant, en zoekt zelf een klant op als dat nodig is.
   - Vertel wat je deed of afsprak en Greun zet het klaar: notitie, volgende stap, fase, uren, afspraak of nieuwe klant. Pas na Doen of "ja" gebeurt het, en het kan weer ongedaan.

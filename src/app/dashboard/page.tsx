@@ -3,15 +3,16 @@ import Link from "next/link"
 import { redirect } from "next/navigation"
 import { GreunRegel } from "@/components/crm/greun/greun"
 import { Agenda, Deel, hoofd, kort } from "@/components/crm/schil/delen"
-import { Doe } from "@/components/crm/schil/venster"
+import { Doe, Venster } from "@/components/crm/schil/venster"
 import { geplandeUren, hoortBij, leesKlanten } from "@/lib/beheer/klanten"
 import { leesStand } from "@/lib/beheer/stand"
+import { leesTeksten } from "@/lib/beheer/teksten"
 import { leesUren } from "@/lib/beheer/uren"
 import { LOPEND, geldOverzicht, plusDagen, vandaagNL } from "@/lib/crm/overzicht"
 import { agendaVan, dagtaken, eersteStap, type Dagtaak } from "@/lib/crm/werkdag"
 import { euro } from "@/lib/format"
 import { aanvraagKlaar, aanvraagNaarKlant } from "./acties"
-import { stapGedaan, stukHerinnerd } from "./klanten/acties"
+import { stapGedaan, stukHerinnerd, zetFase, zetStap } from "./klanten/acties"
 import { offerteGevraagd, stapMorgen } from "./werk-acties"
 
 // Vandaag: één ding groot, de rest eronder. Alles komt uit de klantkaarten en de agenda.
@@ -21,7 +22,7 @@ export const dynamic = "force-dynamic"
 // De oude tabbladen van het dashboard (?tab=) zijn eigen onderdelen geworden.
 const OUD: Record<string, string> = { klanten: "/dashboard/aanvragen", geld: "/dashboard/geld", social: "/dashboard/social", links: "/dashboard/links" }
 
-const wanneer = (t: Dagtaak) => (t.soort === "offerte" ? "Geen antwoord" : t.laat > 0 ? `${t.laat} ${t.laat === 1 ? "dag" : "dagen"} te laat` : t.soort === "aanvraag" ? "Nieuw" : "Vandaag")
+const wanneer = (t: Dagtaak) => (t.soort === "offerte" ? "Geen antwoord" : t.soort === "stil" ? "Stil" : t.laat > 0 ? `${t.laat} ${t.laat === 1 ? "dag" : "dagen"} te laat` : t.soort === "aanvraag" ? "Nieuw" : "Vandaag")
 
 /** Wat je met een taak kunt doen. `groot` is de taak bovenaan, met alle knoppen erbij. */
 function Knoppen({ t, groot = false }: { t: Dagtaak; groot?: boolean }) {
@@ -30,9 +31,17 @@ function Knoppen({ t, groot = false }: { t: Dagtaak; groot?: boolean }) {
   return (
     <>
       {bel}
+      {t.bericht && <a href={t.bericht.href} className={groot && !bel ? "knop vol" : "knop"} {...(t.bericht.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>{t.bericht.label}<span className="weg-uit-beeld"> voor {t.naam}</span></a>}
+      {t.soort === "stil" && (
+        <Venster knop="Stap erbij" className={groot && !bel ? "knop vol" : "knop"} titel={`Volgende stap voor ${t.naam}`} uitleg="Op die dag staat hij vanzelf weer hier." actie={zetStap.bind(null, id)}>
+          <label className="heel">Wat ga je doen?<input name="volgende" required maxLength={300} /></label>
+          <label className="heel">Wanneer<input name="opvolgen" type="date" required defaultValue={plusDagen(vandaagNL(), 1)} /></label>
+        </Venster>
+      )}
+      {t.soort === "stil" && groot && <Doe actie={zetFase.bind(null, id, "Verloren")} klaar="Staat op verloren">Gaat niet door</Doe>}
       {t.soort === "stap" && <Doe actie={stapGedaan.bind(null, id)} klaar="Gedaan, staat bij de klant">Gedaan</Doe>}
       {t.soort === "offerte" && <Doe actie={offerteGevraagd.bind(null, id, 7)} klaar="Gedaan, over een week weer">Gedaan</Doe>}
-      {t.soort === "aanvraag" && <Doe actie={aanvraagNaarKlant.bind(null, t.doel!)} className={groot && !bel ? "knop vol" : "knop"}>Maak klant</Doe>}
+      {t.soort === "aanvraag" && <Doe actie={aanvraagNaarKlant.bind(null, t.doel!)} className={groot && !bel && !t.bericht ? "knop vol" : "knop"}>Maak klant</Doe>}
       {t.soort === "factuur" && groot && <Link href={t.href} className="knop vol">Herinnering maken</Link>}
       {t.soort === "factuur" && <Doe actie={stukHerinnerd.bind(null, id, t.doel!, true)} klaar="Genoteerd als herinnerd">{groot ? "Al herinnerd" : "Herinnerd"}</Doe>}
       {groot && t.soort === "stap" && <Doe actie={stapMorgen.bind(null, id)} klaar="Staat morgen weer klaar">Morgen</Doe>}
@@ -48,9 +57,9 @@ export default async function Vandaag({ searchParams }: { searchParams: Promise<
   const { tab } = await searchParams
   if (tab && OUD[tab]) redirect(OUD[tab])
 
-  const [klanten, stand, uren] = await Promise.all([leesKlanten(), leesStand(), leesUren()])
+  const [klanten, stand, uren, teksten] = await Promise.all([leesKlanten(), leesStand(), leesUren(), leesTeksten()])
   const nu = vandaagNL()
-  const [eerst, ...daarna] = dagtaken(klanten, stand, nu)
+  const [eerst, ...daarna] = dagtaken(klanten, stand, nu, teksten.review)
   const lopend = klanten.filter((k) => LOPEND.includes(k.fase))
   const agenda = agendaVan(klanten, stand, nu, plusDagen(nu, 60)).slice(0, 5)
   const aanvragen = stand.aanvragen.filter((a) => !a.klaar)
