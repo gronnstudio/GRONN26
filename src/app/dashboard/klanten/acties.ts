@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { eisEigenaar } from "@/lib/crm/toegang"
-import { stuurNaar } from "@/lib/crm/nieuw-plek"
 import { leesCenten } from "@/lib/crm/geld"
 import {
   BRONNEN,
@@ -50,7 +49,7 @@ export async function nieuweKlant(d: FormData) {
   const telefoon = tekst(d, "telefoon", 40)
   // Bestaat deze persoon al (zelfde mail, nummer of naam)? Dan geen tweede kaart.
   const dubbel = zoekDubbel(await leesKlanten(), { naam, email, telefoon })[0]
-  if (dubbel && d.get("toch") !== "1") return stuurNaar(`/dashboard/klanten/${dubbel.id}`, "?bestond=1")
+  if (dubbel && d.get("toch") !== "1") redirect(`/dashboard/klanten/${dubbel.id}?bestond=1`)
   const id = crypto.randomUUID()
   const klant = normaliseer({
     id,
@@ -65,7 +64,7 @@ export async function nieuweKlant(d: FormData) {
     activiteit: [gebeurtenis("Klant", "Klant aangemaakt")],
   })
   await wijzig((k) => [klant, ...k])
-  await stuurNaar(`/dashboard/klanten/${id}`)
+  redirect(`/dashboard/klanten/${id}`)
 }
 
 export async function zetFase(id: string, nieuw: string) {
@@ -173,7 +172,7 @@ export async function stukWeg(id: string, stuk: string) {
 export async function klantWeg(id: string) {
   // Een klant met een uitgegeven factuur blijft: anders wordt die factuurlink een 404 en verdwijnt het openstaande bedrag (Codex, PR #215).
   await wijzig((k) => k.filter((x) => x.id !== id || x.stukken.some((s) => s.factuur)))
-  await stuurNaar("/dashboard/klanten")
+  redirect("/dashboard/klanten")
 }
 
 // Tuinen en opnames

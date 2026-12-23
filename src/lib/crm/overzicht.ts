@@ -35,14 +35,6 @@ export const LEADS: KlantFase[] = ["Aanvraag", "Opname", "Offerte"]
 export const opTeVolgen = (klanten: Klant[], nu: string) =>
   klanten.filter((k) => k.opvolgen && k.opvolgen <= nu && isOpen(k.fase)).sort((a, b) => a.opvolgen.localeCompare(b.opvolgen))
 
-/** Per fase: hoeveel klanten en wat ze samen waard zijn. */
-export function pijplijn(klanten: Klant[]) {
-  return KLANT_FASEN.map((fase) => {
-    const hier = klanten.filter((k) => k.fase === fase)
-    return { fase, aantal: hier.length, waarde: hier.reduce((t, k) => t + (waardeVan(k) ?? 0), 0) }
-  })
-}
-
 /** Leads (Aanvraag t/m Offerte) gewogen naar de kans die je zelf invult, in centen. */
 export const gewogenPijplijn = (klanten: Klant[]) => klanten.filter((k) => LEADS.includes(k.fase)).reduce((t, k) => t + gewogen(k), 0)
 
@@ -120,44 +112,3 @@ export function contactKnoppen(k: { telefoon: string; email: string; voorkeur?: 
 }
 
 export const dagenTussen = (van: string, tot: string) => Math.round((Date.parse(`${tot.slice(0, 10)}T12:00Z`) - Date.parse(`${van.slice(0, 10)}T12:00Z`)) / 86_400_000)
-
-export type Actie = {
-  id: string
-  naam: string
-  wat: string
-  fase?: KlantFase
-  /** Dagen te laat; 0 = vandaag of nieuw. */
-  laat: number
-  wanneer: string
-  href: string
-  knop?: { label: string; href: string }
-}
-
-/**
- * De lijst "Nu doen" op Vandaag: opvolgen, nieuwe aanvragen, facturen over de betaaltermijn zonder
- * herinnering, en wat er vandaag gepland staat. Wat het langst wacht staat bovenaan.
- */
-export function nuDoen(klanten: Klant[], stand: { aanvragen: { id: string; datum: string; naam: string; contact: string; wat: string; klaar?: boolean }[]; planning: { id: string; datum: string; wat: string }[] }, nu: string): Actie[] {
-  const teLaat = (n: number) => `${n} ${n === 1 ? "dag" : "dagen"} te laat`
-  const lijst: Actie[] = [
-    ...opTeVolgen(klanten, nu).map((k) => {
-      const laat = dagenTussen(k.opvolgen, nu)
-      return { id: `o-${k.id}`, naam: k.naam, wat: k.volgende || "Opvolgen", fase: k.fase, laat, wanneer: laat ? teLaat(laat) : "Vandaag", href: `/dashboard/klanten/${k.id}`, knop: contactKnoppen(k)[0] }
-    }),
-    ...geldOverzicht(klanten, nu).teLaat.map((s) => {
-      const b = betaalstand(s, nu)
-      const laat = b.stand === "te laat" ? b.dagen : 0
-      const href = `/dashboard/klanten/${s.klant.id}?tab=stukken`
-      return { id: `f-${s.klant.id}-${s.nummer}`, naam: s.klant.naam, wat: `Herinnering sturen, € ${s.bedrag.toLocaleString("nl-NL", { minimumFractionDigits: s.bedrag % 1 ? 2 : 0, maximumFractionDigits: 2 })} staat open`, fase: s.klant.fase, laat, wanneer: teLaat(laat), href, knop: { label: "Herinneren", href } }
-    }),
-    ...stand.aanvragen.filter((a) => !a.klaar).map((a) => {
-      const oud = dagenTussen(vandaagNL(new Date(a.datum)), nu)
-      const mail = a.contact.includes("@")
-      return { id: `a-${a.id}`, naam: a.naam, wat: a.wat.split("\n")[0] || "Nieuwe aanvraag", fase: "Aanvraag" as const, laat: 0, wanneer: oud <= 0 ? "Nieuw, vandaag" : oud === 1 ? "Nieuw, gisteren" : `Nieuw, ${oud} dagen`, href: "/dashboard/aanvragen", knop: contactKnoppen({ telefoon: mail ? "" : a.contact, email: mail ? a.contact : "" })[0] }
-    }),
-    ...[...klusdagen(klanten), ...onderhoudsbeurten(klanten, nu, nu), ...stand.planning.map((p) => ({ ...p, href: "/dashboard/planning" }))]
-      .filter((p) => p.datum === nu)
-      .map((p) => ({ id: `p-${p.id}`, naam: p.wat, wat: "", laat: 0, wanneer: "Vandaag", href: p.href })),
-  ]
-  return lijst.sort((a, b) => b.laat - a.laat)
-}

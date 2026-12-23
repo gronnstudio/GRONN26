@@ -2,9 +2,9 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { STAPPEN } from "@/components/crm/kop"
-import { Agenda, Deel, Feiten, Kop, Tabel, hoofd, kort } from "@/components/crm/nieuwe-schil/delen"
-import { Stukkenlijst } from "@/components/crm/nieuwe-schil/stukken"
-import { Doe, Knop, Venster } from "@/components/crm/nieuwe-schil/venster"
+import { Agenda, Deel, Feiten, Kop, Tabel, hoofd, kort } from "@/components/crm/schil/delen"
+import { Stukkenlijst } from "@/components/crm/schil/stukken"
+import { Doe, Knop, Venster } from "@/components/crm/schil/venster"
 import { leesInkoop } from "@/lib/beheer/inkoop"
 import { geld, geplandeUren, hoortBij, laatsteCalculatie, leesKlanten } from "@/lib/beheer/klanten"
 import { leesStand } from "@/lib/beheer/stand"
@@ -13,10 +13,10 @@ import { inkoopVan, naInkoop } from "@/lib/crm/inkoop"
 import { plusDagen, vandaagNL } from "@/lib/crm/overzicht"
 import { agendaBij, mistKlic } from "@/lib/crm/werkdag"
 import { euro } from "@/lib/format"
-import { nieuwPlan } from "../../../acties"
-import { zetFase } from "../../../klanten/acties"
-import { nieuweRegel } from "../../../uren/acties"
-import { taakErbij, taakKlaar, taakWeg } from "../../acties"
+import { nieuwPlan } from "../../acties"
+import { zetFase } from "../../klanten/acties"
+import { nieuweRegel } from "../../uren/acties"
+import { taakErbij, taakKlaar, taakWeg } from "../../werk-acties"
 
 export const metadata: Metadata = { title: "Project" }
 export const dynamic = "force-dynamic"
@@ -41,7 +41,7 @@ export default async function Project({ params }: { params: Promise<{ id: string
 
   return (
     <main className="nc">
-      <Kop titel={k.wat || `Project van ${k.naam}`} sub={<><Link href={`/dashboard/nieuw/klanten/${k.id}`} className="link">{k.naam}</Link>{k.plaats && ` in ${k.plaats}`}</>}>
+      <Kop titel={k.wat || `Project van ${k.naam}`} sub={<><Link href={`/dashboard/klanten/${k.id}`} className="link">{k.naam}</Link>{k.plaats && ` in ${k.plaats}`}</>}>
         <Venster knop="Uren erbij" className="knop vol" titel={`Uren bij ${k.naam}`} actie={nieuweRegel}>
           <input type="hidden" name="klant" value={k.naam} />
           <input type="hidden" name="soort" value="Klus bij klant" />

@@ -1,33 +1,30 @@
-import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { Chips, Deel, Feiten, Kop, hoofd, kort } from "@/components/crm/nieuwe-schil/delen"
-import { Stukkenlijst } from "@/components/crm/nieuwe-schil/stukken"
-import { Doe, Venster } from "@/components/crm/nieuwe-schil/venster"
+import { Chips, Deel, Feiten, Kop, hoofd, kort } from "@/components/crm/schil/delen"
+import { Stukkenlijst } from "@/components/crm/schil/stukken"
+import { Doe, Venster } from "@/components/crm/schil/venster"
 import { leesInkoop } from "@/lib/beheer/inkoop"
 import { geld, leesKlanten } from "@/lib/beheer/klanten"
 import { leesUren } from "@/lib/beheer/uren"
 import { contactKnoppen, plusDagen, vandaagNL, waardeVan } from "@/lib/crm/overzicht"
 import { klantlijn } from "@/lib/crm/werkdag"
 import { euro } from "@/lib/format"
-import { nieuweNotitie, stapGedaan, zetStap } from "../../../klanten/acties"
-import { gesprek, stapMorgen } from "../../acties"
+import { nieuweNotitie, stapGedaan, zetStap } from "../acties"
+import { gesprek, stapMorgen } from "../../werk-acties"
 
 // Eén klant op één pagina: wat er nu moet, alles wat er gebeurde, en rechts de klus en de gegevens.
 // Tuinen, calculaties, stukken en het hele formulier blijven op de bestaande tabbladen.
-export const metadata: Metadata = { title: "Klant" }
-export const dynamic = "force-dynamic"
 
 const FILTERS = { Alles: "", Gesprekken: "Gesprek", Geld: "Geld", Uren: "Uren" } as const
 /** Zoveel regels eerst, zodat de gegevens op de telefoon niet onder een lange lijst verdwijnen. */
 const EERST = 12
 
-export default async function Klant({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ toon?: string; alles?: string; bestond?: string }> }) {
+export default async function Overzicht({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ toon?: string; alles?: string; bestond?: string }> }) {
   const [{ id }, { toon, alles, bestond }, klanten, uren, inkoop] = await Promise.all([params, searchParams, leesKlanten(), leesUren(), leesInkoop()])
   const k = klanten.find((x) => x.id === id)
   if (!k) notFound()
   const nu = vandaagNL()
-  const pad = `/dashboard/nieuw/klanten/${k.id}`
+  const pad = `/dashboard/klanten/${k.id}`
   const oud = (tab: string) => `/dashboard/klanten/${k.id}?tab=${tab}`
   const filter = (Object.keys(FILTERS) as (keyof typeof FILTERS)[]).find((f) => f === toon) ?? "Alles"
   const lijn = klantlijn(k, uren, inkoop).filter((r) => !FILTERS[filter] || r.soort === FILTERS[filter])
@@ -97,7 +94,7 @@ export default async function Klant({ params, searchParams }: { params: Promise<
         </div>
 
         <aside>
-          <Deel titel="Project" rechts={<Link href={`/dashboard/nieuw/projecten/${k.id}`} className="link">Open project</Link>}>
+          <Deel titel="Project" rechts={<Link href={`/dashboard/projecten/${k.id}`} className="link">Open project</Link>}>
             <Feiten lijst={[["Werk", k.wat], ["Fase", k.fase + (k.fase === "Verloren" && k.verlorenReden ? `, ${k.verlorenReden.toLowerCase()}` : "")], ["Waarde", waarde ? euro(waarde) : ""], ["Betaald", g.betaald > 0 && euro(g.betaald)], ["Nog open", g.open > 0 && <span className="rood">{euro(g.open)}</span>]]} />
           </Deel>
           <Deel titel="Offertes en facturen" rechts={<Link href={oud("stukken")} className="link">Beheren</Link>}>

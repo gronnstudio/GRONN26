@@ -1,54 +1,62 @@
-import type { Icoon } from "@/components/crm/iconen"
+// De onderdelen van het CRM. Eén lijst: het menu, het zoekvenster (Ctrl K) en "Nieuw" lezen hieruit.
+export type Onderdeel = { naam: string; href: string; teller?: "aanvragen" | "facturen"; ook?: string[] }
+export type Vak = { naam: string; onderdelen: Onderdeel[] }
 
-// De onderdelen van het bedrijfssysteem, in de volgorde van de zijbalk. Eén
-// lijst: de zijbalk, het zoekvenster (⌘K) en "+ Nieuw" lezen hieruit, zodat
-// een nieuw onderdeel op één plek bij komt.
-export type Onderdeel = { href: string; naam: string; icoon: Icoon; teller?: "vandaag" | "aanvragen" | "facturen" }
-
-/** Wat je elke dag gebruikt: altijd zichtbaar (Nick koos richting A, 23 dec 2026). */
-export const HOOFD: Onderdeel[] = [
-  { href: "/dashboard", naam: "Vandaag", icoon: "vandaag", teller: "vandaag" },
-  { href: "/dashboard/klanten", naam: "Klanten", icoon: "klanten" },
-  { href: "/dashboard/planning", naam: "Planning", icoon: "planning" },
-  { href: "/dashboard/offertes", naam: "Offertes", icoon: "offerte" },
-  { href: "/dashboard/facturen", naam: "Facturen", icoon: "factuur", teller: "facturen" },
-]
-
-/** De rest: twee groepen die je openklapt. */
-export const GROEPEN: { naam: string; icoon: Icoon; onderdelen: Onderdeel[] }[] = [
+/** Vijf vakken; de onderdelen van een vak staan in de regel eronder. `ook`: paden die er ook bij horen. */
+export const VAKKEN: Vak[] = [
+  { naam: "Vandaag", onderdelen: [{ naam: "Vandaag", href: "/dashboard" }] },
   {
-    naam: "Rekenen",
-    icoon: "calculaties",
+    naam: "Klanten",
     onderdelen: [
-      { href: "/dashboard/calculaties", naam: "Calculaties", icoon: "calculaties" },
-      { href: "/dashboard/prijs", naam: "Prijs berekenen", icoon: "prijs" },
-      { href: "/dashboard/catalogus", naam: "Catalogus", icoon: "catalogus" },
-      { href: "/dashboard/leveranciers", naam: "Leveranciers", icoon: "leveranciers" },
-      { href: "/dashboard/vragenlijst", naam: "Vragenlijst", icoon: "vragenlijst" },
+      { naam: "Alle klanten", href: "/dashboard/klanten" },
+      { naam: "Aanvragen", href: "/dashboard/aanvragen", teller: "aanvragen" },
     ],
   },
   {
-    naam: "Bedrijf",
-    icoon: "menu",
+    naam: "Werk",
     onderdelen: [
-      { href: "/dashboard/aanvragen", naam: "Aanvragen", icoon: "aanvragen", teller: "aanvragen" },
-      { href: "/dashboard/geld", naam: "Geld en papieren", icoon: "geld" },
-      { href: "/dashboard/inkoop", naam: "Inkoopfacturen", icoon: "inkoop" },
-      { href: "/dashboard/uren", naam: "Uren", icoon: "uren" },
-      { href: "/dashboard/media", naam: "Media", icoon: "media" },
-      { href: "/dashboard/social", naam: "Social", icoon: "social" },
-      { href: "/dashboard/instagram", naam: "Instagram", icoon: "instagram" },
-      { href: "/dashboard/links", naam: "Links", icoon: "links" },
+      { naam: "Projecten", href: "/dashboard/projecten" },
+      { naam: "Agenda", href: "/dashboard/planning" },
+      { naam: "Uren", href: "/dashboard/uren" },
+      { naam: "Foto's en video's", href: "/dashboard/media" },
+    ],
+  },
+  {
+    naam: "Geld",
+    onderdelen: [
+      { naam: "Overzicht", href: "/dashboard/geld" },
+      { naam: "Offertes", href: "/dashboard/offertes" },
+      { naam: "Facturen", href: "/dashboard/facturen", teller: "facturen" },
+      { naam: "Inkoop", href: "/dashboard/inkoop" },
+      { naam: "Calculaties", href: "/dashboard/calculaties", ook: ["/dashboard/calculatie"] },
+      { naam: "Prijs berekenen", href: "/dashboard/prijs" },
+    ],
+  },
+  {
+    naam: "Meer",
+    onderdelen: [
+      { naam: "Instellingen", href: "/dashboard/instellingen" },
+      { naam: "Catalogus", href: "/dashboard/catalogus" },
+      { naam: "Leveranciers", href: "/dashboard/leveranciers" },
+      { naam: "Vragenlijst", href: "/dashboard/vragenlijst" },
+      { naam: "Social", href: "/dashboard/social" },
+      { naam: "Instagram", href: "/dashboard/instagram" },
+      { naam: "Links", href: "/dashboard/links" },
     ],
   },
 ]
 
-export const ONDERDELEN = [...HOOFD, ...GROEPEN.flatMap((g) => g.onderdelen)]
+/** Het vak en het onderdeel waar een pad onder valt: het langste dat past. */
+export function plekVan(pad: string): { vak: Vak; onderdeel: Onderdeel } | undefined {
+  let beste: { vak: Vak; onderdeel: Onderdeel; lang: number } | undefined
+  for (const vak of VAKKEN)
+    for (const onderdeel of vak.onderdelen)
+      for (const h of [onderdeel.href, ...(onderdeel.ook ?? [])])
+        if ((pad === h || (h !== "/dashboard" && pad.startsWith(`${h}/`))) && h.length > (beste?.lang ?? 0)) beste = { vak, onderdeel, lang: h.length }
+  return beste
+}
 
-/** Het onderdeel waar een pad onder valt: het langste dat past. */
-export const onderdeelVan = (pad: string) =>
-  ONDERDELEN.filter((o) => pad === o.href || (o.href !== "/dashboard" && pad.startsWith(`${o.href}/`)))
-    .sort((a, b) => b.href.length - a.href.length)[0]
+export const ONDERDELEN = VAKKEN.flatMap((v) => v.onderdelen)
 
 /** Wat je met "+ Nieuw" of ⌘K meteen kunt beginnen. */
 export const NIEUW: { naam: string; href: string; uitleg: string }[] = [

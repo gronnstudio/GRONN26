@@ -5,9 +5,8 @@ import { labelVan } from "@/lib/crm/versies"
 import { VerwijderKnop } from "@/components/crm/verwijder-knop"
 import { calculatieWeg } from "@/app/dashboard/calculatie/acties"
 import { notFound } from "next/navigation"
-import { Blok, Kop, STAPPEN, Tabs } from "@/components/crm/kop"
-import { GrønnKnop } from "@/components/crm/gronn-knop"
-import { BRONNEN, KLANT_FASEN, KLANT_SOORTEN, PRIORITEITEN, VERLOREN_REDENEN, VOORKEUREN, betaalstand, geld, geplandeUren, hoortBij, isOpen, leesKlanten, sleutel, type Klant, type Stuk } from "@/lib/beheer/klanten"
+import { Kop, STAPPEN, Tabs } from "@/components/crm/kop"
+import { BRONNEN, KLANT_FASEN, KLANT_SOORTEN, PRIORITEITEN, VERLOREN_REDENEN, VOORKEUREN, betaalstand, geld, geplandeUren, hoortBij, leesKlanten, sleutel, type Klant, type Stuk } from "@/lib/beheer/klanten"
 import { contactKnoppen, vandaagNL } from "@/lib/crm/overzicht"
 import { telling, type Vragenlijst } from "@/lib/crm/vragenlijst"
 import { leesVragenlijst } from "@/lib/beheer/vragenlijst"
@@ -18,7 +17,7 @@ import { naInkoop } from "@/lib/crm/inkoop"
 import { InkoopTabel } from "@/components/crm/inkoop-tabel"
 import { InkoopFormulier } from "@/components/crm/inkoop-formulier"
 import { euro } from "@/lib/format"
-import { bewaarKlant, klantWeg, nieuweNotitie, nieuweTuin, nieuwStuk, stapGedaan, stukHerinnerd, stukRond, stukWeg, zetFase, zetStap } from "../acties"
+import { bewaarKlant, klantWeg, nieuweTuin, nieuwStuk, stukHerinnerd, stukRond, stukWeg, zetFase } from "../acties"
 import { BewaarKnop } from "@/components/crm/bewaar-knop"
 import { AdresVeld } from "@/components/adres-veld"
 import { KopieerKnop } from "@/components/crm/kopieer-knop"
@@ -30,11 +29,10 @@ import { maakFactuur } from "../factuur-acties"
 import { haalWerkbonWeg, maakWerkbon } from "../werkbon-acties"
 import { leesWerkbonnen } from "@/lib/beheer/werkbon"
 import { volgendFactuurNummer } from "@/lib/crm/factuur-reken"
-import { klusdagen } from "@/lib/crm/agenda"
+import Overzicht from "./overzicht"
 
-// De klantpagina: één werkplek per klant, met tabbladen als gewone links (?tab=).
-// Richting C uit het herontwerp (23 dec 2026): je leest eerst waar de klant staat,
-// wat de volgende stap is en wat er besproken is. Invullen doe je op Gegevens.
+// De klantpagina. Zonder ?tab= het overzicht (overzicht.tsx); de tabbladen eronder zijn om in te
+// vullen: tuinen, calculaties, stukken, uren en gegevens.
 export const metadata: Metadata = { title: "Klant" }
 export const dynamic = "force-dynamic"
 
@@ -52,13 +50,14 @@ const TABS = [
   { id: "gegevens", naam: "Gegevens" },
 ] as const
 
-export default async function Klantkaart({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; bestond?: string }> }) {
+export default async function Klantkaart({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; toon?: string; alles?: string; bestond?: string }> }) {
   const { id } = await params
-  const { tab, bestond } = await searchParams
+  const { tab } = await searchParams
+  const actief = TABS.find((t) => t.id === tab)?.id ?? "overzicht"
+  if (actief === "overzicht") return <Overzicht params={params} searchParams={searchParams} />
   const [klanten, lijst] = await Promise.all([leesKlanten(), leesVragenlijst()])
   const k = klanten.find((x) => x.id === id)
   if (!k) notFound()
-  const actief = TABS.find((t) => t.id === tab)?.id ?? "overzicht"
   const tel = { tuinen: k.tuinen.length, calculaties: k.calculaties.length, stukken: k.stukken.length } as Record<string, number>
 
   return (
@@ -76,12 +75,6 @@ export default async function Klantkaart({ params, searchParams }: { params: Pro
         href={(t) => (t === "overzicht" ? `/dashboard/klanten/${k.id}` : `/dashboard/klanten/${k.id}?tab=${t}`)}
       />
       <main className="max-w-[1440px] px-8 pt-7 pb-12">
-        {bestond && (
-          <p role="status" data-stil className="crm-let m-0 mb-6 px-4 py-2 text-[14px]">
-            Deze klant bestond al (zelfde naam, e-mail of telefoon). Je ziet de bestaande kaart.
-          </p>
-        )}
-        {actief === "overzicht" && <Overzicht k={k} lijst={lijst} />}
         {actief === "tuinen" && <Tuinen k={k} lijst={lijst} />}
         {actief === "calculaties" && <Calculaties k={k} />}
         {actief === "stukken" && <Stukken k={k} nummer={volgendFactuurNummer(klanten, vandaagNL())} />}
@@ -109,114 +102,6 @@ function FaseStappen({ k }: { k: Klant }) {
       </ol>
       <p className={`m-0 text-[14px] font-semibold ${k.fase === "Verloren" ? "text-let" : "sm:hidden"}`}>{k.fase}{k.fase === "Verloren" && k.verlorenReden ? `: ${k.verlorenReden}` : ""}</p>
     </form>
-  )
-}
-
-function Overzicht({ k, lijst }: { k: Klant; lijst: Vragenlijst }) {
-  const g = geld(k)
-  const dagen = klusdagen([k]).map((d) => d.datum).sort()
-  const waar = [k.adres, k.plaats].filter(Boolean).join(", ")
-  // De nieuwste Na-foto, anders de nieuwste opnamefoto, van welke tuin ook.
-  const fotos = k.tuinen.flatMap((t) => t.fotos).sort((a, b) => b.datum.localeCompare(a.datum))
-  const foto = fotos.find((f) => f.moment === "Na") ?? fotos.find((f) => f.moment === "Opname") ?? fotos[0]
-  const calc = k.calculaties.at(-1)?.versies.at(-1)
-  const opname = k.tuinen.length ? telling(lijst, k.tuinen[0]) : undefined
-  const pad = `/dashboard/klanten/${k.id}`
-  const gegevens: [string, React.ReactNode][] = [
-    ["Telefoon", k.telefoon && <a href={`tel:${k.telefoon.replace(/\s/g, "")}`} className="hover:underline">{k.telefoon}</a>],
-    ["E-mail", k.email && <a href={`mailto:${k.email}`} className="[overflow-wrap:anywhere] hover:underline">{k.email}</a>],
-    ["Contact", !k.telefoon && !k.email && k.contact],
-    ["Adres", waar && <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(waar)}`} target="_blank" rel="noreferrer" title="Route openen" className="hover:underline">{waar}</a>],
-    ["Bedrijf", k.bedrijf],
-    ["Soort", k.soort],
-    ["Binnen via", k.bron],
-    ["Klusdagen", dagen.length > 0 && (dagen.length === 1 ? datum(dagen[0]) : `${datum(dagen[0])} tot ${datum(dagen.at(-1)!)}`)],
-    ["Kans", k.kans > 0 && `${k.kans} %`],
-    ["Tags", k.tags.join(", ")],
-  ]
-  const erbij: [string, string, string][] = [
-    ["Tuinen", opname ? `${k.tuinen.length}, opname ${opname.gevuld} van ${opname.van}` : "Nog geen", `${pad}?tab=tuinen`],
-    ["Calculatie", calc ? toonEuro(calc.totaal) : "Nog geen", calc ? `${pad}?tab=calculaties` : `${pad}/calculatie/nieuw`],
-    ...([["Akkoord", g.akkoord], ["Gefactureerd", g.gefactureerd], ["Betaald", g.betaald]] as const).filter(([, n]) => n > 0).map(([t, n]): [string, string, string] => [t, euro(n), `${pad}?tab=stukken`]),
-  ]
-  return (
-    <div className="grid gap-x-11 gap-y-10 @min-[960px]:grid-cols-[minmax(0,1fr)_300px]">
-      <div className="grid min-w-0 content-start gap-9">
-        <VolgendeStap k={k} />
-        <Blok titel="Tijdlijn">
-          <Notitie k={k} />
-          <Tijdlijn k={k} />
-        </Blok>
-      </div>
-      <aside className="grid content-start gap-9">
-        {foto && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={`/api/crm/foto?id=${foto.id}`} alt={foto.bijschrift || `Tuin van ${k.naam}`} className="aspect-[4/3] w-full rounded-[12px] object-cover" />
-        )}
-        <Blok titel="Gegevens" rechts={<Link href={`${pad}?tab=gegevens`} className="text-accent-tekst">Aanpassen</Link>}>
-          <dl className="m-0 border-b border-lijn">
-            {gegevens.filter(([, w]) => w).map(([t, w]) => (
-              <div key={t} className="grid grid-cols-[96px_minmax(0,1fr)] gap-3 border-t border-lijn py-2.5">
-                <dt className="text-[13px] text-gedempt">{t}</dt>
-                <dd className="m-0">{w}</dd>
-              </div>
-            ))}
-          </dl>
-          {k.notities && <p className="m-0 mt-3 whitespace-pre-line">{k.notities}</p>}
-        </Blok>
-        <Blok titel="Bij deze klant">
-          <ul className="m-0 list-none border-b border-lijn p-0">
-            {erbij.map(([t, w, href]) => (
-              <li key={t} className="border-t border-lijn">
-                <Link href={href} className="flex justify-between gap-3 py-2.5 hover:underline"><span>{t}</span><span className="crm-cijfer text-right text-gedempt">{w}</span></Link>
-              </li>
-            ))}
-            {g.open > 0 && (
-              <li className="border-t border-lijn">
-                <Link href={`${pad}?tab=stukken`} className="flex justify-between gap-3 py-2.5 text-let hover:underline"><span>Nog open</span><span className="crm-cijfer">{euro(g.open)}</span></Link>
-              </li>
-            )}
-          </ul>
-          {g.teFactureren > 0 && <p className="m-0 mt-2 text-[13px] text-gedempt">Nog {euro(g.teFactureren)} te factureren.</p>}
-        </Blok>
-        <GrønnKnop />
-      </aside>
-    </div>
-  )
-}
-
-/** Wat er nu moet gebeuren en wanneer: te lezen, af te vinken en ter plekke te veranderen. */
-function VolgendeStap({ k }: { k: Klant }) {
-  const heeft = !!(k.volgende || k.opvolgen)
-  const laat = !!k.opvolgen && k.opvolgen < vandaagNL() && isOpen(k.fase)
-  const formulier = (
-    <form action={zetStap.bind(null, k.id)} className="grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_160px_auto]">
-      <label className="grid gap-1 text-[13px]">Wat ga je doen?<input name="volgende" defaultValue={k.volgende} placeholder="Offerte nabellen" className={veld} /></label>
-      <label className="grid gap-1 text-[13px]">Wanneer<input name="opvolgen" type="date" defaultValue={k.opvolgen} className={veld} /></label>
-      <button className={heeft ? "crm-knop-rand" : "crm-knop"}>Zet klaar</button>
-    </form>
-  )
-  return (
-    <section key={`${k.volgende}${k.opvolgen}`} aria-labelledby="stap" className="crm-paneel p-5">
-      <h2 id="stap" className="m-0 text-[13px] font-semibold text-gedempt">Volgende stap</h2>
-      {heeft ? (
-        <>
-          <div className="mt-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-            <div className="min-w-0">
-              <p className="m-0 text-[18px] leading-[1.35] font-semibold">{k.volgende || "Opvolgen"}</p>
-              {k.opvolgen && <p className={`m-0 ${laat ? "text-let" : "text-gedempt"}`}>{k.opvolgen === vandaagNL() ? "Vandaag" : `${laat ? "Te laat, stond op " : ""}${datum(k.opvolgen)}`}</p>}
-            </div>
-            <form action={stapGedaan.bind(null, k.id)}><button className="crm-knop">Gedaan</button></form>
-          </div>
-          <details className="mt-3">
-            <summary className="w-fit cursor-pointer text-[13px] text-gedempt hover:text-inkt">Aanpassen</summary>
-            <div className="mt-3">{formulier}</div>
-          </details>
-        </>
-      ) : (
-        <div className="mt-3">{formulier}</div>
-      )}
-    </section>
   )
 }
 
@@ -334,22 +219,6 @@ async function Uren({ k }: { k: Klant }) {
           </details>
         </section>
       </div>
-  )
-}
-
-function Notitie({ k }: { k: Klant }) {
-  return (
-    <form action={nieuweNotitie.bind(null, k.id)} className="grid gap-2 border-b border-lijn pb-6">
-      <textarea name="tekst" required rows={2} aria-label="Wat is er besproken" placeholder="Wat is er besproken of afgesproken?" className={`${veld} resize-y`} />
-      <div className="flex items-center justify-between gap-2">
-        <select name="soort" aria-label="Soort" className={veld}>
-          <option>Gesprek</option>
-          <option>Bezoek</option>
-          <option>Notitie</option>
-        </select>
-        <button className="crm-knop-rand">Op de tijdlijn</button>
-      </div>
-    </form>
   )
 }
 
@@ -610,25 +479,6 @@ async function Stukken({ k, nummer }: { k: Klant; nummer: string }) {
       </form>
       </div>
     </div>
-  )
-}
-
-function Tijdlijn({ k }: { k: Klant }) {
-  return (
-    <ol className="m-0 list-none p-0">
-      {k.activiteit.map((a) => (
-        <li key={a.id} className="grid gap-x-5 border-b border-lijn py-3 sm:grid-cols-[112px_minmax(0,1fr)]">
-          <p className="m-0 text-[13px] text-gedempt">
-            <time dateTime={a.datum}>{tijd(a.datum)}</time>
-          </p>
-          <div className="min-w-0">
-            <p className="m-0 text-[13px] font-semibold">{a.soort}{a.wie !== "Nick" && <span className="font-normal text-gedempt"> via {a.wie}</span>}</p>
-            <p className="m-0 whitespace-pre-line [overflow-wrap:anywhere]">{a.tekst.replace(" → ", " naar ")}</p>
-          </div>
-        </li>
-      ))}
-      {!k.activiteit.length && <li className="py-3 text-gedempt">Nog niets op de tijdlijn. Gesprekken, fasewissels, opnames en calculaties komen hier vanzelf.</li>}
-    </ol>
   )
 }
 

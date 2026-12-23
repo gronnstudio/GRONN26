@@ -42,7 +42,7 @@ export function Bord({ fasen, kaarten }: { fasen: string[]; kaarten: Kaart[] }) 
             <h2>{f}</h2>
             <span className="dim klein">{hier.length}{som > 0 && `, ${euro(som)}`}</span>
             {hier.map((k) => (
-              <Link key={k.id} href={`/dashboard/nieuw/projecten/${k.id}`} className="kaart" draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", k.id)}>
+              <Link key={k.id} href={`/dashboard/projecten/${k.id}`} className="kaart" draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", k.id)}>
                 <b>{k.naam}</b>
                 <span className="dim">{k.wat}</span>
                 {k.waarde > 0 && <span>{euro(k.waarde)}</span>}

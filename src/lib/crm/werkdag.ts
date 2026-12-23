@@ -32,7 +32,7 @@ type Bakje = {
 }
 
 const euro = (n: number) => `€ ${n.toLocaleString("nl-NL", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`
-const klantPad = (id: string) => `/dashboard/nieuw/klanten/${id}`
+const klantPad = (id: string) => `/dashboard/klanten/${id}`
 
 function stapKop(naam: string, stap: string) {
   if (/^(na|terug|op)?bel/i.test(stap) || /\b(na|terug|op)?bellen\b/i.test(stap)) return `Bel ${naam}`

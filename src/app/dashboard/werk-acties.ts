@@ -6,8 +6,7 @@ import { plusDagen, vandaagNL } from "@/lib/crm/overzicht"
 import { normaliseerProject, type Project } from "@/lib/crm/project"
 import { eisEigenaar } from "@/lib/crm/toegang"
 
-// Wat het nieuwe dashboard extra kan. De rest gaat via de bestaande acties van klanten, uren en
-// planning, zodat oud en nieuw dezelfde gegevens op dezelfde manier wijzigen.
+// De acties van Vandaag, de klantpagina en de projecten. De rest staat bij klanten, uren en planning.
 
 async function pasAan(id: string, f: (k: Klant) => Klant) {
   await eisEigenaar()

@@ -4,22 +4,22 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 import { Assistent } from "@/components/beheer/assistent"
-import { VAKKEN, plekVan } from "@/lib/crm/nieuw-dashboard"
+import { VAKKEN, plekVan } from "@/lib/crm/navigatie"
 import { Icoon } from "../iconen"
 import { Melding } from "../melding"
 import { NieuwVenster, OPEN_NIEUW } from "../nieuw"
 import { OPEN_ZOEKVENSTER, Zoekvenster, type Treffer } from "../zoekvenster"
 import "./nieuw.css"
 
-// Het nieuwe dashboard (Nick, 23 dec 2026): vijf vakken bovenin, de onderdelen van dat vak eronder,
+// Het menu om elk scherm (Nick, 23 dec 2026): vijf vakken bovenin, de onderdelen van dat vak eronder,
 // zoeken en Nieuw rechts. Op de telefoon staan de vakken onderaan met Nieuw in het midden en Meer
 // bovenin. De bestaande schermen staan er zolang in zoals ze zijn, tot ze ook opnieuw gemaakt zijn.
 const GREUN = "gronn-greun-open"
 
-export function NieuweSchil({ index, tellers, children }: { index: Treffer[]; tellers: { vandaag: number; aanvragen: number; facturen: number }; children: React.ReactNode }) {
+export function Schil({ index, tellers, children }: { index: Treffer[]; tellers: { aanvragen: number; facturen: number }; children: React.ReactNode }) {
   const pad = usePathname()
   const plek = plekVan(pad)
-  const klantId = /^\/dashboard\/(?:nieuw\/)?(?:klanten|projecten)\/([^/]+)/.exec(pad)?.[1]
+  const klantId = /^\/dashboard\/(?:klanten|projecten)\/([^/]+)/.exec(pad)?.[1]
   const [greun, setGreun] = useState(false)
 
   useEffect(() => {
@@ -37,7 +37,7 @@ export function NieuweSchil({ index, tellers, children }: { index: Treffer[]; te
     return (
       <Link key={naam} href={vak.onderdelen[0].href} aria-current={plek?.vak === vak ? "page" : undefined} className={eigen}>
         {naam}
-        {naam !== "Vandaag" && getal(vak.onderdelen.reduce((t, o) => t + (o.teller ? tellers[o.teller] : 0), 0))}
+        {getal(vak.onderdelen.reduce((t, o) => t + (o.teller ? tellers[o.teller] : 0), 0))}
       </Link>
     )
   }
@@ -48,7 +48,7 @@ export function NieuweSchil({ index, tellers, children }: { index: Treffer[]; te
     <div className="crm crm-nieuw">
       <header className="kopbalk print:hidden">
         <div className="top">
-          <Link href="/dashboard/nieuw" aria-label="GRØNN Studio, naar Vandaag" className="logo">
+          <Link href="/dashboard" aria-label="GRØNN Studio, naar Vandaag" className="logo">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/woordmerk-primair-antraciet.svg" alt="" className="[.donker_&]:hidden" />
             {/* eslint-disable-next-line @next/next/no-img-element */}

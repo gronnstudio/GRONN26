@@ -635,11 +635,6 @@ html.stil::view-transition-new(*) { animation: none !important; }
   .crm-link:hover { text-decoration: underline; text-underline-offset: 3px; }
   .crm a.text-accent-tekst { text-decoration: underline; text-decoration-color: var(--lijn-sterk); text-underline-offset: 3px; }
   .crm a.text-accent-tekst:hover { text-decoration-color: currentColor; }
-  /* De faselijn: zeven streepjes van aanvraag tot opgeleverd. Donker = geweest, oranje = nu. */
-  .crm-faselijn { display: inline-grid; grid-template-columns: repeat(7, 1fr); gap: 3px; width: 104px; }
-  .crm-faselijn i { height: 5px; border-radius: 3px; background: var(--lijn-sterk); }
-  .crm-faselijn i.geweest { background: var(--inkt); }
-  .crm-faselijn i.nu { background: var(--accent); }
 }
 @media (prefers-reduced-motion: reduce) { .crm * { transition: none !important; } }
 

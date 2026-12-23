@@ -2,9 +2,9 @@
 
 import { cookies } from "next/headers"
 import { revalidatePath } from "next/cache"
+import { redirect } from "next/navigation"
 import { KOEKJE, isEigenaar } from "@/lib/eigenaar"
 import { leesStand, nieuweId, schrijfStand, type Aanvraag, type Stand } from "@/lib/beheer/stand"
-import { stuurNaar } from "@/lib/crm/nieuw-plek"
 import { gebeurtenis, normaliseer, wijzigKlanten, zoekDubbel } from "@/lib/beheer/klanten"
 
 // Alleen de eigenaar mag schrijven; de proxy houdt /dashboard al dicht, dit is de tweede deur.
@@ -122,5 +122,5 @@ export async function aanvraagNaarKlant(id: string) {
     const x = st.aanvragen.find((y) => y.id === id)
     if (x) x.klaar = true
   })
-  await stuurNaar(`/dashboard/klanten/${doel}`)
+  redirect(`/dashboard/klanten/${doel}`)
 }

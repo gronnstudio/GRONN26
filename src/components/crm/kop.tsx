@@ -97,18 +97,3 @@ export function Blok({ titel, rechts, children, className = "" }: { titel: strin
     </section>
   )
 }
-
-/** Waar een klant staat, als zeven streepjes met de naam eronder. Een verloren klus heeft geen lijn. */
-export function FaseLijn({ fase }: { fase: KlantFase }) {
-  const i = STAPPEN.indexOf(fase)
-  return (
-    <span className="block">
-      {i >= 0 && (
-        <span aria-hidden className="crm-faselijn">
-          {STAPPEN.map((f, j) => <i key={f} className={j < i ? "geweest" : j === i ? "nu" : ""} />)}
-        </span>
-      )}
-      <span className="block text-[13px] text-gedempt">{fase}</span>
-    </span>
-  )
-}

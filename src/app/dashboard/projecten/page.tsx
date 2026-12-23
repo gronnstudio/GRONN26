@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { STAPPEN } from "@/components/crm/kop"
-import { Bord } from "@/components/crm/nieuwe-schil/bord"
-import { Chips, Kop, Tabel } from "@/components/crm/nieuwe-schil/delen"
+import { Bord } from "@/components/crm/schil/bord"
+import { Chips, Kop, Tabel } from "@/components/crm/schil/delen"
 import { leesInkoop } from "@/lib/beheer/inkoop"
 import { geld, hoortBij, leesKlanten } from "@/lib/beheer/klanten"
 import { leesUren } from "@/lib/beheer/uren"
@@ -21,7 +21,7 @@ export default async function Projecten({ searchParams }: { searchParams: Promis
   return (
     <main className="nc">
       <Kop titel="Projecten" sub={lijst ? "Van aanvraag tot opgeleverd." : "Sleep een kaart naar de volgende fase, of open hem."}>
-        <Chips label="Weergave" keuzes={["Bord", "Lijst"]} nu={lijst ? "Lijst" : "Bord"} href={(k) => (k === "Bord" ? "/dashboard/nieuw/projecten" : "/dashboard/nieuw/projecten?toon=Lijst")} />
+        <Chips label="Weergave" keuzes={["Bord", "Lijst"]} nu={lijst ? "Lijst" : "Bord"} href={(k) => (k === "Bord" ? "/dashboard/projecten" : "/dashboard/projecten?toon=Lijst")} />
       </Kop>
       {lijst ? (
         <Tabel
@@ -35,7 +35,7 @@ export default async function Projecten({ searchParams }: { searchParams: Promis
             const w = waardeVan(k)
             return {
               id: k.id,
-              cellen: [<Link key="n" href={`/dashboard/nieuw/projecten/${k.id}`}>{k.naam}{k.wat && <small>{k.wat}</small>}</Link>, k.fase, u ? `${u.toLocaleString("nl-NL")} uur` : null, i ? euro(i) : null, g ? euro(g) : null, w ? euro(w) : null],
+              cellen: [<Link key="n" href={`/dashboard/projecten/${k.id}`}>{k.naam}{k.wat && <small>{k.wat}</small>}</Link>, k.fase, u ? `${u.toLocaleString("nl-NL")} uur` : null, i ? euro(i) : null, g ? euro(g) : null, w ? euro(w) : null],
             }
           })}
         />
