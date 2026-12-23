@@ -1,5 +1,7 @@
 "use client"
 
+import { Icoon } from "@/components/crm/iconen"
+
 // Bewaart een slide op de telefoon via het deelmenu (iPhone: "Bewaar
 // afbeelding"). Een gewone download opent op iOS het bestand in hetzelfde
 // tabblad, zonder weg terug. Zonder deelmenu (desktop) gewoon downloaden.
@@ -22,7 +24,7 @@ export function Bewaar({ src, naam, label }: { src: string; naam: string; label:
       }}
       className="absolute bottom-1.5 right-1.5 flex size-[36px] items-center justify-center rounded-full bg-[#202020]/80 text-[16px] font-bold text-white"
     >
-      <span aria-hidden>↓</span>
+      <Icoon naam="download" className="size-[14px]" />
       <span className="sr-only">{label}</span>
     </button>
   )

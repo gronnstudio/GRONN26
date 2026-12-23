@@ -1,4 +1,5 @@
 import { KLANT_FASEN, betaalstand, geld, gewogen, isOpen, laatsteCalculatie, type Klant, type KlantFase } from "./klant"
+import { klusdagen, onderhoudsbeurten } from "./agenda"
 
 // Wat Vandaag, Geld en de pijplijn laten zien, uitgerekend uit de klantkaarten
 // en niet in de pagina zelf (masterprompt CRM: rekenen los van tonen). Elk
@@ -105,4 +106,58 @@ export function jaarOverzicht(klanten: Klant[], uren: { datum: string; uren: num
     if (m.uren > 0 && m.gefactureerd > 0) m.perUur = Math.round(m.gefactureerd / 1.21 / m.uren)
   }
   return maanden
+}
+
+/** Alle manieren om deze klant te bereiken; wat hij het liefst heeft staat vooraan. */
+export function contactKnoppen(k: { telefoon: string; email: string; voorkeur?: string }): { label: string; href: string }[] {
+  const nummer = k.telefoon.replace(/\D/g, "").replace(/^00/, "").replace(/^0/, "31")
+  const knoppen = [
+    ...(k.telefoon ? [{ label: "Bellen", href: `tel:${k.telefoon.replace(/[^\d+]/g, "")}` }, { label: "WhatsApp", href: `https://wa.me/${nummer}` }] : []),
+    ...(k.email ? [{ label: "Mailen", href: `mailto:${k.email}` }] : []),
+  ]
+  const liefst = { Telefoon: "Bellen", WhatsApp: "WhatsApp", "E-mail": "Mailen" }[k.voorkeur ?? ""]
+  return knoppen.sort((a, b) => Number(b.label === liefst) - Number(a.label === liefst))
+}
+
+export const dagenTussen = (van: string, tot: string) => Math.round((Date.parse(`${tot.slice(0, 10)}T12:00Z`) - Date.parse(`${van.slice(0, 10)}T12:00Z`)) / 86_400_000)
+
+export type Actie = {
+  id: string
+  naam: string
+  wat: string
+  fase?: KlantFase
+  /** Dagen te laat; 0 = vandaag of nieuw. */
+  laat: number
+  wanneer: string
+  href: string
+  knop?: { label: string; href: string }
+}
+
+/**
+ * De lijst "Nu doen" op Vandaag: opvolgen, nieuwe aanvragen, facturen over de betaaltermijn zonder
+ * herinnering, en wat er vandaag gepland staat. Wat het langst wacht staat bovenaan.
+ */
+export function nuDoen(klanten: Klant[], stand: { aanvragen: { id: string; datum: string; naam: string; contact: string; wat: string; klaar?: boolean }[]; planning: { id: string; datum: string; wat: string }[] }, nu: string): Actie[] {
+  const teLaat = (n: number) => `${n} ${n === 1 ? "dag" : "dagen"} te laat`
+  const lijst: Actie[] = [
+    ...opTeVolgen(klanten, nu).map((k) => {
+      const laat = dagenTussen(k.opvolgen, nu)
+      return { id: `o-${k.id}`, naam: k.naam, wat: k.volgende || "Opvolgen", fase: k.fase, laat, wanneer: laat ? teLaat(laat) : "Vandaag", href: `/dashboard/klanten/${k.id}`, knop: contactKnoppen(k)[0] }
+    }),
+    ...geldOverzicht(klanten, nu).teLaat.map((s) => {
+      const b = betaalstand(s, nu)
+      const laat = b.stand === "te laat" ? b.dagen : 0
+      const href = `/dashboard/klanten/${s.klant.id}?tab=stukken`
+      return { id: `f-${s.klant.id}-${s.nummer}`, naam: s.klant.naam, wat: `Herinnering sturen, € ${s.bedrag.toLocaleString("nl-NL", { minimumFractionDigits: s.bedrag % 1 ? 2 : 0, maximumFractionDigits: 2 })} staat open`, fase: s.klant.fase, laat, wanneer: teLaat(laat), href, knop: { label: "Herinneren", href } }
+    }),
+    ...stand.aanvragen.filter((a) => !a.klaar).map((a) => {
+      const oud = dagenTussen(vandaagNL(new Date(a.datum)), nu)
+      const mail = a.contact.includes("@")
+      return { id: `a-${a.id}`, naam: a.naam, wat: a.wat.split("\n")[0] || "Nieuwe aanvraag", fase: "Aanvraag" as const, laat: 0, wanneer: oud <= 0 ? "Nieuw, vandaag" : oud === 1 ? "Nieuw, gisteren" : `Nieuw, ${oud} dagen`, href: "/dashboard/aanvragen", knop: contactKnoppen({ telefoon: mail ? "" : a.contact, email: mail ? a.contact : "" })[0] }
+    }),
+    ...[...klusdagen(klanten), ...onderhoudsbeurten(klanten, nu, nu), ...stand.planning.map((p) => ({ ...p, href: "/dashboard/planning" }))]
+      .filter((p) => p.datum === nu)
+      .map((p) => ({ id: `p-${p.id}`, naam: p.wat, wat: "", laat: 0, wanneer: "Vandaag", href: p.href })),
+  ]
+  return lijst.sort((a, b) => b.laat - a.laat)
 }

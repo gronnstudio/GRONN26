@@ -46,7 +46,7 @@ export function TekstOpmaak({ tekst: ruw, className = "", zonderPrijzen = false 
     } else if (/^#{1,3}\s/.test(r)) {
       const n = r.match(/^#+/)![0].length
       const t = vet(r.replace(/^#+\s*/, ""))
-      uit.push(n === 1 ? <h2 key={i} className="syne m-0 mt-6 text-[24px] leading-[1.15]">{t}</h2> : <h3 key={i} className="m-0 mt-6 text-[17px] font-semibold">{t}</h3>)
+      uit.push(n === 1 ? <h2 key={i} className="font-semibold m-0 mt-6 text-[24px] leading-[1.15]">{t}</h2> : <h3 key={i} className="m-0 mt-6 text-[17px] font-semibold">{t}</h3>)
     } else if (/^\s*-{3,}\s*$/.test(r)) {
       uit.push(<hr key={i} className="my-4 border-0 border-t border-lijn" />)
     } else if (/^\s*[-•]\s/.test(r)) {

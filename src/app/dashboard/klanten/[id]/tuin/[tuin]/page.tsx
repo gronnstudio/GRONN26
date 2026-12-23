@@ -43,7 +43,7 @@ export default async function TuinOpname({ params }: { params: Promise<{ id: str
 
   return (
     <>
-      <Kop pad={[{ naam: "Klanten", href: "/dashboard/klanten" }, { naam: k.naam, href: `/dashboard/klanten/${k.id}?tab=tuinen` }, { naam: t.naam }]} titel={`Opname · ${t.naam}`} sub="Elke wijziging wordt meteen bewaard, ook zonder bereik. Foto's zijn privé." />
+      <Kop pad={[{ naam: "Klanten", href: "/dashboard/klanten" }, { naam: k.naam, href: `/dashboard/klanten/${k.id}?tab=tuinen` }, { naam: t.naam }]} titel={`Opname ${t.naam}`} sub="Elke wijziging wordt meteen bewaard, ook zonder bereik. Foto's zijn privé." />
       <main className="mx-auto grid max-w-[1440px] gap-8 px-4 py-6 sm:px-8 @min-[1060px]:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex min-w-0 flex-col gap-6">
           <form key={`${t.naam}|${t.adres}`} action={bewaarTuinKop.bind(null, k.id, t.id)} className="grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto]">
@@ -61,10 +61,10 @@ export default async function TuinOpname({ params }: { params: Promise<{ id: str
         <aside className="flex flex-col gap-6 self-start">
           <section className="crm-paneel p-5">
             <p className={`${lbl} m-0`}>Stand van de opname</p>
-            <p className="syne m-0 mt-1 text-[26px] tabular-nums">{n.gevuld} van {n.van}</p>
-            <p className="m-0 text-[13px] text-gedempt">vragen beantwoord bij het laden{opp ? ` · ${toonDecimaal(opp, 3)} m²` : ""}</p>
+            <p className="font-semibold m-0 mt-1 text-[26px] tabular-nums">{n.gevuld} van {n.van}</p>
+            <p className="m-0 text-[13px] text-gedempt">vragen beantwoord bij het laden{opp ? `, ${toonDecimaal(opp, 3)} m²` : ""}</p>
             <Link href={`/dashboard/klanten/${k.id}/calculatie/nieuw?tuin=${t.id}`} className="mt-4 block rounded-full bg-accent px-5 py-2.5 text-center text-[14px] font-semibold text-op-accent">
-              Calculatie met deze maten →
+              Calculatie met deze maten
             </Link>
             <Link href="/dashboard/vragenlijst" className="mt-3 block text-center text-[13px] text-gedempt hover:text-accent-tekst">
               Vragenlijst aanpassen
@@ -119,7 +119,7 @@ export default async function TuinOpname({ params }: { params: Promise<{ id: str
                     <li key={i}>
                       <details>
                         <summary className="cursor-pointer font-semibold">
-                          {datum(o.datum)} · {anders.length} {anders.length === 1 ? "antwoord" : "antwoorden"} daarna veranderd
+                          {datum(o.datum)}, {anders.length} {anders.length === 1 ? "antwoord" : "antwoorden"} daarna veranderd
                         </summary>
                         <dl className="m-0 mt-2 grid gap-1">
                           {anders.map((vid) => (

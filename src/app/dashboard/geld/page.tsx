@@ -2,7 +2,7 @@ import { toonNummer } from "@/lib/crm/nummer"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Blok, Cijfer, Cijfers, Kop, Leeg } from "@/components/crm/kop"
-import { TE_BETALEN } from "@/lib/beheer/data"
+import { TE_BETALEN, TODOS } from "@/lib/beheer/data"
 import { betaalstand, leesKlanten } from "@/lib/beheer/klanten"
 import { DOCUMENTEN } from "@/lib/data/legal"
 import { geldOverzicht, jaarOverzicht, vandaagNL, type Openstaand } from "@/lib/crm/overzicht"
@@ -15,6 +15,7 @@ import { leesTeksten } from "@/lib/beheer/teksten"
 import { leesInkoop } from "@/lib/beheer/inkoop"
 import { teBetalen } from "@/lib/crm/inkoop"
 import { InkoopTabel } from "@/components/crm/inkoop-tabel"
+import { Icoon } from "@/components/crm/iconen"
 
 // Geld en papieren: wat je nog krijgt en wat er aan offertes openstaat (uit de
 // klantkaarten), wat je zelf nog moet betalen, en de kleine letters. Facturen
@@ -36,14 +37,14 @@ export default async function Geld() {
     .filter((m, i, l) => l.slice(0, i + 1).some((x) => x.gefactureerd || x.uren)) // lege maanden vóór de start weg
   const gekoppeld = new Map(klanten.flatMap((k) => k.stukken.filter((x) => x.mollie).map((x) => [x.mollie!, k] as const)))
   const doelen = klanten.flatMap((k) => [
-    ...k.stukken.filter((x) => x.soort === "Factuur" && !x.rond).map((x) => ({ waarde: `${k.id}|${x.id}`, naam: `${k.naam} · factuur ${x.nummer} (${euro(x.bedrag)})` })),
-    { waarde: `${k.id}|`, naam: `${k.naam} · nieuw ontvangen bedrag` },
+    ...k.stukken.filter((x) => x.soort === "Factuur" && !x.rond).map((x) => ({ waarde: `${k.id}|${x.id}`, naam: `${k.naam}, factuur ${x.nummer} (${euro(x.bedrag)})` })),
+    { waarde: `${k.id}|`, naam: `${k.naam}, nieuw ontvangen bedrag` },
   ])
 
   return (
     <>
       <Kop pad={[{ naam: "Bedrijf" }, { naam: "Geld en papieren" }]} titel="Geld en papieren" sub="Openstaand uit de klantkaarten (incl. btw). Vink een factuur af op de klantkaart als hij betaald is; de bank en de btw-aangifte zie je in DigiBoox.">
-        <a href="https://account.digiboox.app" target="_blank" rel="noreferrer" className="crm-knop-rand">DigiBoox ↗</a>
+        <a href="https://account.digiboox.app" target="_blank" rel="noreferrer" className="crm-knop-rand">DigiBoox <Icoon naam="extern" className="inline size-[13px]" /></a>
       </Kop>
       <main className="mx-auto grid max-w-[1440px] gap-8 px-8 py-6">
         <Cijfers>
@@ -69,7 +70,7 @@ export default async function Geld() {
           {maanden.length ? <Jaar maanden={maanden} /> : <Leeg>Nog geen facturen of uren dit jaar.</Leeg>}
         </Blok>
 
-        <Blok titel="Betalingen via Mollie" rechts={<a href="https://my.mollie.com/dashboard" target="_blank" rel="noreferrer" className="text-accent-tekst">Mollie ↗</a>}>
+        <Blok titel="Betalingen via Mollie" rechts={<a href="https://my.mollie.com/dashboard" target="_blank" rel="noreferrer" className="text-accent-tekst">Mollie <Icoon naam="extern" className="inline size-[13px]" /></a>}>
           {!mollie ? (
             <Leeg>Mollie is niet bereikbaar (geen sleutel of geen verbinding).</Leeg>
           ) : !mollie.length ? (
@@ -111,7 +112,7 @@ export default async function Geld() {
           )}
         </Blok>
 
-        <Blok titel="Zelf te betalen" rechts={<Link href="/dashboard/inkoop" className="text-accent-tekst">Inkoop toevoegen →</Link>}>
+        <Blok titel="Zelf te betalen" rechts={<Link href="/dashboard/inkoop" className="text-accent-tekst">Inkoop toevoegen</Link>}>
           {open.length ? <InkoopTabel lijst={open} naam={new Map(klanten.map((k) => [k.id, k.naam]))} nu={vandaagNL()} /> : <p className="m-0 text-[13px] text-gedempt">Geen open inkoopfacturen. Zet ze onder Inkoop, met de PDF erbij.</p>}
           <details className="mt-3">
             <summary className="cursor-pointer text-[13px] text-gedempt">Oude lijst uit de mail (stand 7 okt 2026)</summary>
@@ -142,14 +143,29 @@ export default async function Geld() {
           </form>
         </Blok>
 
-        <Blok titel="Kleine letters" rechts={<a href="/documenten/GRONN-bijlagen-particulier.zip" download className="text-accent-tekst">Bijlagen voor een particuliere offerte (zip) ↓</a>}>
+        <Blok titel="Te regelen">
+          <ul className="crm-lijst m-0 grid list-none divide-y divide-lijn p-0">
+            {TODOS.map((t) => (
+              <li key={t.wat} className="px-4 py-3">
+                <div className="flex items-start justify-between gap-3">
+                  <b className="font-semibold">{t.wat}</b>
+                  {t.dringend && <span className="crm-badge crm-badge-let">Eerst</span>}
+                </div>
+                <p className="m-0 mt-1 text-[13px] text-gedempt">{t.waarom}</p>
+                <p className="crm-cijfer m-0 mt-1 text-[13px]">{t.kosten}</p>
+              </li>
+            ))}
+          </ul>
+        </Blok>
+
+        <Blok titel="Kleine letters" rechts={<a href="/documenten/GRONN-bijlagen-particulier.zip" download className="text-accent-tekst">Bijlagen voor een particuliere offerte (zip) <Icoon naam="download" className="inline size-[13px]" /></a>}>
           <table className="crm-tabel">
             <thead>
               <tr><th>Document</th><th>Stand</th><th /></tr>
             </thead>
             <tbody>
               {[
-                ...DOCUMENTEN.map(({ doc, pagina, pdf }) => ({ titel: doc.title, sub: `${doc.status === "vastgesteld" ? "Vastgesteld" : "Concept"} · ${datum(doc.updated)}`, pagina, pdf })),
+                ...DOCUMENTEN.map(({ doc, pagina, pdf }) => ({ titel: doc.title, sub: `${doc.status === "vastgesteld" ? "Vastgesteld" : "Concept"}, ${datum(doc.updated)}`, pagina, pdf })),
                 { titel: "Fototoestemming", sub: "Leeg formulier", pagina: "", pdf: "GRONN-fototoestemming.pdf" },
               ].map((d) => (
                 <tr key={d.titel}>
@@ -157,7 +173,7 @@ export default async function Geld() {
                   <td className="text-gedempt">{d.sub}</td>
                   <td className="text-right whitespace-nowrap">
                     {d.pagina && <Link href={d.pagina} className="crm-knop-stil crm-knop-klein">Bekijk</Link>}
-                    <a href={`/documenten/${d.pdf}`} download className="crm-knop-rand crm-knop-klein ml-1">PDF ↓</a>
+                    <a href={`/documenten/${d.pdf}`} download className="crm-knop-rand crm-knop-klein ml-1">PDF <Icoon naam="download" className="inline size-[13px]" /></a>
                   </td>
                 </tr>
               ))}

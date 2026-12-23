@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { Kop } from "@/components/crm/kop"
 import { FILMEN, LESSEN, POSTS, STAND, VOLGERS, linkVan, type IgPost } from "@/lib/beheer/instagram-cijfers"
+import { Icoon } from "@/components/crm/iconen"
 
 // De Instagram-weekbrief: wat werkt en wat je deze week filmt (eigenaar,
 // 13 dec 2026). De cijfers zijn een stand uit Metricool, zie
@@ -38,7 +39,7 @@ export default function Instagram() {
         titel="Instagram"
         sub={<>Wat werkt en wat je deze week filmt. Weergaven sinds 1 oktober, stand {dag(STAND)} uit Metricool.</>}
       >
-        <a href="https://app.metricool.com" target="_blank" rel="noopener" className="crm-knop-stil crm-knop-klein">Metricool ↗</a>
+        <a href="https://app.metricool.com" target="_blank" rel="noopener" className="crm-knop-stil crm-knop-klein">Metricool <Icoon naam="extern" className="inline size-[13px]" /></a>
         <Link href="/dashboard/social" className="crm-knop-stil crm-knop-klein">Social</Link>
       </Kop>
       <main className="mx-auto grid max-w-[1200px] gap-8 px-4 py-6 sm:px-8">
@@ -51,7 +52,7 @@ export default function Instagram() {
           {kaarten.map((k) => (
             <li key={k.label} className="crm-paneel p-4">
               <span className={`${lbl} text-gedempt`}>{k.label}</span>
-              <b className="syne mt-1 block text-[32px] leading-[1.1] tabular-nums">{k.waarde}</b>
+              <b className="font-semibold mt-1 block text-[32px] leading-[1.1] tabular-nums">{k.waarde}</b>
               <span className="mt-1 block text-[12px] text-gedempt">{k.sub}</span>
             </li>
           ))}
@@ -84,7 +85,7 @@ export default function Instagram() {
                 <a href={linkVan(x)} target="_blank" rel="noopener" className="min-w-0 truncate hover:underline">
                   {x.hook}
                 </a>
-                <span className="order-3 col-span-2 text-[12px] text-gedempt @min-[700px]:order-none @min-[700px]:col-span-1">{x.soort} · {dag(x.datum)} · {x.likes} likes</span>
+                <span className="order-3 col-span-2 text-[12px] text-gedempt @min-[700px]:order-none @min-[700px]:col-span-1">{x.soort}, {dag(x.datum)}, {x.likes} likes</span>
                 <b className="w-[4.5em] shrink-0 text-right tabular-nums">{nl(x.weergaven)}</b>
               </li>
             ))}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { Kop, Tabs } from "@/components/crm/kop"
 import { GROEPEN, STAND, VAST, type Leverancier } from "@/lib/beheer/leveranciers"
+import { Icoon } from "@/components/crm/iconen"
 
 // Leveranciers per materiaal, één tabblad per groep (eigenaar, 20 okt 2026).
 // Inhoud: src/lib/beheer/leveranciers.ts. Dichtbij eerst (afstand vanaf
@@ -63,13 +64,13 @@ export default async function Leveranciers({ searchParams }: { searchParams: Pro
                 <td className="whitespace-nowrap">
                   {l.href ? (
                     <a href={l.href} {...extern} className="crm-link">
-                      {l.naam} <span className="text-gedempt">↗</span>
+                      {l.naam} <span className="text-gedempt"><Icoon naam="extern" className="inline size-[13px]" /></span>
                     </a>
                   ) : (
                     l.naam
                   )}
                 </td>
-                <td className="whitespace-nowrap text-gedempt">{l.km ? <><span className="crm-cijfer">{l.km} km</span> · {l.plaats}</> : (l.plaats ?? "Online of via dealer")}</td>
+                <td className="whitespace-nowrap text-gedempt">{l.km ? <><span className="crm-cijfer">{l.km} km</span>, {l.plaats}</> : (l.plaats ?? "Online of via dealer")}</td>
                 <td className="max-w-[420px]">{l.wat}</td>
                 <td>
                   {l.account ? (
@@ -83,7 +84,7 @@ export default async function Leveranciers({ searchParams }: { searchParams: Pro
                 <td>
                   {l.stalen ? (
                     l.stalen.href ? (
-                      <a href={l.stalen.href} {...extern} className="font-semibold text-accent-tekst">{l.stalen.tekst} ↗</a>
+                      <a href={l.stalen.href} {...extern} className="font-semibold text-accent-tekst">{l.stalen.tekst} <Icoon naam="extern" className="inline size-[13px]" /></a>
                     ) : (
                       l.stalen.tekst
                     )
@@ -104,10 +105,10 @@ export default async function Leveranciers({ searchParams }: { searchParams: Pro
 function Kaart({ l }: { l: Leverancier }) {
   const knoppen = [...(l.href ? [{ tekst: "Website", href: l.href }] : []), ...(l.links ?? [])]
   return (
-    <article className="crm-paneel flex h-full flex-col gap-3 px-5 py-4">
+    <div className="crm-paneel flex h-full flex-col gap-3 px-5 py-4">
       <header>
         <h2 className="m-0 text-[17px] font-semibold">{l.naam}</h2>
-        <p className="m-0 mt-0.5 text-[13px] text-gedempt">{l.plaats ? `${l.plaats} · ` : ""}{l.wat}</p>
+        <p className="m-0 mt-0.5 text-[13px] text-gedempt">{l.plaats ? `${l.plaats}, ` : ""}{l.wat}</p>
       </header>
       {l.contact && (
         <p className="m-0 text-[14px]">
@@ -129,7 +130,7 @@ function Kaart({ l }: { l: Leverancier }) {
           {knoppen.map((k) => (
             <li key={k.href}>
               <a href={k.href} {...extern} className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-lijn px-3 text-[13px] font-semibold hover:border-accent">
-                {k.tekst} <span aria-hidden className="text-gedempt">↗</span>
+                {k.tekst} <span aria-hidden className="text-gedempt"><Icoon naam="extern" className="inline size-[13px]" /></span>
               </a>
             </li>
           ))}
@@ -142,6 +143,6 @@ function Kaart({ l }: { l: Leverancier }) {
           ))}
         </ul>
       )}
-    </article>
+    </div>
   )
 }

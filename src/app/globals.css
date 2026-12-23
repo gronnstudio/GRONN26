@@ -517,23 +517,24 @@ html.stil::view-transition-new(*) { animation: none !important; }
    oranje (--let) = er moet iets gebeuren (te laat, open bedrag). Paren
    gemeten: accent-tekst op grond 6,8:1, wit op accent 6,4:1, gedempt 6,1:1,
    let 5,0:1; op donker alle paren boven 7:1. */
-/* 5 nov 2026 (Nick: "ui ux is nog niet heen gekeken", met Plancraft als voorbeeld): een rustige,
-   zakelijke schil. Lichtgrijze grond, witte vlakken, een donkere zijbalk (.crm-zij hieronder) en
-   het oranje alleen voor wat je doet of waar je bent. Gedempt #5C5B56 op wit 6,7:1, op de grond 6,1:1. */
+/* 23 dec 2026 (Nick: "redesign dashboard as CRM", gekozen: richting A, openen op wat er vandaag
+   moet): hetzelfde palet als de site, #F8F9FA, #212529 en één oranje, ook op donker. Lijnen in plaats
+   van vakken, en overal dezelfde faselijn van zeven streepjes. Oranje is alleen vlak, nooit tekst.
+   Rood en groen blijven voor te laat en afgesproken. */
 :root .crm {
-  --grond: #f3f3f1;
+  --grond: #f8f9fa;
   --vlak: #ffffff;
   --veld: #ffffff;
-  --zijbalk: #1c1c1a;
-  --inkt: #1f1f1d;
-  --gedempt: #5c5b56;
-  --voorbeeld: #8b8a84;
-  --lijn: #e5e4df;
-  --lijn-sterk: #cfcec8;
+  --zijbalk: #f8f9fa;
+  --inkt: #212529;
+  --gedempt: #5a6169;
+  --voorbeeld: #6c757d;
+  --lijn: #dfe2e5;
+  --lijn-sterk: #c5cacf;
   --accent: #ff5b04;
-  --accent-tekst: #a33a00;
-  --op-accent: #202020;
-  --accent-zacht: rgb(255 91 4 / 0.12);
+  --accent-tekst: #212529;
+  --op-accent: #212529;
+  --accent-zacht: rgb(255 91 4 / 0.14);
   --let: #b3261e;
   --let-zacht: rgb(179 38 30 / 0.09);
   --goed: #2f6a4f;
@@ -543,45 +544,25 @@ html.stil::view-transition-new(*) { animation: none !important; }
   color-scheme: light;
 }
 :root.donker .crm {
-  --grond: #161614;
-  --vlak: #1f1f1c;
-  --veld: #262623;
-  --zijbalk: #1b1b19;
-  --inkt: #ece8df;
-  --gedempt: #a9a497;
-  --voorbeeld: #7d796f;
-  --lijn: #33322e;
-  --lijn-sterk: #46443e;
-  --accent: #ff7a2e;
-  --accent-tekst: #ff9a5c;
-  --op-accent: #1a1a18;
-  --accent-zacht: rgb(255 122 46 / 0.14);
-  --let: #ff8a80;
-  --let-zacht: rgb(255 138 128 / 0.1);
-  --goed: #7fcf9a;
-  --goed-zacht: rgb(127 207 154 / 0.12);
+  --grond: #212529;
+  --vlak: #2b3036;
+  --veld: #2b3036;
+  --zijbalk: #212529;
+  --inkt: #f8f9fa;
+  --gedempt: #b4bbc2;
+  --voorbeeld: #98a0a8;
+  --lijn: #3d434a;
+  --lijn-sterk: #59616a;
+  --accent: #ff5b04;
+  --accent-tekst: #f8f9fa;
+  --op-accent: #212529;
+  --accent-zacht: rgb(255 91 4 / 0.26);
+  --let: #ff9c94;
+  --let-zacht: rgb(255 138 128 / 0.12);
+  --goed: #8bd6a5;
+  --goed-zacht: rgb(127 207 154 / 0.13);
   --oranje: #ff8a4c;
   --oranje-tekst: #ff8a4c;
-  color-scheme: dark;
-}
-/* De zijbalk is in beide weergaven donker antraciet (Plancraft, 5 nov 2026). Dezelfde namen, andere
-   waarden: alles erin (knoppen, Nieuw, Zoeken, KleurKeuze) kleurt vanzelf mee. Gedempt #B3B2AB op
-   #1C1C1A 8,6:1, oranje tekst #FF8A4C 7,0:1. */
-:root .crm .crm-zij {
-  --grond: #1c1c1a;
-  --zijbalk: #1c1c1a;
-  --vlak: #2a2a27;
-  --veld: #262623;
-  --inkt: #f4f3ef;
-  --gedempt: #b3b2ab;
-  --voorbeeld: #85847e;
-  --lijn: #34342f;
-  --lijn-sterk: #4a4943;
-  --accent-tekst: #ff8a4c;
-  --accent-zacht: rgb(255 122 46 / 0.16);
-  --let: #ff8a80;
-  --let-zacht: rgb(255 138 128 / 0.14);
-  color: var(--inkt);
   color-scheme: dark;
 }
 @layer components {
@@ -594,7 +575,7 @@ html.stil::view-transition-new(*) { animation: none !important; }
   .crm-tabel .crm-cijfer { white-space: nowrap; }
   /* Koppen in het systeem in Montserrat, niet in Syne: de Syne las als website, niet als werkplek. */
   .crm .syne { font-family: var(--font-montserrat), sans-serif; font-weight: 650; letter-spacing: -0.015em; }
-  .crm-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gedempt); }
+  .crm-label { font-size: 13px; font-weight: 600; color: var(--gedempt); }
   .crm-knop, .crm-knop-groen, .crm-knop-rand, .crm-knop-stil {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     min-height: 36px; padding: 0 16px; border-radius: 9999px; border: 1px solid transparent;
@@ -617,9 +598,9 @@ html.stil::view-transition-new(*) { animation: none !important; }
   .crm-veld::placeholder { color: var(--voorbeeld); }
   .crm-veld:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
   select.crm-veld { padding-right: 28px; }
-  .crm-paneel { background: var(--vlak); border: 1px solid var(--lijn); border-radius: 12px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); }
+  .crm-paneel { background: var(--vlak); border: 1px solid var(--lijn); border-radius: 12px; }
   /* Een lijst als in Plancraft: een wit paneel met de tabel erin, kop op de grondkleur, een somregel onderaan. */
-  .crm-lijst { background: var(--vlak); border: 1px solid var(--lijn); border-radius: 12px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); }
+  .crm-lijst { background: var(--vlak); border: 1px solid var(--lijn); border-radius: 12px; }
   .crm-lijst .crm-tabel th { background: var(--grond); }
   .crm-lijst .crm-tabel :is(th, td):first-child { padding-left: 16px; }
   .crm-lijst .crm-tabel :is(th, td):last-child { padding-right: 16px; }
@@ -645,13 +626,20 @@ html.stil::view-transition-new(*) { animation: none !important; }
   .crm-badge-goed { background: var(--goed-zacht); color: var(--goed); }
   .crm-badge-stil { background: color-mix(in oklab, var(--inkt) 7%, transparent); color: var(--gedempt); }
   .crm-tabel { width: 100%; border-collapse: collapse; font-size: 14px; }
-  .crm-tabel th { text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gedempt); padding: 8px 12px; border-bottom: 1px solid var(--lijn-sterk); }
+  .crm-tabel th { text-align: left; font-size: 13px; font-weight: 600; color: var(--gedempt); padding: 8px 12px; border-bottom: 1px solid var(--lijn-sterk); }
   .crm-tabel td { padding: 9px 12px; border-bottom: 1px solid var(--lijn); vertical-align: top; }
   .crm-tabel tbody tr:hover td { background: color-mix(in oklab, var(--inkt) 2.5%, transparent); }
   .crm-tabel :is(th, td):first-child { padding-left: 0; }
   .crm-tabel :is(th, td):last-child { padding-right: 0; }
   .crm-link { color: var(--inkt); font-weight: 600; }
-  .crm-link:hover { color: var(--accent-tekst); }
+  .crm-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .crm a.text-accent-tekst { text-decoration: underline; text-decoration-color: var(--lijn-sterk); text-underline-offset: 3px; }
+  .crm a.text-accent-tekst:hover { text-decoration-color: currentColor; }
+  /* De faselijn: zeven streepjes van aanvraag tot opgeleverd. Donker = geweest, oranje = nu. */
+  .crm-faselijn { display: inline-grid; grid-template-columns: repeat(7, 1fr); gap: 3px; width: 104px; }
+  .crm-faselijn i { height: 5px; border-radius: 3px; background: var(--lijn-sterk); }
+  .crm-faselijn i.geweest { background: var(--inkt); }
+  .crm-faselijn i.nu { background: var(--accent); }
 }
 @media (prefers-reduced-motion: reduce) { .crm * { transition: none !important; } }
 
@@ -666,16 +654,11 @@ html.stil::view-transition-new(*) { animation: none !important; }
    scherm valt"). Smallere marges, één kolom, en brede tabellen scrollen zelf opzij in plaats van
    van het scherm te vallen. Buiten de lagen, zodat het de px-8 van de pagina's overschrijft. */
 @media (max-width: 1023.98px) {
-  .crm main { padding-inline: 16px; }
   .crm main.grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 639.98px) {
-  .crm-cijfers { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
-  .crm-cijfers > * { border-inline-width: 0 !important; }
-  .crm-cijfers > :nth-child(odd):not(:last-child) { border-inline-end-width: 1px !important; }
-  .crm-cijfers > :nth-child(n + 3) { border-top: 1px solid var(--lijn); }
+  .crm main { padding-inline: 16px; }
 }
-
 /* Brede tabellen scrollen zelf opzij, op elke breedte (ook naast de zijbalk vanaf 1024px): het
    vak om de tabel wordt het scrollvak, de tabel zelf blijft gewoon de volle breedte vullen.
    relative: anders ontsnappen de sr-only labels in de cellen aan het scrollvak en wordt de hele

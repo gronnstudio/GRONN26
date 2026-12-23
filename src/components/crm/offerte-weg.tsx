@@ -13,7 +13,7 @@ export function OfferteWeg({ klantId, stuk }: { klantId: string; stuk: Pick<Stuk
       label={
         <>
           <Icoon naam="prullenbak" className="size-[15px]" />
-          Verwijderen<span className="sr-only"> · offerte {stuk.nummer}</span>
+          Verwijderen<span className="sr-only"> offerte {stuk.nummer}</span>
         </>
       }
     />

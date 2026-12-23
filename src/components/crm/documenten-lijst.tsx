@@ -9,6 +9,7 @@ import { vandaagNL } from "@/lib/crm/overzicht"
 import { STATUSSEN, documentRijen, filterRijen, somEuro, statusKlasse, type DocRij, type Filter } from "@/lib/crm/documenten"
 import { mailVoor, mailtoLink } from "@/lib/crm/mail"
 import { euro } from "@/lib/format"
+import { Icoon } from "@/components/crm/iconen"
 
 // Eén lijst voor offertes of facturen over alle klanten heen, zoals Plancraft die heeft: zoeken,
 // filteren op status en jaar, een statuspil per regel, de acties ernaast en het totaal onderaan.
@@ -41,7 +42,7 @@ export async function DocumentenLijst({ soort, filter }: { soort: "Offerte" | "F
   return (
     <>
       <Kop pad={[{ naam: "Verkoop" }, { naam: titel }]} titel={titel} sub={soort === "Offerte" ? "Alle offertes van alle klanten, incl. btw. Een nieuwe offerte maak je vanuit een calculatie op de klantkaart." : "Alle facturen van alle klanten, incl. btw. Betaaltermijn 14 dagen; een nieuwe factuur maak je op de klantkaart."}>
-        <a href={csv} className="crm-knop-rand" download>Exporteer CSV ↓</a>
+        <a href={csv} className="crm-knop-rand" download>Exporteer CSV <Icoon naam="download" className="inline size-[13px]" /></a>
       </Kop>
       <main className="mx-auto grid max-w-[1440px] gap-6 px-8 py-6">
         <Cijfers>
@@ -106,7 +107,7 @@ export async function DocumentenLijst({ soort, filter }: { soort: "Offerte" | "F
               </tbody>
               <tfoot>
                 <tr>
-                  <td colSpan={soort === "Factuur" ? 5 : 4}>Totaal · {rijen.length} {soort === "Factuur" ? (rijen.length === 1 ? "factuur" : "facturen") : rijen.length === 1 ? "offerte" : "offertes"}</td>
+                  <td colSpan={soort === "Factuur" ? 5 : 4}>Totaal, {rijen.length} {soort === "Factuur" ? (rijen.length === 1 ? "factuur" : "facturen") : rijen.length === 1 ? "offerte" : "offertes"}</td>
                   <td className="crm-cijfer text-right">{euro(somEuro(rijen))}</td>
                   <td />
                 </tr>
@@ -140,7 +141,7 @@ function Regel({ r, soort }: { r: DocRij; soort: "Offerte" | "Factuur" }) {
           <form action={stukRond.bind(null, r.klant.id, s.id, !s.rond)}>
             <button className={s.rond ? "crm-knop-stil crm-knop-klein" : "crm-knop-rand crm-knop-klein"}>
               {s.rond ? (soort === "Factuur" ? "Toch niet betaald" : "Toch geen akkoord") : soort === "Factuur" ? "Betaald" : "Akkoord"}
-              <span className="sr-only"> · {s.nummer}</span>
+              <span className="sr-only"> {s.nummer}</span>
             </button>
           </form>
           {soort === "Offerte" && !r.vastAanFactuur && <OfferteWeg klantId={r.klant.id} stuk={s} />}

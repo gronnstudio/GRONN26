@@ -73,14 +73,14 @@ export default async function Catalogus({ searchParams }: { searchParams: Promis
                   <td className="!py-1.5">
                     <form id={formId} action={bewaarCatalogusItem.bind(null, i.id)} />
                     <input form={formId} name="naam" defaultValue={i.naam} aria-label="Naam" className={`${klein} w-full`} />
-                    {(i.groep || i.sku) && <span className="mt-1 block text-[12px] text-gedempt">{[i.groep, i.sku && `art. ${i.sku}`].filter(Boolean).join(" · ")}</span>}
+                    {(i.groep || i.sku) && <span className="mt-1 block text-[12px] text-gedempt">{[i.groep, i.sku && `art. ${i.sku}`].filter(Boolean).join(", ")}</span>}
                     {i.notitie && <span className="mt-1 block text-[12px] text-gedempt">{i.notitie}</span>}
                     {i.historie.length > 0 && (
                       <details className="mt-1 text-[12px]">
                         <summary className="cursor-pointer text-gedempt">{i.historie.length} eerdere prijs{i.historie.length === 1 ? "" : "zen"}</summary>
                         <ul className="m-0 mt-1 list-none p-0 crm-cijfer">
                           {i.historie.map((h, n) => (
-                            <li key={n}>{datum(h.datum)} · {toonEuro(h.inkoop)}{h.leverancier ? ` · ${h.leverancier}` : ""}</li>
+                            <li key={n}>{datum(h.datum)}, {toonEuro(h.inkoop)}{h.leverancier ? `, ${h.leverancier}` : ""}</li>
                           ))}
                         </ul>
                       </details>
@@ -109,7 +109,7 @@ export default async function Catalogus({ searchParams }: { searchParams: Promis
                   <td className="py-1.5 whitespace-nowrap">
                     <button form={formId} className="crm-knop-rand">Bewaar</button>
                     <form action={catalogusItemWeg.bind(null, i.id)} className="inline">
-                      <button aria-label={`${i.naam} weghalen`} className="px-2 opacity-40 hover:opacity-100">×</button>
+                      <button aria-label={`${i.naam} weghalen`} className="px-2 text-gedempt hover:text-inkt">×</button>
                     </form>
                   </td>
                 </tr>

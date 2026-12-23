@@ -28,8 +28,11 @@ const PADEN = {
   uitklappen: "M7.5 5l5 5-5 5",
   site: "M10 17.5a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15ZM2.5 10h15M10 2.5c2 2 3 4.5 3 7.5s-1 5.5-3 7.5c-2-2-3-4.5-3-7.5s1-5.5 3-7.5Z",
   uit: "M8 3.5H4v13h4M12.5 6.5 16 10l-3.5 3.5M16 10H7.5",
+  menu: "M3 5h14M3 10h14M3 15h14",
   sluit: "M5 5l10 10M15 5 5 15",
   pijl: "M4 10h12M11 5l5 5-5 5",
+  extern: "M7 13 15 5M8 5h7v7",
+  download: "M10 3v10M6 9l4 4 4-4M4 17h12",
 } as const
 
 export type Icoon = keyof typeof PADEN

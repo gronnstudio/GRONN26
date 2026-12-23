@@ -32,7 +32,7 @@ export default async function Aanvragen({ searchParams }: { searchParams: Promis
       </Kop>
       <main className="mx-auto grid max-w-[1440px] @min-[1060px]:grid-cols-[minmax(0,1fr)_380px] gap-8 px-8 py-6">
         <div className="grid content-start gap-8">
-          <Blok titel={`Open · ${open.length}`}>
+          <Blok titel={`Open ${open.length}`}>
             {open.length === 0 ? (
               <Leeg>Geen open aanvragen. Het formulier op de site komt hier vanzelf binnen.</Leeg>
             ) : (
@@ -42,11 +42,11 @@ export default async function Aanvragen({ searchParams }: { searchParams: Promis
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
                         <b className="text-[15px] font-semibold">{a.naam}</b>
-                        <span className="mt-0.5 block text-[12px] text-gedempt">{a.bron} · {dag(a.datum)}</span>
+                        <span className="mt-0.5 block text-[12px] text-gedempt">{a.bron}, {dag(a.datum)}</span>
                       </div>
                       <div className="flex shrink-0 gap-2">
                         <form action={aanvraagNaarKlant.bind(null, a.id)}>
-                          <button className="crm-knop crm-knop-klein">Maak klant →</button>
+                          <button className="crm-knop crm-knop-klein">Maak klant</button>
                         </form>
                         <form action={aanvraagKlaar.bind(null, a.id, true)}>
                           <button className="crm-knop-rand crm-knop-klein">Gebeld ✓</button>
@@ -87,7 +87,7 @@ export default async function Aanvragen({ searchParams }: { searchParams: Promis
               <Leeg>De moodboards konden niet worden geladen. Laad de pagina opnieuw.</Leeg>
             </Blok>
           ) : borden.length > 0 && (
-            <Blok titel={`Online bewaarde moodboards · ${borden.length}`}>
+            <Blok titel={`Online bewaarde moodboards ${borden.length}`}>
               <ul className="crm-paneel m-0 list-none divide-y divide-lijn p-0">
                 {borden.map((b) => {
                   const van = stand.aanvragen.find((a) => a.moodboardOnline?.endsWith(`#${b.sleutel}`))?.naam
@@ -108,7 +108,7 @@ export default async function Aanvragen({ searchParams }: { searchParams: Promis
           )}
 
           {bestellingen.length > 0 && (
-            <Blok titel="Borderpakketten · online betaald" rechts={<span className="text-gedempt">{bestellingen.filter((b) => !b.klaar).length} te leveren</span>}>
+            <Blok titel="Borderpakketten, online betaald" rechts={<span className="text-gedempt">{bestellingen.filter((b) => !b.klaar).length} te leveren</span>}>
               <table className="crm-tabel">
                 <thead>
                   <tr><th>Pakket</th><th>Klant</th><th>Adres</th><th className="text-right">Bedrag</th><th /></tr>
@@ -117,13 +117,13 @@ export default async function Aanvragen({ searchParams }: { searchParams: Promis
                   {bestellingen.map((b) => (
                     <tr key={b.id} className={b.klaar ? "text-gedempt" : ""}>
                       <td>
-                        <b className="font-semibold">{b.pakket} · {b.maat} m²</b>
-                        <span className="block text-[12px] text-gedempt">{b.soort} · {dag(b.datum)}</span>
+                        <b className="font-semibold">{b.pakket}, {b.maat} m²</b>
+                        <span className="block text-[12px] text-gedempt">{b.soort}, {dag(b.datum)}</span>
                       </td>
                       <td>
                         {b.naam}
                         <span className="block text-[12px]">
-                          <a href={`mailto:${b.email}`} className="text-accent-tekst">{b.email}</a> · <a href={`tel:${b.telefoon.replace(/\s/g, "")}`} className="text-accent-tekst">{b.telefoon}</a>
+                          <a href={`mailto:${b.email}`} className="text-accent-tekst">{b.email}</a>, <a href={`tel:${b.telefoon.replace(/\s/g, "")}`} className="text-accent-tekst">{b.telefoon}</a>
                         </span>
                       </td>
                       <td className="text-[13px]">{b.adres}</td>
@@ -151,7 +151,7 @@ export default async function Aanvragen({ searchParams }: { searchParams: Promis
                     <tr key={b.id} className={b.ingewisseld ? "text-gedempt" : ""}>
                       <td>
                         <a href={`/tuinen/cadeaubon/bon?b=${b.id}`} className="crm-link crm-cijfer">{b.nummer}</a>
-                        <span className="block text-[12px] text-gedempt">voor {b.voor} · van {b.van} · geldig t/m {b.geldigTot}</span>
+                        <span className="block text-[12px] text-gedempt">voor {b.voor}, van {b.van}, geldig t/m {b.geldigTot}</span>
                       </td>
                       <td>
                         {b.naam}
@@ -181,12 +181,12 @@ export default async function Aanvragen({ searchParams }: { searchParams: Promis
           )}
 
           {gedaan.length > 0 && (
-            <Blok titel={`Gebeld of klant geworden · ${gedaan.length}`}>
+            <Blok titel={`Gebeld of klant geworden, ${gedaan.length}`}>
               <ul className="crm-paneel m-0 list-none divide-y divide-lijn p-0">
                 {gedaan.map((a) => (
                   <li key={a.id} className="flex items-center justify-between gap-4 px-4 py-2.5 text-gedempt">
                     <span className="min-w-0 truncate">
-                      <b className="font-semibold text-inkt">{a.naam}</b> · {a.bron} · {dag(a.datum)}
+                      <b className="font-semibold text-inkt">{a.naam}</b>, {a.bron}, {dag(a.datum)}
                     </span>
                     <form action={aanvraagKlaar.bind(null, a.id, false)}>
                       <button className="crm-knop-stil crm-knop-klein">Terugzetten</button>

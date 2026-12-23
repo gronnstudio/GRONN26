@@ -399,7 +399,7 @@ export function PrijsRekenaar({ klanten = [], catalogus = [], begin }: { klanten
           </div>
 
           <section>
-            <p className={`${lbl} m-0`}>1 · Jouw werk</p>
+            <p className={`${lbl} m-0`}>Jouw werk</p>
             <label className="mt-3 grid gap-1 text-[13px]">
               Wat moet er gebeuren? Grønn stelt de uren voor
               <textarea
@@ -477,15 +477,15 @@ export function PrijsRekenaar({ klanten = [], catalogus = [], begin }: { klanten
 
           <section className="min-w-0">
             <div className="flex items-baseline justify-between gap-4">
-              <p className={`${lbl} m-0`}>2 · Materialen, planten en machines, inkoop {metBtw ? "incl." : "excl."} btw</p>
+              <p className={`${lbl} m-0`}>Materialen, planten en machines, inkoop {metBtw ? "incl." : "excl."} btw</p>
               <label className="ml-auto flex items-center gap-1.5 text-[13px]">
                 <input type="checkbox" checked={metBtw} onChange={(e) => kiesBtw(e.target.checked)} /> Bedragen met btw
               </label>
-              <Link href="/dashboard/catalogus" className="text-[12px] text-accent-tekst">Catalogus →</Link>
+              <Link href="/dashboard/catalogus" className="text-[12px] text-accent-tekst">Catalogus</Link>
             </div>
             <datalist id="catalogus-namen">
               {catalogus.map((i) => (
-                <option key={i.id} value={i.naam}>{`${toonEuro(i.inkoop)} per ${i.eenheid}${i.leverancier ? ` · ${i.leverancier}` : ""}`}</option>
+                <option key={i.id} value={i.naam}>{`${toonEuro(i.inkoop)} per ${i.eenheid}${i.leverancier ? `, ${i.leverancier}` : ""}`}</option>
               ))}
             </datalist>
             <div className="mt-3 overflow-x-auto">
@@ -532,7 +532,7 @@ export function PrijsRekenaar({ klanten = [], catalogus = [], begin }: { klanten
                             <label className="flex items-center gap-1.5">
                               <input type="checkbox" checked={r.optioneel} onChange={(e) => zet(i, { optioneel: e.target.checked })} /> optioneel
                             </label>
-                            <button type="button" onClick={() => zet(i, { doorKlant: true, optioneel: false })} className="text-accent-tekst">→ door klant</button>
+                            <button type="button" onClick={() => zet(i, { doorKlant: true, optioneel: false })} className="text-accent-tekst">Door klant</button>
                           </span>
                         </td>
                         <td className="py-1.5 pr-1.5">
@@ -599,7 +599,7 @@ export function PrijsRekenaar({ klanten = [], catalogus = [], begin }: { klanten
                 <tbody>
                   <tr className="border-t-2 border-inkt">
                     <th colSpan={10} scope="rowgroup" className="pt-4 pb-1 text-left text-[14px] font-semibold">
-                      Door klant uit te voeren <span className="font-normal text-gedempt">· op de offerte, niet in de prijs</span>
+                      Door klant uit te voeren <span className="font-normal text-gedempt">op de offerte, niet in de prijs</span>
                     </th>
                     <td />
                     <td className="pt-4 pb-1">
@@ -610,7 +610,7 @@ export function PrijsRekenaar({ klanten = [], catalogus = [], begin }: { klanten
                     <tr key={r.id} className="border-t border-lijn align-top">
                       <td className="py-1.5 pr-1.5">
                         <input aria-label="Omschrijving" value={r.omschrijving} onChange={(e) => zet(i, { omschrijving: e.target.value })} placeholder="bijv. oude tegels eruit halen" className={`${klein} w-full`} />
-                        <button type="button" onClick={() => zet(i, { doorKlant: false })} className="mt-1 text-[12px] text-accent-tekst">← terug in de prijs</button>
+                        <button type="button" onClick={() => zet(i, { doorKlant: false })} className="mt-1 text-[12px] text-accent-tekst">Terug in de prijs</button>
                       </td>
                       <td className="py-1.5 pr-1.5">{faseKeuze(r, i)}</td>
                       <td />
@@ -669,10 +669,10 @@ export function PrijsRekenaar({ klanten = [], catalogus = [], begin }: { klanten
 
           <div className={`rounded-[14px] p-4 ${goed ? "bg-inkt/[.05]" : "bg-accent/15"}`}>
             <p className={`${lbl} m-0`}>Wat jij overhoudt</p>
-            <p className="syne m-0 mt-1 text-[30px]">{toonEuro(u.winst)}</p>
+            <p className="font-semibold m-0 mt-1 text-[30px]">{toonEuro(u.winst)}</p>
             <p className="m-0 text-[14px]">{urenMilli ? <>{toonEuro(u.perUur)} per uur</> : "Vul je uren in"}</p>
             <p className="m-0 mt-1 text-[12px] text-gedempt">
-              Marge {toonDecimaal(u.marge, 2)} % van de verkoop · opslag {toonDecimaal(u.opslag, 2)} % op de inkoop
+              Marge {toonDecimaal(u.marge, 2)} % van de verkoop, opslag {toonDecimaal(u.opslag, 2)} % op de inkoop
             </p>
             {urenMilli > 0 && (
               <p className="m-0 mt-2 text-[13px] font-semibold">

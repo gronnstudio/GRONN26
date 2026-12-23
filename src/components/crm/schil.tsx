@@ -5,10 +5,11 @@ import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import { Assistent } from "@/components/beheer/assistent"
 import { KleurKeuze } from "@/components/beheer/kleur"
-import { GROEPEN, NIEUW, onderdeelVan } from "@/lib/crm/navigatie"
+import { GROEPEN, HOOFD, onderdeelVan, type Onderdeel } from "@/lib/crm/navigatie"
 import { Icoon } from "./iconen"
 import { KlantTabs } from "./klant-tabs"
 import { Melding } from "./melding"
+import { NieuwVenster, OPEN_NIEUW } from "./nieuw"
 import { OPEN_ZOEKVENSTER, Zoekvenster, type Treffer } from "./zoekvenster"
 
 // De schil van het bedrijfssysteem (eigenaar, 29 okt 2026: "het moest
@@ -18,12 +19,14 @@ import { OPEN_ZOEKVENSTER, Zoekvenster, type Treffer } from "./zoekvenster"
 // klantkaart vanzelf over welke klant het gaat. Eerst alleen voor desktop;
 // sinds 2 nov 2026 ook op de telefoon (Nick: "kun je dashboard ook mobiel
 // vriendelijk maken"): onder lg een balk bovenaan, de zijbalk schuift als
-// menu over de pagina en Grønn vult het scherm.
+// menu over de pagina en Grønn vult het scherm. Sinds 23 dec 2026 (richting A)
+// vijf vaste onderdelen, de rest in Rekenen en Bedrijf, en op de telefoon een
+// balk onderaan: Vandaag, Klanten, Nieuw, Planning, Meer.
 const KEY = "gronn-crm-schil"
 /** Opent Grønn van buiten de schil, bijvoorbeeld vanaf een klantkaart. */
 export const OPEN_GRØNN = "crm-gronn"
 
-export function Schil({ index, tellers, namen, children }: { index: Treffer[]; tellers: { aanvragen: number; opvolgen: number }; namen: Record<string, string>; children: React.ReactNode }) {
+export function Schil({ index, tellers, namen, children }: { index: Treffer[]; tellers: Record<NonNullable<Onderdeel["teller"]>, number>; namen: Record<string, string>; children: React.ReactNode }) {
   const pad = usePathname()
   const actief = onderdeelVan(pad)
   const klantId = /^\/dashboard\/klanten\/([^/]+)/.exec(pad)?.[1]
@@ -53,7 +56,6 @@ export function Schil({ index, tellers, namen, children }: { index: Treffer[]; t
     wasOpen.current = false
   }, [menu])
   const [grønn, setGrønn] = useState(false)
-  const [nieuw, setNieuw] = useState(false)
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -95,23 +97,31 @@ export function Schil({ index, tellers, namen, children }: { index: Treffer[]; t
     }
   }, [smal])
 
-  const item = "flex h-[36px] items-center gap-3 rounded-[8px] px-2.5 text-[14px] font-medium transition-colors"
+  const item = "flex h-[38px] items-center gap-3 rounded-[8px] px-2.5 text-[14px] font-medium transition-colors"
   // Op de telefoon is het menu altijd breed: ingeklapt heeft daar geen zin.
   const klein = smal && !menu
+  const link = (o: Onderdeel) => {
+    const hier = actief?.href === o.href
+    const n = o.teller ? tellers[o.teller] : 0
+    return (
+      <li key={o.href}>
+        <Link href={o.href} aria-current={hier ? "page" : undefined} title={klein ? o.naam : undefined} className={`${item} relative ${klein ? "justify-center !px-0" : ""} ${hier ? "bg-inkt text-grond" : "text-gedempt hover:text-inkt"}`}>
+          <Icoon naam={o.icoon} />
+          <span className={klein ? "sr-only" : "flex-1 whitespace-nowrap"}>{o.naam}</span>
+          {n > 0 && (klein ? <span className="absolute top-1.5 right-1.5 size-[7px] rounded-full bg-accent"><span className="sr-only">{n}</span></span> : <span className="crm-cijfer text-[13px] font-semibold">{n}</span>)}
+        </Link>
+      </li>
+    )
+  }
+  // De balk onderaan op telefoon en tablet. Alles in px: de balk groeit niet mee met de tekst.
+  const vak = (hier: boolean) => `grid h-[62px] cursor-pointer content-center justify-items-center gap-[3px] text-[12px] ${hier ? "font-bold text-inkt" : "font-medium text-gedempt"}`
+  const balkLink = (o: Onderdeel) => (
+    <Link href={o.href} aria-current={actief?.href === o.href ? "page" : undefined} className={vak(actief?.href === o.href)}>
+      <Icoon naam={o.icoon} className="size-[22px]" /> {o.naam}
+    </Link>
+  )
   return (
     <div className="crm min-h-svh print:block print:min-w-0 print:bg-white lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto]">
-      <div inert={menu} className="crm-zij sticky top-0 z-30 flex h-[56px] items-center gap-2 border-b border-lijn bg-zijbalk px-3 print:hidden lg:hidden">
-        <button ref={menuKnop} type="button" onClick={() => setMenu(true)} aria-expanded={menu} aria-controls="crm-menu" className="crm-knop-rand crm-knop-klein">
-          <Icoon naam="uitklappen" className="size-[16px]" /> Menu
-        </button>
-        <Link href="/dashboard" className="flex flex-1 items-center justify-center" aria-label="GRØNN Studio, naar Vandaag">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/woordmerk-primair.svg" alt="" className="h-[14px] w-auto" />
-        </Link>
-        <button type="button" onClick={() => dispatchEvent(new Event(OPEN_ZOEKVENSTER))} className="crm-knop-rand crm-knop-klein">
-          <Icoon naam="zoek" className="size-[16px]" /> Zoeken
-        </button>
-      </div>
       {menu && <div aria-hidden onClick={() => setMenu(false)} className="fixed inset-0 z-40 bg-black/40 lg:hidden" />}
       <aside
         id="crm-menu"
@@ -119,87 +129,59 @@ export function Schil({ index, tellers, namen, children }: { index: Treffer[]; t
         {...(menu ? { role: "dialog", "aria-modal": true } : {})}
         // Elke link in het menu sluit het op de telefoon, ook als alleen ?nieuw=1 of #nieuw verandert.
         onClick={(e) => (e.target as Element).closest("a") && setMenu(false)}
-        className={`crm-zij flex h-svh flex-col border-r border-lijn bg-zijbalk print:hidden max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:w-[min(300px,85vw)] max-lg:shadow-[0_0_40px_rgb(0_0_0/.3)] lg:sticky lg:top-0 ${menu ? "" : "max-lg:hidden"} ${klein ? "lg:w-[64px]" : "lg:w-[248px]"}`}
+        className={`flex h-svh flex-col border-r border-lijn bg-zijbalk print:hidden max-lg:fixed max-lg:inset-y-0 max-lg:right-0 max-lg:z-50 max-lg:w-[min(300px,85vw)] lg:sticky lg:top-0 ${menu ? "" : "max-lg:hidden"} ${klein ? "lg:w-[64px]" : "lg:w-[228px]"}`}
       >
-        <div className={`flex h-[60px] shrink-0 items-center ${klein ? "justify-center" : "justify-between pr-2 pl-4"}`}>
+        <div className={`flex h-[64px] shrink-0 items-center ${klein ? "justify-center" : "justify-between pr-2 pl-6"}`}>
           {!klein && (
-            <Link href="/dashboard" className="flex items-center gap-2.5" aria-label="GRØNN Studio, naar Vandaag">
+            <Link href="/dashboard" aria-label="GRØNN Studio, naar Vandaag">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/woordmerk-primair.svg" alt="" className="h-[16px] w-auto" />
+              <img src="/brand/woordmerk-primair-antraciet.svg" alt="" className="h-[15px] w-auto [.donker_&]:hidden" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/woordmerk-primair.svg" alt="" className="hidden h-[15px] w-auto [.donker_&]:block" />
             </Link>
           )}
           <button type="button" onClick={() => zetSmal(!smal)} aria-label={klein ? "Zijbalk uitklappen" : "Zijbalk inklappen"} title={klein ? "Uitklappen" : "Inklappen"} className="crm-knop-stil crm-knop-klein size-[32px] !px-0 max-lg:hidden">
             <Icoon naam={klein ? "uitklappen" : "inklappen"} className="size-[16px]" />
           </button>
-          <button ref={sluitKnop} type="button" onClick={() => setMenu(false)} aria-label="Menu sluiten" className="crm-knop-stil crm-knop-klein size-[32px] !px-0 lg:hidden">
-            <Icoon naam="sluit" className="size-[16px]" />
+          <button ref={sluitKnop} type="button" onClick={() => setMenu(false)} aria-label="Menu sluiten" className="crm-knop-stil size-[44px] !px-0 lg:hidden">
+            <Icoon naam="sluit" />
           </button>
         </div>
 
-        <div className={`grid gap-1.5 ${klein ? "px-2" : "px-3"}`}>
-          <button type="button" onClick={() => setNieuw(!nieuw)} aria-expanded={nieuw} aria-controls="crm-nieuw" className={`crm-knop w-full ${klein ? "!px-0" : "justify-start"}`} title="Nieuw">
-            <Icoon naam="plus" className="size-[16px]" />
-            <span className={klein ? "sr-only" : ""}>Nieuw</span>
-          </button>
-          {nieuw && (
-            <ul id="crm-nieuw" className={`crm-paneel m-0 list-none p-1 shadow-[0_12px_30px_-12px_rgb(0_0_0/.25)] ${klein ? "absolute top-[100px] left-[60px] z-20 w-[260px]" : ""}`}>
-              {NIEUW.map((n) => (
-                <li key={n.naam}>
-                  <Link href={n.href} onClick={() => setNieuw(false)} className="block rounded-[6px] px-3 py-2 hover:bg-accent/10">
-                    <span className="block text-[14px] font-semibold">{n.naam}</span>
-                    <span className="block text-[12px] text-gedempt">{n.uitleg}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-          <button type="button" onClick={() => dispatchEvent(new Event(OPEN_ZOEKVENSTER))} className={`${item} w-full cursor-pointer border border-lijn bg-vlak text-gedempt hover:text-inkt ${klein ? "justify-center !px-0" : ""}`} title="Zoeken (⌘K)">
-            <Icoon naam="zoek" className="size-[16px]" />
+        <div className={klein ? "px-2" : "px-3.5"}>
+          <button type="button" onClick={() => (setMenu(false), dispatchEvent(new Event(OPEN_ZOEKVENSTER)))} className={`${item} w-full cursor-pointer border border-lijn bg-vlak text-gedempt hover:text-inkt ${klein ? "justify-center !px-0" : ""}`} title="Zoeken (Ctrl K)">
+            <Icoon naam="zoek" />
             <span className={klein ? "sr-only" : "flex-1 text-left"}>Zoeken</span>
-            {!klein && <kbd className="crm-cijfer text-[11px]">⌘K</kbd>}
           </button>
         </div>
 
-        <nav aria-label="Onderdelen" className={`mt-4 flex-1 overflow-y-auto ${klein ? "px-2" : "px-3"}`}>
-          {GROEPEN.map((g) => (
-            <div key={g.naam} className="mb-4">
-              <p className={`crm-label m-0 mb-1 px-2.5 ${klein ? "sr-only" : ""}`}>{g.naam}</p>
-              <ul className="m-0 grid list-none gap-0.5 p-0">
-                {g.onderdelen.map((o) => {
-                  const hier = actief?.href === o.href
-                  const n = o.teller ? tellers[o.teller] : 0
-                  return (
-                    <li key={o.href}>
-                      <Link
-                        href={o.href}
-                        aria-current={hier ? "page" : undefined}
-                        title={klein ? o.naam : undefined}
-                        className={`${item} relative ${klein ? "justify-center !px-0" : ""} ${hier ? "bg-vlak text-inkt shadow-[inset_3px_0_0_var(--accent)]" : "text-gedempt hover:bg-vlak/70 hover:text-inkt"}`}
-                      >
-                        <Icoon naam={o.icoon} className={`size-[18px] ${hier ? "text-accent-tekst" : ""}`} />
-                        <span className={klein ? "sr-only" : "flex-1"}>{o.naam}</span>
-                        {n > 0 && (
-                          <span className={klein ? "absolute top-1 right-1 size-[8px] rounded-full bg-let" : "crm-badge crm-badge-let h-[20px] px-1.5 crm-cijfer"}>
-                            <span className={klein ? "sr-only" : ""}>{n}</span>
-                          </span>
-                        )}
-                      </Link>
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
-          ))}
+        <nav aria-label="Onderdelen" className={`mt-3 flex-1 overflow-y-auto pb-4 ${klein ? "px-2" : "px-3.5"}`}>
+          <ul className="m-0 grid list-none gap-0.5 p-0">{HOOFD.map(link)}</ul>
+          <div className="mt-3 grid gap-0.5 border-t border-lijn pt-3">
+            {GROEPEN.map((g) => {
+              const binnen = g.onderdelen.some((o) => o.href === actief?.href)
+              return (
+                // key: wie via zoeken in een andere groep belandt, ziet die groep open.
+                <details key={`${g.naam}-${binnen}`} open={binnen} className="group">
+                  <summary title={klein ? g.naam : undefined} className={`${item} cursor-pointer list-none text-gedempt hover:text-inkt [&::-webkit-details-marker]:hidden ${klein ? "justify-center !px-0" : ""}`}>
+                    <Icoon naam={g.icoon} />
+                    <span className={klein ? "sr-only" : "flex-1"}>{g.naam}</span>
+                    {!klein && <Icoon naam="uitklappen" className="size-[14px] group-open:rotate-90" />}
+                  </summary>
+                  <ul className={`m-0 grid list-none gap-0.5 p-0 ${klein ? "" : "pl-3"}`}>{g.onderdelen.map(link)}</ul>
+                </details>
+              )
+            })}
+          </div>
         </nav>
 
-        <div className={`grid gap-1 border-t border-lijn py-3 ${klein ? "px-2" : "px-3"}`}>
-          <button type="button" onClick={() => (zetGrønn(!grønn), setMenu(false))} aria-pressed={grønn} className={`${item} w-full cursor-pointer ${grønn ? "bg-vlak text-inkt ring-1 ring-lijn" : "text-gedempt hover:bg-vlak/70 hover:text-inkt"} ${klein ? "justify-center !px-0" : ""}`} title="Grønn (⌘J)">
-            <Icoon naam="grønn" className={`size-[18px] ${grønn ? "text-accent-tekst" : ""}`} />
+        <div className={`grid gap-1 border-t border-lijn py-3 ${klein ? "px-2" : "px-3.5"}`}>
+          <button type="button" onClick={() => (zetGrønn(!grønn), setMenu(false))} aria-pressed={grønn} className={`${item} w-full cursor-pointer ${grønn ? "text-inkt" : "text-gedempt hover:text-inkt"} ${klein ? "justify-center !px-0" : ""}`} title="Grønn (Ctrl J)">
+            <Icoon naam="grønn" />
             <span className={klein ? "sr-only" : "flex-1 text-left"}>Vraag Grønn</span>
-            {!klein && <kbd className="crm-cijfer text-[11px]">⌘J</kbd>}
           </button>
           {!klein && (
-            <div className="mt-1 px-1">
+            <div className="mt-1">
               <KleurKeuze />
             </div>
           )}
@@ -216,7 +198,7 @@ export function Schil({ index, tellers, namen, children }: { index: Treffer[]; t
         </div>
       </aside>
 
-      <div inert={menu} className="@container min-w-0"><KlantTabs namen={namen} />{children}<Melding /></div>
+      <div inert={menu} className="@container min-w-0 max-lg:pb-[calc(84px+env(safe-area-inset-bottom))]"><KlantTabs namen={namen} />{children}<Melding /></div>
 
       {grønn && (
         <aside aria-label="Grønn" className="flex h-svh flex-col border-l border-lijn bg-vlak print:hidden max-lg:fixed max-lg:inset-0 max-lg:z-50 lg:sticky lg:top-0 lg:w-[380px]">
@@ -238,7 +220,19 @@ export function Schil({ index, tellers, namen, children }: { index: Treffer[]; t
           </div>
         </aside>
       )}
+      <nav inert={menu} aria-label="Snel" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-lijn bg-vlak pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden">
+        {balkLink(HOOFD[0])}
+        {balkLink(HOOFD[1])}
+        <button type="button" onClick={() => dispatchEvent(new Event(OPEN_NIEUW))} className={vak(false)}>
+          <Icoon naam="plus" className="size-[22px]" /> Nieuw
+        </button>
+        {balkLink(HOOFD[2])}
+        <button ref={menuKnop} type="button" onClick={() => setMenu(true)} aria-expanded={menu} aria-controls="crm-menu" className={vak(false)}>
+          <Icoon naam="menu" className="size-[22px]" /> Meer
+        </button>
+      </nav>
       <Zoekvenster index={index} />
+      <NieuwVenster />
     </div>
   )
 }

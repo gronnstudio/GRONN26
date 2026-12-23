@@ -106,6 +106,16 @@ export async function bewaarKlant(id: string, d: FormData) {
   })
 }
 
+/** Alleen de volgende stap en de datum, vanaf de klantpagina; de rest van de kaart blijft zoals hij is. */
+export async function zetStap(id: string, d: FormData) {
+  await pasAan(id, (k) => ({ ...k, volgende: tekst(d, "volgende", 300), opvolgen: datum(tekst(d, "opvolgen", 10)) }))
+}
+
+/** De volgende stap is gedaan: op de tijdlijn ermee, en de klant hoeft niet meer opgevolgd. */
+export async function stapGedaan(id: string) {
+  await pasAan(id, (k) => (k.volgende || k.opvolgen ? log({ ...k, volgende: "", opvolgen: "" }, gebeurtenis("Notitie", `Gedaan: ${k.volgende || "opgevolgd"}`)) : k))
+}
+
 export async function nieuweNotitie(id: string, d: FormData) {
   const t = tekst(d, "tekst", 1000)
   if (!t) return

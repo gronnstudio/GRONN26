@@ -57,7 +57,7 @@ export default async function Calculaties() {
             </tbody>
           </table>
         )}
-        <p className="m-0 mt-3 text-[12px] text-gedempt">Overhouden: verkoop excl. btw min de inkoop van de regels; je eigen uren zitten erin. Marge: overhouden gedeeld door de verkoop excl. btw (niet de opslag). Rekenregels in src/lib/crm/calculatie.ts.</p>
+        <p className="m-0 mt-3 text-[12px] text-gedempt">Overhouden: verkoop excl. btw min de inkoop van de regels; je eigen uren zitten erin. Marge: overhouden gedeeld door de verkoop excl. btw (niet de opslag).</p>
       </main>
     </>
   )

@@ -44,7 +44,7 @@ export function Meetstaat({ tuin, zones: begin, naarCalculatie }: { tuin: string
       ))}
       {/* Altijd: ook een lege meetstaat haalt oude meetregels uit de calculatie. Een gewone link: wacht de intake nog op bewaren, dan waarschuwt de browser eerst. */}
       <a href={naarCalculatie} className="mt-4 block rounded-full border border-lijn px-5 py-2.5 text-center text-[14px] font-semibold hover:border-accent">
-        Zet in calculatie →
+        Zet in calculatie
       </a>
     </section>
   )

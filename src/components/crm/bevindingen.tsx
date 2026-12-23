@@ -70,7 +70,7 @@ export function Bevindingen({
           {voorstellen.map((b) => (
             <li key={b.id} className="rounded-[12px] border border-lijn p-3 text-[13px]">
               <p className="m-0 text-[12px] text-gedempt">
-                {b.zone} · <span className={b.zeker === "zichtbaar" ? "font-semibold text-inkt" : ""}>{b.zeker}</span>
+                {b.zone}, <span className={b.zeker === "zichtbaar" ? "font-semibold text-inkt" : ""}>{b.zeker}</span>
               </p>
               <p className="m-0 mt-1">{b.tekst}</p>
               {b.vraag && b.antwoord && (

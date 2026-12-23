@@ -2,6 +2,7 @@ import Link from "next/link"
 import { inkoopBetaald, inkoopWeg } from "@/app/dashboard/inkoop/acties"
 import { metBtw, type Inkoop } from "@/lib/crm/inkoop"
 import { toonEuro } from "@/lib/crm/geld"
+import { Icoon } from "@/components/crm/iconen"
 
 const datum = (d: string) => new Date(`${d}T12:00`).toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" })
 
@@ -27,8 +28,8 @@ export function InkoopTabel({ lijst, naam, nu, zonderKlant }: { lijst: Inkoop[];
               <td className="crm-cijfer text-[13px] text-gedempt">{datum(i.datum)}</td>
               <td>
                 <span className="font-semibold">{i.leverancier}</span>
-                {(i.nummer || i.omschrijving) && <span className="block text-[12px] text-gedempt">{[i.nummer, i.omschrijving].filter(Boolean).join(" · ")}</span>}
-                {i.bestand && <a href={`/api/crm/inkoop?id=${i.id}`} target="_blank" rel="noreferrer" className="text-[12px] text-accent-tekst">Factuur bekijken ({i.bestand.ext.toUpperCase()}) ↗</a>}
+                {(i.nummer || i.omschrijving) && <span className="block text-[12px] text-gedempt">{[i.nummer, i.omschrijving].filter(Boolean).join(", ")}</span>}
+                {i.bestand && <a href={`/api/crm/inkoop?id=${i.id}`} target="_blank" rel="noreferrer" className="text-[12px] text-accent-tekst">Factuur bekijken ({i.bestand.ext.toUpperCase()}) <Icoon naam="extern" className="inline size-[13px]" /></a>}
               </td>
               {!zonderKlant && <td>{i.klantId ? <Link href={`/dashboard/klanten/${i.klantId}`} className="crm-link">{naam.get(i.klantId) ?? "Onbekend"}</Link> : <span className="text-gedempt">Algemeen</span>}</td>}
               <td className="crm-cijfer text-right">{toonEuro(i.bedrag)}</td>
@@ -41,7 +42,7 @@ export function InkoopTabel({ lijst, naam, nu, zonderKlant }: { lijst: Inkoop[];
                   <button className="crm-knop-stil crm-knop-klein">{i.betaald ? "Niet betaald" : "Betaald"}</button>
                 </form>
                 <form action={inkoopWeg.bind(null, i.id)} className="inline">
-                  <button aria-label={`Inkoop ${i.leverancier} ${i.nummer} weghalen`} className="px-2 opacity-40 hover:opacity-100">×</button>
+                  <button aria-label={`Inkoop ${i.leverancier} ${i.nummer} weghalen`} className="px-2 text-gedempt hover:text-inkt">×</button>
                 </form>
               </td>
             </tr>
