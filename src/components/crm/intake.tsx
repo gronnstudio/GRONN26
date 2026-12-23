@@ -220,7 +220,7 @@ export function Intake({ klant, tuin, lijst, begin }: { klant: string; tuin: str
     setTimeout(() => document.getElementById(`v-${vraagId}`)?.scrollIntoView({ block: "center" }), 50)
   }
 
-  const statusTekst = { bewaard: "Bewaard ✓", bezig: "Bewaren…", wacht: "Nog niet bewaard · geen verbinding, wordt bewaard zodra die er is", fout: "Niet bewaard: deze tuin bestaat niet meer" }[bewaard]
+  const statusTekst = { bewaard: "Bewaard ✓", bezig: "Bewaren…", wacht: "Nog niet bewaard, geen verbinding, wordt bewaard zodra die er is", fout: "Niet bewaard: deze tuin bestaat niet meer" }[bewaard]
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
@@ -240,7 +240,7 @@ export function Intake({ klant, tuin, lijst, begin }: { klant: string; tuin: str
         </div>
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[13px]">
           <span className="crm-cijfer text-gedempt">
-            {n.gevuld} van {n.van} beantwoord · {open.length} open
+            {n.gevuld} van {n.van} beantwoord, {open.length} open
           </span>
           <span role="status" data-stil className={bewaard === "wacht" || bewaard === "fout" ? "font-semibold text-let" : "text-gedempt"}>
             {statusTekst}
@@ -306,7 +306,7 @@ export function Intake({ klant, tuin, lijst, begin }: { klant: string; tuin: str
 
       {categorie && (
         <section aria-labelledby={`cat-${categorie.id}`} className="flex flex-col gap-3">
-          <h2 id={`cat-${categorie.id}`} className="syne m-0 text-[22px]">
+          <h2 id={`cat-${categorie.id}`} className="font-semibold m-0 text-[22px]">
             {categorie.naam}
           </h2>
           {categorie.vragen.map((v) => (
@@ -314,10 +314,10 @@ export function Intake({ klant, tuin, lijst, begin }: { klant: string; tuin: str
           ))}
           <div className="mt-2 flex justify-between gap-3">
             <button type="button" disabled={plek <= 0} onClick={() => setBlad(categorieen[plek - 1]?.id ?? "")} className="crm-knop-rand min-h-[44px] disabled:invisible">
-              ← {categorieen[plek - 1]?.naam ?? ""}
+              {categorieen[plek - 1]?.naam ?? ""}
             </button>
             <button type="button" onClick={() => setBlad(categorieen[plek + 1]?.id ?? "zones")} className="crm-knop min-h-[44px]">
-              {categorieen[plek + 1]?.naam ?? "Zones"} →
+              {categorieen[plek + 1]?.naam ?? "Zones"}
             </button>
           </div>
         </section>
@@ -327,7 +327,7 @@ export function Intake({ klant, tuin, lijst, begin }: { klant: string; tuin: str
 
       {huidig === "open" && (
         <section aria-labelledby="open-kop" className="flex flex-col gap-3">
-          <h2 id="open-kop" className="syne m-0 text-[22px]">
+          <h2 id="open-kop" className="font-semibold m-0 text-[22px]">
             Nog open
           </h2>
           <p className="m-0 text-[13px] text-gedempt">Gemarkeerd eerst, dan onbekend, dan nog leeg. Alleen vragen voor de gekozen werkzaamheden.</p>
@@ -514,7 +514,7 @@ function Zones({ zones, wijzig }: { zones: Zone[]; wijzig: (z: Zone[]) => void }
 
   return (
     <section aria-labelledby="zones-kop" className="flex flex-col gap-3">
-      <h2 id="zones-kop" className="syne m-0 text-[22px]">
+      <h2 id="zones-kop" className="font-semibold m-0 text-[22px]">
         Zones
       </h2>
       <p className="m-0 text-[13px] text-gedempt">Deel de tuin op, bijvoorbeeld A Terras, B Gazon, C Border. Per zone de maten; later rekent de meetstaat hiermee fundering, zand en planten uit.</p>

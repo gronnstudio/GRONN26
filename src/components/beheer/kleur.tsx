@@ -42,7 +42,7 @@ export function KleurKeuze() {
       {KEUZES.map(([k, naam]) => (
         <label
           key={k}
-          className="cursor-pointer rounded-full px-2.5 py-1 text-[12px] font-medium has-checked:bg-inkt has-checked:text-grond has-focus-visible:outline-2"
+          className="flex-1 cursor-pointer rounded-full px-1 py-1 text-center text-[12px] font-medium has-checked:bg-inkt has-checked:text-grond has-focus-visible:outline-2"
         >
           <input type="radio" name="beheer-kleur" value={k} checked={kleur === k} onChange={() => kies(k)} className="sr-only" />
           {naam}

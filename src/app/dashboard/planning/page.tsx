@@ -67,7 +67,7 @@ export default async function Planning({ searchParams }: { searchParams: Promise
               {dagen.map((d) => (
                 <li key={d}>
                   <h2 className={`m-0 mb-2 text-[14px] font-semibold first-letter:uppercase ${d === nu ? "text-accent-tekst" : ""}`}>
-                    {d === nu ? "Vandaag · " : ""}
+                    {d === nu ? "Vandaag, " : ""}
                     {dagNaam(d)}
                     {weer[d] && punten.some((p) => p.datum === d && p.soort === "Klus") && <WeerBadge w={weer[d]} />}
                   </h2>
@@ -148,7 +148,7 @@ function Maandkalender({ maand, nu, klus, eigen, weer, beurten }: { maand: strin
               {beurten.filter((p) => p.datum === datum).map((p) => (
                 <Link key={p.id} href={p.href} title={p.wat} className="flex min-w-0 items-center gap-1 rounded-[6px] px-1 hover:bg-black/5">
                   <span aria-hidden className="size-[10px] shrink-0 rounded-full border-2 border-gedempt" />
-                  <span className="truncate">{p.wie} · onderhoud</span>
+                  <span className="truncate">{p.wie}, onderhoud</span>
                   <span className="sr-only">: {p.wat}</span>
                 </Link>
               ))}

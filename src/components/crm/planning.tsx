@@ -31,7 +31,7 @@ export function Planning({ titel, plan, onPlan, start, onStart, voorstel, onWerk
   return (
     <section aria-labelledby="planning-kop">
       <p id="planning-kop" className="crm-label m-0">
-        3 · Planning
+        Planning
       </p>
       <p className="m-0 mt-1 text-[12px] text-gedempt">Werkdagen met machines en wat er geleverd moet worden. Komt mee op de offerte als werkvolgorde.</p>
       <label className="mt-3 grid max-w-[220px] gap-1 text-[13px]">
@@ -44,7 +44,7 @@ export function Planning({ titel, plan, onPlan, start, onStart, voorstel, onWerk
           {volgorde.map((i) => [plan[i], i] as const).map(([f, i]) => (
             <li key={f.id} id={`plan-${f.id}`} className="grid gap-2 rounded-[14px] border border-lijn p-3 text-[13px] sm:grid-cols-[1fr_88px]">
               <label className="grid gap-1">
-                Dag {nummer[i]}{dagen[i] ? ` · ${wanneer(dagen[i])}` : ""}
+                Dag {nummer[i]}{dagen[i] ? `, ${wanneer(dagen[i])}` : ""}
                 <input value={f.naam} placeholder="Wat gebeurt er?" onChange={(e) => zet(i, { naam: e.target.value })} className="crm-veld" />
               </label>
               <label className="grid gap-1">

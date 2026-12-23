@@ -83,7 +83,7 @@ export function PdfKnoppen({ naam, doel = ".offerte-druk", uit = false, classNam
     <div data-geen-pdf className={`${className} print:hidden`}>
       {terug && !crm && (
         <button type="button" onClick={() => history.back()} className="knop border border-inkt">
-          ← Terug
+          Terug
         </button>
       )}
       <button type="button" onClick={pdf} disabled={bezig || uit} className={`${crm ? "crm-knop-groen" : "knop bg-oranje text-antraciet"} disabled:opacity-60`}>

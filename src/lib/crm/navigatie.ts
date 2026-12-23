@@ -3,41 +3,37 @@ import type { Icoon } from "@/components/crm/iconen"
 // De onderdelen van het bedrijfssysteem, in de volgorde van de zijbalk. Eén
 // lijst: de zijbalk, het zoekvenster (⌘K) en "+ Nieuw" lezen hieruit, zodat
 // een nieuw onderdeel op één plek bij komt.
-export type Onderdeel = { href: string; naam: string; icoon: Icoon; teller?: "aanvragen" | "opvolgen" }
+export type Onderdeel = { href: string; naam: string; icoon: Icoon; teller?: "vandaag" | "aanvragen" | "facturen" }
 
-export const GROEPEN: { naam: string; onderdelen: Onderdeel[] }[] = [
-  {
-    naam: "Werk",
-    onderdelen: [
-      { href: "/dashboard", naam: "Vandaag", icoon: "vandaag", teller: "opvolgen" },
-      { href: "/dashboard/aanvragen", naam: "Aanvragen", icoon: "aanvragen", teller: "aanvragen" },
-      { href: "/dashboard/klanten", naam: "Klanten", icoon: "klanten" },
-      { href: "/dashboard/vragenlijst", naam: "Vragenlijst", icoon: "vragenlijst" },
-      { href: "/dashboard/planning", naam: "Planning", icoon: "planning" },
-    ],
-  },
-  {
-    // Plancraft (5 nov 2026): offertes en facturen als eigen lijsten, over alle klanten heen.
-    naam: "Verkoop",
-    onderdelen: [
-      { href: "/dashboard/offertes", naam: "Offertes", icoon: "offerte" },
-      { href: "/dashboard/facturen", naam: "Facturen", icoon: "factuur" },
-      { href: "/dashboard/inkoop", naam: "Inkoopfacturen", icoon: "inkoop" },
-    ],
-  },
+/** Wat je elke dag gebruikt: altijd zichtbaar (Nick koos richting A, 23 dec 2026). */
+export const HOOFD: Onderdeel[] = [
+  { href: "/dashboard", naam: "Vandaag", icoon: "vandaag", teller: "vandaag" },
+  { href: "/dashboard/klanten", naam: "Klanten", icoon: "klanten" },
+  { href: "/dashboard/planning", naam: "Planning", icoon: "planning" },
+  { href: "/dashboard/offertes", naam: "Offertes", icoon: "offerte" },
+  { href: "/dashboard/facturen", naam: "Facturen", icoon: "factuur", teller: "facturen" },
+]
+
+/** De rest: twee groepen die je openklapt. */
+export const GROEPEN: { naam: string; icoon: Icoon; onderdelen: Onderdeel[] }[] = [
   {
     naam: "Rekenen",
+    icoon: "calculaties",
     onderdelen: [
       { href: "/dashboard/calculaties", naam: "Calculaties", icoon: "calculaties" },
       { href: "/dashboard/prijs", naam: "Prijs berekenen", icoon: "prijs" },
       { href: "/dashboard/catalogus", naam: "Catalogus", icoon: "catalogus" },
       { href: "/dashboard/leveranciers", naam: "Leveranciers", icoon: "leveranciers" },
+      { href: "/dashboard/vragenlijst", naam: "Vragenlijst", icoon: "vragenlijst" },
     ],
   },
   {
     naam: "Bedrijf",
+    icoon: "menu",
     onderdelen: [
+      { href: "/dashboard/aanvragen", naam: "Aanvragen", icoon: "aanvragen", teller: "aanvragen" },
       { href: "/dashboard/geld", naam: "Geld en papieren", icoon: "geld" },
+      { href: "/dashboard/inkoop", naam: "Inkoopfacturen", icoon: "inkoop" },
       { href: "/dashboard/uren", naam: "Uren", icoon: "uren" },
       { href: "/dashboard/media", naam: "Media", icoon: "media" },
       { href: "/dashboard/social", naam: "Social", icoon: "social" },
@@ -47,7 +43,7 @@ export const GROEPEN: { naam: string; onderdelen: Onderdeel[] }[] = [
   },
 ]
 
-export const ONDERDELEN = GROEPEN.flatMap((g) => g.onderdelen)
+export const ONDERDELEN = [...HOOFD, ...GROEPEN.flatMap((g) => g.onderdelen)]
 
 /** Het onderdeel waar een pad onder valt: het langste dat past. */
 export const onderdeelVan = (pad: string) =>

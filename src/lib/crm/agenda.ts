@@ -6,6 +6,12 @@ import type { Klant } from "./klant"
 const iso = (d: Date) => d.toISOString().slice(0, 10)
 const KLEUREN = ["#2f7a4a", "#ff5b04", "#3b6fb6", "#a3487a", "#8a6d1f", "#2a8a8a"]
 
+/** De voornaam; bij "Fam. Jansen" of "De Vries" hoort het tweede woord erbij, anders staat er alleen "Fam.". */
+const roepnaam = (naam: string) => {
+  const w = naam.trim().split(/\s+/)
+  return (/^(fam\.?|familie|dhr\.?|mevr?\.?|de|van)$/i.test(w[0]) ? w.slice(0, 2).join(" ") : w[0]) || naam
+}
+
 export type Klusdag = { id: string; datum: string; wie: string; wat: string; kleur: string; href: string }
 
 export function klusdagen(klanten: Klant[]): Klusdag[] {
@@ -13,7 +19,7 @@ export function klusdagen(klanten: Klant[]): Klusdag[] {
     k.calculaties.flatMap((c) => {
       const v = c.versies.at(-1)
       if (!v?.planning?.length) return []
-      const wie = k.naam.trim().split(/\s+/)[0] || k.naam
+      const wie = roepnaam(k.naam)
       return planDagen(v.planning, v.planStart ?? "").flatMap((d, i) => {
         const f = v.planning![i]
         const uit: Klusdag[] = []
@@ -58,7 +64,7 @@ export function onderhoudsbeurten(klanten: Klant[], van: string, tot: string): B
       const datum = iso(d)
       if (datum < van || datum > tot) continue
       for (const k of klanten.filter(isOnderhoud)) {
-        const wie = k.naam.trim().split(/\s+/)[0] || k.naam
+        const wie = roepnaam(k.naam)
         uit.push({ id: `${k.id}-${datum}`, datum, wie, wat: `${s.naam} ${k.naam}`, href: `/dashboard/klanten/${k.id}` })
       }
     }

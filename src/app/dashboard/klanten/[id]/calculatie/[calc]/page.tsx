@@ -85,7 +85,7 @@ export default async function CalculatiePagina({ params, searchParams }: { param
                 aria-current={x.versie.nr === versie?.nr ? "true" : undefined}
                 className="crm-chip"
               >
-                {x.label} <span className="crm-cijfer text-gedempt">{toonEuro(x.versie.totaal)} · {tijd(x.versie.datum)}</span>
+                {x.label} <span className="crm-cijfer text-gedempt">{toonEuro(x.versie.totaal)}, {tijd(x.versie.datum)}</span>
               </Link>
             ))}
           </nav>

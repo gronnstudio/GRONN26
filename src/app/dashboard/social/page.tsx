@@ -5,6 +5,7 @@ import { Kopieer } from "@/components/beheer/kopieer"
 import { leesStand, opslagAan } from "@/lib/beheer/stand"
 import { zetGepost } from "../acties"
 import { POSTS, POSTTIJDEN, TEGELS, VASTGEZET, VOLGORDE, tegelVan, type Post } from "@/lib/beheer/social"
+import { Icoon } from "@/components/crm/iconen"
 
 // De Instagram-feed vanuit het dashboard (eigenaar, 9 okt 2026). Bewust geen
 // koppeling met Instagram zelf: posten via de API vraagt een Meta-zakelijk
@@ -30,7 +31,7 @@ function Kaart({ p, id, kop, gepost }: { p: Post; id: string; kop: string; gepos
           (gepost ?? p.gepost) && <span className={`${lbl} text-let`}>Gepost {gepost ?? p.gepost}</span>
         )}
       </div>
-      <h2 className="syne m-0 mt-2 text-[22px] leading-[1.15]">{p.titel}</h2>
+      <h2 className="font-semibold m-0 mt-2 text-[22px] leading-[1.15]">{p.titel}</h2>
       {p.map ? (
         <>
           <ul className="m-0 mt-4 flex list-none gap-2 overflow-x-auto p-0">
@@ -45,10 +46,10 @@ function Kaart({ p, id, kop, gepost }: { p: Post; id: string; kop: string; gepos
             ))}
           </ul>
           <p className="m-0 mt-1 text-[11px] text-gedempt">
-            {p.reel ? "Dit is de cover. " : "Tik op een slide om hem te openen, of op ↓ om hem te bewaren."}
+            {p.reel ? "Dit is de cover. " : "Tik op een slide om hem te openen, of op de pijl omlaag om hem te bewaren."}
             {p.reel && (
               <a href={`/social/${p.map}/reel.mp4`} target="_blank" rel="noopener" className="font-semibold text-let opacity-100">
-                Open de reel ↗
+                Open de reel <Icoon naam="extern" className="inline size-[13px]" />
               </a>
             )}
           </p>
@@ -109,7 +110,7 @@ export default async function Social() {
                   href={`#post-${n}`}
                   className="relative block aspect-[4/5] overflow-hidden"
                   style={{ background: t.kleur }}
-                  title={`${n} · ${t.naam} · ${p.titel}`}
+                  title={`${n}, ${t.naam}, ${p.titel}`}
                 >
                   {p.map ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -132,7 +133,7 @@ export default async function Social() {
             {POSTTIJDEN.map((t) => (
               <li key={t.dag} className="crm-paneel p-4">
                 <span className={`${lbl}`}>{t.dag}</span>
-                <b className="syne mt-1 block text-[22px] tabular-nums">{t.tijd}</b>
+                <b className="font-semibold mt-1 block text-[22px] tabular-nums">{t.tijd}</b>
                 <span className="mt-1 block text-[12px] leading-[1.4] text-gedempt">{t.waarom}</span>
               </li>
             ))}
@@ -140,7 +141,7 @@ export default async function Social() {
           <p className="m-0 mt-2 text-[11px] text-gedempt">Gemiddelden. Kijk in Instagram Insights wanneer jouw volgers online zijn zodra je die data hebt.</p>
         </section>
         <section>
-          <p className={`${lbl} m-0`}>Vastgezet · zet eerst 03 vast, dan 02, dan 01</p>
+          <p className={`${lbl} m-0`}>Vastgezet: zet eerst 03 vast, dan 02, dan 01</p>
           <ul className="m-0 mt-3 grid list-none gap-3 p-0">
             {VASTGEZET.map((p, i) => (
               <Kaart key={p.titel} p={p} id={`vast-${i + 1}`} kop="📌 Vastgezet" gepost={p.map ? stand.gepost[p.map] : undefined} />
@@ -150,7 +151,7 @@ export default async function Social() {
           <ul className="m-0 mt-3 grid list-none gap-3 p-0">
             {POSTS.map((p, i) => {
               const t = TEGELS[tegelVan(i + 1)]
-              return <Kaart key={i} p={p} id={`post-${i + 1}`} kop={`${i + 1} · ${t.emoji} ${t.naam} · ${t.vorm}`} gepost={p.map ? stand.gepost[p.map] : undefined} />
+              return <Kaart key={i} p={p} id={`post-${i + 1}`} kop={`${i + 1}, ${t.emoji} ${t.naam}, ${t.vorm}`} gepost={p.map ? stand.gepost[p.map] : undefined} />
             })}
           </ul>
         </section>

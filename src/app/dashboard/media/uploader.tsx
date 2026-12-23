@@ -137,8 +137,8 @@ export function Uploader() {
         <div className="mt-4">
           <div className="flex flex-wrap items-center justify-between gap-2 text-[14px]">
             <p className="m-0" aria-live="polite">
-              {klaar} van {items.length} klaar{fouten > 0 && ` · ${fouten} mislukt`}
-              {bezig && " · houd deze pagina open"}
+              {klaar} van {items.length} klaar{fouten > 0 && `, ${fouten} mislukt`}
+              {bezig && ", houd deze pagina open"}
             </p>
             {fouten > 0 && !bezig && (
               <button type="button" onClick={() => opnieuw()} className="knop-klein border border-inkt/30">
@@ -152,7 +152,7 @@ export function Uploader() {
                 <div className="flex items-center justify-between gap-2">
                   <span className="min-w-0 truncate" title={x.bestand.name}>{x.bestand.name}</span>
                   <span className="shrink-0 text-gedempt">
-                    {x.status === "wacht" && `wacht · ${mb(x.bestand.size)}`}
+                    {x.status === "wacht" && `wacht, ${mb(x.bestand.size)}`}
                     {x.status === "bezig" && `${x.pct}%`}
                     {x.status === "klaar" && "klaar"}
                     {x.status === "fout" && "mislukt"}

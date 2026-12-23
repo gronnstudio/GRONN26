@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Kop } from "@/components/crm/kop"
 import { DOEL, RECONSTRUCTIE, RECONSTRUCTIE_TOT, SOORTEN, leesUren, opslagAan, weekTotaal, weekVan, type Regel } from "@/lib/beheer/uren"
 import { nieuweRegel, regelWeg } from "./acties"
+import { Icoon } from "@/components/crm/iconen"
 
 // Urenregistratie voor het urencriterium (eigenaar, 15 okt 2026). Bovenaan waar
 // je staat, daaronder één formulier per werkdag, en de reconstructie tot 15 okt.
@@ -61,8 +62,8 @@ export default async function Uren() {
           </ul>
 
           {opslagAan() ? (
-            <form action={nieuweRegel} className="mt-8 grid gap-3 rounded-[18px] border crm-let p-5">
-              <span className={`${lbl} text-let`}>Uren invullen</span>
+            <form action={nieuweRegel} className="mt-8 grid gap-3 crm-paneel p-5">
+              <span className={lbl}>Uren invullen</span>
               <div className="grid grid-cols-[minmax(0,1fr)_96px] gap-3">
                 <label className="grid gap-1 text-[12px]">Datum<input name="datum" type="date" defaultValue={nu} required className={veld} /></label>
                 <label className="grid gap-1 text-[12px]">Uren<input name="uren" inputMode="decimal" placeholder="4,5" required className={veld} /></label>
@@ -75,7 +76,7 @@ export default async function Uren() {
               </label>
               <label className="grid gap-1 text-[12px]">Klant of project<input name="klant" placeholder="Bijv. Clannad & Stijn" className={veld} /></label>
               <label className="grid gap-1 text-[12px]">Wat<input name="wat" placeholder="Bijv. graszoden leggen deel 2" className={veld} /></label>
-              <button className="knop-klein justify-self-start border border-inkt/30">Opslaan</button>
+              <button className="crm-knop justify-self-start">Opslaan</button>
               <p className="m-0 text-[11px] text-gedempt">Per kwartier. Uren tot en met {dag(RECONSTRUCTIE_TOT)} staan al in de reconstructie; een regel daarvoor telt erbovenop.</p>
             </form>
           ) : (
@@ -92,7 +93,7 @@ export default async function Uren() {
               </ul>
             </>
           )}
-          <a href="/dashboard/uren/export" className="mt-6 inline-block text-[13px] font-semibold text-accent-tekst">Download alles als CSV ↓</a>
+          <a href="/dashboard/uren/export" className="mt-6 inline-block text-[13px] font-semibold text-accent-tekst">Download alles als CSV <Icoon naam="download" className="inline size-[13px]" /></a>
         </section>
 
         <section>
@@ -102,7 +103,7 @@ export default async function Uren() {
             {[...perWeek.entries()].map(([maandag, rs]) => (
               <li key={maandag} className="crm-paneel p-5">
                 <div className="flex items-baseline justify-between">
-                  <b className="syne text-[17px]">Week {weekVan(maandag).week} · vanaf {dag(maandag)}</b>
+                  <b className="font-semibold text-[17px]">Week {weekVan(maandag).week}, vanaf {dag(maandag)}</b>
                   <b className="tabular-nums text-let">{uur(rs.reduce((s, r) => s + r.uren, 0))}</b>
                 </div>
                 <ul className="m-0 mt-3 grid list-none gap-2 p-0 text-[13px]">
@@ -111,12 +112,12 @@ export default async function Uren() {
                       <span className="w-[86px] shrink-0 text-gedempt">{dag(r.datum)}</span>
                       <span className="min-w-0 flex-1">
                         <b>{r.soort}</b>
-                        {r.klant && ` · ${r.klant}`}
+                        {r.klant && `, ${r.klant}`}
                         {r.wat && <span className="block text-gedempt">{r.wat}</span>}
                       </span>
                       <b className="shrink-0 tabular-nums">{uur(r.uren)}</b>
                       <form action={regelWeg.bind(null, r.id)}>
-                        <button className="opacity-40 hover:opacity-100" title="Regel verwijderen">✕</button>
+                        <button className="text-gedempt hover:text-inkt" title="Regel verwijderen">✕</button>
                       </form>
                     </li>
                   ))}

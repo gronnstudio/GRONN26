@@ -129,7 +129,7 @@ export function TuinFotos({ klant, tuin, fotos, zones: begin = [], weg }: { klan
 
   return (
     <section className="crm-paneel p-5">
-      <p className="m-0 text-[10px] font-semibold uppercase tracking-[.18em] text-gedempt">Foto&apos;s</p>
+      <p className="m-0 text-[13px] font-semibold text-gedempt">Foto&apos;s</p>
       <div className="mt-3 grid gap-2">
         <div className="flex gap-1" role="radiogroup" aria-label="Moment">
           {MOMENTEN.map((m) => (
@@ -172,7 +172,7 @@ export function TuinFotos({ klant, tuin, fotos, zones: begin = [], weg }: { klan
                   </a>
                   {(f.bijschrift || f.tijd || f.zone) && (
                     <p className="m-0 mt-1 text-[12px] text-gedempt">
-                      {[f.tijd && `Video ${f.tijd}`, zones.find((z) => z.id === f.zone)?.naam, f.bijschrift].filter(Boolean).join(" · ")}
+                      {[f.tijd && `Video ${f.tijd}`, zones.find((z) => z.id === f.zone)?.naam, f.bijschrift].filter(Boolean).join(", ")}
                     </p>
                   )}
                   <button type="button" onClick={() => start(async () => { await weg(f.id); router.refresh() })} aria-label="Foto weghalen" className="absolute top-1 right-1 size-[28px] rounded-full bg-grond/90 text-[14px] opacity-0 group-hover:opacity-100 focus-visible:opacity-100">×</button>

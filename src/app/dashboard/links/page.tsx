@@ -1,3 +1,4 @@
+import { Icoon } from "@/components/crm/iconen"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Blok, Kop } from "@/components/crm/kop"
@@ -19,14 +20,14 @@ export default function Links() {
         <Blok titel="Diensten">
           <Raster items={KOPPELINGEN.map((k) => ({ naam: k.naam, sub: k.uitleg, href: k.href }))} />
         </Blok>
-        <Blok titel="Eigen pagina's · niet in het menu">
+        <Blok titel="Eigen pagina's, niet in het menu">
           <Raster items={EIGEN_PAGINAS.map((k) => ({ naam: k.naam, sub: k.uitleg, href: k.href }))} />
         </Blok>
-        <Blok titel="Vaste leveranciers" rechts={<Link href="/dashboard/leveranciers" className="text-accent-tekst">Contact, prijslijsten en afspraken →</Link>}>
-          <Raster items={VAST.flatMap((l) => (l.links ?? []).map((k) => ({ naam: `${l.naam} · ${k.tekst}`, sub: l.wat, href: k.href })))} />
+        <Blok titel="Vaste leveranciers" rechts={<Link href="/dashboard/leveranciers" className="text-accent-tekst">Contact, prijslijsten en afspraken</Link>}>
+          <Raster items={VAST.flatMap((l) => (l.links ?? []).map((k) => ({ naam: `${l.naam}, ${k.tekst}`, sub: l.wat, href: k.href })))} />
         </Blok>
-        <Blok titel="Zakelijke accounts" rechts={<Link href="/dashboard/leveranciers" className="text-accent-tekst">Alle leveranciers →</Link>}>
-          <Raster items={LEVERANCIERS.map((l) => ({ naam: l.naam, sub: `${STAND[l.account].naam} · ${l.wat}`, href: l.href ?? "/dashboard/leveranciers" }))} />
+        <Blok titel="Zakelijke accounts" rechts={<Link href="/dashboard/leveranciers" className="text-accent-tekst">Alle leveranciers</Link>}>
+          <Raster items={LEVERANCIERS.map((l) => ({ naam: l.naam, sub: `${STAND[l.account].naam}, ${l.wat}`, href: l.href ?? "/dashboard/leveranciers" }))} />
         </Blok>
       </main>
     </>
@@ -43,7 +44,7 @@ function Raster({ items }: { items: { naam: string; sub: string; href: string }[
               <span className="block font-semibold">{k.naam}</span>
               <span className="block truncate text-[12px] text-gedempt">{k.sub}</span>
             </span>
-            <span aria-hidden className="text-gedempt">{k.href.startsWith("http") ? "↗" : "→"}</span>
+            {k.href.startsWith("http") && <Icoon naam="extern" className="size-[13px] text-gedempt" />}
           </a>
         </li>
       ))}

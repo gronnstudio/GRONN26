@@ -63,7 +63,7 @@ export function Rekenhulp({ catalogus, onRegel, onUren }: { catalogus: Item[]; o
 
   return (
     <section className="crm-paneel p-5">
-      <p className="m-0 text-[10px] font-semibold uppercase tracking-[.18em] text-gedempt">4 · Rekenhulp</p>
+      <p className="m-0 text-[13px] font-semibold text-gedempt">Rekenhulp</p>
       <div className="mt-3 flex flex-wrap items-end gap-3">
         <label className="grid gap-1 text-[13px]">
           Wat reken je uit?
@@ -93,7 +93,7 @@ export function Rekenhulp({ catalogus, onRegel, onUren }: { catalogus: Item[]; o
               <select aria-label="Prijs uit catalogus" value={item} onChange={(e) => setItem(e.target.value)} className="rounded-[10px] border border-lijn bg-grond px-2 py-1.5 text-[13px]">
                 <option value="">Zonder catalogusprijs</option>
                 {geschikt.map((i) => (
-                  <option key={i.id} value={i.id}>{i.naam} · {toonEuro(i.inkoop)}/{i.eenheid}</option>
+                  <option key={i.id} value={i.id}>{i.naam}, {toonEuro(i.inkoop)}/{i.eenheid}</option>
                 ))}
               </select>
             )}

@@ -74,7 +74,7 @@ export default async function VragenlijstPagina() {
 
   return (
     <>
-      <Kop pad={[{ naam: "Klanten", href: "/dashboard/klanten" }, { naam: "Vragenlijst" }]} titel="Vragenlijst van de intake" sub={`${aantal} vragen in ${lijst.categorieen.length} categorieën · versie ${lijst.versie}. Een vervallen vraag verdwijnt uit nieuwe intakes; oude antwoorden blijven staan.`} />
+      <Kop pad={[{ naam: "Klanten", href: "/dashboard/klanten" }, { naam: "Vragenlijst" }]} titel="Vragenlijst van de intake" sub={`${aantal} vragen in ${lijst.categorieen.length} categorieën, versie ${lijst.versie}. Een vervallen vraag verdwijnt uit nieuwe intakes; oude antwoorden blijven staan.`} />
       <main className="mx-auto flex max-w-[1100px] flex-col gap-6 px-4 py-6 sm:px-8">
         <section className="crm-paneel p-5">
           <form key={lijst.versie} action={bewaarDiensten} className="grid gap-3">
@@ -90,9 +90,9 @@ export default async function VragenlijstPagina() {
         {lijst.categorieen.map((c) => (
           <details key={c.id} className="crm-paneel p-5">
             <summary className="cursor-pointer">
-              <span className="syne text-[20px]">{c.naam}</span>
+              <span className="font-semibold text-[20px]">{c.naam}</span>
               <span className="ml-3 text-[13px] text-gedempt">
-                {c.vragen.filter((v) => !v.vervallen).length} vragen{c.toonBij?.length ? ` · alleen bij ${c.toonBij.join(", ")}` : ""}
+                {c.vragen.filter((v) => !v.vervallen).length} vragen{c.toonBij?.length ? `, alleen bij ${c.toonBij.join(", ")}` : ""}
               </span>
             </summary>
             <form key={lijst.versie} action={bewaarCategorie.bind(null, c.id)} className="mt-4 grid gap-1">
