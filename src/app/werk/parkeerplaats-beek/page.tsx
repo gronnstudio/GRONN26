@@ -9,7 +9,7 @@ import "@/components/werk/werk.css"
 import { BEEK, BEEK_FOTOS, BEEK_HERGEBRUIK, BEEK_SLOT, BEEK_TIJDLIJN, BEEK_VIDEOS } from "@/lib/data/parkeerplaats-beek"
 
 // De parkeerplaats in Beek, in het sjabloon van het terras in Geulle: opening
-// met P01 die groeit, fiche, tekst, stappen, paar, clips, overzicht, slot.
+// met P01 die groeit, fiche, tekst, resultaat, stappen, fotostrip met clips, hergebruik, slot.
 
 const TITEL = BEEK.seoTitel.replace(/ — GRØNN Studio$/, "")
 const HELD = BEEK_FOTOS.hoofd
@@ -21,8 +21,9 @@ const EN = BEEK.en
 const nlEn = (nl: string, en: string) => ({ nl, en })
 
 const F = BEEK_FOTOS
+const [OVERZICHT, BORDER, KLINKERS, HOEK, OPZIJ] = F.resultaat
 const DIAS = [
-  ...[F.hoofd, F.reeks[0], F.reeks[1], F.overzicht[0], F.overzicht[1]].map((foto) => ({ foto })),
+  ...[F.hoofd, OVERZICHT, KLINKERS, HOEK, F.reeks[0], F.reeks[1], F.overzicht[0], F.overzicht[1], BORDER, OPZIJ].map((foto) => ({ foto })),
   ...BEEK_VIDEOS.map((video) => ({ video })),
   { foto: F.hergebruik },
 ]
@@ -76,13 +77,21 @@ export default function ParkeerplaatsBeek() {
           ))}
         </section>
 
+        <section aria-labelledby="resultaat-kop" className="w-sectie">
+          <Kopregel id="resultaat-kop" links={<T t={nlEn("Het resultaat", "The result")} />} />
+          <FotoReeks fotos={[OVERZICHT]} />
+          <div className="mt-3 md:mt-8">
+            <FotoReeks fotos={[KLINKERS, HOEK]} />
+          </div>
+        </section>
+
         <section aria-labelledby="werk-stappen" className="w-sectie">
           <Kopregel id="werk-stappen" links={<T t={nlEn("Zo ging het", "How it went")} />} rechts={<T t={nlEn("Oktober – december 2026", "October – December 2026")} />} />
           <Tijdlijn momenten={BEEK_TIJDLIJN} />
         </section>
       </div>
 
-      <Fotostrip label="Foto's van de parkeerplaats" fotos={[BEEK_FOTOS.overzicht[1], BEEK_VIDEOS[0], BEEK_FOTOS.reeks[0], BEEK_FOTOS.overzicht[0], BEEK_VIDEOS[1], BEEK_FOTOS.reeks[1], BEEK_FOTOS.hoofd]} />
+      <Fotostrip label="Foto's van de parkeerplaats" fotos={[BEEK_FOTOS.overzicht[1], BEEK_VIDEOS[0], BEEK_FOTOS.reeks[0], BEEK_FOTOS.overzicht[0], BEEK_VIDEOS[1], BEEK_FOTOS.reeks[1], OPZIJ]} />
 
       <div className="wrap">
         <section aria-labelledby="hergebruik-kop" className="w-sectie">

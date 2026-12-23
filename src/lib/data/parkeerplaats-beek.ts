@@ -9,9 +9,12 @@ import type { Foto, Video } from "./vijverrenovatie"
 //   en na een KLIC-melding (oktober 2026);
 // - rode en grijze klinkers door elkaar met een antraciet rand, in
 //   halfsteensverband (Nick, 13 dec 2026: niet keper); bestraat in december 2026;
-// - circa 77 m²; op 11 december lag 74 m², dus de status is "In uitvoering".
+// - circa 77 m²; op 18 december 2026 meldde Nick de parkeerplaatsen af;
+// - langs de rand een border met siergrassen en vetmuur (klantdossier).
 // Geen klantnaam, geen straat. Beeld: aangeleverd in Drive op 12 dec 2026,
-// verkleind en ZONDER metadata; alleen Nick staat erop.
+// verkleind en ZONDER metadata; alleen Nick staat erop. De opleverfoto's
+// (E01–E05, 23 dec 2026) zijn zo bijgesneden dat er geen kenteken, huisnummer
+// of persoon op staat.
 
 export const BEEK_GEPUBLICEERD = "2026-12-13"
 
@@ -21,7 +24,7 @@ export const BEEK = {
   omschrijving:
     "Parkeerplaatsen bij een kapsalon in Beek: een deel van de tuin afgegraven en circa 77 m² betonklinkers gelegd in halfsteensverband, rood en grijs door elkaar met een antraciet rand.",
   categorie: "Bestrating",
-  status: "In uitvoering",
+  status: "Afgerond",
   plaats: "Beek, Limburg",
   wanneer: "Oktober – december 2026",
   kaarttekst:
@@ -29,13 +32,13 @@ export const BEEK = {
   ondertitel: "Van tuin naar parkeerplaats, klinker voor klinker in halfsteensverband.",
   intro: [
     "Bij een kapsalon in Beek moest een deel van de tuin plaatsmaken voor parkeerplaatsen. In oktober ging de grond eruit, met een minigraver en pas na een KLIC-melding, en de planten die er stonden gingen mee.",
-    "De klant koos rode en grijze betonklinkers door elkaar, met een rand van antraciet, gelegd in halfsteensverband.",
+    "De klant koos rode en grijze betonklinkers door elkaar, met een rand van antraciet, gelegd in halfsteensverband. In december was het klaar, met een beplante border langs de rand.",
   ],
   contactknop: "Bespreek jouw bestrating",
   en: {
     titel: "A 77 m² parking area in stretcher bond.",
     categorie: "Paving",
-    status: "In progress",
+    status: "Completed",
     plaats: "Beek, Limburg",
     wanneer: "October – December 2026",
     kaarttekst:
@@ -43,7 +46,7 @@ export const BEEK = {
     ondertitel: "From garden to parking area, paver by paver in stretcher bond.",
     intro: [
       "At a hair salon in Beek, part of the garden had to make way for parking spaces. In October the soil came out, with a mini excavator and only after a KLIC notification, and the plants that stood there went with it.",
-      "The client chose red and grey concrete pavers mixed, with an anthracite border, laid in stretcher bond.",
+      "The client chose red and grey concrete pavers mixed, with an anthracite border, laid in stretcher bond. It was finished in December, with a planted border along the edge.",
     ],
     contactknop: "Discuss your paving",
   },
@@ -72,8 +75,15 @@ export const BEEK_FOTOS = {
     { src: `${MAP}/P02.jpg`, width: 2000, height: 1125, alt: "Overzicht vanaf de weg: het vlak is grotendeels gelegd, met stapels klinkers, een steekwagen en een rij nog open stroken aan de voorkant.", fase: "uitvoering", en: { alt: "Overview from the road: the field is largely laid, with stacks of pavers, a hand truck and a row of still open strips at the front." } },
     { src: `${MAP}/P03.jpg`, width: 2000, height: 1125, alt: "Laag ochtendlicht over het halfsteensverband, met een richtdraad en stapels klinkers langs de rand.", fase: "uitvoering", en: { alt: "Low morning light over the stretcher bond, with a guide line and stacks of pavers along the edge." } },
   ],
+  resultaat: [
+    { src: `${MAP}/E02.jpg`, width: 1512, height: 1129, alt: "De afgeronde parkeerplaats vanaf de weg: rode en grijze klinkers met antraciet banen en een dubbele antraciet rand langs het asfalt, daarachter de border en een beukenhaag.", en: { alt: "The finished parking area from the road: red and grey pavers with anthracite bands and a double anthracite border along the tarmac, with the planted border and a beech hedge behind." } },
+    { src: `${MAP}/E03.jpg`, width: 1512, height: 1129, alt: "De border langs de klinkers: zilvergrijze planten, jonge siergrassen en een rij vetmuur in boomschors, met een roestbruine stalen rand en het bord van GRØNN.", en: { alt: "The border along the pavers: silver-grey plants, young ornamental grasses and a row of pearlwort in bark mulch, with a rust-brown steel edge and the GRØNN sign." } },
+    { src: `${MAP}/E04.jpg`, width: 1512, height: 1129, alt: "De klinkers van dichtbij: antraciet banen verdelen het rood met grijze vlak, met zand nog in de voegen.", en: { alt: "The pavers up close: anthracite bands divide the red and grey field, with sand still in the joints." } },
+    { src: `${MAP}/E01.jpg`, width: 1600, height: 1344, alt: "De hoek van het vlak in de zon: de antraciet baan loopt de hoek om, met daarachter de border in boomschors en het bord van GRØNN.", en: { alt: "The corner of the field in the sun: the anthracite band turns the corner, with the bark-mulched border and the GRØNN sign behind it." } },
+    { src: `${MAP}/E05.jpg`, width: 1600, height: 600, alt: "De parkeerplaats van opzij, met de betonnen opsluitband langs de oprit en de border erachter.", en: { alt: "The parking area from the side, with the concrete edging along the drive and the border behind it." } },
+  ],
   hergebruik: { src: `${MAP}/P06.jpg`, width: 1600, height: 850, alt: "Een aanhanger vol met uitgegraven struiken en een conifeer, plus opgevouwen lege big bags, naast een beukenhaag in herfstkleur.", fase: "uitvoering", en: { alt: "A trailer full of dug-up shrubs and a conifer, plus folded empty big bags, next to a beech hedge in autumn colour." } },
-} satisfies { hoofd: Foto; reeks: Foto[]; overzicht: Foto[]; hergebruik: Foto }
+} satisfies { hoofd: Foto; reeks: Foto[]; overzicht: Foto[]; resultaat: Foto[]; hergebruik: Foto }
 
 /** Hergebruik (Nick, 13 dec 2026: "iets over hergebruiken van materialen en planten"). */
 export const BEEK_HERGEBRUIK: { kop: L; alineas: L[] } = {
@@ -120,7 +130,7 @@ export const BEEK_TIJDLIJN: { wanneer?: L; wat: L; uitleg?: L; foto?: Foto }[] =
   { wat: BEEK_STAPPEN[2], uitleg: { nl: "Tussen gespannen draden, zodat het vlak straks op hoogte en op afschot ligt.", en: "Between taut lines, so the surface ends up at the right height and fall." }, foto: BEEK_FOTOS.reeks[0] },
   { wanneer: { nl: "December", en: "December" }, wat: { nl: "Zandbed en de antraciet rand", en: "Sand bed and the anthracite border" }, foto: BEEK_FOTOS.reeks[1] },
   { wat: { nl: "Het vlak, rood en grijs door elkaar", en: "The field, red and grey mixed" }, uitleg: { nl: "In halfsteensverband, klinker voor klinker vanaf de stapels.", en: "In stretcher bond, paver by paver from the stacks." }, foto: BEEK_FOTOS.overzicht[0] },
-  { wanneer: { nl: "11 december", en: "11 December" }, wat: { nl: "74 van de 77 m² ligt", en: "74 of the 77 m² laid" } },
+  { wat: { nl: "De border langs de rand", en: "The border along the edge" }, uitleg: { nl: "Siergrassen en vetmuur, afgedekt met boomschors.", en: "Ornamental grasses and pearlwort, covered with bark mulch." }, foto: BEEK_FOTOS.resultaat[1] },
 ]
 
 export const BEEK_SLOT: { kop: L; alineas: L[] } = {
