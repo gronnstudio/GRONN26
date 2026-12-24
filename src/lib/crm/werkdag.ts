@@ -38,10 +38,11 @@ export type Dagtaak = {
   href: string
   klantId?: string
   telefoon?: string
+  email?: string
   /** Stuk-id van de factuur of aanvraag-id, voor de knop Gedaan. */
   doel?: string
   /** Bericht dat al geschreven is; opent WhatsApp of de mail. */
-  bericht?: { label: string; href: string }
+  bericht?: { label: string; href: string; tekst: string }
 }
 
 type Bakje = {
@@ -68,7 +69,7 @@ export function dagtaken(klanten: Klant[], stand: Bakje, nu: string, review = ""
   const overOfferte = (k: Klant) => berichtLink(k, "Offerte van GRØNN Studio", BERICHTEN.offerte(k.naam, k.wat))
   const geldNu = geldOverzicht(klanten, nu)
   const stappen: Dagtaak[] = opTeVolgen(klanten, nu).map((k) => ({
-    id: `stap-${k.id}`, soort: "stap", kop: stapKop(k.naam, k.volgende), naam: k.naam, wat: k.volgende === NAZORG ? "Een paar weken klaar. Vraag ook om een review op Google" : k.volgende || "Opvolgen", laat: dagenTussen(k.opvolgen, nu), href: klantPad(k.id), klantId: k.id, telefoon: k.telefoon,
+    id: `stap-${k.id}`, soort: "stap", kop: stapKop(k.naam, k.volgende), naam: k.naam, wat: k.volgende === NAZORG ? "Een paar weken klaar. Vraag ook om een review op Google" : k.volgende || "Opvolgen", laat: dagenTussen(k.opvolgen, nu), href: klantPad(k.id), klantId: k.id, telefoon: k.telefoon, email: k.email,
     bericht: k.volgende === NAZORG ? berichtLink(k, "Hoe bevalt het?", BERICHTEN.nazorg(k.naam, review)) : /offerte/i.test(k.volgende) && geldNu.offertesOpen.some((s) => s.klant.id === k.id) ? overOfferte(k) : undefined,
   }))
   // Een offerte zonder antwoord, tenzij je bij deze klant zelf al een dag hebt gezet. Eén per klant.
@@ -77,7 +78,7 @@ export function dagtaken(klanten: Klant[], stand: Bakje, nu: string, review = ""
     const oud = dagenTussen(s.datum, nu)
     if (s.klant.opvolgen || oud < OFFERTE_NABELLEN || gezien.has(s.klant.id) || !["Aanvraag", "Opname", "Offerte"].includes(s.klant.fase)) return []
     gezien.add(s.klant.id)
-    return [{ id: `offerte-${s.klant.id}`, soort: "offerte" as const, kop: `Vraag ${s.klant.naam} naar de offerte`, naam: s.klant.naam, wat: `Offerte van ${euro(s.bedrag)}, ${oud} dagen geleden, nog geen antwoord`, laat: oud - OFFERTE_NABELLEN, href: klantPad(s.klant.id), klantId: s.klant.id, telefoon: s.klant.telefoon, bericht: overOfferte(s.klant) }]
+    return [{ id: `offerte-${s.klant.id}`, soort: "offerte" as const, kop: `Vraag ${s.klant.naam} naar de offerte`, naam: s.klant.naam, wat: `Offerte van ${euro(s.bedrag)}, ${oud} dagen geleden, nog geen antwoord`, laat: oud - OFFERTE_NABELLEN, href: klantPad(s.klant.id), klantId: s.klant.id, telefoon: s.klant.telefoon, email: s.klant.email, bericht: overOfferte(s.klant) }]
   })
   const facturen: Dagtaak[] = klanten.flatMap((k) =>
     k.stukken.flatMap((s) => {
@@ -88,7 +89,7 @@ export function dagtaken(klanten: Klant[], stand: Bakje, nu: string, review = ""
     }),
   )
   const aanvragen: Dagtaak[] = stand.aanvragen.filter((a) => !a.klaar).map((a) => ({
-    id: `aanvraag-${a.id}`, soort: "aanvraag", kop: `Nieuwe aanvraag van ${a.naam}`, naam: a.naam, wat: a.wat.split("\n")[0] || "Geen bericht erbij", laat: Math.max(0, dagenTussen(vandaagNL(new Date(a.datum)), nu) - 1), href: "/dashboard/aanvragen", doel: a.id, telefoon: a.contact.includes("@") ? "" : a.contact,
+    id: `aanvraag-${a.id}`, soort: "aanvraag", kop: `Nieuwe aanvraag van ${a.naam}`, naam: a.naam, wat: a.wat.split("\n")[0] || "Geen bericht erbij", laat: Math.max(0, dagenTussen(vandaagNL(new Date(a.datum)), nu) - 1), href: "/dashboard/aanvragen", doel: a.id, telefoon: a.contact.includes("@") ? "" : a.contact, email: a.contact.includes("@") ? a.contact : "",
     bericht: berichtLink(a.contact.includes("@") ? { telefoon: "", email: a.contact } : { telefoon: a.contact, email: "" }, "Je aanvraag bij GRØNN Studio", BERICHTEN.aanvraag(a.naam)),
   }))
   const stil: Dagtaak[] = klanten
@@ -112,6 +113,13 @@ export function agendaVan(klanten: Klant[], stand: Pick<Bakje, "planning">, van:
     .map(({ id, datum, wat, href }) => ({ id, datum, wat, href }))
     .sort((a, b) => a.datum.localeCompare(b.datum))
 }
+
+/** Berichten die klaarstaan om na te kijken: wat Nick zelf schreef eerst, dan wat bij de taken van vandaag hoort. */
+export type Conceptbericht = { id: string; naam: string; waarom: string; tekst: string; telefoon: string; email: string; klantId?: string; bewaard?: boolean }
+export const conceptenVan = (klanten: Klant[], taken: Dagtaak[]): Conceptbericht[] => [
+  ...klanten.filter((k) => k.dossier.concept).map((k) => ({ id: `bericht-eigen-${k.id}`, naam: k.naam, waarom: "Zelf geschreven", tekst: k.dossier.concept, telefoon: k.telefoon, email: k.email, klantId: k.id, bewaard: true })),
+  ...taken.filter((t) => t.bericht).map((t) => ({ id: `bericht-${t.id}`, naam: t.naam, waarom: t.soort === "aanvraag" ? "Nieuwe aanvraag" : hoofd(t.wat), tekst: t.bericht!.tekst, telefoon: t.telefoon ?? "", email: t.email ?? "", klantId: t.klantId })),
+]
 
 /** De agenda van één klant: zijn klusdagen en de eigen afspraken waar zijn naam in staat. */
 export const agendaBij = (k: Klant, stand: Pick<Bakje, "planning">, van: string): Agendaregel[] =>

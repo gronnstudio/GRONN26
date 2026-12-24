@@ -1,3 +1,4 @@
+import { PLANTGROEP_VOLGORDE, type PlantgroepSlug } from "../iconen"
 import { schoonPlan, type PlanFase } from "./planning"
 import { normaliseerProject, type Project } from "./project"
 import { calculatieTitel, schoonRegel, type Regel } from "./calculatie"
@@ -142,6 +143,32 @@ export type Gebeurtenis = {
   tekst: string
 }
 
+export const DIENSTEN = ["Ontwerp", "Aanleg", "Onderhoud"] as const
+export type Dienst = (typeof DIENSTEN)[number]
+export const BEELDSOORTEN = ["Echt werk", "Sfeerbeeld", "AI-visualisatie"] as const
+
+/** Wat het overzicht van een klus wil weten en nergens anders staat (24 dec 2026). Alles mag leeg zijn. */
+export type Dossier = {
+  /** Afstand vanaf Stein; leeg is uitrekenen uit de plaats (dossier.ts). */
+  km?: number
+  dienst: Dienst | ""
+  /** Plantgroep uit src/lib/iconen.ts */
+  groep: PlantgroepSlug | ""
+  /** Bijvoorbeeld "Voorjaar 2027"; leeg is afleiden uit de planning. */
+  seizoen: string
+  /** Betaald voor de vijverdoorlichting, incl. btw. */
+  doorlichting: Centen
+  /** Die betaling gaat nog van de offerte af. */
+  verreken: boolean
+  beeld: (typeof BEELDSOORTEN)[number] | ""
+  /** De klant vindt foto's online goed; bij ander beeld: het label staat erbij. */
+  akkoord: boolean
+  /** Locatie en cameragegevens zijn uit de bestanden. */
+  schoon: boolean
+  /** Een geschreven antwoord dat nog goedgekeurd moet worden. */
+  concept: string
+}
+
 export type Klant = {
   id: string
   naam: string
@@ -174,6 +201,7 @@ export type Klant = {
   calculaties: Calculatie[]
   projecten: Project[]
   activiteit: Gebeurtenis[]
+  dossier: Dossier
   aangemaakt: string
 }
 
@@ -269,6 +297,21 @@ function normaliseerCalculatie(c: Partial<Calculatie>): Calculatie {
 }
 
 /** Een klant uit opslag (elke versie) naar de huidige vorm. */
+function normaliseerDossier(d: Partial<Dossier> = {}): Dossier {
+  return {
+    ...(typeof d.km === "number" && d.km >= 0 ? { km: Math.min(999, Math.round(d.km)) } : {}),
+    dienst: uitLijst(["", ...DIENSTEN] as const, d.dienst, ""),
+    groep: uitLijst(["", ...PLANTGROEP_VOLGORDE] as const, d.groep, ""),
+    seizoen: /^(Voorjaar|Najaar) \d{4}$/.test(tekst(d.seizoen)) ? tekst(d.seizoen) : "",
+    doorlichting: geheel(d.doorlichting, 0, 1e7),
+    verreken: d.verreken === true,
+    beeld: uitLijst(["", ...BEELDSOORTEN] as const, d.beeld, ""),
+    akkoord: d.akkoord === true,
+    schoon: d.schoon === true,
+    concept: tekst(d.concept, 2000),
+  }
+}
+
 export function normaliseer(k: Partial<Klant> & Pick<Klant, "id" | "naam">): Klant {
   return {
     id: k.id,
@@ -300,6 +343,7 @@ export function normaliseer(k: Partial<Klant> & Pick<Klant, "id" | "naam">): Kla
     ),
     projecten: (Array.isArray(k.projecten) ? k.projecten : []).map(normaliseerProject),
     activiteit: Array.isArray(k.activiteit) ? k.activiteit.slice(0, 500) : [],
+    dossier: normaliseerDossier(k.dossier ?? undefined),
     aangemaakt: datumOf(k.aangemaakt) || "2026-10-29",
   }
 }

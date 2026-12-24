@@ -112,10 +112,10 @@ export function contactKnoppen(k: { telefoon: string; email: string; voorkeur?: 
 }
 
 /** Een kant-en-klaar bericht: in WhatsApp als er een mobiel nummer is, anders per mail. Nick leest het na en verstuurt zelf. */
-export function berichtLink(k: { telefoon: string; email: string }, onderwerp: string, tekst: string): { label: string; href: string } | undefined {
+export function berichtLink(k: { telefoon: string; email: string }, onderwerp: string, tekst: string): { label: string; href: string; tekst: string } | undefined {
   const wa = contactKnoppen(k).find((c) => /wa\.me\/(316\d{8}|(?!31)\d{9,})$/.test(c.href))
-  if (wa) return { label: "Stuur appje", href: `${wa.href}?text=${encodeURIComponent(tekst)}` }
-  return k.email ? { label: "Stuur mail", href: mailtoLink(k.email, onderwerp, tekst) } : undefined
+  if (wa) return { label: "Stuur appje", href: `${wa.href}?text=${encodeURIComponent(tekst)}`, tekst }
+  return k.email ? { label: "Stuur mail", href: mailtoLink(k.email, onderwerp, tekst), tekst } : undefined
 }
 
 export const dagenTussen = (van: string, tot: string) => Math.round((Date.parse(`${tot.slice(0, 10)}T12:00Z`) - Date.parse(`${van.slice(0, 10)}T12:00Z`)) / 86_400_000)

@@ -57,7 +57,7 @@ test("bericht: mobiel via WhatsApp, vast nummer via mail, anders niets", () => {
   expect(berichtLink({ telefoon: "via Instagram", email: "" }, "o", "t")).toBeUndefined()
 })
 
-test("Vandaag en Instellingen: reviewlink alleen van Google, aanvraag met klaar antwoord", async ({ page }) => {
+test("Overzicht en Instellingen: reviewlink alleen van Google, aanvraag met klaar antwoord", async ({ page }) => {
   await page.context().addCookies([{ name: KOEKJE, value: await maakKoekje("hello@gronn.studio"), url: "http://localhost:3210" }])
   await page.goto("/dashboard/instellingen")
   const veld = page.getByLabel("Link naar je reviews")
@@ -67,6 +67,7 @@ test("Vandaag en Instellingen: reviewlink alleen van Google, aanvraag met klaar 
   await expect(vorm.getByRole("alert")).toContainText("geen link van Google")
   await veld.fill("https://g.page/r/test/review")
   await vorm.getByRole("button", { name: "Opslaan" }).click()
+  await expect(page.getByText("Opgeslagen")).toBeVisible()
   await page.reload()
   await expect(veld).toHaveValue("https://g.page/r/test/review")
 
@@ -77,5 +78,8 @@ test("Vandaag en Instellingen: reviewlink alleen van Google, aanvraag met klaar 
   await page.getByRole("button", { name: "Opslaan" }).click()
   await expect(page.getByRole("heading", { name: naam })).toBeVisible()
   await page.goto("/dashboard")
-  await expect(page.getByRole("link", { name: `Stuur appje voor ${naam}` })).toHaveAttribute("href", /^https:\/\/wa\.me\/31612345678\?text=/)
+  const bericht = page.getByRole("listitem").filter({ has: page.getByRole("textbox", { name: `Bericht voor ${naam}` }) })
+  await expect(bericht.getByRole("link", { name: "Open in WhatsApp" })).toHaveCount(0)
+  await bericht.getByRole("button", { name: /^Goedkeuren/ }).click()
+  await expect(bericht.getByRole("link", { name: "Open in WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/31612345678\?text=/)
 })

@@ -1,12 +1,14 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Chips, Deel, Feiten, Kop, hoofd, kort } from "@/components/crm/schil/delen"
+import { DossierAanpassen } from "@/components/crm/schil/dossier"
 import { Stukkenlijst } from "@/components/crm/schil/stukken"
 import { Doe, Venster } from "@/components/crm/schil/venster"
 import { leesInkoop } from "@/lib/beheer/inkoop"
 import { geld, leesKlanten } from "@/lib/beheer/klanten"
 import { leesUren } from "@/lib/beheer/uren"
 import { contactKnoppen, plusDagen, vandaagNL, waardeVan } from "@/lib/crm/overzicht"
+import { dienstVan, kmVan, letOp, seizoenVan } from "@/lib/crm/dossier"
 import { klantlijn } from "@/lib/crm/werkdag"
 import { euro } from "@/lib/format"
 import { nieuweNotitie, stapGedaan, zetStap } from "../acties"
@@ -31,6 +33,7 @@ export default async function Overzicht({ params, searchParams }: { params: Prom
   const waar = [k.adres, k.plaats].filter(Boolean).join(", ")
   const g = geld(k)
   const waarde = waardeVan(k)
+  const km = kmVan(k)
   const heeftStap = !!(k.volgende || k.opvolgen)
   const stapVelden = (
     <>
@@ -51,7 +54,7 @@ export default async function Overzicht({ params, searchParams }: { params: Prom
 
       <div className="twee dicht">
         <div>
-          <Deel titel="Wat nu?" rechts={<Venster key={`${k.volgende}${k.opvolgen}`} knop={heeftStap ? "Aanpassen" : "Stap erbij"} className="link" titel="Volgende stap" uitleg="Op die dag staat hij vanzelf op Vandaag." actie={zetStap.bind(null, k.id)}>{stapVelden}</Venster>}>
+          <Deel titel="Wat nu?" rechts={<Venster key={`${k.volgende}${k.opvolgen}`} knop={heeftStap ? "Aanpassen" : "Stap erbij"} className="link" titel="Volgende stap" uitleg="Op die dag staat hij vanzelf op het overzicht." actie={zetStap.bind(null, k.id)}>{stapVelden}</Venster>}>
             <ul className="lijst">
               {heeftStap ? (
                 <li className="regel">
@@ -96,6 +99,10 @@ export default async function Overzicht({ params, searchParams }: { params: Prom
         <aside>
           <Deel titel="Project" rechts={<Link href={`/dashboard/projecten/${k.id}`} className="link">Open project</Link>}>
             <Feiten lijst={[["Werk", k.wat], ["Fase", k.fase + (k.fase === "Verloren" && k.verlorenReden ? `, ${k.verlorenReden.toLowerCase()}` : "")], ["Waarde", waarde ? euro(waarde) : ""], ["Betaald", g.betaald > 0 && euro(g.betaald)], ["Nog open", g.open > 0 && <span className="rood">{euro(g.open)}</span>]]} />
+          </Deel>
+          <Deel titel="Dossier" rechts={<DossierAanpassen k={k} nu={nu} className="link" />}>
+            <Feiten lijst={[["Dienst", dienstVan(k)], ["Seizoen", seizoenVan(k)], ["Afstand", km !== undefined && `${km} km`], ["Doorlichting", k.dossier.doorlichting > 0 && `${euro(k.dossier.doorlichting / 100)}, ${k.dossier.verreken ? "te verrekenen" : "verrekend"}`], ["Beeld", k.dossier.beeld]]} />
+            {letOp(k, nu).map((x) => <p key={x} className="rood klein" style={{ marginTop: 6 }}>{x}</p>)}
           </Deel>
           <Deel titel="Offertes en facturen" rechts={<Link href={oud("stukken")} className="link">Beheren</Link>}>
             <Stukkenlijst k={k} nu={nu} />
