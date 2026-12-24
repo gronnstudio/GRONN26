@@ -517,50 +517,54 @@ html.stil::view-transition-new(*) { animation: none !important; }
    oranje (--let) = er moet iets gebeuren (te laat, open bedrag). Paren
    gemeten: accent-tekst op grond 6,8:1, wit op accent 6,4:1, gedempt 6,1:1,
    let 5,0:1; op donker alle paren boven 7:1. */
-/* 23 dec 2026 (Nick: "redesign dashboard as CRM", gekozen: richting A, openen op wat er vandaag
-   moet): hetzelfde palet als de site, #F8F9FA, #212529 en één oranje, ook op donker. Lijnen in plaats
-   van vakken, en overal dezelfde faselijn van zeven streepjes. Oranje is alleen vlak, nooit tekst.
-   Rood en groen blijven voor te laat en afgesproken. */
+/* 24 dec 2026 (Nick: "Ja, het hele CRM zo", naar zijn Master UI Prompt): Gouden Uur is gebroken wit
+   met antraciet, Blauwe Uur andersom. Het vaste menu links is altijd donker. Oranje #FF5B04 is alleen
+   een vlak met antraciet erop; oranje tekst en alles wat aandacht vraagt is #B84000 (4,9:1 op de grond),
+   op donker #FF8A4C (6,9:1). Groen is het bosgroen en de salie van het merk. */
 :root .crm {
-  --grond: #f8f9fa;
-  --vlak: #ffffff;
-  --veld: #ffffff;
-  --zijbalk: #f8f9fa;
-  --inkt: #212529;
-  --gedempt: #5a6169;
-  --voorbeeld: #6c757d;
-  --lijn: #dfe2e5;
-  --lijn-sterk: #c5cacf;
+  --grond: #efeeea;
+  --vlak: #f8f7f4;
+  --veld: #fcfbf9;
+  --zijbalk: #202020;
+  --inkt: #202020;
+  --gedempt: #5b5b58;
+  --voorbeeld: #6b6b68;
+  --lijn: #d6d5d2;
+  --lijn-sterk: #bdbcb8;
+  --rand: #7d7d7b;
+  --spoor: #dee0d9;
   --accent: #ff5b04;
-  --accent-tekst: #212529;
-  --op-accent: #212529;
+  --accent-tekst: #202020;
+  --op-accent: #202020;
   --accent-zacht: rgb(255 91 4 / 0.14);
-  --let: #b3261e;
-  --let-zacht: rgb(179 38 30 / 0.09);
-  --goed: #2f6a4f;
-  --goed-zacht: rgb(47 106 79 / 0.11);
+  --let: #b84000;
+  --let-zacht: rgb(184 64 0 / 0.09);
+  --goed: #23483a;
+  --goed-zacht: rgb(35 72 58 / 0.11);
   --oranje: #b84000;
   --oranje-tekst: #b84000;
   color-scheme: light;
 }
 :root.donker .crm {
-  --grond: #212529;
-  --vlak: #2b3036;
-  --veld: #2b3036;
-  --zijbalk: #212529;
-  --inkt: #f8f9fa;
-  --gedempt: #b4bbc2;
-  --voorbeeld: #98a0a8;
-  --lijn: #3d434a;
-  --lijn-sterk: #59616a;
+  --grond: #202020;
+  --vlak: #2a2a2a;
+  --veld: #323231;
+  --zijbalk: #181818;
+  --inkt: #efeeea;
+  --gedempt: #b9b8b3;
+  --voorbeeld: #a3a29e;
+  --lijn: #424240;
+  --lijn-sterk: #5a5a57;
+  --rand: #8d8d89;
+  --spoor: #424240;
   --accent: #ff5b04;
-  --accent-tekst: #f8f9fa;
-  --op-accent: #212529;
+  --accent-tekst: #efeeea;
+  --op-accent: #202020;
   --accent-zacht: rgb(255 91 4 / 0.26);
-  --let: #ff9c94;
-  --let-zacht: rgb(255 138 128 / 0.12);
-  --goed: #8bd6a5;
-  --goed-zacht: rgb(127 207 154 / 0.13);
+  --let: #ff8a4c;
+  --let-zacht: rgb(255 138 76 / 0.12);
+  --goed: #b8c5a8;
+  --goed-zacht: rgb(184 197 168 / 0.13);
   --oranje: #ff8a4c;
   --oranje-tekst: #ff8a4c;
   color-scheme: dark;

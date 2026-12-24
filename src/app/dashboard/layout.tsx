@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { cookies } from "next/headers"
 import { geistMono as mono, montserrat, syne } from "@/fonts"
 import { Schil } from "@/components/crm/schil/schil"
 import type { Treffer } from "@/components/crm/zoekvenster"
@@ -7,7 +8,11 @@ import { isEigen } from "@/lib/crm/catalogus"
 import { leesKlanten } from "@/lib/beheer/klanten"
 import { GROEPEN as LEVERANCIERS } from "@/lib/beheer/leveranciers"
 import { leesStand } from "@/lib/beheer/stand"
-import { geldOverzicht, vandaagNL } from "@/lib/crm/overzicht"
+import { leesTeksten } from "@/lib/beheer/teksten"
+import { isOnderhoud } from "@/lib/crm/agenda"
+import { gekozenSeizoen, isDoorlichting, seizoenen } from "@/lib/crm/dossier"
+import { LOPEND, geldOverzicht, vandaagNL } from "@/lib/crm/overzicht"
+import { conceptenVan, dagtaken } from "@/lib/crm/werkdag"
 
 // Het bedrijfssysteem achter de login (vervangt sinds 29 okt 2026 het oude
 // Jarvis-dashboard). src/proxy.ts laat hier alleen de eigenaar in; elke
@@ -24,7 +29,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic"
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const [klanten, catalogus, stand] = await Promise.all([leesKlanten(), leesCatalogus(), leesStand()])
+  const [klanten, catalogus, stand, teksten, koek] = await Promise.all([leesKlanten(), leesCatalogus(), leesStand(), leesTeksten(), cookies()])
   const nu = vandaagNL()
 
   // Wat het zoekvenster kan vinden. Bewust zonder telefoon, e-mail of adres.
@@ -37,14 +42,29 @@ export default async function DashboardLayout({ children }: { children: React.Re
     ...catalogus.filter(isEigen).map((i) => ({ groep: "Catalogus", titel: i.naam, sub: [i.leverancier, i.eenheid].filter(Boolean).join(", "), href: `/dashboard/catalogus?q=${encodeURIComponent(i.naam)}` })),
     ...LEVERANCIERS.flatMap((g) => g.leveranciers.map((l) => ({ groep: "Leveranciers", titel: l.naam, sub: `${g.naam}, ${l.wat}`, href: `/dashboard/leveranciers?tab=${l.contact || l.links || l.notities ? "vast" : g.id}` }))),
   ]
+  const geld = geldOverzicht(klanten, nu)
   const tellers = {
     aanvragen: stand.aanvragen.filter((a) => !a.klaar).length,
-    facturen: geldOverzicht(klanten, nu).teLaat.length,
+    doorlichtingen: klanten.filter(isDoorlichting).length,
+    offertes: geld.offertesOpen.length,
+    facturen: geld.teLaat.length,
+    projecten: klanten.filter((k) => LOPEND.includes(k.fase)).length,
+    onderhoud: klanten.filter(isOnderhoud).length,
+    concepten: conceptenVan(klanten, dagtaken(klanten, stand, nu, teksten.review)).length,
   }
+  const keuzes = seizoenen(nu)
 
   return (
     <div data-links className={`${syne.variable} ${montserrat.variable} ${mono.variable}`}>
-      <Schil index={index} tellers={tellers} spraak={Boolean(process.env.ELEVENLABS_API_KEY)}>
+      <Schil
+        index={index}
+        tellers={tellers}
+        spraak={Boolean(process.env.ELEVENLABS_API_KEY)}
+        smal={koek.get("crm-smal")?.value === "1"}
+        raster={koek.get("crm-raster")?.value === "1"}
+        seizoenen={keuzes}
+        seizoen={gekozenSeizoen(keuzes, koek.get("crm-seizoen")?.value)}
+      >
         {children}
       </Schil>
     </div>

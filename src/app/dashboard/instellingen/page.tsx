@@ -1,12 +1,13 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { KleurKeuze } from "@/components/beheer/kleur"
 import { Deel, Kop, kort } from "@/components/crm/schil/delen"
 import { Vorm } from "@/components/crm/schil/venster"
 import { TODOS } from "@/lib/beheer/data"
 import { leesTeksten } from "@/lib/beheer/teksten"
+import { DIENSTEN } from "@/lib/crm/klant"
 import { vandaagNL } from "@/lib/crm/overzicht"
 import { DOCUMENTEN } from "@/lib/data/legal"
+import { bewaarCapaciteit } from "../dossier-acties"
 import { bewaarReviewLink, bewaarVasteTeksten } from "../geld/acties"
 
 export const metadata: Metadata = { title: "Instellingen" }
@@ -49,7 +50,12 @@ export default async function Instellingen() {
           </Deel>
         </div>
         <aside>
-          <Deel titel="Licht of donker"><div style={{ marginTop: 12 }}><KleurKeuze /></div></Deel>
+          <Deel titel="Ruimte per seizoen">
+            <p className="dim" id="ruimte">Hoeveel uur heb je in een half jaar? Op het overzicht zie je dan wat er nog past.</p>
+            <Vorm key={JSON.stringify(teksten.capaciteit)} actie={bewaarCapaciteit}>
+              {DIENSTEN.map((d) => <label key={d}>{d}<input name={d} type="number" inputMode="numeric" min={0} max={2000} defaultValue={teksten.capaciteit[d] || ""} /></label>)}
+            </Vorm>
+          </Deel>
           <Deel titel="Documenten">
             <ul className="lijst">
               {documenten.map((d) => (

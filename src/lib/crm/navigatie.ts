@@ -1,19 +1,41 @@
-// De onderdelen van het CRM. Eén lijst: het menu, het zoekvenster (Ctrl K) en "Nieuw" lezen hieruit.
-export type Onderdeel = { naam: string; href: string; teller?: "aanvragen" | "facturen"; ook?: string[] }
-export type Vak = { naam: string; onderdelen: Onderdeel[] }
+// De onderdelen van het CRM. Eén lijst: het menu, de sneltoetsen en het zoekvenster (Ctrl K) lezen hieruit.
+export type Teller = "aanvragen" | "doorlichtingen" | "offertes" | "facturen" | "projecten" | "onderhoud" | "concepten"
+export type Onderdeel = { naam: string; href: string; teller?: Teller; ook?: string[] }
+/** `toets`: de letter na G. `pad`: het lijnicoon in het menu, op 24 bij 24. */
+export type Vak = { naam: string; toets?: string; teller?: Teller; pad: string; onderdelen: Onderdeel[] }
 
-/** Vijf vakken; de onderdelen van een vak staan in de regel eronder. `ook`: paden die er ook bij horen. */
+/** Het menu links (Nick, 24 dec 2026). De schermen van een vak staan bovenaan de pagina. `ook`: paden die er ook bij horen. */
 export const VAKKEN: Vak[] = [
-  { naam: "Vandaag", onderdelen: [{ naam: "Vandaag", href: "/dashboard" }] },
   {
-    naam: "Klanten",
+    naam: "Overzicht",
+    toets: "H",
+    pad: "M4 11l8-7 8 7v9H4z",
     onderdelen: [
+      { naam: "Overzicht", href: "/dashboard" },
       { naam: "Alle klanten", href: "/dashboard/klanten" },
-      { naam: "Aanvragen", href: "/dashboard/aanvragen", teller: "aanvragen" },
+    ],
+  },
+  { naam: "Aanvragen", toets: "V", teller: "aanvragen", pad: "M4 6h16v12H4zM4 7l8 6 8-6", onderdelen: [{ naam: "Aanvragen", href: "/dashboard/aanvragen" }] },
+  { naam: "Doorlichtingen", toets: "T", teller: "doorlichtingen", pad: "M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z", onderdelen: [{ naam: "Doorlichtingen", href: "/dashboard/doorlichtingen" }] },
+  {
+    naam: "Offertes",
+    toets: "P",
+    teller: "offertes",
+    pad: "M6 3h9l4 4v14H6zM9 12h7M9 16h7",
+    onderdelen: [
+      { naam: "Offertes", href: "/dashboard/offertes" },
+      { naam: "Calculaties", href: "/dashboard/calculaties", ook: ["/dashboard/calculatie"] },
+      { naam: "Prijs berekenen", href: "/dashboard/prijs" },
+      { naam: "Facturen", href: "/dashboard/facturen", teller: "facturen" },
+      { naam: "Geld", href: "/dashboard/geld" },
+      { naam: "Inkoop", href: "/dashboard/inkoop" },
     ],
   },
   {
-    naam: "Werk",
+    naam: "Projecten",
+    toets: "W",
+    teller: "projecten",
+    pad: "M4 20l9-9M11 5l8 8M14 2l8 8-4 3-7-7z",
     onderdelen: [
       { naam: "Projecten", href: "/dashboard/projecten" },
       { naam: "Agenda", href: "/dashboard/planning" },
@@ -21,19 +43,11 @@ export const VAKKEN: Vak[] = [
       { naam: "Foto's en video's", href: "/dashboard/media" },
     ],
   },
+  { naam: "Onderhoud", teller: "onderhoud", pad: "M20 12a8 8 0 1 1-3-6M20 3v5h-5", onderdelen: [{ naam: "Onderhoud", href: "/dashboard/onderhoud" }] },
+  { naam: "Drafts en log", teller: "concepten", pad: "M4 5h16M4 10h16M4 15h10M4 20h7", onderdelen: [{ naam: "Drafts en log", href: "/dashboard/log" }] },
   {
-    naam: "Geld",
-    onderdelen: [
-      { naam: "Overzicht", href: "/dashboard/geld" },
-      { naam: "Offertes", href: "/dashboard/offertes" },
-      { naam: "Facturen", href: "/dashboard/facturen", teller: "facturen" },
-      { naam: "Inkoop", href: "/dashboard/inkoop" },
-      { naam: "Calculaties", href: "/dashboard/calculaties", ook: ["/dashboard/calculatie"] },
-      { naam: "Prijs berekenen", href: "/dashboard/prijs" },
-    ],
-  },
-  {
-    naam: "Meer",
+    naam: "Instellingen",
+    pad: "M4 8h10M18 8h2M4 16h2M10 16h10M14 6v4M8 14v4",
     onderdelen: [
       { naam: "Instellingen", href: "/dashboard/instellingen" },
       { naam: "Catalogus", href: "/dashboard/catalogus" },
@@ -45,6 +59,9 @@ export const VAKKEN: Vak[] = [
     ],
   },
 ]
+
+/** G en dan een letter. De klantentabel heeft een eigen toets, naast de vakken. */
+export const SPRONGEN = [...VAKKEN.filter((v) => v.toets).map((v) => ({ naam: v.naam, toets: v.toets!, href: v.onderdelen[0].href })), { naam: "Alle klanten", toets: "K", href: "/dashboard/klanten" }]
 
 /** Het vak en het onderdeel waar een pad onder valt: het langste dat past. */
 export function plekVan(pad: string): { vak: Vak; onderdeel: Onderdeel } | undefined {
@@ -58,7 +75,7 @@ export function plekVan(pad: string): { vak: Vak; onderdeel: Onderdeel } | undef
 
 export const ONDERDELEN = VAKKEN.flatMap((v) => v.onderdelen)
 
-/** Wat je met "+ Nieuw" of ⌘K meteen kunt beginnen. */
+/** Wat je met ⌘K meteen kunt beginnen. */
 export const NIEUW: { naam: string; href: string; uitleg: string }[] = [
   { naam: "Klant", href: "/dashboard/klanten?nieuw=1", uitleg: "Contact of lead" },
   { naam: "Aanvraag", href: "/dashboard/aanvragen?nieuw=1", uitleg: "WhatsApp of telefoontje" },

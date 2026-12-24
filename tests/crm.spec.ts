@@ -565,6 +565,10 @@ test("systeem: elke pagina één h1, geen fouten, geen overloop, licht en donker
   const paden = [
     "/dashboard",
     "/dashboard/aanvragen",
+    "/dashboard/doorlichtingen",
+    "/dashboard/onderhoud",
+    "/dashboard/log",
+    "/dashboard?dossier=clannad-stijn",
     "/dashboard/inkoop",
     "/dashboard/klanten",
     "/dashboard/klanten?toon=Offerte",
@@ -602,12 +606,12 @@ test("systeem: elke pagina één h1, geen fouten, geen overloop, licht en donker
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), pad).toBe(0)
     await expect(page.getByRole("navigation", { name: "Hoofdmenu" }).locator('[aria-current="page"]'), pad).toHaveCount(1)
   }
-  // donker: dezelfde pagina's, andere tokens (de grond is antraciet, niet wit)
+  // donker: dezelfde pagina's, andere tokens (de grond is antraciet, niet gebroken wit)
   await page.evaluate(() => localStorage.setItem("gronn-weergave", JSON.stringify({ kleur: "donker" })))
   for (const pad of ["/dashboard", "/dashboard/klanten/clannad-stijn"]) {
     await page.goto(pad)
     const grond = await page.locator(".crm").first().evaluate((e) => getComputedStyle(e).backgroundColor)
-    expect(grond, pad).toBe("rgb(33, 37, 41)")
+    expect(grond, pad).toBe("rgb(32, 32, 32)")
   }
   expect(fouten).toEqual([])
 })
@@ -628,7 +632,7 @@ test("zoekvenster: ⌘K vindt een klant, Enter opent de kaart; zonder treffer ze
   const veld = page.getByRole("combobox", { name: /Zoek een klant/ })
   await expect(veld).toBeFocused()
   await veld.fill("hairdiel")
-  await expect(page.getByRole("option").first()).toContainText("HairDiel")
+  await expect(page.getByRole("dialog").getByRole("option").first()).toContainText("HairDiel")
   await page.keyboard.press("Enter")
   await expect(page).toHaveURL(/\/dashboard\/klanten\/hairdiel$/)
   await expect(page.locator("h1")).toContainText("HairDiel")
@@ -663,26 +667,31 @@ test("agendalink: zonder de juiste sleutel 404, met de sleutel een agenda", asyn
 })
 
 
-test("telefoon: menu onderaan, Nieuw en Meer, pagina's vallen niet van het scherm", async ({ browser }) => {
+test("telefoon: menu achter de knop Menu, pagina's vallen niet van het scherm", async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, baseURL: "http://localhost:3210", serviceWorkers: "block" })
   await ctx.addCookies([{ name: KOEKJE, value: await maakKoekje("hello@gronn.studio"), url: "http://localhost:3210" }])
   const page = await ctx.newPage()
   // De rekentabel heeft sr-only labels; die maakten de hele pagina 830 breed (2 nov 2026).
   await page.goto("/dashboard/prijs")
   expect(await page.evaluate(() => innerWidth)).toBe(390)
-  await page.getByRole("navigation", { name: "Menu", exact: true }).getByRole("link", { name: /^Werk/ }).click()
+  const menu = page.getByRole("navigation", { name: "Hoofdmenu" })
+  await expect(menu).toBeHidden()
+  // De oranje knop valt niet half van het scherm.
+  const pil = (await page.getByRole("link", { name: "Nieuwe aanvraag" }).boundingBox())!
+  expect(pil.x + pil.width).toBeLessThanOrEqual(390)
+  await page.getByRole("button", { name: "Menu", exact: true }).click()
+  await menu.getByRole("link", { name: /^Projecten/ }).click()
+  await expect(menu).toBeHidden()
   await expect(page).toHaveURL(/\/dashboard\/projecten$/)
   await page.getByRole("link", { name: "Agenda", exact: true }).click()
   await expect(page).toHaveURL(/\/dashboard\/planning/)
   expect(await page.evaluate(() => innerWidth)).toBe(390)
-  // Ook als alleen de query verandert (Nieuw, Afspraak op de planning zelf).
-  await page.getByRole("button", { name: "Nieuw", exact: true }).click()
-  await page.getByRole("link", { name: /Afspraak/ }).click()
-  await expect(page).toHaveURL(/nieuw=1/)
-  await expect(page.getByRole("dialog", { name: "Nieuw" })).toHaveCount(0)
+  await page.getByRole("link", { name: "Nieuwe aanvraag" }).click()
+  await expect(page.getByRole("dialog", { name: "Aanvraag erbij" })).toBeVisible()
   await page.getByRole("button", { name: "Niet doen" }).click()
-  await page.getByRole("link", { name: "Meer", exact: true }).click()
-  await expect(page).toHaveURL(/\/dashboard\/instellingen/)
+  await page.getByRole("button", { name: "Menu", exact: true }).click()
+  await page.keyboard.press("Escape")
+  await expect(menu).toBeHidden()
   await ctx.close()
 })
 
@@ -753,13 +762,13 @@ test("dashboard: klant, stap en project", async ({ page }) => {
   await expect(page.locator("h1")).toHaveText(naam)
   const id = page.url().split("/").at(-1)!
 
-  // Een stap voor vandaag staat op Vandaag, en is daar af te vinken.
+  // Een stap voor vandaag staat op het overzicht, en is daar af te vinken.
   await page.getByRole("button", { name: "Stap erbij" }).click()
   await page.getByLabel("Wat ga je doen?").fill("bellen over de maten")
   await page.getByRole("dialog", { name: "Volgende stap" }).getByLabel("Wanneer").fill(new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" }))
   await page.getByRole("button", { name: "Opslaan" }).click()
   await expect(page.getByText("Bellen over de maten")).toBeVisible()
-  await menu.getByRole("link", { name: "Vandaag" }).click()
+  await menu.getByRole("link", { name: "Overzicht" }).click()
   await expect(page).toHaveURL(/\/dashboard$/)
   await expect(page.getByText("Bellen over de maten").first()).toBeVisible()
   await page.goto(`/dashboard/klanten/${id}`)
@@ -796,14 +805,84 @@ test("dashboard: klant, stap en project", async ({ page }) => {
   await expect(page.getByRole("region", { name: "Gepland" }).getByText(naam)).toBeVisible()
 
   await page.goto("/dashboard/facturen")
-  await expect(menu.getByRole("link", { name: "Geld" })).toHaveAttribute("aria-current", "page")
+  await expect(menu.getByRole("link", { name: /^Offertes/ })).toHaveAttribute("aria-current", "page")
 })
 
 test("dashboard: niets valt van het scherm op de telefoon", async ({ page }) => {
   await log(page)
   await page.setViewportSize({ width: 390, height: 844 })
-  for (const pad of ["", "/klanten", "/klanten/clannad-stijn", "/projecten", "/projecten?toon=Lijst", "/projecten/clannad-stijn", "/instellingen"]) {
+  for (const pad of ["", "?dossier=clannad-stijn", "/doorlichtingen", "/onderhoud", "/log", "/klanten", "/klanten/clannad-stijn", "/projecten", "/projecten?toon=Lijst", "/projecten/clannad-stijn", "/instellingen"]) {
     await page.goto(`/dashboard${pad}`)
     expect(await page.evaluate(() => document.documentElement.scrollWidth), pad).toBeLessThanOrEqual(390)
   }
+})
+
+// Het CRM naar de Master UI Prompt van 24 dec 2026.
+test("overzicht: filter, dossier, concept pas na goedkeuren, sneltoetsen en Blueprint", async ({ page }) => {
+  test.setTimeout(60_000)
+  await log(page)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const naam = `Dossier Test ${Date.now()}`
+  await page.goto("/dashboard/klanten?nieuw=1")
+  await page.getByLabel("Naam", { exact: true }).fill(naam)
+  await page.getByLabel("Plaats").fill("Venlo")
+  await page.getByRole("button", { name: "Opslaan" }).click()
+  await expect(page.locator("h1")).toHaveText(naam)
+  const id = page.url().split("/").at(-1)!
+
+  // Zoeken zonder treffer zegt dat, en wissen brengt iedereen terug.
+  await page.goto("/dashboard")
+  const zoek = page.getByRole("searchbox", { name: "Zoek op naam of plaats" })
+  await zoek.fill("zzzz")
+  await expect(page.getByText("Niemand past bij dit filter")).toBeVisible()
+  await page.getByRole("button", { name: "Filters wissen" }).click()
+  await zoek.fill(naam)
+  const rij = page.getByRole("row").filter({ hasText: naam })
+  await expect(rij).toContainText("Buiten 30 km")
+  await rij.getByRole("link", { name: naam }).click()
+
+  // Het dossier bewaart de doorlichting, en die staat meteen in de tabel.
+  const lade = page.getByRole("dialog", { name: `Dossier van ${naam}` }).first()
+  await lade.getByRole("button", { name: "Dossier aanpassen" }).click()
+  await page.getByRole("combobox", { name: "Dienst", exact: true }).selectOption("Aanleg")
+  await page.getByLabel("Betaald voor de doorlichting").fill("195")
+  await page.getByRole("button", { name: "Opslaan" }).click()
+  await expect(lade).toContainText("Doorlichting van € 195,00 betaald")
+  await lade.getByRole("button", { name: "Bericht schrijven" }).click()
+  await page.getByLabel("Bericht", { exact: true }).fill("Dag, dit is een proefbericht.")
+  await page.getByRole("button", { name: "Opslaan" }).click()
+  await expect(lade.getByRole("button", { name: "Bericht aanpassen" })).toBeVisible()
+  await lade.getByRole("button", { name: "Sluiten" }).click()
+  await expect(page).toHaveURL(/\/dashboard$/)
+  await expect(rij).toContainText("te verrekenen")
+
+  // Kopiëren kan pas na goedkeuren, en een wijziging vraagt opnieuw om goedkeuring.
+  const concept = page.locator(`#bericht-eigen-${id}`)
+  await expect(concept.getByRole("button", { name: "Kopieer" })).toBeDisabled()
+  await concept.getByRole("button", { name: /^Goedkeuren/ }).click()
+  await expect(concept.getByRole("button", { name: "Kopieer" })).toBeEnabled()
+  await concept.getByRole("textbox").fill("Dag, dit is een ander bericht.")
+  await expect(concept.getByRole("button", { name: "Kopieer" })).toBeDisabled()
+  await concept.getByRole("button", { name: "Weggooien" }).click()
+  await expect(concept).toHaveCount(0)
+
+  // Blueprint en het ingeklapte menu blijven staan na verversen.
+  await page.getByRole("button", { name: "Weergave" }).click()
+  await page.getByLabel("Blueprint, met raster").check()
+  await page.getByRole("dialog", { name: "Weergave" }).getByRole("button", { name: "Sluiten" }).click()
+  await page.getByRole("button", { name: "Inklappen" }).click()
+  await page.reload()
+  await expect(page.locator(".crm-nieuw[data-raster][data-smal]")).toHaveCount(1)
+
+  // G en dan P is Offertes, maar niet terwijl je typt.
+  await page.locator("h1").click()
+  await page.keyboard.press("?")
+  await expect(page.getByRole("dialog", { name: "Sneltoetsen" })).toBeVisible()
+  await page.keyboard.press("Escape")
+  await zoek.fill("gp")
+  await expect(page).toHaveURL(/\/dashboard$/)
+  await page.locator("h1").click()
+  await page.keyboard.press("g")
+  await page.keyboard.press("p")
+  await expect(page).toHaveURL(/\/dashboard\/offertes$/)
 })

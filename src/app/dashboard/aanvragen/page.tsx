@@ -1,8 +1,12 @@
 import type { Metadata } from "next"
 import { Deel, Kop, Tabel, hoofd, kort } from "@/components/crm/schil/delen"
+import { DossierLade } from "@/components/crm/schil/dossier"
+import { KlantTabel } from "@/components/crm/schil/klanttabel"
 import { Doe, Venster } from "@/components/crm/schil/venster"
 import { bewaardeBorden } from "@/lib/beheer/moodborden"
+import { leesKlanten } from "@/lib/beheer/klanten"
 import { leesStand } from "@/lib/beheer/stand"
+import { klantrij } from "@/lib/crm/dossier"
 import { vandaagNL } from "@/lib/crm/overzicht"
 import { euro } from "@/lib/format"
 import { aanvraagKlaar, aanvraagNaarKlant, bestellingKlaar, bonIngewisseld, bonVerstuurd, nieuweAanvraag } from "../acties"
@@ -16,11 +20,12 @@ const tel = (n: number, een: string, meer: string) => (n ? `${n} ${n === 1 ? een
 const isTel = (s: string) => /^[\d\s+()-]+$/.test(s)
 const contactLink = (s: string) => (isTel(s) ? `tel:${s.replace(/[^\d+]/g, "")}` : `mailto:${s}`)
 
-export default async function Aanvragen({ searchParams }: { searchParams: Promise<{ nieuw?: string }> }) {
-  const [{ nieuw }, stand, borden] = await Promise.all([searchParams, leesStand(), bewaardeBorden().catch(() => null)])
+export default async function Aanvragen({ searchParams }: { searchParams: Promise<{ nieuw?: string; dossier?: string }> }) {
+  const [{ nieuw, dossier }, stand, borden, klanten] = await Promise.all([searchParams, leesStand(), bewaardeBorden().catch(() => null), leesKlanten()])
   const nu = vandaagNL()
   const open = stand.aanvragen.filter((a) => !a.klaar)
   const gedaan = stand.aanvragen.filter((a) => a.klaar)
+  const kennismaken = klanten.filter((k) => k.fase === "Aanvraag")
   const bestellingen = stand.bestellingen.filter((b) => b.status === "betaald")
   const bonnen = stand.bonnen.filter((b) => b.status === "betaald")
 
@@ -66,6 +71,7 @@ export default async function Aanvragen({ searchParams }: { searchParams: Promis
       </ul>
 
       <div className="stapel">
+        {kennismaken.length > 0 && <Deel titel="Al klant, nog in kennismaking"><KlantTabel rijen={kennismaken.map((k) => klantrij(k, nu))} nu={nu} leeg="" /></Deel>}
         {bestellingen.length > 0 && (
           <Deel titel="Borderpakketten">
             <Tabel
@@ -140,6 +146,7 @@ export default async function Aanvragen({ searchParams }: { searchParams: Promis
           </details>
         )}
       </div>
+      <DossierLade id={dossier} klanten={klanten} nu={nu} />
     </main>
   )
 }
