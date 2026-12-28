@@ -126,3 +126,16 @@ test("alle beelden en bestanden bestaan, ook wat scripts zelf laden", async ({ p
   }
   expect(mis).toEqual([])
 })
+
+test("geluid op de iPhone: speelt als muziek, ook met het schuifje op stil", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "audioSession", { value: { type: "auto" } }))
+  await page.goto("/")
+  const knop = page.locator(".knopjes [data-geluid]")
+  const soort = () => page.evaluate(() => (navigator as unknown as { audioSession: { type: string } }).audioSession.type)
+  await knop.click()
+  await expect(knop).toHaveAttribute("aria-pressed", "true")
+  expect(await soort()).toBe("playback")
+  await knop.click()
+  await expect(knop).toHaveAttribute("aria-pressed", "false")
+  expect(await soort()).toBe("auto")
+})
