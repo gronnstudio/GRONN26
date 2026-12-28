@@ -5,7 +5,7 @@
 html{-webkit-text-size-adjust:100%;scroll-padding-bottom:120px}
 body{background:var(--creme);color:var(--zwart);font:400 calc(var(--klein)*var(--t,1))/1.6 Montserrat,sans-serif;overflow-x:clip}
 img{display:block;width:100%;height:100%;object-fit:cover}
-::selection{background:var(--oranje);color:var(--zwart)}
+::selection{background:var(--oranje);color:#141412}
 /* foto's niet te slepen, te selecteren of vast te houden; rechtsklikken vangt basis.js op */
 img,picture,canvas,video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 a{color:inherit;text-decoration:none}
@@ -159,7 +159,7 @@ main{overflow-x:clip}
 }
 /* Donker: papier en inkt wisselen om. Wat altijd donker of oranje is houdt zijn eigen kleuren. */
 .donker{--creme:#1c1b18;--zwart:#F5F0E6;--grijs:#b9b3a5;--lijn:#3b3831;color-scheme:dark}
-.donker :is(.voet,.dock,.menu,.paneel,.zij,.boven,.terug,.knop,.knopjes,.eind,.foto,.dim,#werk){--creme:#F5F0E6;--zwart:#141412}
+.donker :is(.voet,.dock,.menu,.paneel,.zij,.boven,.terug,.knop,.knopjes,.eind,.foto,.dim,#werk,#kader,.strook,.kaart,.ka.zw,.ka.or,.bed,.planten b:not(.boom),.app){--creme:#F5F0E6;--zwart:#141412}
 .donker .lijn{background:#ffffff26}
 .donker .logo .wit{opacity:1}.donker .logo .zwart{opacity:0}
 .donker .veld::placeholder{color:#a39d8f}
@@ -193,9 +193,9 @@ main{overflow-x:clip}
 html{overscroll-behavior-y:none}
 /* Eigen scrollbalk met de muis: oranje op zwart. In een voorproefje van een pagina geen tweede balk. */
 @media(hover:hover) and (pointer:fine){
-html::-webkit-scrollbar{width:14px;background:var(--zwart)}
-html::-webkit-scrollbar-track{background:var(--zwart)}
-html::-webkit-scrollbar-thumb{min-height:56px;border:4px solid var(--zwart);border-radius:99px;background:var(--oranje)}
+html::-webkit-scrollbar{width:14px;background:#141412}
+html::-webkit-scrollbar-track{background:#141412}
+html::-webkit-scrollbar-thumb{min-height:56px;border:4px solid #141412;border-radius:99px;background:var(--oranje)}
 html::-webkit-scrollbar-thumb:hover{border-width:3px}
 @supports not selector(::-webkit-scrollbar){html{scrollbar-color:var(--oranje) var(--zwart)}}
 }
@@ -226,3 +226,17 @@ html:not(.montserrat,.letter) :is(h1,h2,h3,.haak,.woord){font-family:Syne,Montse
 
 /* Twee keer tikken gaat naar Home, dus niet inzoomen */
 .omhoog{touch-action:manipulation}
+
+/* Telefoon: melding om de site als app te bewaren. Staat bovenaan de pagina, dus je scrolt hem gewoon weg. */
+.app{position:absolute;z-index:43;top:12px;left:16px;right:16px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:0 14px;max-width:420px;margin:auto;padding:12px 8px 12px 14px;border-radius:22px;background:var(--zwart);color:var(--creme);font-size:calc(15px*var(--t,1));line-height:1.4;box-shadow:0 0 0 1px #ffffff26;transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1)}
+@starting-style{.app{opacity:0;transform:translateY(-20px)}}
+.app>img{width:44px;height:44px;border-radius:11px}
+.app b,.app p{display:block;margin:0}
+.app b{font-weight:600}
+.app p{color:var(--licht)}
+.app p svg{width:17px;height:17px;margin:0 1px -2px}
+.app svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.app .sluit{align-self:start;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.app .sluit svg{width:20px;height:20px}
+.app .haal{grid-column:2;justify-self:start;min-height:44px;margin-top:10px;padding:0 20px;border:0;border-radius:99px;background:var(--oranje);color:var(--zwart);font:600 calc(15px*var(--t,1)) Montserrat,sans-serif;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.app{transition:none}}

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { devices, expect, test } from "@playwright/test"
 
 // De nieuwe site (docs/deployment/g27.md). Draait alleen met de schakelaar aan:
 // G27_AAN=1 npm run build && G27_AAN=1 npx playwright test g27
@@ -150,4 +150,27 @@ test("knop naar boven: bovenaan een pagina terug, twee keer snel naar Home", asy
   await page.waitForURL(/localhost:\d+\/$/)
   await expect(page.locator("body")).toHaveAttribute("data-pagina", "home")
   expect(await page.evaluate(() => scrollY)).toBe(0)
+})
+
+test("melding app: legt het op de iPhone uit, scrolt weg en blijft na sluiten weg", async ({ browser }) => {
+  const context = await browser.newContext({ ...devices["iPhone 13"] })
+  const page = await context.newPage()
+  await page.goto("/prijzen")
+  const melding = page.locator(".app")
+  await expect(melding).toContainText("Zet op beginscherm")
+  await page.evaluate(() => scrollTo(0, 500))
+  await expect(melding).not.toBeInViewport()
+  await page.evaluate(() => scrollTo(0, 0))
+  await melding.getByRole("button", { name: "Melding sluiten" }).click()
+  await expect(melding).toHaveCount(0)
+  expect(await page.evaluate(() => localStorage.getItem("gronn-app"))).toBe("1")
+  await context.close()
+})
+
+test("Donker: wat altijd zwart of oranje is houdt zijn eigen tekstkleur", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("gronn-weergave", JSON.stringify({ kleur: "donker" })))
+  await page.goto("/prijzen")
+  const kleuren = (vak: string) => page.locator(vak).first().evaluate(e => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor])
+  expect(await kleuren(".ka.zw")).toEqual(["rgb(245, 240, 230)", "rgb(20, 20, 18)"])
+  expect((await kleuren(".ka.or"))[0]).toBe("rgb(20, 20, 18)")
 })
