@@ -8,13 +8,15 @@ export const mailAan = () => Boolean(process.env.RESEND_API_KEY)
 
 const bijlage = (filename: string) => ({ filename, path: `https://gronn.studio/documenten/${filename}` })
 
+export const AFZENDER = `Nick van ${BUSINESS.name} <${BUSINESS.email}>`
+
 /** `sleutel` voorkomt dubbele mail: Resend verstuurt dezelfde sleutel binnen 24 uur één keer. */
 export async function stuurMail(m: Mail, sleutel: string, bijlagen: string[] = []) {
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": sleutel },
     body: JSON.stringify({
-      from: `Nick van ${BUSINESS.name} <${BUSINESS.email}>`,
+      from: AFZENDER,
       to: [m.aan],
       reply_to: BUSINESS.email,
       subject: m.onderwerp,

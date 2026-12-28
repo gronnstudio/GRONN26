@@ -5,7 +5,8 @@ import { createHmac, timingSafeEqual } from "node:crypto"
 // Een aanmelding wordt nergens bewaard: het adres zit ondertekend in de link van de
 // bevestigingsmail en komt pas na die klik op de lijst. Afmelden regelt Resend zelf.
 
-const NAAM = "Mailinglijst"
+/** De gratis lijst en de lezers van de betaalde maandmail. */
+export type Lijst = "Mailinglijst" | "Maandmail"
 const UUR = 60 * 60 * 1000
 const GELDIG = 7 * 24 * UUR
 
@@ -46,16 +47,29 @@ async function moet(r: Response, wat: string) {
 }
 
 /** Het id van de lijst in Resend; de eerste keer maken we hem aan. */
-export async function lijstId(): Promise<string> {
+export async function lijstId(naam: Lijst = "Mailinglijst"): Promise<string> {
   const { data } = (await moet(await resend("/segments?limit=100"), "lijst")) as { data: { id: string; name: string }[] }
-  return data.find((s) => s.name === NAAM)?.id ?? (await moet(await resend("/segments", "POST", { name: NAAM }), "lijst maken")).id
+  return data.find((s) => s.name === naam)?.id ?? (await moet(await resend("/segments", "POST", { name: naam }), "lijst maken")).id
 }
 
-export async function zetOpLijst(email: string) {
-  const id = await lijstId()
+export async function zetOpLijst(email: string, naam: Lijst = "Mailinglijst") {
+  const id = await lijstId(naam)
   const wie = encodeURIComponent(email)
   if ((await resend("/contacts", "POST", { email, unsubscribed: false, segments: [{ id }] })).ok) return
   // Bestaat het adres al, bijvoorbeeld na een eerdere afmelding: opnieuw aanzetten.
   await moet(await resend(`/contacts/${wie}`, "PATCH", { unsubscribed: false }), "contact")
   await moet(await resend(`/contacts/${wie}/segments/${id}`, "POST"), "contact op lijst")
+}
+
+/** Een mail aan een hele lijst als concept in Resend. Versturen doet Nick daar zelf. */
+export async function maakConcept(naam: Lijst, mail: { onderwerp: string; html: string; tekst: string }, van: string, antwoord: string) {
+  await moet(
+    await resend("/broadcasts", "POST", { segment_id: await lijstId(naam), name: mail.onderwerp, from: van, reply_to: antwoord, subject: mail.onderwerp, html: mail.html, text: mail.tekst }),
+    "concept",
+  )
+}
+
+export async function haalVanLijst(email: string, naam: Lijst) {
+  const r = await resend(`/contacts/${encodeURIComponent(email)}/segments/${await lijstId(naam)}`, "DELETE")
+  if (!r.ok && r.status !== 404) throw new Error(`Resend van lijst ${r.status}`)
 }

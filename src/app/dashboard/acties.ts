@@ -5,6 +5,12 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { KOEKJE, isEigenaar } from "@/lib/eigenaar"
 import { leesStand, nieuweId, schrijfStand, type Aanvraag, type Stand } from "@/lib/beheer/stand"
+import { AFMELDEN_LOS, lezersMail } from "@/lib/bevestiging"
+import { BUSINESS } from "@/lib/business"
+import { MAILS, WELKOM } from "@/lib/data/mailing"
+import { ruimLijstOp } from "@/lib/maandmail"
+import { AFZENDER, stuurMail } from "@/lib/mail"
+import { maakConcept } from "@/lib/mailinglijst"
 import { gebeurtenis, normaliseer, wijzigKlanten, zoekDubbel } from "@/lib/beheer/klanten"
 
 // Alleen de eigenaar mag schrijven; de proxy houdt /dashboard al dicht, dit is de tweede deur.
@@ -14,6 +20,26 @@ async function wijzig(f: (s: Stand) => void) {
   f(s)
   await schrijfStand(s)
   revalidatePath("/dashboard", "layout")
+}
+
+// Mailing: een proef naar Nick zelf, of een concept in Resend. Versturen aan de lijst doet Nick daar.
+async function lezersmail(id: string) {
+  if (!(await isEigenaar((await cookies()).get(KOEKJE)?.value))) throw new Error("Niet ingelogd")
+  const m = MAILS.find((x) => x.id === id)
+  if (!m) throw new Error("Onbekende mail")
+  return m
+}
+
+export async function mailProef(id: string) {
+  const m = lezersMail(await lezersmail(id), BUSINESS.email, AFMELDEN_LOS)
+  await stuurMail({ ...m, onderwerp: `Proef: ${m.onderwerp}` }, `proef-${id}-${Date.now()}`)
+}
+
+export async function mailKlaarzetten(id: string) {
+  const m = await lezersmail(id)
+  if (m.id === WELKOM.id) throw new Error("Deze gaat vanzelf")
+  if (m.lijst === "Maandmail") await ruimLijstOp()
+  await maakConcept(m.lijst, lezersMail(m), AFZENDER, BUSINESS.email)
 }
 
 const tekst = (d: FormData, k: string, n = 300) => String(d.get(k) ?? "").trim().slice(0, n)
@@ -64,6 +90,13 @@ export async function bonIngewisseld(id: string, ingewisseld: boolean) {
   await wijzig((s) => {
     const b = s.bonnen.find((x) => x.id === id)
     if (b) b.ingewisseld = ingewisseld
+  })
+}
+
+export async function lidTerugbetaald(id: string) {
+  await wijzig((s) => {
+    const l = s.leden.find((x) => x.id === id)
+    if (l) l.terugbetaald = true
   })
 }
 

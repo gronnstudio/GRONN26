@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { leesStand, wijzigStand, type Stand } from "@/lib/beheer/stand"
 import { bestelMail, bonMail } from "@/lib/bevestiging"
+import { meldLid } from "@/lib/maandmail"
 import { mailAan, stuurBevestiging } from "@/lib/mail"
 import { haalBetaling } from "@/lib/mollie"
 
@@ -15,7 +16,18 @@ export async function POST(request: NextRequest) {
   const b = await haalBetaling(id)
   if (!b) return new NextResponse(null, { status: 404 })
   const status = b.status === "paid" ? "betaald" : ["canceled", "expired", "failed"].includes(b.status) ? "mislukt" : "open"
-  const bekend = zoek(await leesStand(), id)
+  const stand = await leesStand()
+  // De maandmail heeft een klantnummer: de eerste betaling en elke jaarlijkse incasso.
+  if (b.customerId && stand.leden.some((l) => l.klant === b.customerId)) {
+    try {
+      await meldLid(b, status)
+      return new NextResponse(null, { status: 200 })
+    } catch (e) {
+      console.error("Maandmail bijwerken mislukt", e)
+      return new NextResponse(null, { status: 500 })
+    }
+  }
+  const bekend = zoek(stand, id)
   if (!bekend) return new NextResponse(null, { status: 200 })
 
   // De mail gaat alleen bij de overgang naar betaald: een oude bestelling krijgt er geen.

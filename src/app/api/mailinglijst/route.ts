@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto"
 import { NextResponse, type NextRequest } from "next/server"
-import { lijstMail } from "@/lib/bevestiging"
+import { AFMELDEN_LOS, lezersMail, lijstMail } from "@/lib/bevestiging"
+import { WELKOM } from "@/lib/data/mailing"
 import { mailAan, stuurMail } from "@/lib/mail"
 import { leesSleutel, lijstId, maakSleutel, zetOpLijst } from "@/lib/mailinglijst"
 
@@ -42,6 +43,9 @@ export async function GET(request: NextRequest) {
     const email = leesSleutel(request.nextUrl.searchParams.get("s") ?? "")
     if (!email) return naar("verlopen")
     await zetOpLijst(email)
+    // Staat iemand er eenmaal op, dan mag een storing bij de welkomstmail dat niet als mislukt laten zien.
+    const sleutel = createHash("sha256").update(email).digest("hex")
+    await stuurMail(lezersMail(WELKOM, email, AFMELDEN_LOS), `welkom-${sleutel}`).catch((e) => console.error("Welkomstmail mislukt", e))
     return naar("aangemeld")
   } catch (e) {
     console.error("Bevestigen mailinglijst mislukt", e)

@@ -9,11 +9,11 @@ const API = "https://api.mollie.com/v2/payments"
 export const mollieAan = () => Boolean(process.env.MOLLIE_API_KEY)
 
 export type MollieStatus = "open" | "pending" | "authorized" | "paid" | "canceled" | "expired" | "failed"
-export type MollieBetaling = { id: string; status: MollieStatus; metadata?: { bestelling?: string }; _links: { checkout?: { href: string } } }
+export type MollieBetaling = { id: string; status: MollieStatus; metadata?: { bestelling?: string }; customerId?: string; subscriptionId?: string; amountRefunded?: { value: string }; amountChargedBack?: { value: string }; _links: { checkout?: { href: string } } }
 
 const kop = () => ({ Authorization: `Bearer ${process.env.MOLLIE_API_KEY}`, "Content-Type": "application/json" })
 
-export async function maakBetaling(b: { bedrag: number; omschrijving: string; terug: string; webhook?: string; bestelling: string }) {
+export async function maakBetaling(b: { bedrag: number; omschrijving: string; terug: string; webhook?: string; bestelling: string; /** Eerste betaling van een abonnement: met deze klant mag Mollie daarna incasseren. */ klant?: string }) {
   const r = await fetch(API, {
     method: "POST",
     headers: kop(),
@@ -24,6 +24,7 @@ export async function maakBetaling(b: { bedrag: number; omschrijving: string; te
       webhookUrl: b.webhook,
       locale: "nl_NL",
       metadata: { bestelling: b.bestelling },
+      ...(b.klant && { customerId: b.klant, sequenceType: "first" }),
     }),
   })
   if (!r.ok) throw new Error(`Mollie ${r.status}: ${await r.text()}`)
@@ -76,3 +77,39 @@ export async function maakBetaallink(b: { bedrag: number; omschrijving: string; 
   const j = (await r.json()) as { _links?: { paymentLink?: { href?: string } } }
   return j._links?.paymentLink?.href ?? null
 }
+
+// Abonnementen (de maandmail, 28 dec 2026): een klant, een eerste betaling via iDEAL en
+// daarna elk jaar een SEPA-incasso die Mollie zelf uitvoert.
+async function vraag<T>(pad: string, method = "GET", body?: unknown, sleutel?: string): Promise<T> {
+  const r = await fetch(`https://api.mollie.com/v2${pad}`, {
+    method,
+    headers: { ...kop(), ...(sleutel && { "Idempotency-Key": sleutel }) },
+    body: body ? JSON.stringify(body) : undefined,
+    cache: "no-store",
+  })
+  if (!r.ok) throw new Error(`Mollie ${method} ${r.status}`)
+  return (await r.json()) as T
+}
+
+/** Staat SEPA-incasso aan in het Mollie-profiel? Zo niet, dan verkopen we geen abonnement. */
+export async function incassoAan() {
+  if (!mollieAan()) return false
+  try {
+    const j = await vraag<{ _embedded: { methods: { id: string }[] } }>("/methods?sequenceType=recurring")
+    return j._embedded.methods.some((m) => m.id === "directdebit")
+  } catch {
+    return false
+  }
+}
+
+export const maakKlant = (naam: string, email: string) => vraag<{ id: string }>("/customers", "POST", { name: naam, email })
+
+export const maakAbonnement = (a: { klant: string; bedrag: number; start: string; omschrijving: string; webhook: string; sleutel: string }) =>
+  vraag<{ id: string }>(
+    `/customers/${a.klant}/subscriptions`,
+    "POST",
+    { amount: { currency: "EUR", value: a.bedrag.toFixed(2) }, interval: "12 months", startDate: a.start, description: a.omschrijving, webhookUrl: a.webhook },
+    a.sleutel,
+  )
+
+export const stopAbonnement = (klant: string, abonnement: string) => vraag(`/customers/${klant}/subscriptions/${abonnement}`, "DELETE")

@@ -53,7 +53,7 @@ export const VOORWAARDEN_CONSUMENT: LegalDocument = {
   title: "Algemene voorwaarden voor particuliere opdrachtgevers",
   kind: "voorwaarden",
   audience: "consument",
-  updated: "2026-12-21",
+  updated: "2026-12-28",
   status: "vastgesteld",
   intro:
     `Deze voorwaarden gelden voor alle offertes, opdrachten en overeenkomsten tussen ${BUSINESS.name} en particuliere opdrachtgevers. Ze zijn geschreven om leesbaar te zijn. Waar de wet de klant meer rechten geeft dan hieronder staat, geldt de wet — een voorwaarde kan een wettelijk consumentenrecht niet wegnemen.`,
@@ -256,13 +256,15 @@ export const VOORWAARDEN_CONSUMENT: LegalDocument = {
     {
       heading: "Bestellen via de website",
       body: [
-        "Dit artikel gaat over wat de koper op gronn.studio bestelt en betaalt, zoals een borderpakket dat wij opsturen of een cadeaubon. Dat is koop op afstand. Laat de koper een pakket door ons aanplanten, dan gelden voor het planten ook de artikelen over uitvoering en oplevering.",
+        "Dit artikel gaat over wat de koper op gronn.studio bestelt en betaalt, zoals een borderpakket dat wij opsturen, een cadeaubon of de maandmail. Dat is koop op afstand. Laat de koper een pakket door ons aanplanten, dan gelden voor het planten ook de artikelen over uitvoering en oplevering.",
         "De koop komt tot stand zodra de koper de betaling heeft afgerond. Wij bevestigen de bestelling per e-mail, met deze voorwaarden en het modelformulier voor herroeping erbij.",
         "Wij leveren binnen dertig dagen na de bestelling, tenzij bij het product een andere termijn staat. Lukt dat niet, dan laten wij dat weten en mag de koper de koop kosteloos ontbinden. De koper krijgt dan binnen veertien dagen het geld terug.",
         "Het risico van verlies of beschadiging gaat op de koper over zodra het pakket bij de koper, of bij iemand die de koper heeft aangewezen, is afgeleverd.",
         "De koper mag de koop binnen veertien dagen herroepen zonder opgave van redenen. Die termijn begint op de dag nadat de koper het pakket heeft ontvangen. Wie herroept, meldt dat binnen die termijn, met een e-mail of het modelformulier, en stuurt het pakket binnen veertien dagen na die melding terug. De kosten van het terugsturen zijn voor de koper. De planten worden in die tijd behandeld zoals een winkel dat zou doen: water geven, niet uitplanten. Zijn ze minder waard doordat ze meer zijn gebruikt dan nodig was om ze te bekijken, dan mogen wij dat verrekenen.",
         "Na een herroeping betalen wij binnen veertien dagen terug wat de koper heeft betaald, met de standaard verzendkosten van de heenzending. Wij mogen wachten met terugbetalen tot wij het pakket terug hebben of de koper laat zien dat het is teruggestuurd.",
         "Een cadeaubon kan binnen veertien dagen na aankoop worden herroepen, zolang hij niet is ingewisseld. Een cadeaubon is twee jaar geldig vanaf de aankoopdatum. Hij wordt niet in geld uitbetaald; wat na een besteding overblijft, blijft tot de einddatum op de bon staan.",
+        "De maandmail is een abonnement van een jaar, dat de koper vooraf betaalt. Daarna wordt het steeds verlengd en schrijven wij elk jaar op dezelfde datum het abonnementsgeld automatisch af, tot de koper opzegt. Verandert de prijs, dan laten wij dat minstens een maand voor de afschrijving weten.",
+        "De koper kan de maandmail op elk moment opzeggen, via de eigen pagina in de welkomstmail of met een e-mail. In het eerste jaar loopt het abonnement door tot het einde van dat jaar. Daarna stopt het meteen en betalen wij de hele maanden terug die nog over zijn. Binnen veertien dagen na de aankoop mag de koper herroepen; dan stopt de maandmail en betalen wij alles terug.",
         "Planten zijn levend materiaal. De koper controleert het pakket bij ontvangst en meldt een beschadigde of zieke plant binnen twee maanden na ontdekking van het gebrek, het liefst met een foto; wij vervangen de plant of betalen hem terug. Een plant die gezond is aangekomen maar in de tuin niet aanslaat door droogte, vorst, een verkeerde standplaats of te weinig verzorging, is geen gebrek van het pakket. De wettelijke rechten van de koper blijven altijd gelden.",
       ],
     },

@@ -53,6 +53,7 @@ export const VAKKEN: Vak[] = [
       { naam: "Catalogus", href: "/dashboard/catalogus" },
       { naam: "Leveranciers", href: "/dashboard/leveranciers" },
       { naam: "Vragenlijst", href: "/dashboard/vragenlijst" },
+      { naam: "Mailing", href: "/dashboard/mailing" },
       { naam: "Social", href: "/dashboard/social" },
       { naam: "Instagram", href: "/dashboard/instagram" },
       { naam: "Links", href: "/dashboard/links" },
