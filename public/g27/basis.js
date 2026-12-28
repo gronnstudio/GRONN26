@@ -129,12 +129,12 @@ ${['werk', 'studio', 'prijzen'].map(id => link(id, 'tel', icoon(id), MENU[id][0]
 </nav>
 <a class="boven omhoog" href="#top" aria-label="${T('Naar boven')}">${ring(56, 56)}${icoon('omhoog')}</a>
 <div class="menu" id="menu" popover>${Object.keys(MENU).map(id => link(id, '', MENU[id][0])).join('')}<hr>
-<button type="button" data-paneel="weergave">${TALEN ? T('Weergave, taal en geluid') : T('Weergave en geluid')}${icoon('weergave')}</button>
+<button type="button" data-paneel="weergave">${T('Instellingen')}${icoon('weergave')}</button>
 <button type="button" data-paneel="toegankelijk">${T('Toegankelijkheid')}${icoon('toegankelijk')}</button>
 <button type="button" data-paneel="cookies">Cookies${icoon('cookies')}</button></div>
 <div class="zij" role="group" aria-label="${T('Geluid en weergave')}">
 <button type="button" data-geluid aria-pressed="false">${golf}<span>${T('Geluid')}</span></button>
-<button type="button" data-paneel="weergave">${icoon('weergave')}<span>${TALEN ? T('Weergave, taal en geluid') : T('Weergave en geluid')}</span></button>
+<button type="button" data-paneel="weergave">${icoon('weergave')}<span>${T('Instellingen')}</span></button>
 <button type="button" data-paneel="toegankelijk">${icoon('toegankelijk')}<span>${T('Toegankelijkheid')}</span></button>
 <button type="button" data-paneel="cookies">${icoon('cookies')}<span>Cookies</span></button>
 </div>`)
@@ -199,12 +199,12 @@ for (const f of document.querySelectorAll('.brief')) f.addEventListener('submit'
 // Komt er een bij, zet hem hier (en in de privacyverklaring): dan vraagt de site het zelf en laadt het script pas na Toestaan.
 const COOKIES = window.COOKIES || []
 
-// Weergave (taal, kleur en geluid), toegankelijkheid en cookies. Toepassen en bewaren doet weergave.js.
+// Instellingen (taal, letter, kleur en geluid), toegankelijkheid en cookies. Toepassen en bewaren doet weergave.js.
 if (HOOFD) {
   const keus = (naam, titel, rij) => `<fieldset><legend>${titel}</legend><div class="keus">${rij.map(([w, t]) => `<label><input type="radio" name="${naam}" value="${w}">${t}</label>`).join('')}</div></fieldset>`
   const schakel = (naam, titel) => `<label class="schakel"><span>${titel}</span><input type="checkbox" role="switch" name="${naam}"></label>`
   const taal = (pad, naam, kort) => `<a href="${pad + (pad && HIER === '/' ? '' : HIER)}" lang="${kort}" hreflang="${kort}"${pad === TAALPAD ? ' aria-current="true"' : ''}>${naam}</a>`
-  document.body.insertAdjacentHTML('beforeend', `<form class="paneel" id="weergave" popover aria-label="${TALEN ? T('Weergave, taal en geluid') : T('Weergave en geluid')}"><h2>${T('Weergave')}</h2>
+  document.body.insertAdjacentHTML('beforeend', `<form class="paneel" id="weergave" popover aria-label="${T('Instellingen')}"><h2>${T('Instellingen')}</h2>
 ${TALEN ? `<fieldset><legend>${T('Taal')}</legend><div class="keus">${taal('', 'Nederlands', 'nl')}${taal('/en', 'English', 'en')}${taal('/de', 'Deutsch', 'de')}</div></fieldset>` : ''}
 ${keus('kop', T('Lettertype van de koppen'), [['syne', 'Syne'], ['montserrat', 'Montserrat']])}
 ${keus('kleur', T('Kleur'), [['licht', T('Licht')], ['donker', T('Donker')], ['auto', T('Auto')]])}
