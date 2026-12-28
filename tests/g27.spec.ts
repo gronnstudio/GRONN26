@@ -206,11 +206,12 @@ test("Kennismaken op de telefoon: niets onzichtbaars over de pagina, scrollen we
 })
 
 test("voet: alle links bestaan, en het dashboard vraagt om inloggen", async ({ page, request }) => {
-  for (const pagina of ["/", "/kennismaken", "/de/over", "/faq"]) {
+  for (const pagina of ["/", "/kennismaken", "/de/over", "/shop", "/en/shop/vijverrand", "/faq"]) {
     await page.goto(pagina)
     const links = await page.locator("footer nav a").evaluateAll((l) => l.map((a) => a.getAttribute("href")!))
     expect(links, pagina).toContain("/dashboard")
     await page.setViewportSize({ width: 390, height: 800 })
+    expect(await page.locator("footer nav a:visible").evaluateAll((l) => new Set(l.map((a) => Math.round(a.getBoundingClientRect().left))).size), `${pagina}: twee kolommen`).toBe(2)
     expect(await page.locator("footer nav a").evaluateAll((l) => l.filter((a) => a.getBoundingClientRect().right > innerWidth - 10).map((a) => a.textContent)), pagina).toEqual([])
     for (const href of links.filter((h) => h.startsWith("/") && h !== "/dashboard")) expect((await request.get(href)).status(), `${pagina} → ${href}`).toBe(200)
   }
@@ -243,4 +244,10 @@ test("omlaag trekken vernieuwt, doortrekken gaat een pagina terug", async ({ bro
   await trek(360)
   await expect(page).toHaveURL(/\/$/)
   await context.close()
+})
+
+test("proefbetaling van 1 euro: alleen na inloggen", async ({ request }) => {
+  const r = await request.get("/tuinen/cadeaubon/proef", { maxRedirects: 0 })
+  expect(r.status()).toBe(307)
+  expect(r.headers().location).toContain("/api/inloggen")
 })

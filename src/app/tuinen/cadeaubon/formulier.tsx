@@ -13,8 +13,8 @@ import { koop } from "./acties"
 const veld = "block w-full min-w-0 rounded-[12px] border border-gedempt bg-veld px-4 py-3 text-[18px] text-inkt outline-none placeholder:text-voorbeeld focus:border-inkt focus:shadow-[0_0_0_1px_var(--inkt)]"
 const chip = "inline-flex min-h-[var(--knop)] items-center rounded-full border border-gedempt px-4 py-2 text-[15px] tabular-nums peer-checked:border-inkt peer-checked:bg-inkt peer-checked:text-grond peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-inkt"
 
-export function BonFormulier({ online }: { online: boolean }) {
-  const [vast, setVast] = useState<number | null>(BON_BEDRAGEN[1])
+export function BonFormulier({ online, proef = false }: { online: boolean; proef?: boolean }) {
+  const [vast, setVast] = useState<number | null>(proef ? 1 : BON_BEDRAGEN[1])
   const [eigen, setEigen] = useState("")
   const bedrag = vast ?? Number(eigen || 0)
   const [doosje, setDoosje] = useState(false)
@@ -30,7 +30,8 @@ export function BonFormulier({ online }: { online: boolean }) {
       </div>
 
       <form action={actie} className="grid gap-7">
-        <fieldset className="m-0 border-0 p-0">
+        <input type="hidden" name="bedrag" value={bedrag} />
+        {!proef && <fieldset className="m-0 border-0 p-0">
           <legend className="lbl mb-3 p-0">Bedrag</legend>
           <div className="flex flex-wrap gap-2">
             {BON_BEDRAGEN.map((b) => (
@@ -64,8 +65,7 @@ export function BonFormulier({ online }: { online: boolean }) {
               </span>
             </label>
           )}
-          <input type="hidden" name="bedrag" value={bedrag} />
-        </fieldset>
+        </fieldset>}
 
         <div className="grid gap-5 sm:grid-cols-2">
           <label className="flex flex-col gap-2">
@@ -141,7 +141,7 @@ export function BonFormulier({ online }: { online: boolean }) {
             <span className="lbl block text-gedempt">Totaal, incl. btw</span>
             <span className="syne text-[clamp(32px,4vw,44px)] leading-none tabular-nums">{priceLabel(totaal)}</span>
           </p>
-          <button disabled={bezig || !online || bedrag < BON_MIN || bedrag > BON_MAX} className="knop bg-oranje text-antraciet disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-inkt">
+          <button disabled={bezig || !online || (!proef && (bedrag < BON_MIN || bedrag > BON_MAX))} className="knop bg-oranje text-antraciet disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-inkt">
             {bezig ? "Even geduld…" : "Kopen en betalen →"}
           </button>
         </div>
