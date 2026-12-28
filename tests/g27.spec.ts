@@ -204,3 +204,15 @@ test("Kennismaken op de telefoon: niets onzichtbaars over de pagina, scrollen we
   await expect.poll(() => page.evaluate(() => (document.querySelector(".kader.aan") as HTMLIFrameElement).contentWindow!.scrollY)).toBeGreaterThan(200)
   await context.close()
 })
+
+test("voet: alle links bestaan, en het dashboard vraagt om inloggen", async ({ page, request }) => {
+  for (const pagina of ["/", "/kennismaken", "/de/over", "/faq"]) {
+    await page.goto(pagina)
+    const links = await page.locator("footer nav a").evaluateAll((l) => l.map((a) => a.getAttribute("href")!))
+    expect(links, pagina).toContain("/dashboard")
+    for (const href of links.filter((h) => h.startsWith("/") && h !== "/dashboard")) expect((await request.get(href)).status(), `${pagina} → ${href}`).toBe(200)
+  }
+  const r = await request.get("/dashboard", { maxRedirects: 0 })
+  expect(r.status()).toBe(307)
+  expect(r.headers().location).toContain("/api/inloggen")
+})
