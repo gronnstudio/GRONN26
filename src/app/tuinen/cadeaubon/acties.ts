@@ -4,6 +4,7 @@ import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { BON_MAX, BON_MIN, DOOSJE_PRIJS, bonNummer, geldigTot } from "@/lib/data/cadeaubon"
 import { priceLabel } from "@/lib/format"
+import { rol } from "@/lib/crm/toegang"
 import { leesStand, nieuweId, opslagAan, schrijfStand } from "@/lib/beheer/stand"
 import { maakBetaling, mollieAan } from "@/lib/mollie"
 
@@ -21,7 +22,9 @@ export async function koop(_: Uitkomst, d: FormData): Promise<Uitkomst> {
   const boodschap = kort(d.get("boodschap"), 140)
   const naam = kort(d.get("naam"), 80)
   const email = kort(d.get("email"), 160)
-  if (!Number.isInteger(bedrag) || bedrag < BON_MIN || bedrag > BON_MAX) return { fout: `Kies een bedrag tussen ${priceLabel(BON_MIN)} en ${priceLabel(BON_MAX)}, in hele euro's.` }
+  // De eigenaar mag met € 1 uitproberen of betalen werkt (/tuinen/cadeaubon/proef)
+  const proef = bedrag === 1 && (await rol()) === "eigenaar"
+  if (!proef && (!Number.isInteger(bedrag) || bedrag < BON_MIN || bedrag > BON_MAX)) return { fout: `Kies een bedrag tussen ${priceLabel(BON_MIN)} en ${priceLabel(BON_MAX)}, in hele euro's.` }
   if (!voor || !van) return { fout: "Vul in voor wie de bon is en van wie." }
   if (!naam || !/^\S+@\S+\.\S+$/.test(email)) return { fout: "Vul je naam en e-mail in." }
   const doosje = d.get("vorm") === "doosje"
