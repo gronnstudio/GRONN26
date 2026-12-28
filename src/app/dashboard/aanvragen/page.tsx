@@ -8,6 +8,7 @@ import { leesKlanten } from "@/lib/beheer/klanten"
 import { leesStand } from "@/lib/beheer/stand"
 import { klantrij } from "@/lib/crm/dossier"
 import { vandaagNL } from "@/lib/crm/overzicht"
+import { datumLang } from "@/lib/data/cadeaubon"
 import { euro } from "@/lib/format"
 import { aanvraagKlaar, aanvraagNaarKlant, bestellingKlaar, bonIngewisseld, bonVerstuurd, nieuweAanvraag } from "../acties"
 
@@ -100,7 +101,7 @@ export default async function Aanvragen({ searchParams }: { searchParams: Promis
               rijen={bonnen.map((b) => ({
                 id: b.id,
                 cellen: [
-                  <a key="b" href={`/tuinen/cadeaubon/bon?b=${b.id}`}>{b.nummer}<small>Voor {b.voor}, van {b.van}. Geldig tot en met {b.geldigTot}</small></a>,
+                  <a key="b" href={`/tuinen/cadeaubon/bon?b=${b.id}`}>{b.nummer}<small>Voor {b.voor}, van {b.van}. Geldig tot en met {datumLang(b.geldigTot)}</small></a>,
                   <span key="k">{b.naam}<small><a href={contactLink(b.email)}>{b.email}</a></small></span>,
                   b.adres ? <span key="d">{b.verstuurd ? "Verstuurd" : b.adres}</span> : null,
                   euro(b.bedrag),
