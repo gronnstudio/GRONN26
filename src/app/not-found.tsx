@@ -23,7 +23,7 @@ export default function NietGevonden() {
     <>
       <Opening
         label={{ nl: "404 · Pagina niet gevonden", en: "404 · Page not found" }}
-        titel={{ nl: "Hier groeit\nnog niets.", en: "Nothing grows\nhere yet." }}
+        titel={{ nl: "Hier groeit\nnog niets", en: "Nothing grows\nhere yet" }}
       />
 
       <div className="wrap">
@@ -37,7 +37,7 @@ export default function NietGevonden() {
               style={{ "--i": i } as CSSProperties}
               className="group grid grid-cols-[32px_minmax(0,1fr)_auto] items-baseline gap-x-3 border-b border-lijn py-[22px] no-underline md:grid-cols-[60px_minmax(0,1fr)_auto] md:gap-x-8"
             >
-              <span className="lbl text-gedempt">{String(i + 1).padStart(2, "0")}</span>
+              <span className="lbl g-nummer text-gedempt">{String(i + 1).padStart(2, "0")}</span>
               <span className="syne text-[clamp(22px,2.3vw,32px)] tracking-[-.02em] underline-offset-[6px] group-hover:underline group-focus-visible:underline">
                 <T t={w.naam} />
               </span>

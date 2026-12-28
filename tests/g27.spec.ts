@@ -24,6 +24,17 @@ test("dashboard, kassa en cadeaubon blijven zoals ze zijn", async ({ request }) 
   }
 })
 
+test("pagina's die hier blijven dragen dezelfde stijl", async ({ page }) => {
+  for (const pad of ["/tuinen/cadeaubon", "/moodboard", "/faq", "/bestaat-niet"]) {
+    await page.goto(pad)
+    await expect(page.locator("body"), pad).toHaveCSS("background-color", "rgb(245, 240, 230)")
+    await expect(page.locator(".g-voet"), pad).toBeAttached()
+    await expect(page.locator(".zij-insta"), pad).toBeHidden()
+  }
+  await page.goto("/faq")
+  expect(await page.locator("details:not([open])").count()).toBe(0)
+})
+
 test("Engels en Duits hebben eigen adressen, wat er niet is gaat naar het Nederlands", async ({ request }) => {
   for (const [pad, taal] of [["/en", "en"], ["/en/prijzen", "en"], ["/de/werk/vijverrenovatie", "de"], ["/de", "de"]]) {
     const r = await request.get(pad, { maxRedirects: 0 })

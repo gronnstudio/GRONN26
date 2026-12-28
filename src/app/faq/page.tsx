@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { faqSchema, faqVragen } from "@/components/faq/vragen"
 import { VraagRegel } from "@/components/faq/vraag-regel"
 import { Opening } from "@/components/wereld/opening"
+import { G27_AAN } from "@/lib/g27-aan"
 import { T } from "@/components/taal"
 
 export const metadata: Metadata = {
@@ -40,7 +41,7 @@ export default function FaqPagina() {
       <div className="wrap mt-[clamp(64px,8vw,120px)]">
         <div>
           {lijst.map((v, i) => (
-            <VraagRegel key={v.id} vraag={v} en={lijstEn[i]} nummer={i + 1} open={i === 0} />
+            <VraagRegel key={v.id} vraag={v} en={lijstEn[i]} nummer={i + 1} open={G27_AAN || i === 0} />
           ))}
         </div>
         <p className="lbl mt-4 max-w-[60ch] text-gedempt"><T t={{ nl: "Alle prijzen inclusief btw", en: "All prices include VAT" }} /></p>

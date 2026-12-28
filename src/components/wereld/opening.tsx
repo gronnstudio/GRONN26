@@ -1,4 +1,5 @@
 import { ViewTransition, type ReactNode } from "react"
+import { G27_AAN } from "@/lib/g27-aan"
 import { Foto } from "@/components/foto"
 import { Beide, T, type Tekst } from "@/components/taal"
 import type { Foto as FotoData } from "@/lib/data/vijverrenovatie"
@@ -33,7 +34,8 @@ export function Opening({
   morph?: string
   children?: ReactNode
 }) {
-  const vlak = (t: string) => t.replace(/\n/g, " ")
+  // op de nieuwe site staat er een oranje punt achter de kop (g27.css), dus geen gewone
+  const vlak = (t: string) => t.replace(/\n/g, " ").replace(G27_AAN ? /\.$/ : /$^/, "")
   const beeld = foto ? (
     <Foto foto={foto} priority sizes="(min-width: 1344px) 1280px, 100vw" className="w-beeld" />
   ) : sfeerbeeld ? (
