@@ -89,7 +89,8 @@ test("voet op Home: het woordmerk staat onder de gegevens", async ({ page }) => 
 test("geluid speelt door bij een klik in het menu, terug werkt gewoon", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/")
-  await page.locator(".zij [data-geluid]").click()
+  await page.locator('.zij [data-paneel="weergave"]').click()
+  await page.locator("#weergave [data-geluid]").click()
   // Blijft dit merkje staan, dan is de pagina met het geluid niet herladen
   await page.evaluate(() => { document.body.dataset.zelfde = "ja" })
   await page.locator('.dock a.desk[href="/werk"]').click()
@@ -250,4 +251,35 @@ test("proefbetaling van 1 euro: alleen na inloggen", async ({ request }) => {
   const r = await request.get("/tuinen/cadeaubon/proef", { maxRedirects: 0 })
   expect(r.status()).toBe(307)
   expect(r.headers().location).toContain("/api/inloggen")
+})
+
+test("cookies: geen cookies en dus geen melding, het menu legt het uit", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.goto("/")
+  await expect(page.locator("#cookies")).toBeHidden()
+  expect(await context.cookies()).toEqual([])
+  await page.locator('.dock [popovertarget="menu"]').click()
+  await page.locator('#menu [data-paneel="cookies"]').click()
+  await expect(page.locator("#cookies")).toBeVisible()
+  await expect(page.locator("#cookies")).toContainText("geen cookies")
+  await expect(page.locator("#cookies button")).toHaveCount(0)
+})
+
+test("cookies: komt er een dienst bij, dan vraagt de site het en laadt die pas na Toestaan", async ({ page }) => {
+  let geladen = 0
+  await page.route("**/proefdienst.js", (r) => { geladen++; return r.fulfill({ contentType: "text/javascript", body: "" }) })
+  await page.addInitScript(() => { Object.assign(window, { COOKIES: [{ naam: "Proefdienst", script: "/proefdienst.js" }] }) })
+  await page.goto("/over")
+  const vraag = page.locator("#cookies")
+  await expect(vraag).toContainText("Proefdienst")
+  await vraag.getByRole("button", { name: "Weigeren" }).click()
+  await page.reload()
+  await expect(vraag).toBeHidden()
+  expect(geladen).toBe(0)
+  await page.locator('.zij [data-paneel="cookies"]').click()
+  await vraag.getByRole("button", { name: "Toestaan" }).click()
+  await expect.poll(() => geladen).toBe(1)
+  await page.reload()
+  await expect(vraag).toBeHidden()
+  await expect.poll(() => geladen).toBe(2)
 })
