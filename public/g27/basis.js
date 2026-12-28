@@ -203,7 +203,12 @@ const COOKIES = window.COOKIES || []
 if (HOOFD) {
   const keus = (naam, titel, rij) => `<fieldset><legend>${titel}</legend><div class="keus">${rij.map(([w, t]) => `<label><input type="radio" name="${naam}" value="${w}">${t}</label>`).join('')}</div></fieldset>`
   const schakel = (naam, titel) => `<label class="schakel"><span>${titel}</span><input type="checkbox" role="switch" name="${naam}"></label>`
-  const taal = (pad, naam, kort) => `<a href="${pad + (pad && HIER === '/' ? '' : HIER)}" lang="${kort}" hreflang="${kort}"${pad === TAALPAD ? ' aria-current="true"' : ''}>${naam}</a>`
+  const VLAG = {
+    nl: '<path fill="#f5f5f5" d="M0 0h24v24H0z"/><path fill="#ae1c28" d="M0 0h24v8H0z"/><path fill="#21468b" d="M0 16h24v8H0z"/>',
+    en: '<path fill="#012169" d="M0 0h24v24H0z"/><path stroke="#fff" stroke-width="5" d="m0 0 24 24M24 0 0 24"/><path stroke="#c8102e" stroke-width="2" d="m0 0 24 24M24 0 0 24"/><path stroke="#fff" stroke-width="8" d="M12 0v24M0 12h24"/><path stroke="#c8102e" stroke-width="4.5" d="M12 0v24M0 12h24"/>',
+    de: '<path fill="#000" d="M0 0h24v8H0z"/><path fill="#d00" d="M0 8h24v8H0z"/><path fill="#ffce00" d="M0 16h24v8H0z"/>',
+  }
+  const taal = (pad, naam, kort) => `<a href="${pad + (pad && HIER === '/' ? '' : HIER)}" lang="${kort}" hreflang="${kort}" aria-label="${kort.toUpperCase()}, ${naam}"${pad === TAALPAD ? ' aria-current="true"' : ''}><svg class="vlag" viewBox="0 0 24 24" aria-hidden="true">${VLAG[kort]}</svg>${kort.toUpperCase()}</a>`
   document.body.insertAdjacentHTML('beforeend', `<form class="paneel" id="weergave" popover aria-label="${T('Instellingen')}"><h2>${T('Instellingen')}</h2>
 ${TALEN ? `<fieldset><legend>${T('Taal')}</legend><div class="keus">${taal('', 'Nederlands', 'nl')}${taal('/en', 'English', 'en')}${taal('/de', 'Deutsch', 'de')}</div></fieldset>` : ''}
 ${keus('kop', T('Lettertype van de koppen'), [['syne', 'Syne'], ['montserrat', 'Montserrat']])}

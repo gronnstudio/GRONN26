@@ -151,6 +151,8 @@ html:not(.klinkt) .zij [data-geluid]{display:none}
 .paneel legend{margin-bottom:9px;padding:0;color:var(--licht);font-size:15px}
 .paneel .keus{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;border-radius:99px;background:#ffffff1a}
 .paneel .keus :is(a,label){display:grid;place-items:center;min-height:44px;border-radius:99px;font-size:15px;font-weight:500;cursor:pointer}
+.paneel .keus a{grid-auto-flow:column;justify-content:center;gap:9px}
+.vlag{width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 1px #8888}
 .paneel .keus input{position:absolute;opacity:0;pointer-events:none}
 .paneel .keus :is(label:has(:checked),[aria-current]){background:var(--creme);color:var(--zwart)}
 .paneel .keus label:has(:focus-visible){outline:3px solid var(--oranje);outline-offset:2px}
