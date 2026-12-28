@@ -223,3 +223,6 @@ html:not(.montserrat,.letter) :is(h1,h2,h3,.haak,.woord){font-family:Syne,Montse
 .in-kader{overflow:hidden}
 .kader.aan{visibility:visible}
 .in-kader body>:not(.kader){visibility:hidden}
+
+/* Twee keer tikken gaat naar Home, dus niet inzoomen */
+.omhoog{touch-action:manipulation}

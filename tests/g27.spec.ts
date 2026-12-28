@@ -139,3 +139,15 @@ test("geluid op de iPhone: speelt als muziek, ook met het schuifje op stil", asy
   await expect(knop).toHaveAttribute("aria-pressed", "false")
   expect(await soort()).toBe("auto")
 })
+
+test("knop naar boven: bovenaan een pagina terug, twee keer snel naar Home", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/prijzen")
+  await page.locator(".boven").click()
+  await page.waitForURL(/\/over$/)
+  await page.goto("/prijzen")
+  await page.locator(".boven").dblclick()
+  await page.waitForURL(/localhost:\d+\/$/)
+  await expect(page.locator("body")).toHaveAttribute("data-pagina", "home")
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+})
