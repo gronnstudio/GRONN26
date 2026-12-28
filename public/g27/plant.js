@@ -4,7 +4,7 @@
 function maakPlant(cv, sectie) {
   const B = 672, HB = 4096, STAM = 336 // maat van de foto's en het midden van de stam daarin
   const tekst = sectie.querySelector('.k'), gl = cv.getContext('webgl', { premultipliedAlpha: true, antialias: false })
-  const beelden = ['stam.webp', 'rank.webp', 'groei.png'].map(f => Object.assign(new Image(), { src: '/g27/img/' + f }))
+  const beelden = ['/g27/img/stam.webp', '/g27/img/rank.webp', '/g27/img/groei.png'].map(src => Object.assign(new Image(), { src }))
   let L = 0, S = 1, klaar = -1, plek, breedte = innerWidth, laatst
 
   if (!gl) { cv.hidden = true; return () => {} }

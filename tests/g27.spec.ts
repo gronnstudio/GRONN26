@@ -115,3 +115,14 @@ test("koppen in Syne, Montserrat is te kiezen en geldt ook op de oude pagina's",
   await page.goto("/faq")
   await expect(page.locator("h1")).toHaveCSS("font-weight", "300")
 })
+
+test("alle beelden en bestanden bestaan, ook wat scripts zelf laden", async ({ page }) => {
+  const mis: string[] = []
+  page.on("response", (r) => { if (r.status() >= 400 && r.url().includes("/g27/")) mis.push(r.url()) })
+  page.on("pageerror", (e) => mis.push(e.message))
+  for (const pad of ["/", "/werk", "/over", "/prijzen", "/journaal", "/shop", "/kennismaken", "/werk/vijverrenovatie"]) {
+    await page.goto(pad)
+    await page.waitForLoadState("networkidle")
+  }
+  expect(mis).toEqual([])
+})
