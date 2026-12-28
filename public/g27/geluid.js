@@ -22,17 +22,26 @@
   function meng() {
     if (!c) return
     // voorbij de opening en op de andere pagina's zacht op de achtergrond
-    const weg = 1 - .6 * klem(s - 3.6), zet = (k, v) => k.gain.setTargetAtTime(v * weg, c.currentTime, .3)
-    zet(vogels, mix(.5, .3, klem(s / 3)))
-    zet(water, mix(.08, .6, klem(s / 3)))
+    const weg = 1 - .45 * klem(s - 3.6), zet = (k, v) => k.gain.setTargetAtTime(v * weg, c.currentTime, .3)
+    zet(vogels, mix(.9, .55, klem(s / 3)))
+    zet(water, mix(.15, .8, klem(s / 3)))
   }
-  function speel() {
-    const aan = staat()
+  // Hoor je het ook echt? Na herladen houdt de browser het geluid tegen tot je iets aantikt: de knop staat dan uit.
+  const klinkt = () => staat() && c?.state === 'running'
+  function toon() {
+    const aan = KADER ? !!parent.geluid?.klinkt() : klinkt()
     document.documentElement.classList.toggle('klinkt', aan)
     for (const k of knoppen) k.setAttribute('aria-pressed', aan)
-    if (KADER) return parent.geluid?.speel()
+  }
+  const meld = () => { toon(); raam?.contentWindow.dispatchEvent(new Event('geluid')) }
+  function speel() {
+    if (KADER) { parent.geluid?.speel(); return toon() }
+    const aan = staat()
+    // iPhone: speel als muziek, anders zwijgt het zodra het schuifje aan de zijkant op stil staat
+    if (navigator.audioSession) navigator.audioSession.type = aan ? 'playback' : 'auto'
     if (aan && !c) {
       c = new AudioContext()
+      c.onstatechange = meld
       hoofd = c.createGain()
       hoofd.gain.value = 0
       hoofd.connect(c.destination)
@@ -40,23 +49,27 @@
       water = lusje('water')
       meng()
     }
-    if (!c) return
-    if (aan) c.resume()
-    hoofd.gain.setTargetAtTime(aan ? .7 : 0, c.currentTime, .4)
+    if (c && aan) c.resume()
+    if (c) hoofd.gain.setTargetAtTime(aan ? 1 : 0, c.currentTime, .4)
+    meld()
   }
   for (const k of knoppen) k.addEventListener('click', () => {
-    if (!staat()) sessionStorage.setItem('geluid-begin', Date.now())
-    sessionStorage.setItem('geluid', staat() ? '0' : '1')
+    const aan = !(KADER ? parent.geluid?.klinkt() : klinkt())
+    if (aan && !staat()) sessionStorage.setItem('geluid-begin', Date.now())
+    sessionStorage.setItem('geluid', aan ? '1' : '0')
     speel()
   })
-  // Sommige browsers laten geluid op een nieuwe pagina pas toe na de eerste tik of toets
-  for (const e of ['pointerup', 'keydown']) addEventListener(e, () => { if (staat() && c?.state === 'suspended') c.resume() })
+  addEventListener('geluid', toon)
+  // Tegengehouden of onderbroken (telefoontje, andere app)? De eerste tik of toets zet het weer aan.
+  for (const e of ['pointerup', 'touchend', 'keydown']) addEventListener(e, ev => {
+    if (staat() && !ev.target.closest?.('[data-geluid]') && !(KADER ? parent.geluid?.klinkt() : klinkt())) speel()
+  })
   document.addEventListener('visibilitychange', () => c && (document.hidden ? c.suspend() : staat() && c.resume()))
   addEventListener('pageshow', e => { if (e.persisted) { plek(eigen); speel() } })
   // De opening van de voorpagina geeft door hoe ver je bent
   const plek = nu => { if (Math.abs(nu - s) > .02) { s = nu; meng() } }
   addEventListener('tuinplek', e => { eigen = e.detail; KADER ? parent.geluid?.plek(eigen) : plek(eigen) })
   if (KADER) parent.geluid?.plek(document.body.dataset.pagina === 'home' ? 0 : 4.6)
-  else window.geluid = { speel, plek }
+  else window.geluid = { speel, plek, klinkt }
   speel()
 }

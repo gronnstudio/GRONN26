@@ -260,7 +260,7 @@ if (!PROEF) {
   let deur, frame, voet, rek, t = 0, weg = false, sinds = 0, vinger = false, stil
   // Terug: de pagina ervoor in dezelfde rij; van een project, stuk of pakket naar de lijst waar het bij hoort
   const terugPad = HIER === '/' ? null : Object.keys(DOOR).find(k => DOOR[k] === HIER) || (DOOR['/' + HIER.split('/')[1]] && '/' + HIER.split('/')[1]) || '/'
-  const terugId = terugPad && (PLEK[terugPad] || terugPad.slice(1))
+  let terugId = terugPad && (PLEK[terugPad] || terugPad.slice(1))
   let v = 0
   const doel = na || DOOR[HIER] || zonderTaal(document.querySelector('.volgend')?.getAttribute('href'))
   if (doel) {
@@ -351,18 +351,31 @@ if (!PROEF) {
   if (terugPad && !EINDE) {
     document.body.insertAdjacentHTML('beforeend', `<div class="terug" aria-hidden="true"><span>${T('Terug naar')} <b></b></span><i></i></div><div class="deur links" aria-hidden="true" inert></div>`)
     const balk = document.querySelector('.terug'), links = document.querySelector('.deur.links'), knoppen = document.querySelectorAll('.omhoog')
-    let gaat = false, leeg, terugFrame
+    let gaat = false, leeg, terugFrame, huis = false, getikt = -1e3
     balk.querySelector('b').textContent = naamVan(terugPad)
     html.classList.add('kan-terug')
     const laad = () => {
       if (terugFrame || navigator.connection?.saveData) return
       terugFrame = document.createElement('iframe')
-      terugFrame.name = 'einde'
-      terugFrame.src = thuis(terugPad)
+      if (!huis) terugFrame.name = 'einde'
+      terugFrame.src = thuis(huis ? '/' : terugPad)
       terugFrame.tabIndex = -1
       links.append(terugFrame)
     }
-    const ga = () => { sessionStorage.setItem('door', terugPad); sessionStorage.setItem('einde', terugPad); ga(thuis(terugPad)) }
+    const weer = () => {
+      const pad = huis ? '/' : terugPad
+      sessionStorage.setItem('door', pad)
+      if (!huis) sessionStorage.setItem('einde', pad)
+      ga(thuis(pad))
+    }
+    // Twee keer snel tikken op de knop: niet een pagina terug maar naar het begin van Home
+    const naarHuis = () => {
+      huis = true
+      terugId = 'home'
+      balk.querySelector('b').textContent = naamVan('/')
+      terugFrame?.remove()
+      terugFrame = null
+    }
     const zetV = (nu, rustig) => {
       v = klem(nu)
       html.classList.toggle('rustig', !!rustig)
@@ -378,9 +391,9 @@ if (!PROEF) {
       clearTimeout(leeg)
       if (v === 1) {
         gaat = true
-        if (RUST) return ga()
+        if (RUST) return weer()
         links.classList.add('in')
-        links.addEventListener('transitionend', ga, { once: true })
+        links.addEventListener('transitionend', weer, { once: true })
       } else if (!vast) leeg = setTimeout(los, 700)
     }
     // Vinger: alleen als de veeg bovenaan begint, zodat uitlopen naar boven niets doet
@@ -402,9 +415,13 @@ if (!PROEF) {
       addEventListener('touchcancel', klaar)
     }, { passive: true })
     for (const k of knoppen) k.addEventListener('click', e => {
-      if (scrollY > 48) return
+      const dubbel = e.timeStamp - getikt < 450
+      getikt = e.timeStamp
+      if (gaat || huis) return e.preventDefault()
+      if (dubbel) naarHuis()
+      else if (scrollY > 48) return
       e.preventDefault()
-      if (RUST) return ga()
+      if (RUST) return void setTimeout(() => { if (dubbel || !huis) weer() }, dubbel ? 0 : 450)
       laad()
       const start = performance.now(), van = v
       const vul = nu => { const p = klem((nu - start) / 650); trek(mix(van, 1, zacht(p)) - v, true); if (p < 1 && !gaat) requestAnimationFrame(vul) }
@@ -417,7 +434,7 @@ if (!PROEF) {
       if (nu !== hoog) for (const k of knoppen) k.setAttribute('aria-label', nu ? T('Naar boven') : T('Terug naar') + ' ' + naamVan(terugPad))
       hoog = nu
     })
-    addEventListener('pageshow', e => { if (e.persisted) { gaat = false; links.classList.remove('in'); zetV(0) } })
+    addEventListener('pageshow', e => { if (e.persisted) { gaat = false; if (huis) location.reload(); links.classList.remove('in'); zetV(0) } })
   }
 
   // Muis en trackpad: het wiel geeft een doel, de pagina loopt daar rustig heen en nooit sneller dan SNEL schermen
