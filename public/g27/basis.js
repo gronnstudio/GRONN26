@@ -13,18 +13,78 @@ const zonderTaal = pad => pad && (pad.replace(/^\/(en|de)(?=\/|$)/, '') || '/')
 
 // Elke pagina loopt aan het eind over in de volgende (zie deur, onderaan). In dat voorproefje staat geen menu.
 // Kijk je terug (EINDE), dan is het de vorige pagina zoals je hem achterliet: compleet, bij de voet, met het menu verborgen.
-const EINDE = self !== top && name === 'einde', PROEF = self !== top && !EINDE
+const EINDE = self !== top && name === 'einde'
+// Speelt er geluid, dan opent de volgende pagina in een kader over deze heen (zie ga). Daarin is alles gewoon.
+const KADER = self !== top && name === 'kader', HOOFD = self === top || KADER
+const PROEF = !HOOFD && !EINDE
 const DOOR = { '/': '/werk', '/werk': '/over', '/over': '/prijzen', '/prijzen': '/journaal', '/journaal': '/shop', '/shop': '/kennismaken' }
 const HIER = location.pathname.slice(TAALPAD.length).replace(/(\/index)?(\.html)?$/, '').replace(/\/$/, '') || '/'
 // Kom je via doorscrollen binnen, dan staat de tekst er al en komt hij niet nog eens op
 if (PROEF || EINDE || sessionStorage.getItem('door') === HIER) {
   document.documentElement.classList.add('meteen')
-  if (self === top) addEventListener('load', () => setTimeout(() => document.documentElement.classList.remove('meteen'), 600))
+  if (HOOFD) addEventListener('load', () => setTimeout(() => document.documentElement.classList.remove('meteen'), 600))
 }
 // Kom je door terugscrollen binnen, dan begin je bij de voet
 const ONDERAAN = EINDE || sessionStorage.getItem('einde') === HIER
-if (self === top) { sessionStorage.removeItem('door'); sessionStorage.removeItem('einde') }
+if (HOOFD) { sessionStorage.removeItem('door'); sessionStorage.removeItem('einde') }
 else document.documentElement.classList.add(EINDE ? 'einde' : 'proef')
+
+// Naar een andere pagina. Normaal laadt de browser die gewoon. Maar speelt er geluid of staat de site schermvullend, dan
+// zou dat stoppen: dan blijft deze pagina staan en komt de volgende er in een kader overheen, met het juiste adres erboven.
+const HIERHEEN = /^(\/(en|de))?(\/(werk|over|prijzen|journaal|shop|vijvers|kennismaken|privacy|voorwaarden|herroeping)(\/[^/]+)?)?\/?$/
+const START = location.pathname
+let raam, komt
+function ga(adres, terug) {
+  if (KADER) return parent.ga(adres)
+  if (!raam && !terug && sessionStorage.getItem('geluid') !== '1' && !document.fullscreenElement) { location.href = adres; return }
+  const nu = raam?.contentWindow || self
+  if (!terug) {
+    history.replaceState({ y: nu.scrollY }, '')
+    history[adres === location.pathname ? 'replaceState' : 'pushState']({ y: 0 }, '', adres)
+  }
+  sessionStorage.setItem('van', nu.document.body.dataset.pagina)
+  komt?.remove()
+  const f = komt = Object.assign(document.createElement('iframe'), { name: 'kader', className: 'kader', src: adres, allow: 'fullscreen; clipboard-write' })
+  // Pas laten zien als hij er staat, zodat er niets knippert
+  f.addEventListener('load', () => {
+    // Geen pagina van deze site (kassa, dashboard, foutmelding): dan gewoon openen
+    if (!f.contentWindow?.ga) location.replace(adres)
+    else klaar(f, terug)
+  })
+  document.body.append(f)
+}
+function klaar(f, terug) {
+  if (f !== komt) return
+  komt = null
+  raam?.remove()
+  raam = f
+  f.classList.add('aan')
+  document.querySelectorAll(':popover-open').forEach(p => p.hidePopover())
+  document.title = f.title = f.contentDocument.title
+  document.documentElement.classList.add('in-kader')
+  if (terug) f.contentWindow.scrollTo(0, history.state?.y || 0)
+  f.contentWindow.focus()
+}
+if (KADER) document.fonts.ready.then(() => requestAnimationFrame(() => parent.klaar(frameElement, parent.history.state?.y)))
+if (self === top) {
+  const titel = document.title
+  addEventListener('popstate', () => {
+    if (location.pathname !== START) return ga(location.pathname + location.search, true)
+    if (!raam && !komt) return
+    komt?.remove(); raam?.remove()
+    raam = komt = null
+    document.title = titel
+    document.documentElement.classList.remove('in-kader')
+    // Zelfde herstel als bij de terugknop van de browser
+    dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
+  })
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href]')
+  if (!a || !HOOFD || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.hasAttribute('download') || a.getAttribute('href')[0] === '#') return
+  if (a.origin === location.origin && HIERHEEN.test(a.pathname)) { e.preventDefault(); ga(a.pathname + a.search + a.hash) }
+  else if (KADER) a.target = '_top'
+})
 
 {
   const MENU = {
@@ -133,12 +193,13 @@ for (const f of document.querySelectorAll('.brief')) f.addEventListener('submit'
 })
 
 // Weergave (taal en kleur) en toegankelijkheid. Toepassen en bewaren doet weergave.js.
-if (self === top) {
+if (HOOFD) {
   const keus = (naam, titel, rij) => `<fieldset><legend>${titel}</legend><div class="keus">${rij.map(([w, t]) => `<label><input type="radio" name="${naam}" value="${w}">${t}</label>`).join('')}</div></fieldset>`
   const schakel = (naam, titel) => `<label class="schakel"><span>${titel}</span><input type="checkbox" role="switch" name="${naam}"></label>`
   const taal = (pad, naam, kort) => `<a href="${pad + (pad && HIER === '/' ? '' : HIER)}" lang="${kort}" hreflang="${kort}"${pad === TAALPAD ? ' aria-current="true"' : ''}>${naam}</a>`
   document.body.insertAdjacentHTML('beforeend', `<form class="paneel" id="weergave" popover aria-label="${TALEN ? T('Weergave en taal') : T('Weergave')}"><h2>${T('Weergave')}</h2>
 ${TALEN ? `<fieldset><legend>${T('Taal')}</legend><div class="keus">${taal('', 'Nederlands', 'nl')}${taal('/en', 'English', 'en')}${taal('/de', 'Deutsch', 'de')}</div></fieldset>` : ''}
+${keus('kop', T('Lettertype van de koppen'), [['syne', 'Syne'], ['montserrat', 'Montserrat']])}
 ${keus('kleur', T('Kleur'), [['licht', T('Licht')], ['donker', T('Donker')], ['auto', T('Auto')]])}
 <p>${T('Auto: overdag licht, tussen 19:00 en 07:00 donker.')}</p></form>
 <form class="paneel" id="toegankelijk" popover aria-label="${T('Toegankelijkheid')}"><h2>${T('Toegankelijkheid')}</h2>
@@ -160,7 +221,7 @@ ${schakel('contrast', T('Meer contrast'))}${schakel('onderstreep', T('Links onde
     f.addEventListener('change', e => { const i = e.target; kies({ ...leesStand(), [i.name]: i.type === 'checkbox' ? i.checked : i.name === 'tekst' ? +i.value : i.value }) })
     f.addEventListener('toggle', e => { for (const k of knoppen) if (k.dataset.paneel === f.id) k.classList.toggle('open', e.newState === 'open') })
   }
-  document.querySelector('.herstel').addEventListener('click', () => { const s = { ...leesStand(), ...STANDAARD, kleur: leesStand().kleur }; kies(s); vul() })
+  document.querySelector('.herstel').addEventListener('click', () => { const s = { ...leesStand(), ...STANDAARD, kleur: leesStand().kleur, kop: leesStand().kop }; kies(s); vul() })
   document.head.append(Object.assign(document.createElement('script'), { src: '/g27/geluid.js' }))
 }
 
@@ -218,7 +279,7 @@ if (!PROEF) {
     rek = document.querySelector('.rek')
     addEventListener('touchstart', () => { vinger = true }, { passive: true })
     for (const e of ['touchend', 'touchcancel']) addEventListener(e, () => { vinger = false; wacht() }, { passive: true })
-    deur.addEventListener('transitionend', () => { if (weg) location.href = thuis(na) })
+    deur.addEventListener('transitionend', () => { if (weg) ga(thuis(na)) })
   }
   // 100vh, springt niet mee met de adresbalk van de telefoon
   const begin = () => rek.offsetTop - deur.offsetHeight
@@ -301,7 +362,7 @@ if (!PROEF) {
       terugFrame.tabIndex = -1
       links.append(terugFrame)
     }
-    const ga = () => { sessionStorage.setItem('door', terugPad); sessionStorage.setItem('einde', terugPad); location.href = thuis(terugPad) }
+    const ga = () => { sessionStorage.setItem('door', terugPad); sessionStorage.setItem('einde', terugPad); ga(thuis(terugPad)) }
     const zetV = (nu, rustig) => {
       v = klem(nu)
       html.classList.toggle('rustig', !!rustig)

@@ -77,3 +77,41 @@ test("formulier: mail, kopie naar het dashboard en de bedankpagina", async ({ pa
   await page.waitForURL("**/kennismaken/bedankt")
   expect(kopie?.naam).toBe("Test")
 })
+
+test("voet op Home: het woordmerk staat onder de gegevens", async ({ page }) => {
+  await page.goto("/")
+  await page.locator(".voetnaam").scrollIntoViewIfNeeded()
+  const [naam, boven] = [await page.locator(".voetnaam").boundingBox(), await page.locator(".voet .on").boundingBox()]
+  expect(naam!.y).toBeGreaterThan(boven!.y + boven!.height)
+  expect(naam!.height).toBeLessThan(naam!.width / 4)
+})
+
+test("geluid speelt door bij een klik in het menu, terug werkt gewoon", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/")
+  await page.locator(".zij [data-geluid]").click()
+  // Blijft dit merkje staan, dan is de pagina met het geluid niet herladen
+  await page.evaluate(() => { document.body.dataset.zelfde = "ja" })
+  await page.locator('.dock a.desk[href="/werk"]').click()
+  await expect(page).toHaveURL(/\/werk$/)
+  const kader = page.frameLocator(".kader.aan")
+  await expect(kader.locator("h1")).toBeVisible()
+  await kader.locator('.dock a.desk[href="/prijzen"]').click()
+  await expect(page).toHaveURL(/\/prijzen$/)
+  await expect(page.locator("body")).toHaveAttribute("data-zelfde", "ja")
+  await page.goBack()
+  await page.goBack()
+  await expect(page.locator(".kader")).toHaveCount(0)
+  await expect(page).toHaveTitle(/^Hovenier/)
+})
+
+test("koppen in Syne, Montserrat is te kiezen en geldt ook op de oude pagina's", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/prijzen")
+  await expect(page.locator("h1")).toHaveCSS("font-family", /Syne/)
+  await page.locator(".zij [data-paneel=weergave]").click()
+  await page.locator('input[name=kop][value=montserrat]').check({ force: true })
+  await expect(page.locator("h1")).toHaveCSS("font-family", /Montserrat/)
+  await page.goto("/faq")
+  await expect(page.locator("h1")).toHaveCSS("font-weight", "300")
+})
