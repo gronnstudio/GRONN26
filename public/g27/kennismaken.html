@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="nl" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://gronn.studio/kennismaken">
+<title>Kennismaken · GRØNN Studio</title>
+<meta name="description" content="Een kennismaking is vrijblijvend; je hoort meestal binnen twee werkdagen iets.">
+<meta property="og:title" content="Kennismaken · GRØNN Studio">
+<meta property="og:description" content="Een kennismaking is vrijblijvend; je hoort meestal binnen twee werkdagen iets.">
+<meta property="og:image" content="https://gronn.studio/projecten/vijverrenovatie/F08-2.jpg">
+<meta property="og:type" content="website"><meta property="og:locale" content="nl_NL"><meta property="og:site_name" content="GRØNN Studio">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-icon.png"><link rel="manifest" href="/manifest.webmanifest">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://gronn.studio"},{"@type":"ListItem","position":2,"name":"Kennismaken","item":"https://gronn.studio/kennismaken"}]}</script>
+<script>if(self===top)for(const s of["insights","speed-insights"])document.head.append(Object.assign(document.createElement("script"),{src:"/_vercel/"+s+"/script.js"}))</script>
+<link rel="preload" href="/g27/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/g27/basis.css">
+<link rel="stylesheet" href="/g27/project.css">
+<style>
+.kennis{display:grid;grid-template-columns:5fr 6fr;gap:clamp(40px,8vw,140px);padding-block:clamp(110px,18vh,180px) clamp(140px,24vh,240px)}
+.kennis h1{font-size:clamp(40px,5vw,80px)}
+.direct{position:sticky;top:clamp(80px,14vh,140px);align-self:start}
+.direct>p{margin-top:clamp(20px,3vh,32px);color:var(--grijs);max-width:26em}
+.direct ul{list-style:none;padding:0;margin-top:clamp(28px,6vh,64px)}
+.direct li a{display:inline-flex;align-items:center;min-height:48px;font-size:clamp(19px,1.6vw,24px);background:linear-gradient(currentColor,currentColor) 0 calc(100% - 9px)/0 1px no-repeat;transition:background-size .5s cubic-bezier(.2,.7,.2,1)}
+.direct li a:hover{background-size:100% 1px}
+form{display:grid;gap:30px}
+label,legend{font-weight:500}
+.vrij{color:var(--grijs);font-weight:400}
+.veld{display:block;width:100%;margin-top:8px;padding:12px 0;border:0;border-bottom:1px solid #8a8476;border-radius:0;background:none;color:inherit;font:400 18px/1.5 Montserrat,sans-serif;outline:0;transition:border-color .3s,box-shadow .3s}
+.veld:focus{border-color:var(--zwart);box-shadow:0 1px 0 var(--zwart)}
+.veld::placeholder{color:#6f695c;opacity:1}
+textarea.veld{min-height:130px;resize:vertical}
+fieldset{border:0;padding:0}
+.keuzes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.keuzes label{position:relative;font-weight:400;cursor:pointer}
+.keuzes input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.keuzes span{display:flex;align-items:center;min-height:46px;padding:0 18px;border:1px solid #8a8476;border-radius:99px;font-size:15px;transition:background .25s,color .25s}
+.keuzes input:checked+span{background:var(--zwart);border-color:var(--zwart);color:var(--creme)}
+#foto-kop strong{font-weight:500}
+#foto-stand{margin-top:10px}
+#foto-stand:empty{display:none}
+.keuzes input:focus-visible+span{outline:3px solid var(--oranje);outline-offset:3px}
+.fout{margin-top:8px;font-size:15px;font-weight:600}
+.fout:empty{display:none}
+[aria-invalid=true]{border-color:var(--zwart);box-shadow:0 1px 0 var(--zwart)}
+form .knop{justify-self:start;border:0;font-family:inherit;cursor:pointer}
+form .knop:disabled{opacity:.6;cursor:wait}
+.klein{font-size:14px;color:var(--grijs)}
+.klein a{text-decoration:underline;text-underline-offset:3px}
+.val{position:absolute;left:-9999px}
+.klaar h2{outline:0}
+.klaar p{margin:22px 0 28px;color:var(--grijs);max-width:30em}
+@media(max-width:767px){.kennis{grid-template-columns:1fr}.direct{position:static}}
+@media(prefers-reduced-motion:reduce){.veld,.keuzes span,.direct li a{transition:none}}
+</style>
+</head>
+<body data-pagina="kennismaken">
+<main>
+
+<section class="kennis w">
+  <div class="direct">
+    <h1 class="rg stip">Vertel wat je buiten wilt</h1>
+    <p>Ik reageer meestal binnen twee werkdagen. Liever direct? Bel, mail of stuur een foto via WhatsApp.</p>
+    <ul><li><a href="https://wa.me/31618118014">WhatsApp</a></li><li><a href="tel:+31618118014">06 181 180 14</a></li><li><a href="mailto:hello@gronn.studio">hello@gronn.studio</a></li></ul>
+    <p>Stein en omgeving. Dinsdag tot en met vrijdag op afspraak.</p>
+  </div>
+
+  <div id="plek">
+  <form novalidate aria-label="Kennismaken">
+    <div><label for="naam">Naam</label><input class="veld" id="naam" name="naam" autocomplete="name" placeholder="Anna de Vries" required aria-describedby="naam-fout"><p class="fout" id="naam-fout"></p></div>
+    <div><label for="email">E-mail</label><input class="veld" id="email" name="email" inputmode="email" autocomplete="email" placeholder="naam@voorbeeld.nl" required aria-describedby="email-fout"><p class="fout" id="email-fout"></p></div>
+    <div><label for="telefoon">Telefoon <span class="vrij">(mag leeg)</span></label><input class="veld" id="telefoon" name="telefoon" type="tel" autocomplete="tel" placeholder="06 12 34 56 78"></div>
+    <div><label for="plaats">Adres of plaats <span class="vrij">(mag leeg)</span></label><input class="veld" id="plaats" name="plaats" placeholder="Stein"></div>
+    <fieldset><legend>Waar gaat het over?</legend><div class="keuzes"><label><input type="radio" name="soort" value="Ontwerp of advies" data-id="ontwerp"><span>Ontwerp of advies</span></label><label><input type="radio" name="soort" value="Aanleg" data-id="aanleg"><span>Aanleg</span></label><label><input type="radio" name="soort" value="Onderhoud" data-id="onderhoud"><span>Onderhoud</span></label><label><input type="radio" name="soort" value="Vijver of water" data-id="vijver"><span>Vijver of water</span></label><label><input type="radio" name="soort" value="Borderpakket" data-id="border"><span>Borderpakket</span></label><label><input type="radio" name="soort" value="Weet ik nog niet" data-id="anders" checked><span>Weet ik nog niet</span></label></div></fieldset>
+    <fieldset aria-describedby="budget-fout"><legend>Wat is je budget?</legend><div class="keuzes"><label><input type="radio" name="budget" value="Tot € 2.500" required><span>Tot €&nbsp;2.500</span></label><label><input type="radio" name="budget" value="€ 2.500–5.000" required><span>€&nbsp;2.500–5.000</span></label><label><input type="radio" name="budget" value="€ 5.000–15.000" required><span>€&nbsp;5.000–15.000</span></label><label><input type="radio" name="budget" value="Meer dan € 15.000" required><span>Meer dan €&nbsp;15.000</span></label></div><p class="fout" id="budget-fout"></p></fieldset>
+    <div><label for="bericht">Vertel kort over je tuin of vijver</label><textarea class="veld" id="bericht" name="bericht" rows="5" placeholder="Een vijver van zo’n 3 × 4 meter die elke zomer groen wordt" required aria-describedby="bericht-fout"></textarea><p class="fout" id="bericht-fout"></p></div>
+    <div hidden><p id="foto-kop"><strong>Foto van je tuin of vijver</strong> <span class="vrij">(mag leeg)</span></p><div class="keuzes"><label><input type="file" id="foto" accept="image/*" aria-describedby="foto-kop foto-stand"><span>Kies een foto</span></label></div><p class="klein" id="foto-stand" role="status"></p></div>
+    <div class="val" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <button class="knop" type="submit">Verstuur</button>
+    <p class="klein">Je bericht gaat via FormSubmit naar mijn mailbox. <a href="/privacy">Privacy</a></p>
+  </form>
+  </div>
+</section>
+
+</main>
+
+<footer class="voet slank"><div class="w"><div class="regel"><span>Stein en omgeving</span><span>KVK 42072154</span><a href="/privacy">Privacy</a><a href="/voorwaarden">Voorwaarden</a></div></div></footer>
+
+<script src="/g27/basis.js"></script>
+<script src="/g27/kennismaken.js"></script>
+</body>
+</html>
