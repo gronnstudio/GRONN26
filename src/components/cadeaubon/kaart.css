@@ -47,12 +47,15 @@ html.stil .bk-kaart[data-om="true"] .bk-binnen { transform: rotateY(180deg); }
   .bk-kaart { transform: none !important; }
 }
 
-/* Printen (bonpagina): beide kanten plat onder elkaar, op ware grootte 85,6 mm breed ×2. */
+/* Printen (bonpagina): beide kanten plat onder elkaar op één vel. De rest van de
+   pagina gaat echt weg (display), want onzichtbaar houdt zijn hoogte: dat gaf op
+   de iPhone drie pagina's, waarvan twee leeg (28 dec 2026). */
 .bk-print { display: none; }
 @media print {
-  body * { visibility: hidden; }
-  .bk-print, .bk-print * { visibility: visible; }
-  .bk-print { display: grid; gap: 8mm; position: absolute; top: 12mm; left: 12mm; width: 150mm; }
+  html:has(.bk-print), body:has(.bk-print) { min-height: 0 !important; height: auto !important; background: #fff !important; }
+  body:has(.bk-print) *:not(:has(.bk-print), .bk-print, .bk-print *) { display: none !important; }
+  body:has(.bk-print) *:has(.bk-print) { display: block !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; transform: none !important; background: #fff !important; }
+  .bk-print { display: grid; gap: 8mm; width: 150mm; margin: 12mm auto 0; break-inside: avoid; }
   .bk-print > div { position: relative; aspect-ratio: 1.6; container-type: inline-size; }
   .bk-print .bk-zijde { transform: none; box-shadow: none; }
 }

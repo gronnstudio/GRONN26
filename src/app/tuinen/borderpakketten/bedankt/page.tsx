@@ -25,7 +25,7 @@ export default async function Bedankt({ searchParams }: { searchParams: Promise<
     <>
       <Opening
         label={{ nl: "Borderpakketten", en: "Border packages" }}
-        titel={betaald ? { nl: "Bedankt!", en: "Thank you!" } : bezig ? { nl: "Even wachten", en: "Hold on" } : { nl: "Niet betaald", en: "Not paid" }}
+        titel={betaald ? { nl: "Bedankt", en: "Thank you" } : bezig ? { nl: "Even wachten", en: "Hold on" } : { nl: "Niet betaald", en: "Not paid" }}
         zin={
           <T
             t={
