@@ -14,7 +14,7 @@ import { btwPerTarief, epcCode, factuurTotaal, termijnRegels, volgendFactuurNumm
 import { MAX_HANDTEKENING, schoneHandtekening, volgendWerkbonNummer } from "../src/lib/crm/werkbon"
 import { metBtw, naInkoop, schoonInkoop, teBetalen } from "../src/lib/crm/inkoop"
 import { betaalstand, geplandeUren, normaliseer, zoekDubbel } from "../src/lib/crm/klant"
-import { documentRijen, filterRijen, naarCsv, somEuro } from "../src/lib/crm/documenten"
+import { documentRijen, filterRijen, magInArchief, naarCsv, somEuro } from "../src/lib/crm/documenten"
 import { planbord } from "../src/lib/crm/planbord"
 import { STANDAARD, alleVragen, openPunten, oppervlakUit, schoonAntwoord, schoonLijst, telling, vragenVoor, zoneOppervlak } from "../src/lib/crm/vragenlijst"
 
@@ -663,6 +663,14 @@ test("documenten: offertes en facturen over alle klanten, met status, filter, so
   expect(filterRijen(f, { jaar: "2026" }).length).toBe(2)
   expect(filterRijen(f, { q: "bert" }).map((r) => r.stuk.nummer)).toEqual(["2025-1"])
   expect(filterRijen(f, { status: "Te laat" }).length).toBe(1)
+  // Archief: uit de gewone lijst, wel terug te vinden; een open factuur blijft in beeld.
+  const o = documentRijen([k("d", "Dirk", [
+    { id: "6", soort: "Offerte", nummer: "OF-3", bedrag: 1, datum: "2026-01-01", archief: true },
+    { id: "7", soort: "Offerte", nummer: "OF-4", bedrag: 1, datum: "2026-01-01" },
+  ])], "Offerte", "2026-11-05")
+  expect(filterRijen(o, {}).map((r) => r.stuk.nummer)).toEqual(["OF-4"])
+  expect(filterRijen(o, { status: "Archief" }).map((r) => r.stuk.nummer)).toEqual(["OF-3"])
+  expect([...f, ...o].map((r) => magInArchief(r.stuk))).toEqual([false, false, true, true, true])
   expect(somEuro(filterRijen(f, { jaar: "2026" }))).toBe(100.3)
   const csv = naarCsv(f)
   expect(csv.startsWith("\uFEFF\"Nummer\";")).toBe(true)

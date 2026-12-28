@@ -9,6 +9,7 @@ import { Icoon } from "../iconen"
 import { Melding } from "../melding"
 import { OPEN_ZOEKVENSTER, Zoekvenster, type Treffer } from "../zoekvenster"
 import { SeizoenKeuze } from "./seizoen"
+import { useVegen } from "./vegen"
 import { KleurSchakelaar, Sneltoetsen, onthoud } from "./weergave"
 import "./nieuw.css"
 
@@ -21,6 +22,7 @@ export function Schil({ index, tellers, spraak, smal: beginSmal, seizoenen, seiz
   const pad = usePathname()
   const router = useRouter()
   const plek = plekVan(pad)
+  useVegen()
   const klantId = /^\/dashboard\/(?:klanten|projecten)\/([^/]+)/.exec(pad)?.[1]
   const [greun, setGreun] = useState(false)
   const [menu, setMenu] = useState(false)

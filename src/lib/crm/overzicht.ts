@@ -49,13 +49,13 @@ export type Openstaand = { klant: Klant; nummer: string; bedrag: number; datum: 
  */
 export function geldOverzicht(klanten: Klant[], nu: string) {
   const maand = nu.slice(0, 7)
-  const alle = klanten.flatMap((k) => k.stukken.map((s) => ({ klant: k, nummer: s.nummer, bedrag: s.bedrag, datum: s.datum, soort: s.soort, rond: !!s.rond, herinnerd: s.herinnerd })))
+  const alle = klanten.flatMap((k) => k.stukken.map((s) => ({ klant: k, nummer: s.nummer, bedrag: s.bedrag, datum: s.datum, soort: s.soort, rond: !!s.rond, herinnerd: s.herinnerd, archief: !!s.archief })))
   const facturen = alle.filter((s) => s.soort === "Factuur")
   const som = (l: { bedrag: number }[]) => Math.round(l.reduce((t, s) => t + s.bedrag, 0) * 100) / 100
   const teOntvangen: Openstaand[] = facturen.filter((s) => !s.rond).sort((a, b) => a.datum.localeCompare(b.datum))
   // Over de betaaltermijn heen en nog geen herinnering: daar moet een herinnering heen.
   const teLaat = teOntvangen.filter((s) => betaalstand(s, nu).stand === "te laat")
-  const offertesOpen: Openstaand[] = alle.filter((s) => s.soort === "Offerte" && !s.rond && isOpen(s.klant.fase)).sort((a, b) => a.datum.localeCompare(b.datum))
+  const offertesOpen: Openstaand[] = alle.filter((s) => s.soort === "Offerte" && !s.rond && !s.archief && isOpen(s.klant.fase)).sort((a, b) => a.datum.localeCompare(b.datum))
   return {
     dezeMaand: som(facturen.filter((s) => s.datum.startsWith(maand))),
     betaaldDezeMaand: som(facturen.filter((s) => s.rond && s.datum.startsWith(maand))),

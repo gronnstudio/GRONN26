@@ -48,6 +48,8 @@ export type Stuk = {
   termijn?: { offerte: string; deel: number }
   /** Factuur: de dag waarop de kosteloze herinnering (aanmaning) is verstuurd, jjjj-mm-dd. */
   herinnerd?: string
+  /** Uit de lijst gehaald, niet verwijderd (Nick, 28 dec 2026: naar links vegen, net als Gmail). */
+  archief?: boolean
 }
 
 export type Foto = {

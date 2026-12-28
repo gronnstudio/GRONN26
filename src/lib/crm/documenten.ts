@@ -8,6 +8,12 @@ export type OfferteStatus = "Open" | "Akkoord"
 export type FactuurStatus = "Open" | "Te laat" | "Herinnerd" | "Betaald"
 export type DocStatus = OfferteStatus | FactuurStatus
 
+/** Geen status van het document zelf: wat Nick uit de lijst haalde. */
+export const ARCHIEF = "Archief"
+
+/** Een factuur die nog betaald moet worden blijft in beeld. */
+export const magInArchief = (s: Stuk) => s.soort === "Offerte" || !!s.rond
+
 export const STATUSSEN = {
   Offerte: ["Open", "Akkoord"] as const,
   Factuur: ["Open", "Te laat", "Herinnerd", "Betaald"] as const,
@@ -53,12 +59,13 @@ export function documentRijen(klanten: Klant[], soort: Stuk["soort"], nu: string
 
 export type Filter = { q?: string; status?: string; jaar?: string }
 
-/** Zoeken op nummer of klant, en filteren op status en jaar. Lege velden filteren niet. */
+/** Zoeken op nummer of klant, en filteren op status en jaar. Lege velden filteren niet.
+ *  Wat in het archief zit, komt alleen terug met de status Archief. */
 export function filterRijen(rijen: DocRij[], { q, status, jaar }: Filter): DocRij[] {
   const zoek = q?.trim().toLowerCase()
   return rijen.filter(
     (r) =>
-      (!status || r.status === status) &&
+      (status === ARCHIEF ? !!r.stuk.archief : !r.stuk.archief && (!status || r.status === status)) &&
       (!jaar || r.stuk.datum.startsWith(jaar)) &&
       (!zoek || r.stuk.nummer.toLowerCase().includes(zoek) || r.klant.naam.toLowerCase().includes(zoek)),
   )

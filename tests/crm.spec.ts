@@ -712,6 +712,56 @@ test("offertes en facturen: eigen lijsten met statusfilter en CSV, alleen voor d
   await expect(page.getByRole("heading", { level: 1, name: "Offertes" })).toBeVisible()
 })
 
+test("telefoon: offerte naar links vegen geeft archief en verwijderen, ver doortrekken archiveert", async ({ browser }) => {
+  const { readFile, writeFile } = await import("node:fs/promises")
+  const pad = ".crm-data/dashboard/klanten.json", merk = crypto.randomUUID().slice(0, 6), naam = `Veeg ${merk}`
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, baseURL: "http://localhost:3210" })
+  const page = await ctx.newPage()
+  await log(page)
+  await page.goto("/dashboard/klanten?nieuw=1")
+  await page.getByLabel("Naam", { exact: true }).fill(naam)
+  await page.getByRole("button", { name: "Opslaan" }).click()
+  await expect(page.getByRole("heading", { level: 1, name: naam })).toBeVisible()
+  const rij = page.locator("tr:has(.veeg)", { hasText: naam })
+  await expect(async () => {
+    const lijst = JSON.parse(await readFile(pad, "utf8")), klant = lijst.find((x: { naam: string }) => x.naam === naam)
+    if (!klant.stukken?.length) {
+      klant.stukken = [{ id: `v${merk}`, soort: "Offerte", nummer: `OF-${merk}`, bedrag: 10, datum: "2026-12-01" }]
+      await writeFile(pad, JSON.stringify(lijst))
+    }
+    await page.goto(`/dashboard/offertes?q=${merk}`)
+    await expect(rij).toBeVisible({ timeout: 2000 })
+  }).toPass({ timeout: 20_000 })
+
+  const cdp = await ctx.newCDPSession(page)
+  const veeg = async (px: number) => {
+    const b = (await rij.boundingBox())!, x = b.x + b.width - 20, y = b.y + b.height / 2
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] })
+    for (let i = 1; i <= 8; i++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x - (px * i) / 8, y }] })
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
+  }
+  const archiveer = rij.locator(".veeg").getByRole("button", { name: /^Archiveren/ })
+  await expect(archiveer).toBeHidden()
+  await veeg(120)
+  await expect(archiveer).toBeInViewport({ ratio: 1 })
+  await expect(rij.locator(".veeg").getByRole("button", { name: /^Verwijder/ })).toBeInViewport({ ratio: 1 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  if (process.env.BEELD) await page.screenshot({ path: process.env.BEELD })
+  // Ergens anders tikken doet de regel weer dicht.
+  await page.getByRole("heading", { level: 1 }).tap()
+  await expect(archiveer).toBeHidden()
+  await veeg(330)
+  await expect(rij).toHaveCount(0)
+  await page.goto(`/dashboard/offertes?q=${merk}&status=Archief`)
+  await expect(rij).toBeVisible()
+  await veeg(120)
+  await rij.locator(".veeg").getByRole("button", { name: /^Terugzetten/ }).tap()
+  await expect(rij).toHaveCount(0)
+  await page.goto(`/dashboard/offertes?q=${merk}`)
+  await expect(rij).toBeVisible()
+  await ctx.close()
+})
+
 test("rekenblad: regel naar door klant en terug, verschuiven binnen een deel", async ({ page }) => {
   await log(page)
   await page.goto("/dashboard/prijs")

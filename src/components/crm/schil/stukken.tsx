@@ -1,12 +1,14 @@
 import Link from "next/link"
-import { stukHerinnerd, stukRond, stukWeg } from "@/app/dashboard/klanten/acties"
+import { stukArchief, stukHerinnerd, stukRond, stukWeg } from "@/app/dashboard/klanten/acties"
 import { trekOfferteIn, verwijderOfferte } from "@/app/dashboard/klanten/offerte-acties"
+import { magInArchief } from "@/lib/crm/documenten"
 import { betaalstand, type Klant, type Stuk } from "@/lib/crm/klant"
 import { mailVoor, mailtoLink } from "@/lib/crm/mail"
 import { toonNummer } from "@/lib/crm/nummer"
 import { euro } from "@/lib/format"
 import { kort } from "./delen"
 import { Mail } from "./mail"
+import { Veeg } from "./vegen"
 import { Doe, Kopieer, Meer, Verwijder } from "./venster"
 
 export const padVan = (s: Stuk) => (s.factuur ? `/factuur/${s.factuur}` : s.link ? `/offerte/${s.link}` : undefined)
@@ -44,6 +46,12 @@ export function StukActies({ klant, s, nu, vast }: { klant: Pick<Klant, "id" | "
   const stand = offerte ? "" : betaalstand(s, nu).stand
   const herinner = stand === "te laat" || stand === "herinnerd"
   const m = pad && !s.rond ? mailVoor(offerte ? "offerte" : herinner ? "herinnering" : "factuur", { naam: klant.naam, nummer: s.nummer, pad, bedrag: euro(s.bedrag) }) : undefined
+  const wat = `${s.soort.toLowerCase()} ${s.nummer}`
+  const archiveer = (className: string) => magInArchief(s) && (
+    <Doe actie={stukArchief.bind(null, klant.id, s.id, !s.archief)} klaar={s.archief ? "Teruggezet" : "Gearchiveerd, staat onder Archief"} className={className}>{s.archief ? "Terugzetten" : "Archiveren"}<span className="weg-uit-beeld">: {wat}</span></Doe>
+  )
+  // Eén verwijderknop per plek: het venster met "verwijderen" typen hoort bij de knop.
+  const verwijder = (className: string) => offerte && !vast && <Verwijder wat={`Offerte ${toonNummer(s.nummer)}`} className={className} actie={verwijderOfferte.bind(null, klant.id, s.id)} />
   return (
     <span className="rij acties">
       {m && <Mail href={mailtoLink(klant.email, m.onderwerp, m.tekst)} klantId={klant.id} wat={`${herinner ? "Herinnering" : s.soort} ${s.nummer}`}>{herinner ? "Herinneren" : "Mailen"}<span className="weg-uit-beeld">: {s.soort.toLowerCase()} {s.nummer}</span></Mail>}
@@ -55,10 +63,12 @@ export function StukActies({ klant, s, nu, vast }: { klant: Pick<Klant, "id" | "
         {offerte && !s.rond && s.link && <Doe actie={trekOfferteIn.bind(null, klant.id, s.link)} klaar="Offerte ingetrokken" className="link">Intrekken</Doe>}
         {herinner && <Doe actie={stukHerinnerd.bind(null, klant.id, s.id, !s.herinnerd)} klaar="Bijgewerkt" className="link">{s.herinnerd ? "Toch niet herinnerd" : "Herinnering is verstuurd"}</Doe>}
         {s.rond && <Doe actie={stukRond.bind(null, klant.id, s.id, false)} klaar="Teruggezet" className="link">{offerte ? "Toch geen akkoord" : "Toch niet betaald"}</Doe>}
-        {offerte && !vast && <Verwijder wat={`Offerte ${toonNummer(s.nummer)}`} actie={verwijderOfferte.bind(null, klant.id, s.id)} />}
+        {archiveer("link")}
+        {verwijder("link")}
         {!offerte && !s.factuur && <Doe actie={stukWeg.bind(null, klant.id, s.id)} klaar="Weggehaald" className="link">Weghalen</Doe>}
         {!offerte && s.factuur && <span className="dim klein" style={{ padding: "10px 0", maxWidth: 220 }}>Een verstuurde factuur blijft altijd bewaard.</span>}
       </Meer>
+      {magInArchief(s) && <Veeg>{archiveer("veegknop")}{verwijder("veegknop weg")}</Veeg>}
     </span>
   )
 }
