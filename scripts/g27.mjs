@@ -10,6 +10,8 @@ if (!BRON || !existsSync(join(BRON, "index.html"))) throw new Error("Geef de map
 const DOEL = "public/g27"
 const BUILD = ".next/server/app"
 const SITE = "https://gronn.studio"
+// Zonder build vallen alle titels en gegevens voor Google stil weg (gebeurd op 28 dec 2026, PR #361).
+if (!existsSync(join(BUILD, "index.html"))) throw new Error("Draai eerst npm run build: daar komen de titels en omschrijvingen uit")
 
 const alles = readdirSync(BRON, { recursive: true }).map(String).filter((f) => !/^(\.git|bron)(\/|$)/.test(f))
 const paginas = alles.filter((f) => f.endsWith(".html"))

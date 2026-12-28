@@ -153,8 +153,13 @@ test("knop naar boven: bovenaan een pagina terug, twee keer snel naar Home", asy
   expect(await page.evaluate(() => scrollY)).toBe(0)
 })
 
-test("melding app: legt het op de iPhone uit, scrolt weg en blijft na sluiten weg", async ({ browser }) => {
+test("melding app: komt pas bij het tweede bezoek, legt het op de iPhone uit, scrolt weg en blijft na sluiten weg", async ({ browser }) => {
   const context = await browser.newContext({ ...devices["iPhone 13"] })
+  const eerste = await context.newPage()
+  await eerste.goto("/prijzen")
+  await eerste.waitForTimeout(3000)
+  await expect(eerste.locator(".app")).toHaveCount(0) // niet bij het eerste bezoek
+  await eerste.close()
   const page = await context.newPage()
   await page.goto("/prijzen")
   const melding = page.locator(".app")
