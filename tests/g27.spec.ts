@@ -24,6 +24,30 @@ test("dashboard, kassa en cadeaubon blijven zoals ze zijn", async ({ request }) 
   }
 })
 
+test("Engels en Duits hebben eigen adressen, wat er niet is gaat naar het Nederlands", async ({ request }) => {
+  for (const [pad, taal] of [["/en", "en"], ["/en/prijzen", "en"], ["/de/werk/vijverrenovatie", "de"], ["/de", "de"]]) {
+    const r = await request.get(pad, { maxRedirects: 0 })
+    const t = await r.text()
+    expect(r.status(), pad).toBe(200)
+    expect(t, pad).toContain(`<html lang="${taal}"`)
+    expect(t, pad).toContain(`/g27/taal-${taal}.js`)
+    expect(t, pad).toContain(`<link rel="canonical" href="https://gronn.studio${pad}">`)
+  }
+  for (const [van, naar] of [["/en/faq", "/faq"], ["/en/contact", "/kennismaken"], ["/nl/prijzen", "/prijzen"]])
+    expect(new URL((await request.get(van)).url()).pathname, van).toBe(naar)
+  expect(await (await request.get("/sitemap.xml")).text()).toContain("https://gronn.studio/de/prijzen")
+})
+
+test("voet: aanmelden voor de mailinglijst", async ({ page }) => {
+  let post = ""
+  await page.route("**assets.mailerlite.com/**", (r) => { post = r.request().postData() ?? ""; return r.fulfill({ json: { success: true }, headers: { "access-control-allow-origin": "*" } }) })
+  await page.goto("/prijzen")
+  await page.fill("#brief", "test@voorbeeld.nl")
+  await page.getByRole("button", { name: "Aanmelden" }).click()
+  await expect(page.locator("#brief-uit")).toContainText("Bijna klaar")
+  expect(post).toContain("fields[email]")
+})
+
 test("oude adressen komen goed terecht", async ({ request }) => {
   for (const [van, naar] of [["/vijvers", "/vijvers/aanleggen"], ["/tuinen/borderpakketten", "/shop"], ["/nl/contact", "/kennismaken"], ["/services", "/prijzen"]])
     expect(new URL((await request.get(van)).url()).pathname, van).toBe(naar)

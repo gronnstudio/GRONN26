@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="de" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://gronn.studio/de/werk"><link rel="alternate" hreflang="nl" href="https://gronn.studio/werk"><link rel="alternate" hreflang="en" href="https://gronn.studio/en/werk"><link rel="alternate" hreflang="de" href="https://gronn.studio/de/werk"><link rel="alternate" hreflang="x-default" href="https://gronn.studio/werk">
+<title>Arbeiten · GRØNN Studio</title>
+<meta name="description" content="undefined">
+<meta property="og:title" content="Arbeiten · GRØNN Studio">
+<meta property="og:description" content="undefined">
+<meta property="og:image" content="https://gronn.studio/g27/img/werk-elsloo-waterval.jpg">
+<meta property="og:type" content="website"><meta property="og:locale" content="de_DE"><meta property="og:site_name" content="GRØNN Studio">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-icon.png"><link rel="manifest" href="/manifest.webmanifest">
+<script>if(self===top)for(const s of["insights","speed-insights"])document.head.append(Object.assign(document.createElement("script"),{src:"/_vercel/"+s+"/script.js"}))</script>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="/g27/basis.css">
+<style>
+h1,h2{font-weight:300;letter-spacing:-.035em;line-height:1.08;text-wrap:balance}
+h1{font-size:calc(clamp(38px,4.4vw,68px)*var(--tk,1))}
+h2{font-size:calc(clamp(30px,3vw,46px)*var(--tk,1))}
+.tekst p{margin-top:20px;color:var(--grijs);text-wrap:pretty}
+.tekst .link{margin-top:26px}
+.eind{background:var(--zwart);color:var(--creme)}
+.eind>div{display:flex;flex-direction:column;align-items:flex-start;padding:40px var(--zij) 96px}
+.eind h2{font-size:calc(clamp(30px,3.6vw,52px)*var(--tk,1))}
+.eind p{margin:22px 0 32px;max-width:36em;text-wrap:balance;color:var(--licht)}
+.eind .regel{display:flex;flex-wrap:wrap;align-items:center;gap:0 44px;margin:64px 0 0;max-width:none;font-size:calc(15px*var(--t,1))}
+.regel a{display:inline-flex;align-items:center;min-height:44px}
+.regel a:hover{color:var(--creme)}
+
+/* Zonder JavaScript: gewoon onder elkaar, met de foto's bij hun project */
+.deel{padding:72px var(--zij) 0}
+.tekst{max-width:34em}
+.fotos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:32px}
+.fotos img{height:auto;aspect-ratio:4/3;border-radius:10px}
+.eind{margin-top:96px}
+
+/* Met JavaScript: één kader dat blijft staan. De tekst staat vast zolang de foto's
+   van dat project wisselen (--duur) en schuift dan gewoon mee met de pagina. */
+.js .fotos{display:none}
+.js .deel{padding-top:0;margin-bottom:55svh}
+.js .deel:nth-last-of-type(2){margin-bottom:0}
+.js .deel::after{content:"";display:block;height:var(--duur,165svh)}
+.js .opening{--duur:10svh}
+.js .tekst{position:sticky;top:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:clamp(240px,31%,420px);height:100svh;padding-bottom:28px}
+.js .rechts .tekst{margin-left:auto}
+.js .eind{height:145svh;margin-top:0;background:none}
+.met-deur .eind{height:calc(145svh + 75vh)}
+.met-deur .rek{margin-top:-75vh}
+.eind .verder{align-self:stretch;margin-top:auto}
+.js .eind .verder+.regel{margin-top:20px}
+.js .eind>div{position:sticky;z-index:6;top:0;height:100svh}
+.js .eind h2,.js .eind .regel{margin-top:auto}
+#kader{position:fixed;z-index:5;inset:0 0 auto;height:100lvh;pointer-events:none;contain:strict}
+#kader>*{position:absolute;top:0;left:0;max-width:none;transform-origin:0 0;visibility:hidden;will-change:transform}
+#kader>div{inset:0;background:var(--zwart)}
+#kap{display:none}
+
+/* Staand scherm (telefoon, tablet): kader boven, tekst eronder */
+@media(max-aspect-ratio:1/1){
+.js .deel{margin-bottom:30svh}
+.js .deel:nth-last-of-type(2){margin-bottom:60svh}
+.js .opening{padding-top:var(--onder,60svh)}
+.js .deel::after{height:var(--duur,140svh)}
+.js .tekst{top:var(--onder,60svh);width:auto;height:auto;padding:0}
+.js .rechts .tekst{margin-left:0}
+.js .tekst p{margin-top:14px}
+.js .tekst .link{margin-top:10px}
+/* laat tekst oplossen vlak voor hij de foto raakt */
+.js #kap{display:block;position:fixed;z-index:4;inset:0 0 auto;pointer-events:none;background:linear-gradient(to top,#F5F0E600,var(--creme) 24px)}
+}
+</style>
+<script src="/g27/weergave.js"></script>
+</head>
+<body data-pagina="werk">
+<main>
+
+<section class="deel opening">
+<div class="tekst">
+<h1 class="stip">Eigene Arbeiten</h1>
+<p>Eine Teichsanierung in Elsloo, eine Terrasse in Geulle und ein Parkplatz in Beek.</p>
+</div>
+<div class="fotos">
+<img src="/g27/img/werk-elsloo-waterval.jpg" width="1800" height="1500" fetchpriority="high" data-vorm="1.16" data-hoog=".76" data-smal="1" data-punt="0 .1" alt="Der Wasserfall fließt über Naturstein in den Teich, davor eine rot blühende Canna.">
+</div>
+</section>
+
+<!-- vorm: breedte gedeeld door hoogte van het kader. hoog: deel van de schermhoogte.
+     smal: deel van de breedte op een staand scherm. punt: wat in beeld blijft (links boven = 0 0). -->
+<section class="deel rechts">
+<div class="tekst">
+<h2 class="stip">Teichsanierung in Elsloo</h2>
+<p>Zwei Teiche, ein Wasserfall und ein Bachlauf, verbunden zu einem Wassersystem. Rund 5.000 Liter Wasser und etwa 120 Stunden Arbeit.</p>
+<a class="link" href="/de/werk/vijverrenovatie" aria-label="Projekt Teichsanierung in Elsloo ansehen">Projekt ansehen</a>
+</div>
+<div class="fotos">
+<img src="/g27/img/werk-elsloo-vijver.jpg" width="1360" height="1239" loading="lazy" data-vorm="1.1" data-hoog=".74" data-smal="1" data-punt=".7 .5" alt="Eine Trauerweide am Wasser, runde Trittsteine im Teich und ein Rand aus Natursteinen mit junger Bepflanzung.">
+<img src="/g27/img/werk-elsloo-leidingen.jpg" width="1000" height="1333" loading="lazy" data-vorm=".75" data-hoog=".78" data-smal=".78" data-punt=".5 .6" alt="Graue PVC-Rohre mit zwei blauen Kugelhähnen zwischen den Steinen am Wasserfall.">
+<img src="/g27/img/werk-elsloo-beekloop.jpg" width="1000" height="1333" loading="lazy" data-vorm=".92" data-hoog=".76" data-smal="1" data-punt=".5 .25" alt="Nick sitzt auf den Findlingen am Bachlauf, der gerade entsteht, umgeben von Teichfolie, Kies und einem schwarzen Schlauch.">
+</div>
+</section>
+
+<section class="deel">
+<div class="tekst">
+<h2 class="stip">Terrasse in Geulle</h2>
+<p>24&nbsp;m² Betonplatten, in zwei Tagen verlegt. Vom rohen Untergrund zu einer sauberen Terrasse, auf der das Wasser in die richtige Richtung abläuft.</p>
+<a class="link" href="/de/werk/terras-geulle" aria-label="Projekt Terrasse in Geulle ansehen">Projekt ansehen</a>
+</div>
+<div class="fotos">
+<img src="/g27/img/werk-geulle-terras.jpg" width="770" height="735" loading="lazy" data-vorm="1.05" data-hoog=".68" data-smal="1" data-punt=".5 .8" alt="Die neue Terrasse aus großen hellen Platten, nass und glänzend nach dem Verfugen, mit einer violetten Hängepflanze am Pfosten.">
+<img src="/g27/img/werk-geulle-pad.jpg" width="1000" height="1333" loading="lazy" data-vorm=".75" data-hoog=".78" data-smal=".78" data-punt=".7 .7" alt="Der schmale Weg aus Betonplatten entlang der Hauswand und des Zauns, sauber ausgerichtet bis hinten in den Garten.">
+<img src="/g27/img/werk-geulle-zandbed.jpg" width="1000" height="1110" loading="lazy" data-vorm=".95" data-hoog=".74" data-smal="1" data-punt=".5 .5" alt="Die Terrasse ist größtenteils verlegt; am Rand sind noch offene Sandstreifen, mit einer Schaufel und Werkzeug.">
+</div>
+</section>
+
+<section class="deel rechts">
+<div class="tekst">
+<h2 class="stip">Parkplatz in Beek</h2>
+<p>77&nbsp;m² Pflastersteine im Läuferverband, Rot und Grau gemischt, mit anthrazitfarbenem Rand. Vom Garten zum Parkplatz, Stein für Stein.</p>
+<a class="link" href="/de/werk/parkeerplaats-beek" aria-label="Projekt Parkplatz in Beek ansehen">Projekt ansehen</a>
+</div>
+<div class="fotos">
+<img src="/g27/img/werk-beek-vlak.jpg" width="930" height="1240" loading="lazy" data-vorm=".8" data-hoog=".78" data-smal="1" data-punt=".5 .75" alt="Die Fläche aus roten und grauen Pflastersteinen im Läuferverband mit anthrazitfarbenem Rand, unter blauem Himmel.">
+<img src="/g27/img/werk-beek-hoek.jpg" width="1360" height="1142" loading="lazy" data-vorm="1.16" data-hoog=".72" data-smal="1" data-punt=".6 .5" alt="Die Ecke der Fläche in der Sonne: Das anthrazitfarbene Band läuft um die Ecke, dahinter das Beet mit Rindenmulch und das Schild von GRØNN.">
+<img src="/g27/img/werk-beek-trilplaat.jpg" width="1000" height="1333" loading="lazy" data-vorm=".75" data-hoog=".78" data-smal=".78" data-punt=".35 0" alt="Nick, von hinten im grünen GRØNN-Pullover und mit Gehörschutz, verdichtet den Untergrund mit einer Rüttelplatte.">
+</div>
+</section>
+
+<section class="eind">
+<div>
+<h2 class="stip">Erzählen Sie, was Sie sich draußen wünschen</h2>
+<p>Schreiben Sie mir kurz, worum es geht und was Sie gern verändern würden.</p>
+<a class="knop" href="/de/kennismaken">Kennenlernen</a>
+<p class="regel"><span>Stein und Umgebung</span><a href="mailto:hello@gronn.studio">hello@gronn.studio</a><a href="tel:+31618118014">06 181 180 14</a><span>KVK 42072154</span><a href="/de/privacy">Datenschutz</a><a href="/de/voorwaarden">AGB</a></p>
+</div>
+</section>
+
+</main>
+<div id="kap"></div>
+<div id="kader"></div>
+
+<script>document.querySelectorAll('.tekst>:not(a),.eind h2').forEach(e => e.classList.add('op'))</script>
+<script src="/g27/taal-de.js"></script>
+<script src="/g27/basis.js"></script>
+<script>
+{
+  const kader = document.getElementById('kader'), kap = document.getElementById('kap')
+  const eind = document.querySelector('.eind'), slot = eind.firstElementChild
+  const delen = [...document.querySelectorAll('.deel')], teksten = delen.map(d => d.firstElementChild)
+
+  // Alle foto's op volgorde, en als laatste het zwarte slot
+  const beelden = delen.flatMap((deel, d) => [...deel.querySelectorAll('img')].map((el, i, alle) => {
+    const g = el.dataset
+    return {
+      el, d, i, aantal: alle.length, links: deel.classList.contains('rechts'),
+      vorm: +g.vorm, hoog: +g.hoog, smal: +g.smal, punt: g.punt.split(' ').map(Number),
+      fotoB: +el.getAttribute('width'), fotoH: +el.getAttribute('height'),
+    }
+  }))
+  beelden.push({ el: kader.appendChild(document.createElement('div')), zwart: true })
+  beelden.forEach((f, n) => { f.el.style.zIndex = n })
+
+  let W, H, HK, smal, vast, duur
+
+  // Maten: waar het kader bij elke foto rust, en over welk stuk scrollen het erheen gaat
+  function meet() {
+    W = kader.offsetWidth
+    HK = kader.offsetHeight
+    H = slot.offsetHeight // in svh: springt niet als de adresbalk van een telefoon wegschuift
+    smal = matchMedia('(max-aspect-ratio:1/1)').matches
+    const zij = parseFloat(getComputedStyle(delen[0]).paddingLeft), ruimte = W - 2 * zij
+
+    // Staand scherm: het kader krijgt de hoogte die overblijft boven tekst en menu
+    const top = d => d ? 20 : 64 // bij de opening staat het logo er nog boven
+    const hoogte = teksten.map((t, d) => Math.round(klem(H - top(d) - 24 - t.offsetHeight - 92, 180, Math.min(ruimte / .8, H * .62))))
+    const onder = hoogte.map((h, d) => smal ? top(d) + h + 24 : 0)
+    delen.forEach((e, d) => e.style.setProperty('--onder', onder[d] + 'px'))
+
+    // Vanaf welke scrollstand staat een tekst vast, en hoe lang
+    vast = delen.map((e, d) => d ? e.offsetTop - onder[d] : 0)
+    duur = delen.map(e => parseFloat(getComputedStyle(e, '::after').height))
+    const los = d => vast[d] + duur[d], over = H * (smal ? .46 : .52)
+
+    beelden.forEach(f => {
+      if (f.zwart) {
+        const weg = los(delen.length - 1)
+        return Object.assign(f, { x: 0, y: 0, b: W, h: HK, van: weg + H * (smal ? .12 : .3), tot: eind.offsetTop + H * .2 })
+      }
+      let b = ruimte * f.smal, h = hoogte[f.d]
+      if (!smal) {
+        h = Math.min(f.hoog * H, H - 164)
+        b = Math.min(h * f.vorm, ruimte * .94 - teksten[0].offsetWidth)
+        h = b / f.vorm
+      }
+      f.b = Math.round(b)
+      f.h = Math.round(h)
+      f.x = Math.round(f.links ? zij : W - zij - f.b)
+      f.y = Math.round(smal ? top(f.d) : H / 2 - 14 - f.h / 2)
+      // De foto vult het kader precies, met het brandpunt in beeld
+      const s = Math.max(f.b / f.fotoB, f.h / f.fotoH)
+      f.fb = Math.ceil(f.fotoB * s)
+      f.fh = Math.ceil(f.fotoH * s)
+      f.fx = Math.round(f.x - (f.fb - f.b) * f.punt[0])
+      f.fy = Math.round(f.y - (f.fh - f.h) * f.punt[1])
+      f.el.style.width = f.fb + 'px'
+      f.el.style.height = f.fh + 'px'
+      // Binnen een project: verdeeld over de tijd dat de tekst vaststaat.
+      // Tussen twee projecten: als de ene tekst weg is en de volgende nog moet komen.
+      if (f.i) {
+        const rust = (duur[f.d] - (f.aantal - 1) * over) / f.aantal
+        f.van = vast[f.d] + f.i * rust + (f.i - 1) * over
+        f.tot = f.van + over
+      } else if (f.d) {
+        const a = los(f.d - 1), weg = vast[f.d] - a
+        f.van = a + weg * (smal ? .04 : .2)
+        f.tot = a + weg * (smal ? .88 : .77)
+      }
+    })
+  }
+
+  // Foto ophalen als hij bijna aan de beurt is, en pas tonen als hij helemaal binnen is
+  function haal(f) {
+    if (!f || f.zwart || f.gehaald) return
+    f.gehaald = true
+    f.el.loading = 'eager'
+    kader.append(f.el)
+    const klaar = () => { f.klaar = document.documentElement.classList.contains('meteen') ? -900 : performance.now(); start() }
+    f.el.decode().then(klaar, () => f.el.naturalWidth && klaar())
+  }
+
+  function teken() {
+    let n = beelden.length - 1
+    while (n && nu < beelden[n].van) n--
+    haal(beelden[n])
+    if (document.readyState === 'complete') for (const i of [n + 1, n + 2, n - 1]) haal(beelden[i])
+
+    const B = beelden[n], A = beelden[n - 1] || B
+    let u = n ? klem((nu - B.van) / (B.tot - B.van)) : 1
+    if (RUST) u = Math.round(u)
+    const t = zacht(u)
+
+    // Het kader. Gaat het naar de overkant, dan gaat de voorste rand voor en volgt de achterste.
+    const over = !B.zwart && A.links !== B.links, kant = over && B.links ? 'links' : 'rechts'
+    const voor = over ? zacht(klem(u * 1.14)) : t, na = over ? zacht(klem(u * 1.14 - .14)) : t
+    const heel = x => Math.round(x * devicePixelRatio) / devicePixelRatio // randen op hele pixels: geen rafels
+    const l = heel(mix(A.x, B.x, kant === 'links' ? voor : na)), r = heel(mix(A.x + A.b, B.x + B.b, kant === 'links' ? na : voor))
+    const boven = heel(mix(A.y, B.y, t)), onder = heel(mix(A.y + A.h, B.y + B.h, t)), breed = r - l
+    kader.style.clipPath = `inset(${boven}px ${W - r}px ${HK - onder}px ${l}px round ${B.zwart ? 10 * (1 - t) : 10}px)`
+    kap.style.height = onder + 24 + 'px'
+
+    // De volgende foto schuift vanaf de zijkant over de vorige. Is hij later binnen dan de
+    // scroll, dan komt hij alsnog rustig op in plaats van te verspringen.
+    const binnen = B.zwart || (RUST ? !!B.klaar : B.klaar && klem((performance.now() - B.klaar) / 900))
+    const w = Math.min(B.zwart ? zacht(klem(u * 1.2)) : t, zacht(+binnen || 0)), richting = kant === 'links' ? -1 : 1
+    beelden.forEach((f, i) => { f.el.style.visibility = (i === n && w > 0) || (i === n - 1 && w < 1) ? 'visible' : 'hidden' })
+
+    // Een foto hangt aan de rand die in beeld blijft. Hij groeit alleen als hij het kader
+    // anders niet vult; in rust is hij dus altijd op ware maat en scherp.
+    const leg = (f, rand, deel, schuif) => {
+      const s = Math.max(1, (onder - boven) / f.h, (deel + Math.abs(schuif)) / f.b)
+      const x = (rand === 'links' ? l - (f.x - f.fx) * s : r - (f.x + f.b - f.fx) * s) + schuif
+      const y = boven - (f.fh * s - onder + boven) * f.punt[1]
+      f.el.style.transform = `translate(${x}px,${y}px) scale(${s})`
+      return lijn => (lijn - x) / s
+    }
+    if (A !== B) {
+      leg(A, kant === 'links' ? 'rechts' : 'links', (1 - w) * breed, -richting * w * .3 * breed)
+      A.el.ariaHidden = w >= .5
+      A.el.style.clipPath = 'none'
+    }
+    const lijn = kant === 'links' ? l + w * breed : r - w * breed
+    const plek = B.zwart ? x => x : leg(B, kant, w * breed, richting * (1 - w) * .3 * breed)
+    B.el.style.clipPath = w === 1 ? 'none' : kant === 'links' ? `inset(0 ${B.fb - plek(lijn)}px 0 0)` : `inset(0 0 0 ${plek(lijn)}px)`
+    B.el.ariaHidden = w < .5
+
+    // Tekst: staat vast bij zijn project, en lost op terwijl hij wegschuift
+    teksten.forEach((e, d) => {
+      const y = scrollY - vast[d], z = RUST ? 1 : y < 0 ? 1.1 + y / H / .36 : 1 - (y - duur[d]) / H / (smal ? .15 : .3)
+      e.style.opacity = klem(z)
+      e.style.pointerEvents = z > .4 ? '' : 'none'
+    })
+    const z = !B.zwart ? 0 : RUST ? u : klem((nu - B.tot) / H / .25 + .4)
+    slot.style.opacity = z
+    slot.style.pointerEvents = z > .4 ? '' : 'none'
+
+    return binnen > 0 && binnen < 1
+  }
+
+  // Het kader volgt de scroll met een beetje gewicht. Blijft iemand halverwege een
+  // wissel staan, dan maakt het de beweging zelf rustig af.
+  let doel, nu, omlaag, traag, stil, tijd, bezig = 0
+  function start() {
+    if (bezig) return
+    tijd = performance.now()
+    bezig = requestAnimationFrame(stap)
+  }
+  function stap(nuTijd) {
+    const dt = klem(nuTijd - tijd, 1, 50), ver = Math.abs(doel - nu)
+    tijd = nuTijd
+    if (RUST || nu === undefined || ver < .3 || ver > 2 * H) nu = doel
+    else nu += (doel - nu) * (1 - Math.exp(-dt / (traag ? 260 : 110)))
+    const loopt = teken()
+    bezig = loopt || nu !== doel ? requestAnimationFrame(stap) : 0
+  }
+  function maakAf() {
+    const f = beelden.find(f => doel > f.van && doel < f.tot)
+    if (!f) return
+    doel = (doel - f.van) / (f.tot - f.van) > (omlaag ? .3 : .7) ? f.tot : f.van
+    traag = true
+    start()
+  }
+
+  meet()
+  lus(y => {
+    omlaag = y >= (doel ?? 0)
+    doel = y
+    traag = false
+    start()
+    clearTimeout(stil)
+    if (!RUST) stil = setTimeout(maakAf, 420)
+  })
+  const maat = new ResizeObserver(() => { meet(); start() })
+  for (const e of [kader, slot, ...teksten]) maat.observe(e)
+}
+</script>
+</body>
+</html>
