@@ -218,3 +218,29 @@ test("voet: alle links bestaan, en het dashboard vraagt om inloggen", async ({ p
   expect(r.status()).toBe(307)
   expect(r.headers().location).toContain("/api/inloggen")
 })
+
+test("omlaag trekken vernieuwt, doortrekken gaat een pagina terug", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true })
+  const page = await context.newPage()
+  const cdp = await context.newCDPSession(page)
+  const trek = async (ver: number) => {
+    await page.evaluate(() => Object.assign(window, { oud: true }))
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 200, y: 150 }] })
+    for (let d = 10; d <= ver; d += 10) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 200, y: 150 + d }] })
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
+  }
+  const vers = () => page.evaluate(() => !("oud" in window)).catch(() => false)
+  for (const pagina of ["/", "/werk"]) {
+    await page.goto(pagina)
+    await trek(40)
+    await page.waitForTimeout(600)
+    expect(await vers(), `${pagina}: te kort getrokken`).toBe(false)
+    await trek(140)
+    await expect.poll(vers, { message: pagina }).toBe(true)
+    await page.waitForLoadState()
+    expect(new URL(page.url()).pathname).toBe(pagina)
+  }
+  await trek(360)
+  await expect(page).toHaveURL(/\/$/)
+  await context.close()
+})

@@ -310,7 +310,7 @@ if (!PROEF) {
     stil = setTimeout(() => { if (!weg && !vinger && t > 0) scrollTo({ top: begin(), behavior: 'smooth' }) }, 700)
   }
   function kies() {
-    const a = vak(id), b = v ? vak(terugId) : na ? vak(naarId) : a, u = zacht(v || t)
+    const a = vak(id), b = v ? terugPad ? vak(terugId) : a : na ? vak(naarId) : a, u = zacht(v || t)
     keuze.hidden = !a
     if (!a) return
     keuze.style.cssText = `width:${mix(a.offsetWidth, b.offsetWidth, u)}px;transform:translateX(${mix(a.offsetLeft, b.offsetLeft, u)}px)`
@@ -368,15 +368,16 @@ if (!PROEF) {
 
   // Terug: bovenaan verder omhoog scrollen vult de balk. Vol, dan schuift de vorige pagina er van links overheen.
   // De knop naar boven doet mee: eerst naar boven, sta je daar al, dan naar de vorige pagina.
+  // Met de vinger is een korte trek vernieuwen, zoals in elke app; wie doortrekt gaat terug. Op Home is er alleen vernieuwen.
   let trek = null
-  if (terugPad && !EINDE) {
-    document.body.insertAdjacentHTML('beforeend', `<div class="terug" aria-hidden="true"><span>${T('Terug naar')} <b></b></span><i></i></div><div class="deur links" aria-hidden="true" inert></div>`)
+  if (!EINDE) {
+    document.body.insertAdjacentHTML('beforeend', `<div class="terug" aria-hidden="true"><span>${T('Terug naar')} <b></b></span><p><b></b><small></small></p><i></i></div><div class="deur links" aria-hidden="true" inert></div>`)
     const balk = document.querySelector('.terug'), links = document.querySelector('.deur.links'), knoppen = document.querySelectorAll('.omhoog')
     let gaat = false, leeg, terugFrame, huis = false, getikt = -1e3
     balk.querySelector('b').textContent = naamVan(terugPad)
-    html.classList.add('kan-terug')
+    html.classList.toggle('kan-terug', !!terugPad)
     const laad = () => {
-      if (terugFrame || navigator.connection?.saveData) return
+      if (!terugPad || terugFrame || navigator.connection?.saveData) return
       terugFrame = document.createElement('iframe')
       if (!huis) terugFrame.name = 'einde'
       terugFrame.src = thuis(huis ? '/' : terugPad)
@@ -408,18 +409,27 @@ if (!PROEF) {
     trek = (stuk, vast) => {
       if (gaat) return
       laad()
+      if (!vast) html.classList.remove('veeg')
       zetV(v + stuk)
       clearTimeout(leeg)
-      if (v === 1) {
+      if (v === 1 && terugPad) {
         gaat = true
         if (RUST) return weer()
         links.classList.add('in')
         links.addEventListener('transitionend', weer, { once: true })
       } else if (!vast) leeg = setTimeout(los, 700)
     }
+    const FRIS = .25
+    const ververs = () => {
+      gaat = true
+      balk.querySelector('p').textContent = T('Vernieuwen')
+      // Speelt er geluid, dan mag deze pagina niet weg: de verse komt er in een kader overheen
+      if (self === top && html.classList.contains('klinkt')) ga(location.pathname + location.search)
+      else location.reload()
+    }
     // Vinger: alleen als de veeg bovenaan begint, zodat uitlopen naar boven niets doet
     addEventListener('touchstart', e => {
-      if (RUST || scrollY > 1 || e.touches.length > 1 || html.querySelector(':popover-open')) return
+      if (gaat || scrollY > 1 || e.touches.length > 1 || html.querySelector(':popover-open')) return
       const { clientX: x, clientY: y } = e.touches[0]
       let laatst = 0
       const beweeg = e => {
@@ -427,18 +437,28 @@ if (!PROEF) {
         if (!laatst && (dy < 8 || Math.abs(dx) > dy)) return
         if (e.cancelable) e.preventDefault()
         const nu = Math.max(0, dy - 8) / (innerHeight * .38)
+        html.classList.add('veeg')
         trek(nu - laatst, true)
         laatst = nu
+        if (gaat) return
+        const [groot, klein] = balk.querySelector('p').children
+        groot.textContent = v < FRIS ? T('Trek om te vernieuwen') : T('Laat los om te vernieuwen')
+        klein.textContent = terugPad ? T('Trek door naar') + ' ' + naamVan(terugPad) : ''
       }
-      const klaar = () => { removeEventListener('touchmove', beweeg); removeEventListener('touchend', klaar); removeEventListener('touchcancel', klaar); los() }
+      const klaar = e => {
+        removeEventListener('touchmove', beweeg); removeEventListener('touchend', klaar); removeEventListener('touchcancel', klaar)
+        if (!gaat && laatst && v >= FRIS && e.type === 'touchend') return ververs()
+        los()
+      }
       addEventListener('touchmove', beweeg, { passive: false })
       addEventListener('touchend', klaar)
       addEventListener('touchcancel', klaar)
     }, { passive: true })
-    for (const k of knoppen) k.addEventListener('click', e => {
+    if (terugPad) for (const k of knoppen) k.addEventListener('click', e => {
       const dubbel = e.timeStamp - getikt < 450
       getikt = e.timeStamp
       if (gaat || huis) return e.preventDefault()
+      html.classList.remove('veeg')
       if (dubbel) naarHuis()
       else if (scrollY > 48) return
       e.preventDefault()
@@ -449,7 +469,7 @@ if (!PROEF) {
       requestAnimationFrame(vul)
     })
     let hoog
-    lus(y => {
+    if (terugPad) lus(y => {
       if (y < innerHeight && y > 0) laad()
       const nu = y > 48
       if (nu !== hoog) for (const k of knoppen) k.setAttribute('aria-label', nu ? T('Naar boven') : T('Terug naar') + ' ' + naamVan(terugPad))
@@ -489,7 +509,7 @@ if (!PROEF) {
       vanVoet = scrollY > voetPlek - 2 ? vanVoet || e.timeStamp : 0
       const magTerug = v || mag(vanBoven), magDoor = t || mag(vanVoet)
       if (weg) return
-      if (scrollY < 1 && d < 0) { if (magTerug) trek?.(-d / (H * .75)); return }
+      if (scrollY < 1 && d < 0) { if (magTerug && terugPad) trek?.(-d / (H * .75)); return }
       if (v && d > 0) return trek(-d / (H * .75))
       const loopt = naar !== null
       if (!loopt) { plek = scrollY; vorig = nu }

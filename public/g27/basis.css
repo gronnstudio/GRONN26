@@ -191,6 +191,11 @@ main{overflow-x:clip}
 .terug{position:fixed;z-index:44;inset:0 0 auto;display:grid;grid-template-columns:max-content;padding:26px var(--zij) 24px;background:var(--zwart);color:var(--creme);font-size:calc(clamp(17px,1.4vw,21px)*var(--t,1));transform:translateY(calc(-101% + min(1,var(--terug,0)*5)*101%));visibility:hidden;pointer-events:none}
 .trekt .terug{visibility:visible}
 .terug b{font-weight:600}
+/* Trekken met de vinger: eerst vernieuwen, doortrekken is terug */
+.terug p{display:none;margin:0}
+.terug small{display:block;margin-top:4px;color:var(--licht);font-size:calc(15px*var(--t,1))}
+.veeg .terug span{display:none}
+.veeg .terug p{display:block}
 .terug i{display:block;height:3px;margin-top:16px;border-radius:3px;background:linear-gradient(var(--oranje),var(--oranje)) 0 0/calc(var(--terug,0)*100%) 100% no-repeat #ffffff2e}
 .rustig .terug{transition:transform .5s cubic-bezier(.3,0,.1,1),visibility .5s}
 .trekt .ring rect{animation:none;stroke-dashoffset:calc(1 - var(--terug,0))}
