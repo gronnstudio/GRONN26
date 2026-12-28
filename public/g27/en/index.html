@@ -14,6 +14,7 @@
 <link rel="icon" href="/icon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <script>if(self===top)for(const s of["insights","speed-insights"])document.head.append(Object.assign(document.createElement("script"),{src:"/_vercel/"+s+"/script.js"}))</script>
 <link rel="preload" href="/g27/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/g27/syne.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/g27/basis.css">
 <link rel="stylesheet" href="/g27/groen.css" onerror="document.documentElement.classList.add('zonder-groen')">
 <style>
@@ -227,9 +228,9 @@ const plant = maakPlant($('#plant'), $('#zo'))
 // Volledig scherm. De iPhone kan dat niet met een pagina; daar staat de knop er niet.
 const vol = $('.vol')
 vol.hidden = !document.fullscreenEnabled
-vol.addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}))
-document.addEventListener('fullscreenchange', () => {
-  const op = !!document.fullscreenElement
+vol.addEventListener('click', () => top.document.fullscreenElement ? top.document.exitFullscreen() : top.document.documentElement.requestFullscreen().catch(() => {}))
+top.document.addEventListener('fullscreenchange', () => {
+  const op = !!top.document.fullscreenElement
   vol.classList.toggle('op-vol', op)
   vol.querySelector('span').textContent = op ? T('Sluit volledig scherm') : T('Volledig scherm')
 })

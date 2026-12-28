@@ -1,10 +1,10 @@
 // Tuingeluid op elke pagina. Staat uit tot je erop klikt; dan pas laadt het. Daarna speelt het door naar de volgende
-// pagina, tot je het uitzet. Op de voorpagina: vogels vooraan, en hoe verder de tuin in, hoe dichter bij het water.
+// pagina, tot je het uitzet: die komt in een kader over deze heen (zie ga in basis.js) en het geluid blijft hier. Op de voorpagina: vogels vooraan, en hoe verder de tuin in, hoe dichter bij het water.
 // Opnames: BigSoundBank (Joseph Sardin), CC0, nummers 2749 en 0996.
 {
   const LANG = { vogels: 24, water: 22 }, knoppen = [...document.querySelectorAll('[data-geluid]')]
   const staat = () => sessionStorage.getItem('geluid') === '1'
-  let c, hoofd, vogels, water, s = 4.6
+  let c, hoofd, vogels, water, s = 4.6, eigen = 4.6
 
   function lusje(naam) {
     const kraan = c.createGain(), lang = LANG[naam]
@@ -30,6 +30,7 @@
     const aan = staat()
     document.documentElement.classList.toggle('klinkt', aan)
     for (const k of knoppen) k.setAttribute('aria-pressed', aan)
+    if (KADER) return parent.geluid?.speel()
     if (aan && !c) {
       c = new AudioContext()
       hoofd = c.createGain()
@@ -51,8 +52,11 @@
   // Sommige browsers laten geluid op een nieuwe pagina pas toe na de eerste tik of toets
   for (const e of ['pointerup', 'keydown']) addEventListener(e, () => { if (staat() && c?.state === 'suspended') c.resume() })
   document.addEventListener('visibilitychange', () => c && (document.hidden ? c.suspend() : staat() && c.resume()))
-  addEventListener('pageshow', e => e.persisted && speel())
+  addEventListener('pageshow', e => { if (e.persisted) { plek(eigen); speel() } })
   // De opening van de voorpagina geeft door hoe ver je bent
-  addEventListener('tuinplek', e => { if (Math.abs(e.detail - s) > .02) { s = e.detail; meng() } })
+  const plek = nu => { if (Math.abs(nu - s) > .02) { s = nu; meng() } }
+  addEventListener('tuinplek', e => { eigen = e.detail; KADER ? parent.geluid?.plek(eigen) : plek(eigen) })
+  if (KADER) parent.geluid?.plek(document.body.dataset.pagina === 'home' ? 0 : 4.6)
+  else window.geluid = { speel, plek }
   speel()
 }

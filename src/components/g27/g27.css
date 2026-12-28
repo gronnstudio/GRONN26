@@ -5,15 +5,17 @@ html.g27:root:not(:has([data-links])) {
   --g50: #f5f0e6; --g800: #141412;
   --grond: #f5f0e6; --inkt: #141412; --gedempt: #5c574c; --lijn: #d9d2c3; --vlak: #ebe3d3; --veld: #ebe3d3; --voorbeeld: #6b6558;
   --g: clamp(20px, 4.4vw, 64px); --goot: var(--g); --breedte: 1536px;
-  --font-syne: var(--font-montserrat);
 }
+/* Koppen in Syne, of in Montserrat als de bezoeker dat bij Weergave koos */
+html.g27.montserrat:root:not(:has([data-links])) { --font-syne: var(--font-montserrat); }
 html.g27.donker:root:not(:has([data-links])) {
   --grond: #141412; --inkt: #f5f0e6; --gedempt: #cfcabd; --lijn: #3a3833; --vlak: #262521; --veld: #262521; --voorbeeld: #a8a296;
 }
 html.g27.contrast:root:not(:has([data-links])) { --gedempt: var(--inkt); --lijn: currentColor; }
 html.g27:not(:has([data-links])) {
   .ls-raster, .ls-voet .ls-raster { width: auto; max-width: 1536px; margin-inline: auto; padding-inline: var(--g); }
-  :is(.ls-display, .ls-h1, .ls-h2, .ls-h3, .syne, h1, h2, h3) { font-weight: 300; letter-spacing: -.035em; line-height: 1.06; }
+  :is(.ls-display, .ls-h1, .ls-h2, .ls-h3, .syne, h1, h2, h3) { font-family: var(--font-syne), sans-serif; font-weight: 700; letter-spacing: -.035em; line-height: 1.06; }
+  &.montserrat :is(.ls-display, .ls-h1, .ls-h2, .ls-h3, .syne, h1, h2, h3) { font-weight: 300; }
   .ls-opening-kop { font-size: clamp(40px, 6.6vw, 100px); }
   .ls-opening-label { display: none; }
   .ls-opening-kop::after, .g-stip::after { content: ""; display: inline-block; width: .13em; height: .13em; border-radius: 50%; background: var(--oranje); margin-left: .07em; }
