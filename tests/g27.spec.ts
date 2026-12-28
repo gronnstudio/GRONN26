@@ -210,6 +210,8 @@ test("voet: alle links bestaan, en het dashboard vraagt om inloggen", async ({ p
     await page.goto(pagina)
     const links = await page.locator("footer nav a").evaluateAll((l) => l.map((a) => a.getAttribute("href")!))
     expect(links, pagina).toContain("/dashboard")
+    await page.setViewportSize({ width: 390, height: 800 })
+    expect(await page.locator("footer nav a").evaluateAll((l) => l.filter((a) => a.getBoundingClientRect().right > innerWidth - 10).map((a) => a.textContent)), pagina).toEqual([])
     for (const href of links.filter((h) => h.startsWith("/") && h !== "/dashboard")) expect((await request.get(href)).status(), `${pagina} → ${href}`).toBe(200)
   }
   const r = await request.get("/dashboard", { maxRedirects: 0 })
