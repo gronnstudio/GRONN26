@@ -185,3 +185,22 @@ test("favicon en app-iconen bestaan, ook /favicon.ico", async ({ page, request }
     expect(r.headers()["content-type"], pad).toContain("image/")
   }
 })
+
+test("Kennismaken op de telefoon: niets onzichtbaars over de pagina, scrollen werkt ook met geluid aan", async ({ browser }) => {
+  const context = await browser.newContext({ ...devices["iPhone 13"] })
+  const page = await context.newPage()
+  await page.addInitScript(() => sessionStorage.setItem("app", "1"))
+  await page.goto("/kennismaken")
+  await expect(page.locator(".paneel").first()).toBeHidden()
+  await expect(page.locator(".paneel").last()).toBeHidden()
+  await page.goto("/")
+  await page.evaluate(() => { sessionStorage.setItem("geluid", "1"); (window as unknown as { ga: (a: string) => void }).ga("/kennismaken") })
+  await expect(page.locator(".kader.aan")).toBeVisible()
+  const cdp = await context.newCDPSession(page)
+  const vinger = (type: "touchStart" | "touchMove" | "touchEnd", y?: number) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: y ? [{ x: 190, y }] : [] })
+  await vinger("touchStart", 480)
+  for (let y = 450; y >= 150; y -= 30) await vinger("touchMove", y)
+  await vinger("touchEnd")
+  await expect.poll(() => page.evaluate(() => (document.querySelector(".kader.aan") as HTMLIFrameElement).contentWindow!.scrollY)).toBeGreaterThan(200)
+  await context.close()
+})

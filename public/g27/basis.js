@@ -64,6 +64,9 @@ function klaar(f, terug) {
   document.documentElement.classList.add('in-kader')
   if (terug) f.contentWindow.scrollTo(0, history.state?.y || 0)
   f.contentWindow.focus()
+  // Safari op de iPhone kijkt alleen bij het opmaken of een kader kan scrollen: laat hem dat nu het in beeld is nog eens doen
+  f.style.height = 'calc(100% - 1px)'
+  requestAnimationFrame(() => requestAnimationFrame(() => { f.style.height = '' }))
 }
 if (KADER) document.fonts.ready.then(() => requestAnimationFrame(() => parent.klaar(frameElement, parent.history.state?.y)))
 if (self === top) {
