@@ -1,0 +1,126 @@
+@font-face{font-family:Montserrat;src:url(montserrat.woff2);font-weight:100 900;font-display:swap}
+:root{--creme:#F5F0E6;--zwart:#141412;--oranje:#FF5B04;--grijs:#5C574C;--lijn:#d9d2c3;--marge:clamp(20px,4.4vw,64px);--zij:max(var(--marge),calc(50vw - 768px + var(--marge)));--klein:clamp(15px,.3vw + 14px,17px)}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-bottom:120px}
+body{background:var(--creme);color:var(--zwart);font:400 var(--klein)/1.6 Montserrat,sans-serif;overflow-x:clip}
+img{display:block;width:100%;height:100%;object-fit:cover}
+::selection{background:var(--oranje);color:var(--zwart)}
+/* foto's niet te slepen, te selecteren of vast te houden; rechtsklikken vangt basis.js op */
+img,picture,canvas,video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--oranje);outline-offset:4px;border-radius:6px}
+.w{padding-inline:var(--zij)}
+.rg{display:block}
+.stip::after{content:"";display:inline-block;width:.13em;height:.13em;border-radius:50%;background:var(--oranje);margin-left:.07em}
+.knop{display:inline-flex;align-items:center;min-height:52px;padding:0 28px;border-radius:99px;background:var(--oranje);color:var(--zwart);font-weight:600;font-size:16px;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.knop:hover{transform:scale(1.03)}
+.link{white-space:nowrap;display:inline-flex;align-items:center;min-height:44px;font-weight:600;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 9px)/100% 1px no-repeat}
+.logo{position:absolute;z-index:40;top:24px;left:var(--zij);width:104px;height:22px}
+.logo img{position:absolute;inset:0;object-fit:contain;object-position:left;transition:opacity .4s}
+.logo .wit{opacity:0}.op-donker .logo .wit{opacity:1}.op-donker .logo .zwart{opacity:0}
+.dock{position:fixed;z-index:50;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:6px;border-radius:99px;background:var(--zwart);color:var(--creme);font-size:14px;font-weight:500;box-shadow:0 0 0 1px #ffffff26}
+.dock a,.dock button{display:flex;align-items:center;gap:8px;height:44px;padding:0 17px;border:0;border-radius:99px;background:none;color:inherit;font:inherit;white-space:nowrap;cursor:pointer}
+.dock a,.dock button{position:relative}
+/* licht op zwart, zwart op de lichte keuze die eronder schuift */
+.dock>a:not(.kn,.omhoog),.dock>button{mix-blend-mode:difference}
+.wijzer{position:absolute;left:0;top:6px;height:44px;border-radius:99px;background:var(--creme)}
+.wijzer.glijdt{transition:transform .6s cubic-bezier(.2,.8,.2,1),width .6s cubic-bezier(.2,.8,.2,1)}
+.dock .kn,.menu .kn{background:var(--oranje);color:var(--zwart);font-weight:600}
+.dock svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dock .tel{display:none}
+/* Komeet langs de rand van het menu, en de ring die volloopt met de pagina */
+.komeet{position:absolute;inset:0;width:100%!important;height:100%!important;overflow:visible;pointer-events:none}
+.komeet rect{rx:28px;fill:none;stroke:var(--oranje);stroke-width:1.5;stroke-linecap:butt;animation:komeet 15s linear infinite}
+@keyframes komeet{to{stroke-dashoffset:-1}}
+.boven{position:fixed;z-index:50;right:24px;bottom:20px;display:grid;place-items:center;width:56px;height:56px;border-radius:99px;background:var(--zwart);color:var(--creme);box-shadow:0 0 0 1px #ffffff26;transition:opacity .3s,translate .3s,visibility .3s}
+html:not(.gescrold,.kan-terug) .boven{opacity:0;visibility:hidden;translate:0 12px}
+.omhoog svg:not(.ring){width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.omhoog .ring{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--oranje);stroke-width:1.6;pointer-events:none}
+.ring rect{stroke-dasharray:1;stroke-dashoffset:1}
+@supports(animation-timeline:scroll()){.ring rect{animation:ring linear both;animation-timeline:scroll(root)}}
+@keyframes ring{to{stroke-dashoffset:0}}
+.dock .omhoog{transition:background .3s,color .3s}
+.dock .omhoog .ring{stroke:var(--zwart);opacity:0}
+.gescrold .dock .omhoog{background:var(--oranje);color:var(--zwart)}
+.gescrold .dock .omhoog .ring{opacity:1}
+.menu{position:fixed;inset:auto auto 88px 50%;width:min(calc(100% - 32px),420px);padding:12px;border:0;border-radius:28px;background:var(--zwart);color:var(--creme);font-size:19px;font-weight:500;box-shadow:0 0 0 1px #ffffff26;opacity:0;transform:translate(-50%,14px);transition:opacity .3s,transform .35s cubic-bezier(.2,.8,.2,1),display .35s allow-discrete,overlay .35s allow-discrete}
+.menu:popover-open{opacity:1;transform:translate(-50%,0)}
+@starting-style{.menu:popover-open{opacity:0;transform:translate(-50%,14px)}}
+.menu a{display:flex;align-items:center;min-height:52px;padding:0 20px;border-radius:99px}
+.menu .hier{background:#ffffff24}.menu .kn{margin-top:8px}
+.voet{background:var(--zwart);color:var(--creme);padding:clamp(90px,16vh,180px) 0 130px}
+.voet p{margin:26px 0 34px;max-width:32em;color:#cfcabd}
+.voet .regel a{display:inline-flex;align-items:center;min-height:44px;margin-block:-10px}
+.voet .regel{display:flex;flex-wrap:wrap;gap:12px 48px;margin-top:clamp(70px,14vh,150px);padding-top:26px;border-top:1px solid #ffffff2e;color:#cfcabd;font-size:15px}
+.op{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.op.in{opacity:1;transform:none}
+@media(max-width:1023px){.boven{display:none}.komeet rect{animation-duration:6s}.dock{width:min(calc(100% - 32px),420px);justify-content:space-between}.dock .desk{display:none}.dock .tel{display:flex;padding:0 18px}}
+@media(min-width:1024px){.menu{display:none}}
+@media(prefers-reduced-motion:reduce){.op{opacity:1;transform:none;transition:none}.knop,.logo img,.menu,.boven,.dock .omhoog{transition:none}.komeet rect{animation:none}}
+@media(prefers-reduced-motion:no-preference){
+/* zachte overgang tussen de pagina's; het menu blijft staan */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.5s}
+.dock{view-transition-name:dock}
+.boven{view-transition-name:boven}
+}
+
+/* Tekst komt per regel achter een rand omhoog */
+.regels .m{display:inline-block;overflow:hidden;vertical-align:top;padding:.08em .04em .2em;margin:-.08em -.04em -.2em}
+.regels .m>span{display:inline-block;transform:translateY(125%);transition:transform 1.1s cubic-bezier(.16,.8,.24,1) calc(var(--r,0)*110ms)}
+.regels.in .m>span{transform:none}
+.regels.stip::after{scale:0;transition:scale .5s cubic-bezier(.2,.8,.2,1) .8s}
+.regels.in.stip::after{scale:1}
+
+/* Deel dat van rechts over het vorige schuift. Het vastzetten doet de browser zelf (sticky), zodat er
+   op de telefoon niets trilt. Alleen de beweging opzij hangt aan de scroll: in CSS waar dat kan, anders in basis.js. */
+main{overflow-x:clip}
+.schuif{position:relative;z-index:2;margin-top:-200vh;pointer-events:none}
+.schuif::after{content:"";display:block;height:100vh}
+.schuif>section{position:sticky;top:0;min-height:100vh;background:var(--creme);pointer-events:auto;will-change:transform}
+@supports (animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
+.schuif{view-timeline:--deel block}
+.schuif>section{animation:schuif linear both;animation-timeline:--deel;animation-range:exit-crossing 0% exit-crossing 100vh}
+}}
+@keyframes schuif{from{transform:translateX(100%)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.schuif{margin-top:0}.schuif::after{display:none}.schuif>section{position:relative}}
+.voet.slank{padding-top:0}.voet.slank .regel{margin-top:0;border:0;padding-top:44px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* De voet blijft staan terwijl de balk volloopt; daarna schuift de volgende pagina eroverheen */
+.met-deur .voet.vast{position:sticky;top:var(--top,0);z-index:2;min-height:100vh;display:grid;align-content:end}
+.rek{height:75vh}
+.deur{position:fixed;z-index:45;inset:0 0 auto;height:100vh;background:var(--creme);transform:translateX(100%);visibility:hidden;pointer-events:none}
+.deur.in{transform:none;visibility:visible;transition:transform .9s cubic-bezier(.6,0,.15,1)}
+.deur.links{transform:translateX(-100%)}
+.deur.links.in{transform:none}
+/* Bovenaan verder omhoog: dezelfde balk, nu terug naar de vorige pagina */
+.terug{position:fixed;z-index:44;inset:0 0 auto;padding:26px var(--zij) 24px;background:var(--zwart);color:var(--creme);font-size:clamp(17px,1.4vw,21px);transform:translateY(calc(-101% + min(1,var(--terug,0)*5)*101%));visibility:hidden;pointer-events:none}
+.trekt .terug{visibility:visible}
+.terug b{font-weight:600}
+.terug i{display:block;height:3px;margin-top:16px;border-radius:3px;background:linear-gradient(var(--oranje),var(--oranje)) 0 0/calc(var(--terug,0)*100%) 100% no-repeat #ffffff2e}
+.rustig .terug{transition:transform .5s cubic-bezier(.3,0,.1,1),visibility .5s}
+.trekt .ring rect{animation:none;stroke-dashoffset:calc(1 - var(--terug,0))}
+html{overscroll-behavior-y:none}
+/* Eigen scrollbalk met de muis: oranje op zwart. In een voorproefje van een pagina geen tweede balk. */
+@media(hover:hover) and (pointer:fine){
+html::-webkit-scrollbar{width:14px;background:var(--zwart)}
+html::-webkit-scrollbar-track{background:var(--zwart)}
+html::-webkit-scrollbar-thumb{min-height:56px;border:4px solid var(--zwart);border-radius:99px;background:var(--oranje)}
+html::-webkit-scrollbar-thumb:hover{border-width:3px}
+@supports not selector(::-webkit-scrollbar){html{scrollbar-color:var(--oranje) var(--zwart)}}
+}
+.proef,.einde{scrollbar-width:none}
+.proef::-webkit-scrollbar,.einde::-webkit-scrollbar{display:none}
+.einde .dock,.einde .boven{display:none}
+.deur iframe{display:block;width:100%;height:100%;border:0}
+.verder{display:block;margin-top:clamp(50px,11vh,120px);color:var(--creme);font-size:clamp(17px,1.4vw,21px)}
+.verder b{font-weight:600}
+.verder i{display:block;position:relative;height:3px;margin-top:18px;border-radius:3px;background:#ffffff2e;overflow:hidden}
+.verder i::before,.verder i::after{content:"";position:absolute;inset:0;border-radius:3px;background:var(--oranje);transform-origin:0 0;transform:scaleX(var(--vol,0))}
+.verder+.regel{margin-top:0;border:0}
+/* zolang je niet doorscrolt loopt er af en toe een streepje over de balk */
+.met-deur .verder i::after{width:12%;transform:translateX(-101%);animation:wenk 2.8s cubic-bezier(.5,0,.3,1) infinite}
+@keyframes wenk{60%,to{transform:translateX(840%)}}
+.meteen main *{transition:none!important}
+.meteen .regels .m>span,.meteen .regels.stip::after,.meteen .op{transition:none;transform:none;scale:1;opacity:1}

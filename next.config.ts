@@ -1,6 +1,7 @@
 import type { NextConfig } from "next"
 import { readdirSync } from "node:fs"
 import { join } from "node:path"
+import { g27Paginas } from "./src/lib/g27"
 
 // De wireframes (WF-001 en verder) blijven als statische HTML bestaan onder
 // /wireframes, met de naslag op /wireframes/archief. Ze stonden tot 5 okt 2026
@@ -39,6 +40,28 @@ const OUD: [string, string][] = [
   ["/portaal", "/kennismaken"],
 ]
 
+// De nieuwe site (G27) staat als gewone HTML in public/g27. Met G27_AAN=1 komen
+// die pagina's voor de huidige te staan; dashboard, kassa, offertes en API
+// blijven gelijk. Zonder de variabele verandert er niets. Zie docs/deployment/g27.md.
+const G27 = process.env.G27_AAN === "1" ? g27Paginas() : []
+// Pagina's die in de nieuwe site zijn opgegaan. Tijdelijk (307), zodat uitzetten echt terug is.
+const G27_OP: [string, string][] = [
+  ["/vijvers", "/vijvers/aanleggen"],
+  ["/tuinen", "/werk"],
+  ["/tuinen/borderpakketten", "/shop"],
+  ["/tuinen/materialen", "/werk"],
+  ["/start-een-project", "/kennismaken"],
+  ["/services", "/prijzen"],
+  ["/herfstbeurt", "/prijzen"],
+  ["/winkel", "/shop"],
+  ["/techniek", "/over"],
+  ["/stack", "/over"],
+  ["/merk", "/over"],
+  ["/colofon", "/voorwaarden"],
+  ["/journal", "/journaal"],
+  ["/journal/:slug", "/journaal"],
+]
+
 const nextConfig: NextConfig = {
   // Foto's als AVIF waar de browser dat kan (kleiner bij dezelfde scherpte), anders WebP.
   images: { formats: ["image/avif", "image/webp"] },
@@ -61,17 +84,27 @@ const nextConfig: NextConfig = {
       },
       // De wireframes zijn werkmateriaal: nooit in zoekmachines.
       { source: "/wireframes/:pad*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      // De kale bestanden van de nieuwe site: alleen de pagina's zelf horen in Google.
+      { source: "/g27/:pad*.html", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
+      { source: "/g27/:map(img|film|geluid)/:pad*", headers: [{ key: "Cache-Control", value: "public, max-age=86400" }] },
       // Alleen gronn.studio in Google: gronn26.vercel.app toont dezelfde site (24 nov 2026).
       { source: "/:pad*", has: [{ type: "host", value: ".*\\.vercel\\.app" }], headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
     ]
   },
   async rewrites() {
-    return [
-      { source: "/wireframes", destination: "/wireframes/index.html" },
-      { source: "/wireframes/:naam((?!.*\\.).*)", destination: "/wireframes/:naam.html" },
-    ]
+    return {
+      beforeFiles: G27.map((pad) => ({ source: pad, destination: `/g27${pad === "/" ? "/index" : pad}.html` })),
+      afterFiles: [
+        { source: "/wireframes", destination: "/wireframes/index.html" },
+        { source: "/wireframes/:naam((?!.*\\.).*)", destination: "/wireframes/:naam.html" },
+      ],
+      fallback: [],
+    }
   },
   async redirects() {
+    const g27 = G27.length
+      ? G27_OP.flatMap(([van, naar]) => ["", "/nl", "/en"].map((taal) => ({ source: `${taal}${van}`, destination: naar, permanent: false })))
+      : []
     const oud = OUD.flatMap(([van, naar]) => [
       { source: van, destination: naar, permanent: true },
       { source: `/nl${van}`, destination: naar, permanent: true },
@@ -106,7 +139,7 @@ const nextConfig: NextConfig = {
       // alleen pagina-slugs (zonder punt): de foto's in /public/blog moeten gewoon laden
       { source: "/blog/:slug([^.]+)", destination: "/journaal/:slug", permanent: true },
     ]
-    return [...oud, ...talen, ...werk, ...dashboard, ...bord, ...journaal, ...WIREFRAMES.filter((n) => !ECHTE_PAGINAS.has(n)).map((n) => ({
+    return [...g27, ...oud, ...talen, ...werk, ...dashboard, ...bord, ...journaal, ...WIREFRAMES.filter((n) => !ECHTE_PAGINAS.has(n)).map((n) => ({
       source: `/${n}`,
       destination: `/wireframes/${n}`,
       permanent: false,

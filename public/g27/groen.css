@@ -1,0 +1,20 @@
+/* Onscherp groen voor de openingsfoto. Beelden: bron/bos.py. Scroll: zet --weg (0 tot 1) op .foto */
+.groen{position:absolute;inset:0;pointer-events:none;
+  --struik:min(80vh,94vw);                         /* breedte van de linker struik, de rest volgt daaruit */
+  --val:calc(var(--struik)*.8 - 7vh)}              /* zo ver moet die zakken om bij --weg:1 net uit beeld te zijn */
+.groen img{position:absolute;bottom:var(--b);width:var(--w);max-width:none;height:auto;object-fit:fill;transform-origin:50% 100%;will-change:transform,translate,scale;
+  /* scrollen: omlaag, iets naar buiten en iets groter. Los van transform, dus het wiegen loopt gewoon door */
+  translate:calc(var(--weg,0)*var(--uit)) calc(var(--weg,0)*var(--val)*var(--snel));scale:calc(1 + var(--weg,0)*var(--groei))}
+.groen .g1{--w:var(--struik);--b:-7vh;--uit:-12%;--snel:1;--groei:.1;left:calc(var(--w)*-.13)}
+.groen .g2{--w:calc(var(--struik)*1.075);--b:-7vh;--uit:12%;--snel:.92;--groei:.1;right:calc(var(--w)*-.13)}
+/* voorste strook: het dichte blad houdt op bij --schouder boven de rand, net over de onderkant van de naam (die staat op 110px) */
+.groen .g3{--w:max(112vw,120vh);--schouder:145px;--b:min(-12px,var(--schouder) - var(--w)*.222);--uit:0%;--snel:1.2;--groei:.2;left:calc(50% - var(--w)/2)}
+/* tablet staand */
+@media(max-width:1023px) and (orientation:portrait){.groen .g1{--uit:-5%;left:calc(var(--w)*-.17)}.groen .g2{--uit:5%;right:calc(var(--w)*-.18)}.groen .g3{--w:122vw}}
+/* telefoon staand */
+@media(max-width:767px) and (orientation:portrait){.groen{--struik:128vw}.groen .g1{left:-32vw}.groen .g2{right:-40vw}.groen .g3{--w:176vw;--schouder:126px}}
+/* wiegen: gedraaid om de voet, elke struik zijn eigen tempo en uitslag, zodat ze nooit gelijk lopen. Bij minder beweging staat alles stil */
+@media(prefers-reduced-motion:no-preference){.groen .g1{animation:wieg-1 11s ease-in-out infinite}.groen .g2{animation:wieg-2 9s ease-in-out -4s infinite}.groen .g3{animation:wieg-3 7.4s ease-in-out -2s infinite}}
+@keyframes wieg-1{0%,100%{transform:skewX(-1.1deg) scaleY(1)}28%{transform:skewX(1.6deg) scaleY(.988)}52%{transform:skewX(.1deg) scaleY(1.004)}76%{transform:skewX(1.2deg) scaleY(.993)}}
+@keyframes wieg-2{0%,100%{transform:skewX(1.4deg) scaleY(.99)}34%{transform:skewX(-1.5deg) scaleY(1.004)}61%{transform:skewX(.3deg) scaleY(.994)}82%{transform:skewX(-.8deg) scaleY(1)}}
+@keyframes wieg-3{0%,100%{transform:skewX(-2.1deg) scaleY(1)}46%{transform:skewX(2.3deg) scaleY(.985)}70%{transform:skewX(.4deg) scaleY(.995)}}

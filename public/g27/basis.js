@@ -1,0 +1,336 @@
+// Gedeeld door alle pagina's: menu, logo, zacht opkomen en één scroll-lus.
+const RUST = matchMedia('(prefers-reduced-motion: reduce)').matches
+const klem = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
+const mix = (a, b, t) => a + (b - a) * t
+const zacht = t => t * t * (3 - 2 * t)
+
+// Taal: /en en /de zijn kopieën van deze pagina's (bron/vertaal.py). Teksten uit scripts gaan door T.
+const TAALPAD = location.pathname.match(/^\/(en|de)(?=\/|$)/)?.[0] || ''
+const T = s => window.WOORDEN?.[s] ?? s
+const thuis = pad => TAALPAD + (TAALPAD && pad === '/' ? '' : pad)
+const zonderTaal = pad => pad && (pad.replace(/^\/(en|de)(?=\/|$)/, '') || '/')
+
+// Elke pagina loopt aan het eind over in de volgende (zie deur, onderaan). In dat voorproefje staat geen menu.
+// Kijk je terug (EINDE), dan is het de vorige pagina zoals je hem achterliet: compleet, bij de voet, met het menu verborgen.
+const EINDE = self !== top && name === 'einde', PROEF = self !== top && !EINDE
+const DOOR = { '/': '/werk', '/werk': '/over', '/over': '/prijzen', '/prijzen': '/journaal', '/journaal': '/shop', '/shop': '/kennismaken' }
+const HIER = location.pathname.slice(TAALPAD.length).replace(/(\/index)?(\.html)?$/, '').replace(/\/$/, '') || '/'
+// Kom je via doorscrollen binnen, dan staat de tekst er al en komt hij niet nog eens op
+if (PROEF || EINDE || sessionStorage.getItem('door') === HIER) {
+  document.documentElement.classList.add('meteen')
+  if (self === top) addEventListener('load', () => setTimeout(() => document.documentElement.classList.remove('meteen'), 600))
+}
+// Kom je door terugscrollen binnen, dan begin je bij de voet
+const ONDERAAN = EINDE || sessionStorage.getItem('einde') === HIER
+if (self === top) { sessionStorage.removeItem('door'); sessionStorage.removeItem('einde') }
+else document.documentElement.classList.add(EINDE ? 'einde' : 'proef')
+
+{
+  const MENU = {
+    home: [T('Home'), '/'],
+    werk: [T('Werk'), '/werk'],
+    studio: [T('Studio'), '/over'],
+    prijzen: [T('Prijzen'), '/prijzen'],
+    journaal: [T('Journaal'), '/journaal'],
+    shop: [T('Shop'), '/shop'],
+    kennismaken: [T('Kennismaken'), '/kennismaken'],
+  }
+  const ICOON = {
+    werk: '<path d="M12 3v9M9 3h6M7 12h10v3a5 5 0 0 1-10 0z"/>',
+    studio: '<circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+    prijzen: '<path d="M4 4h8l8 8-8 8-8-8z"/><path d="M8.5 8.5h.01"/>',
+    menu: '<path d="M7 7h.01M17 7h.01M7 17h.01M17 17h.01" stroke-width="4"/>',
+    omhoog: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  }
+  const hier = document.body.dataset.pagina
+  const icoon = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICOON[n]}</svg>`
+  const link = (id, klasse, inhoud, naam) => `<a class="${klasse}${id === hier ? ' hier' : ''}${id === 'kennismaken' ? ' kn' : ''}" href="${thuis(MENU[id][1])}"${id === hier ? ' aria-current="page"' : ''}${naam ? ` aria-label="${naam}"` : ''}>${inhoud}</a>`
+
+  // Op de voorpagina staat de naam al groot in de opening.
+  const logo = hier === 'home' ? '' : `<a class="logo" href="${thuis('/')}" aria-label="${T('GRØNN, naar de voorpagina')}"><img class="zwart" src="/g27/img/zwart.svg" alt=""><img class="wit" src="/g27/img/wit.svg" alt=""></a>`
+  // De komeet: streepjes van uitgedoofd naar fel die samen over de rand lopen
+  const komeet = `<svg class="komeet" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<rect width="100%" height="100%" pathLength="1" stroke-opacity="${((i + 1) / 14) ** 1.5}" stroke-dasharray="0 ${i * .01} .01 ${.99 - i * .01}"/>`).join('')}</svg>`
+  const ring = (w, h) => `<svg class="ring" viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="${h / 2 - 2}" pathLength="1"/></svg>`
+  document.body.insertAdjacentHTML('afterbegin', PROEF ? logo : `${logo}
+<nav class="dock" aria-label="${T('Menu')}">
+${komeet}<i class="wijzer" aria-hidden="true"></i>
+${Object.keys(MENU).map(id => link(id, 'desk', MENU[id][0])).join('')}
+${['werk', 'studio', 'prijzen'].map(id => link(id, 'tel', icoon(id), MENU[id][0])).join('')}
+<button class="tel" type="button" popovertarget="menu" aria-label="${T('Menu')}">${icoon('menu')}</button>
+<a class="tel omhoog" href="#top" aria-label="${T('Naar boven')}">${ring(56, 44)}${icoon('omhoog')}</a>
+</nav>
+<a class="boven omhoog" href="#top" aria-label="${T('Naar boven')}">${ring(56, 56)}${icoon('omhoog')}</a>
+<div class="menu" id="menu" popover>${Object.keys(MENU).map(id => link(id, '', MENU[id][0])).join('')}</div>`)
+
+  const io = new IntersectionObserver(rij => rij.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) }
+  }), { rootMargin: '0px 0px -12% 0px' })
+  // Tekst per woord in een masker; woorden op dezelfde regel komen samen omhoog
+function regels(e) {
+  e.classList.remove('op'); e.classList.add('regels')
+  e.innerHTML = e.textContent.trim().split(/[ \n]+/).map(w => `<span class="m"><span>${w}</span></span>`).join(' ')
+  const tel = () => { let y = null, r = -1; e.querySelectorAll('.m').forEach(m => { if (y === null || Math.abs(m.offsetTop - y) > 4) { r++; y = m.offsetTop } m.style.setProperty('--r', Math.min(r, 6)) }) }
+  document.fonts.ready.then(tel); addEventListener('resize', tel)
+}
+if (!RUST) {
+  document.querySelectorAll('li.op,.rij.op').forEach(e => { e.classList.remove('op'); e.querySelectorAll('h3,p').forEach(t => t.classList.add('op')) })
+  document.querySelectorAll('h2.op,h3.op,p.op,.rg').forEach(regels)
+}
+document.querySelectorAll('.op,.regels:not(.rg)').forEach(e => io.observe(e))
+
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]')
+    if (!a || e.defaultPrevented) return
+    e.preventDefault()
+    const behavior = RUST ? 'auto' : 'smooth', doel = document.getElementById(a.hash.slice(1))
+    if (doel && a.hash !== '#top') doel.scrollIntoView({ behavior })
+    else scrollTo({ top: 0, behavior })
+  })
+}
+
+// Foto's zijn niet op te slaan met rechtsklikken, vasthouden of slepen; ook niet als er een link of laag overheen ligt
+for (const e of ['contextmenu', 'dragstart']) document.addEventListener(e, ev => {
+  if (document.elementsFromPoint(ev.clientX, ev.clientY).slice(0, 6).some(n => /^(img|canvas|video|picture)$/.test(n.localName))) ev.preventDefault()
+})
+
+// teken(scroll, breedte, hoogte) loopt alleen als er gescrold of van maat veranderd is
+function lus(teken) {
+  let bezig = 0
+  const beeld = () => { bezig = 0; teken(scrollY, innerWidth, innerHeight) }
+  const vraag = () => { bezig ||= requestAnimationFrame(beeld) }
+  addEventListener('scroll', vraag, { passive: true })
+  addEventListener('resize', vraag)
+  addEventListener('load', vraag)
+  document.fonts.ready.then(vraag)
+  vraag()
+}
+
+// Kan de browser een beweging zelf aan de scroll hangen? Dan loopt hij los van het script en blijft hij soepel.
+const SCROLLCSS = !RUST && CSS.supports('animation-timeline: view()')
+
+// Een deel dat van rechts binnenschuift. Geeft terug hoe ver het is; zie .schuif in basis.css.
+function schuif(el, y, hoogte) {
+  const t = RUST ? 1 : klem((y - el.offsetTop) / hoogte)
+  if (!RUST && !SCROLLCSS) el.firstElementChild.style.transform = t < 1 ? `translateX(${(1 - t) * 100}%)` : 'none'
+  return t
+}
+
+// Het menu: de keuze schuift met de scroll van deze pagina naar de volgende. En de overgang zelf:
+// scrol je bij de voet door, dan loopt de balk vol. Is hij vol, dan schuift de volgende pagina erover en ben je daar.
+if (!PROEF) {
+  const dock = document.querySelector('.dock'), keuze = dock.querySelector('.wijzer'), html = document.documentElement
+  const vakken = [...dock.querySelectorAll('a:not(.omhoog),button')], id = document.body.dataset.pagina
+  const PLEK = { '/': 'home', '/over': 'studio' }
+  const na = RUST || navigator.connection?.saveData ? null : DOOR[HIER] || zonderTaal(document.querySelector('.volgend')?.getAttribute('href'))
+  const naarId = na && (PLEK[na] || na.split('/')[1])
+  const vak = i => vakken.find(v => v.offsetWidth && v.getAttribute('href') === thuis(i === 'home' ? '/' : i === 'studio' ? '/over' : '/' + i)) || vakken.find(v => v.offsetWidth && v.localName === 'button')
+  const naamVan = pad => vakken.find(v => v.getAttribute('href') === thuis(pad))?.textContent || T('Home')
+  let deur, frame, voet, rek, t = 0, weg = false, sinds = 0, vinger = false, stil
+  // Terug: de pagina ervoor in dezelfde rij; van een project, stuk of pakket naar de lijst waar het bij hoort
+  const terugPad = HIER === '/' ? null : Object.keys(DOOR).find(k => DOOR[k] === HIER) || (DOOR['/' + HIER.split('/')[1]] && '/' + HIER.split('/')[1]) || '/'
+  const terugId = terugPad && (PLEK[terugPad] || terugPad.slice(1))
+  let v = 0
+  const doel = na || DOOR[HIER] || zonderTaal(document.querySelector('.volgend')?.getAttribute('href'))
+  if (doel) {
+    // De balk in de voet: hij zegt waar je heen gaat en loopt oranje vol terwijl je doorscrolt
+    const naam = DOOR[HIER] ? naamVan(doel) : document.querySelector('.volgend strong').textContent
+    document.querySelector('.voet .regel,.eind .regel')?.insertAdjacentHTML('beforebegin', `<a class="verder" href="${thuis(doel)}"><span>${na ? T('Scroll door naar') : T('Verder naar')} <b></b></span><i aria-hidden="true"></i></a>`)
+    const b = document.querySelector('.verder b')
+    if (b) b.textContent = naam
+  }
+  if (na) {
+    voet = document.querySelector('.voet')
+    voet?.classList.add('vast')
+    html.classList.add('met-deur')
+    ;(voet || document.querySelector('main')).insertAdjacentHTML('afterend', '<div class="rek"></div><div class="deur" aria-hidden="true" inert></div>')
+    deur = document.querySelector('.deur')
+    rek = document.querySelector('.rek')
+    addEventListener('touchstart', () => { vinger = true }, { passive: true })
+    for (const e of ['touchend', 'touchcancel']) addEventListener(e, () => { vinger = false; wacht() }, { passive: true })
+    deur.addEventListener('transitionend', () => { if (weg) location.href = thuis(na) })
+  }
+  // 100vh, springt niet mee met de adresbalk van de telefoon
+  const begin = () => rek.offsetTop - deur.offsetHeight
+  // Niet ver genoeg doorgescrold? Dan loopt de balk weer leeg en blijf je hier.
+  function wacht() {
+    clearTimeout(stil)
+    stil = setTimeout(() => { if (!weg && !vinger && t > 0) scrollTo({ top: begin(), behavior: 'smooth' }) }, 700)
+  }
+  function kies() {
+    const a = vak(id), b = v ? vak(terugId) : na ? vak(naarId) : a, u = zacht(v || t)
+    keuze.hidden = !a
+    if (!a) return
+    keuze.style.cssText = `width:${mix(a.offsetWidth, b.offsetWidth, u)}px;transform:translateX(${mix(a.offsetLeft, b.offsetLeft, u)}px)`
+  }
+  // Na een klik in het menu schuift de keuze van de vorige plek hierheen
+  const vorige = sessionStorage.getItem('van'), gelopen = html.classList.contains('meteen')
+  if (!EINDE) addEventListener('pagehide', () => sessionStorage.setItem('van', id))
+  if (vorige && !gelopen && !RUST && vak(vorige) && vak(id)) {
+    const v = vak(vorige)
+    keuze.style.cssText = `width:${v.offsetWidth}px;transform:translateX(${v.offsetLeft}px)`
+    keuze.offsetWidth
+    keuze.classList.add('glijdt')
+    setTimeout(() => keuze.classList.remove('glijdt'), 700)
+  }
+  const terug = behavior => { weg = false; t = 0; deur.classList.remove('in'); scrollTo({ top: begin(), behavior }) }
+  lus((y, W, H) => {
+    html.classList.toggle('gescrold', y > 48)
+    if (deur && !weg) {
+      const van = begin(), nu = klem((y - van) / rek.offsetHeight)
+      voet?.style.setProperty('--top', deur.offsetHeight - voet.offsetHeight + 'px')
+      if (!EINDE && !frame && y > van - 2 * H) {
+        frame = document.createElement('iframe')
+        frame.src = thuis(na)
+        frame.tabIndex = -1
+        frame.title = ''
+        deur.append(frame)
+      }
+      if (!t && nu) sinds = performance.now()
+      // In één sprong of veeg naar het eind (End-toets, terugknop, harde veeg): blijf bij de voet
+      if (nu - t > .7) return terug('instant')
+      if (nu > .985 && performance.now() - sinds < 350) return terug('smooth')
+      t = nu > .985 ? 1 : nu
+      if (t) wacht()
+      html.style.setProperty('--vol', t)
+      if (t === 1) {
+        weg = true
+        clearTimeout(stil)
+        sessionStorage.setItem('door', na)
+        deur.classList.add('in')
+      }
+    }
+    kies()
+  })
+  addEventListener('pageshow', e => { if (e.persisted && weg) terug('instant') })
+
+  if (ONDERAAN) {
+    // Pas als alles zijn hoogte heeft staat de voet goed; scrolt de bezoeker zelf al, dan blijven we eraf
+    let zelf = false
+    const zet = () => { if (!zelf) scrollTo(0, deur ? begin() : html.scrollHeight) }
+    for (const e of ['wheel', 'touchstart', 'keydown']) addEventListener(e, () => { zelf = true }, { once: true, passive: true })
+    zet()
+    document.fonts.ready.then(zet)
+    addEventListener('load', () => { zet(); requestAnimationFrame(zet) })
+  }
+
+  // Terug: bovenaan verder omhoog scrollen vult de balk. Vol, dan schuift de vorige pagina er van links overheen.
+  // De knop naar boven doet mee: eerst naar boven, sta je daar al, dan naar de vorige pagina.
+  let trek = null
+  if (terugPad && !EINDE) {
+    document.body.insertAdjacentHTML('beforeend', `<div class="terug" aria-hidden="true"><span>${T('Terug naar')} <b></b></span><i></i></div><div class="deur links" aria-hidden="true" inert></div>`)
+    const balk = document.querySelector('.terug'), links = document.querySelector('.deur.links'), knoppen = document.querySelectorAll('.omhoog')
+    let gaat = false, leeg, terugFrame
+    balk.querySelector('b').textContent = naamVan(terugPad)
+    html.classList.add('kan-terug')
+    const laad = () => {
+      if (terugFrame || navigator.connection?.saveData) return
+      terugFrame = document.createElement('iframe')
+      terugFrame.name = 'einde'
+      terugFrame.src = thuis(terugPad)
+      terugFrame.tabIndex = -1
+      links.append(terugFrame)
+    }
+    const ga = () => { sessionStorage.setItem('door', terugPad); sessionStorage.setItem('einde', terugPad); location.href = thuis(terugPad) }
+    const zetV = (nu, rustig) => {
+      v = klem(nu)
+      html.classList.toggle('rustig', !!rustig)
+      html.classList.toggle('trekt', v > 0)
+      html.style.setProperty('--terug', v)
+      kies()
+    }
+    const los = () => { clearTimeout(leeg); if (!gaat && v) { keuze.classList.add('glijdt'); zetV(0, true); setTimeout(() => keuze.classList.remove('glijdt'), 700) } }
+    trek = (stuk, vast) => {
+      if (gaat) return
+      laad()
+      zetV(v + stuk)
+      clearTimeout(leeg)
+      if (v === 1) {
+        gaat = true
+        if (RUST) return ga()
+        links.classList.add('in')
+        links.addEventListener('transitionend', ga, { once: true })
+      } else if (!vast) leeg = setTimeout(los, 700)
+    }
+    // Vinger: alleen als de veeg bovenaan begint, zodat uitlopen naar boven niets doet
+    addEventListener('touchstart', e => {
+      if (RUST || scrollY > 1 || e.touches.length > 1 || html.querySelector(':popover-open')) return
+      const { clientX: x, clientY: y } = e.touches[0]
+      let laatst = 0
+      const beweeg = e => {
+        const dy = e.touches[0].clientY - y, dx = e.touches[0].clientX - x
+        if (!laatst && (dy < 8 || Math.abs(dx) > dy)) return
+        if (e.cancelable) e.preventDefault()
+        const nu = Math.max(0, dy - 8) / (innerHeight * .38)
+        trek(nu - laatst, true)
+        laatst = nu
+      }
+      const klaar = () => { removeEventListener('touchmove', beweeg); removeEventListener('touchend', klaar); removeEventListener('touchcancel', klaar); los() }
+      addEventListener('touchmove', beweeg, { passive: false })
+      addEventListener('touchend', klaar)
+      addEventListener('touchcancel', klaar)
+    }, { passive: true })
+    for (const k of knoppen) k.addEventListener('click', e => {
+      if (scrollY > 48) return
+      e.preventDefault()
+      if (RUST) return ga()
+      laad()
+      const start = performance.now(), van = v
+      const vul = nu => { const p = klem((nu - start) / 650); trek(mix(van, 1, zacht(p)) - v, true); if (p < 1 && !gaat) requestAnimationFrame(vul) }
+      requestAnimationFrame(vul)
+    })
+    let hoog
+    lus(y => {
+      if (y < innerHeight && y > 0) laad()
+      const nu = y > 48
+      if (nu !== hoog) for (const k of knoppen) k.setAttribute('aria-label', nu ? T('Naar boven') : T('Terug naar') + ' ' + naamVan(terugPad))
+      hoog = nu
+    })
+    addEventListener('pageshow', e => { if (e.persisted) { gaat = false; links.classList.remove('in'); zetV(0) } })
+  }
+
+  // Muis en trackpad: het wiel geeft een doel, de pagina loopt daar rustig heen en nooit sneller dan SNEL schermen
+  // per seconde. Zo vliegt een los draaiend wiel niet over drie delen heen. Boven en bij de voet stopt hij eerst.
+  const SNEL = 1.8, VOORUIT = .7
+  if (!RUST && !EINDE && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    let naar = null, plek = 0, vorig = 0, laatste = 0, vanBoven = false, vanVoet = false
+    const loop = nu => {
+      if (naar === null) return
+      // Iets anders verzet de pagina (toets, scrollbalk, knop): dan laten wij los
+      if (Math.abs(scrollY - plek) > 3) { naar = null; return }
+      const dt = Math.min(50, nu - vorig), stap = (naar - plek) * (1 - Math.exp(-dt / 110)), max = SNEL * innerHeight * dt / 1000
+      vorig = nu
+      plek += klem(stap, -max, max)
+      if (Math.abs(naar - plek) < .5) plek = naar
+      scrollTo(0, plek)
+      if (plek === naar) naar = null
+      else requestAnimationFrame(loop)
+    }
+    addEventListener('wheel', e => {
+      if (e.defaultPrevented || e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
+      for (let n = e.target; n && n !== document.body && n !== html; n = n.parentElement)
+        if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return
+      e.preventDefault()
+      const H = innerHeight, d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? H : 1), nu = performance.now()
+      const voetPlek = deur ? begin() : Infinity
+      // Een nieuwe beweging, of het uitlopen van de vorige?
+      if (e.timeStamp - laatste > 220) { vanBoven = scrollY < 1; vanVoet = scrollY > voetPlek - 2 }
+      laatste = e.timeStamp
+      if (weg) return
+      if (scrollY < 1 && d < 0) { if (vanBoven) trek?.(-d / (H * .75)); return }
+      if (v && d > 0) return trek(-d / (H * .75))
+      const loopt = naar !== null
+      if (!loopt) { plek = scrollY; vorig = nu }
+      const eind = html.scrollHeight - H
+      naar = klem(klem((loopt ? naar : plek) + d, plek - VOORUIT * H, plek + VOORUIT * H), 0, vanVoet ? eind : Math.min(eind, voetPlek))
+      if (!loopt) requestAnimationFrame(loop)
+    }, { passive: false })
+  }
+}
+
+// Logo wit zodra een van deze donkere vlakken erachter ligt
+function donker(vlakken, y = 36) {
+  document.body.classList.toggle('op-donker', [...vlakken].some(v => {
+    const b = v.getBoundingClientRect()
+    return b.top <= y && b.bottom >= y
+  }))
+}

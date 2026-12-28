@@ -1,0 +1,51 @@
+/* Journaal: overzicht en losse stukken */
+.kopstuk{padding-block:clamp(110px,22vh,210px) clamp(50px,10vh,110px)}
+.kopstuk p{margin-top:clamp(22px,4vh,40px);font-size:clamp(19px,1.7vw,25px);line-height:1.5;font-weight:300;max-width:31em}
+
+/* Eén kader dat met de lijst mee van foto wisselt */
+.lijst{display:grid;grid-template-columns:5fr 7fr;gap:clamp(30px,7vw,120px);padding-block:20px clamp(110px,20vh,220px)}
+.kader{position:sticky;top:clamp(40px,9vh,90px);align-self:start;height:min(72vh,calc(38vw*1.25));border-radius:6px;overflow:hidden}
+.kader img{position:absolute;inset:0;opacity:0;transition:opacity .7s}
+.kader img.aan{opacity:1}
+.filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:clamp(26px,5vh,50px)}
+.filter button{min-height:46px;padding:0 18px;border:1px solid #8a8476;border-radius:99px;background:none;color:inherit;font:inherit;font-size:15px;cursor:pointer;transition:background .25s,color .25s}
+.filter [aria-pressed=true]{background:var(--zwart);border-color:var(--zwart);color:var(--creme)}
+.lijst ul{list-style:none;padding:0}
+.lijst li a{display:grid;grid-template-columns:1fr;gap:10px;padding:clamp(22px,3.6vh,34px) 0;border-top:1px solid var(--lijn)}
+.lijst h2{font-size:clamp(22px,2.3vw,34px);font-weight:300;letter-spacing:-.028em;line-height:1.2}
+.lijst h2 span{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .6s cubic-bezier(.2,.7,.2,1)}
+.lijst a:hover h2 span{background-size:100% 1px}
+.lijst li p{color:var(--grijs);font-size:15px}
+.lijst li img{display:none}
+
+/* Een stuk */
+.staand{display:grid;grid-template-columns:7fr 5fr;gap:clamp(30px,7vw,120px);align-items:end;padding-top:clamp(100px,16vh,150px)}
+.staand h1{font-size:clamp(38px,min(5vw,10vh),80px)}
+.staand header p{margin-top:clamp(18px,3vh,32px);max-width:32em;color:var(--grijs)}
+.staand .f{height:min(76vh,54vw);border-radius:6px;overflow:hidden}
+.stuk{display:grid;grid-template-columns:4fr 8fr;gap:clamp(30px,7vw,120px);padding-block:clamp(80px,16vh,170px)}
+.stuk aside{position:sticky;top:clamp(60px,12vh,120px);align-self:start;color:var(--grijs)}
+.stuk aside .link{color:var(--zwart);margin-top:10px}
+.lees{max-width:660px;font-size:clamp(17px,.3vw + 15px,19px);line-height:1.75}
+.lees>p+p,.lees>ul,.lees>ul+p{margin-top:1.15em}
+.lees .eerst{font-size:clamp(22px,1.9vw,29px);line-height:1.45;font-weight:300;letter-spacing:-.018em;margin-bottom:1.4em}
+.lees h2{font-size:clamp(25px,2.2vw,34px);line-height:1.2;margin:2em 0 .7em}
+.lees ul{padding-left:1.15em}.lees li+li{margin-top:.5em}.lees li::marker{color:var(--grijs)}
+.lees figure{margin:2.4em 0}.lees figure img{height:auto;border-radius:6px}
+.lees figure.hoog{max-width:440px}
+.lees figcaption{margin-top:12px;font-size:15px;color:var(--grijs)}
+.lees a{text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.bronnen{margin-top:3em;border-top:1px solid var(--lijn);font-size:15px;color:var(--grijs);overflow-wrap:anywhere}
+.bronnen summary{display:flex;align-items:center;min-height:56px;font-weight:600;color:var(--zwart);cursor:pointer}
+.bronnen p{margin-bottom:12px;line-height:1.6}
+@media(max-width:767px){
+.lijst,.staand,.stuk{grid-template-columns:1fr}
+.kader{display:none}
+.lijst li a{grid-template-columns:1fr 92px;gap:18px;align-items:start}
+.lijst li p{margin-top:8px}
+.lijst li img{display:block;width:92px;height:112px;border-radius:6px}
+.staand .f{height:auto;aspect-ratio:4/5}
+.stuk{gap:34px}.stuk aside{position:static}
+}
+@media(min-width:768px){.lijst li p{margin-top:8px}}
+@media(prefers-reduced-motion:reduce){.kader img,.filter button,.lijst h2 span{transition:none}}
