@@ -30,7 +30,7 @@ export default async function Bedankt({ searchParams }: { searchParams: Promise<
           <T
             t={
               betaald
-                ? { nl: "Je betaling is binnen. Ik neem binnen twee werkdagen contact met je op over de levering of de plantdag.", en: "Your payment has arrived. I’ll be in touch within two working days about delivery or the planting day." }
+                ? { nl: "Je betaling is binnen en je krijgt een bevestiging per mail. Ik neem binnen twee werkdagen contact met je op over de levering of de plantdag.", en: "Your payment has arrived and you’ll get a confirmation by email. I’ll be in touch within two working days about delivery or the planting day." }
                 : bezig
                   ? { nl: "Je betaling wordt nog verwerkt. Zodra hij binnen is, hoor je van me.", en: "Your payment is still being processed. Once it arrives, you’ll hear from me." }
                   : { nl: "De betaling is niet gelukt of afgebroken. Er is niets afgeschreven.", en: "The payment didn’t go through or was cancelled. Nothing was charged." }

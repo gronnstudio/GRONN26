@@ -1,4 +1,4 @@
-import { leesJson, opslagAan, schrijfJson } from "@/lib/crm/opslag"
+import { leesJson, opslagAan, schrijfJson, wijzigJson } from "@/lib/crm/opslag"
 
 // Wat het dashboard onthoudt (eigenaar, 10 okt 2026: gepost aanvinken,
 // aanvragen op één plek, planning per week). Eén JSON-bestand in een privé
@@ -34,6 +34,8 @@ export type Bestelling = {
   adres: string
   mollie?: string
   status: "open" | "betaald" | "mislukt"
+  /** De bevestigingsmail na betalen (src/app/api/mollie). */
+  mail?: "wacht" | "verstuurd"
   klaar?: boolean
 }
 /** Een cadeaubon die online is gekocht (src/app/tuinen/cadeaubon). */
@@ -53,6 +55,8 @@ export type Bon = {
   verstuurd?: boolean
   mollie?: string
   status: "open" | "betaald" | "mislukt"
+  /** De bevestigingsmail na betalen (src/app/api/mollie). */
+  mail?: "wacht" | "verstuurd"
   ingewisseld?: boolean
 }
 export type Stand = { gepost: Record<string, string>; aanvragen: Aanvraag[]; planning: Plan[]; bestellingen: Bestelling[]; bonnen: Bon[] }
@@ -76,5 +80,13 @@ export async function schrijfStand(s: Stand) {
   s.planning = s.planning.sort((a, b) => a.datum.localeCompare(b.datum)).slice(-200)
   await schrijfJson(PAD, s)
 }
+
+/** Eén ding aanpassen zonder een gelijktijdige wijziging te overschrijven. */
+export const wijzigStand = (f: (s: Stand) => void) =>
+  wijzigJson<Stand>(PAD, () => structuredClone(LEEG), (s) => {
+    const heel = { ...structuredClone(LEEG), ...s }
+    f(heel)
+    return heel
+  })
 
 export const nieuweId = () => crypto.randomUUID()

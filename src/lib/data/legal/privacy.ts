@@ -38,7 +38,7 @@ export const PRIVACY: LegalDocument = {
   title: "Privacyverklaring",
   kind: "privacy",
   audience: "iedereen",
-  updated: "2026-12-23",
+  updated: "2026-12-28",
   status: "vastgesteld",
   intro:
     "Korte versie: wij gebruiken wat je ons stuurt om je te antwoorden en je project uit te voeren, wij volgen je niet over het web, en wij verkopen niets door. De lange versie staat hieronder, per soort gegeven.",
@@ -76,7 +76,17 @@ export const PRIVACY: LegalDocument = {
         "Waarvoor: om te kunnen offreren, factureren en onze boekhouding te voeren.",
         "Grondslag: uitvoering van de overeenkomst, en voor de boekhouding een wettelijke verplichting (art. 6 lid 1 sub c AVG).",
         "Hoe lang: de fiscale bewaarplicht is zeven jaar. Die termijn kunnen wij niet verkorten op verzoek — ook niet op jouw verzoek.",
-        "Bestel je een borderpakket online, dan bewaren wij je naam, e-mail, telefoon, adres en de bestelling in onze afgeschermde opslag bij Vercel. Betaal je een bestelling of een factuur via de betaallink, dan betaal je op de betaalpagina van Mollie; wij zien je bank- of kaartgegevens niet.",
+        "Bestel je een borderpakket of cadeaubon online, dan bewaren wij wat je daarbij invult in onze afgeschermde opslag bij Vercel. Na het betalen krijg je een bevestiging per e-mail; die verstuurt Resend voor ons. Betaal je een bestelling of een factuur via de betaallink, dan betaal je op de betaalpagina van Mollie; wij zien je bank- of kaartgegevens niet.",
+      ],
+    },
+
+    {
+      heading: "De mailinglijst",
+      body: [
+        "Wat wij verwerken: het e-mailadres waarmee je je aanmeldt.",
+        "Waarvoor: om je een paar keer per jaar te mailen over wat er in tuin en vijver te doen is.",
+        "Grondslag: jouw toestemming (art. 6 lid 1 sub a AVG). Je bevestigt je aanmelding eerst via een link in je mail.",
+        "Hoe lang: tot je je afmeldt. Dat kan altijd, met de link onder elk bericht.",
       ],
     },
 
@@ -101,6 +111,8 @@ export const PRIVACY: LegalDocument = {
         "· **ElevenLabs** — zet om in tekst wat wij zelf inspreken in ons klantensysteem en leest antwoorden voor. Daarin kan je naam voorkomen; je e-mailadres, telefoonnummer en adres sturen wij niet mee.",
         "· **FormSubmit (formsubmit.co)** — bezorgt de ingevulde formuliervelden per e-mail bij ons. Het formulier post rechtstreeks vanuit je browser naar deze dienst.",
         "· **Mollie B.V.** — betalingen via een betaallink, voor een online bestelling of een factuur (iDEAL, Wero, creditcard).",
+        "· **Resend** — verstuurt de bevestiging per e-mail nadat je online hebt besteld en betaald.",
+        "· **MailerLite** — bewaart de adressen van onze mailinglijst en verstuurt die berichten.",
         "· **Google (Google Workspace)** — onze mailbox, agenda en bestandsopslag.",
         "· **DigiBoox** — offertes, facturen en boekhouding.",
         "Deze partijen verwerken gegevens alleen in onze opdracht. Sommige zijn in de Verenigde Staten gevestigd of kunnen daar gegevens verwerken; voor die doorgifte gelden de standaardbepalingen van de Europese Commissie of het EU-VS Data Privacy Framework.",

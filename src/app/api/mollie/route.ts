@@ -1,6 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server"
-import { leesStand, schrijfStand } from "@/lib/beheer/stand"
+import { leesStand, wijzigStand, type Stand } from "@/lib/beheer/stand"
+import { bestelMail, bonMail } from "@/lib/bevestiging"
+import { mailAan, stuurBevestiging } from "@/lib/mail"
 import { haalBetaling } from "@/lib/mollie"
+
+// Een borderpakket of een cadeaubon; beide houden hun Mollie-id bij.
+const zoek = (s: Stand, id: string) => s.bestellingen.find((x) => x.mollie === id) ?? s.bonnen.find((x) => x.mollie === id)
 
 // Mollie meldt hier dat een betaling veranderde (alleen een id). De status
 // halen we zelf op bij Mollie, zodat niemand een bestelling op betaald kan zetten.
@@ -9,14 +14,33 @@ export async function POST(request: NextRequest) {
   if (!/^tr_\w+$/.test(id)) return new NextResponse(null, { status: 400 })
   const b = await haalBetaling(id)
   if (!b) return new NextResponse(null, { status: 404 })
-  const s = await leesStand()
-  // Een borderpakket of een cadeaubon; beide houden hun Mollie-id bij.
-  const bestelling = s.bestellingen.find((x) => x.mollie === id) ?? s.bonnen.find((x) => x.mollie === id)
-  if (!bestelling) return new NextResponse(null, { status: 200 })
   const status = b.status === "paid" ? "betaald" : ["canceled", "expired", "failed"].includes(b.status) ? "mislukt" : "open"
-  if (bestelling.status !== status) {
-    bestelling.status = status
-    await schrijfStand(s)
+  const bekend = zoek(await leesStand(), id)
+  if (!bekend) return new NextResponse(null, { status: 200 })
+
+  // De mail gaat alleen bij de overgang naar betaald: een oude bestelling krijgt er geen.
+  const wordtBetaald = status === "betaald" && bekend.status !== "betaald"
+  if (bekend.status !== status) {
+    await wijzigStand((s) => {
+      const x = zoek(s, id)
+      if (!x) return
+      x.status = status
+      if (wordtBetaald) x.mail = "wacht"
+    })
+  }
+  if (!mailAan() || !(wordtBetaald || (status === "betaald" && bekend.mail === "wacht"))) return new NextResponse(null, { status: 200 })
+
+  // Eerst staat de betaling vast, dan pas de mail. Lukt die niet, dan meldt Mollie
+  // zich na een 500 later opnieuw en proberen we het nog eens.
+  try {
+    await stuurBevestiging("pakket" in bekend ? bestelMail(bekend) : bonMail(bekend), `bevestiging-${bekend.id}`)
+    await wijzigStand((s) => {
+      const x = zoek(s, id)
+      if (x) x.mail = "verstuurd"
+    })
+  } catch (e) {
+    console.error("Bevestigingsmail mislukt", e)
+    return new NextResponse(null, { status: 500 })
   }
   return new NextResponse(null, { status: 200 })
 }
