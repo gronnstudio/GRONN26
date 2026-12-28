@@ -106,6 +106,7 @@ document.addEventListener('click', e => {
     menu: '<path d="M7 7h.01M17 7h.01M7 17h.01M17 17h.01" stroke-width="4"/>',
     omhoog: '<path d="M12 19V5M6 11l6-6 6 6"/>',
     weergave: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/>',
+    cookies: '<path d="M20.5 12.5a8.5 8.5 0 1 1-9-9 4.5 4.5 0 0 0 4.5 4.5 4.5 4.5 0 0 0 4.5 4.5z"/><path d="M8.5 10h.01M8.5 15h.01M13.5 14.5h.01" stroke-width="2.4"/>',
     toegankelijk: '<circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="7.4" r=".9" fill="currentColor"/><path d="M7.6 10.2l4.4 1 4.4-1M12 11.2v3l-2 4M12 14.2l2 4"/>',
   }
   const hier = document.body.dataset.pagina
@@ -128,13 +129,14 @@ ${['werk', 'studio', 'prijzen'].map(id => link(id, 'tel', icoon(id), MENU[id][0]
 </nav>
 <a class="boven omhoog" href="#top" aria-label="${T('Naar boven')}">${ring(56, 56)}${icoon('omhoog')}</a>
 <div class="menu" id="menu" popover>${Object.keys(MENU).map(id => link(id, '', MENU[id][0])).join('')}<hr>
-<button type="button" data-paneel="weergave">${TALEN ? T('Weergave en taal') : T('Weergave')}${icoon('weergave')}</button>
+<button type="button" data-paneel="weergave">${T('Instellingen')}${icoon('weergave')}</button>
 <button type="button" data-paneel="toegankelijk">${T('Toegankelijkheid')}${icoon('toegankelijk')}</button>
-<button type="button" data-geluid aria-pressed="false">${T('Geluid')}${golf}</button></div>
+<button type="button" data-paneel="cookies">Cookies${icoon('cookies')}</button></div>
 <div class="zij" role="group" aria-label="${T('Geluid en weergave')}">
 <button type="button" data-geluid aria-pressed="false">${golf}<span>${T('Geluid')}</span></button>
-<button type="button" data-paneel="weergave">${icoon('weergave')}<span>${TALEN ? T('Weergave en taal') : T('Weergave')}</span></button>
+<button type="button" data-paneel="weergave">${icoon('weergave')}<span>${T('Instellingen')}</span></button>
 <button type="button" data-paneel="toegankelijk">${icoon('toegankelijk')}<span>${T('Toegankelijkheid')}</span></button>
+<button type="button" data-paneel="cookies">${icoon('cookies')}<span>Cookies</span></button>
 </div>`)
 
   const io = new IntersectionObserver(rij => rij.forEach(e => {
@@ -193,22 +195,37 @@ for (const f of document.querySelectorAll('.brief')) f.addEventListener('submit'
   uit.textContent = T('Bijna klaar. Bevestig je aanmelding via de mail die ik je net stuurde.')
 })
 
-// Weergave (taal en kleur) en toegankelijkheid. Toepassen en bewaren doet weergave.js.
+// Diensten die cookies plaatsen waarvoor toestemming nodig is, als { naam, script }. Nu geen, dus ook geen melding.
+// Komt er een bij, zet hem hier (en in de privacyverklaring): dan vraagt de site het zelf en laadt het script pas na Toestaan.
+const COOKIES = window.COOKIES || []
+
+// Instellingen (taal, letter, kleur en geluid), toegankelijkheid en cookies. Toepassen en bewaren doet weergave.js.
 if (HOOFD) {
   const keus = (naam, titel, rij) => `<fieldset><legend>${titel}</legend><div class="keus">${rij.map(([w, t]) => `<label><input type="radio" name="${naam}" value="${w}">${t}</label>`).join('')}</div></fieldset>`
   const schakel = (naam, titel) => `<label class="schakel"><span>${titel}</span><input type="checkbox" role="switch" name="${naam}"></label>`
-  const taal = (pad, naam, kort) => `<a href="${pad + (pad && HIER === '/' ? '' : HIER)}" lang="${kort}" hreflang="${kort}"${pad === TAALPAD ? ' aria-current="true"' : ''}>${naam}</a>`
-  document.body.insertAdjacentHTML('beforeend', `<form class="paneel" id="weergave" popover aria-label="${TALEN ? T('Weergave en taal') : T('Weergave')}"><h2>${T('Weergave')}</h2>
+  const VLAG = {
+    nl: '<path fill="#f5f5f5" d="M0 0h24v24H0z"/><path fill="#ae1c28" d="M0 0h24v8H0z"/><path fill="#21468b" d="M0 16h24v8H0z"/>',
+    en: '<path fill="#012169" d="M0 0h24v24H0z"/><path stroke="#fff" stroke-width="5" d="m0 0 24 24M24 0 0 24"/><path stroke="#c8102e" stroke-width="2" d="m0 0 24 24M24 0 0 24"/><path stroke="#fff" stroke-width="8" d="M12 0v24M0 12h24"/><path stroke="#c8102e" stroke-width="4.5" d="M12 0v24M0 12h24"/>',
+    de: '<path fill="#000" d="M0 0h24v8H0z"/><path fill="#d00" d="M0 8h24v8H0z"/><path fill="#ffce00" d="M0 16h24v8H0z"/>',
+  }
+  const taal = (pad, naam, kort) => `<a href="${pad + (pad && HIER === '/' ? '' : HIER)}" lang="${kort}" hreflang="${kort}" aria-label="${kort.toUpperCase()}, ${naam}"${pad === TAALPAD ? ' aria-current="true"' : ''}><svg class="vlag" viewBox="0 0 24 24" aria-hidden="true">${VLAG[kort]}</svg>${kort.toUpperCase()}</a>`
+  document.body.insertAdjacentHTML('beforeend', `<form class="paneel" id="weergave" popover aria-label="${T('Instellingen')}"><h2>${T('Instellingen')}</h2>
 ${TALEN ? `<fieldset><legend>${T('Taal')}</legend><div class="keus">${taal('', 'Nederlands', 'nl')}${taal('/en', 'English', 'en')}${taal('/de', 'Deutsch', 'de')}</div></fieldset>` : ''}
 ${keus('kop', T('Lettertype van de koppen'), [['syne', 'Syne'], ['montserrat', 'Montserrat']])}
 ${keus('kleur', T('Kleur'), [['licht', T('Licht')], ['donker', T('Donker')], ['auto', T('Auto')]])}
-<p>${T('Auto: overdag licht, tussen 19:00 en 07:00 donker.')}</p></form>
+<p>${T('Auto: overdag licht, tussen 19:00 en 07:00 donker.')}</p>
+<button type="button" class="schakel" data-geluid aria-pressed="false">${T('Geluid')}<i class="golf" aria-hidden="true"><b></b><b></b><b></b><b></b></i></button></form>
+<div class="paneel" id="cookies" popover role="dialog" aria-label="Cookies"><h2>Cookies</h2>
+${COOKIES.length ? `<p>${T('Mag deze site cookies plaatsen voor:')} ${COOKIES.map(c => c.naam).join(', ')}?</p>
+<div class="toestaan"><button type="button" value="nee">${T('Weigeren')}</button><button type="button" value="ja">${T('Toestaan')}</button></div>` : `<p>${T('Deze site plaatst geen cookies. Je hoeft dus niets te accepteren of te weigeren.')}</p>
+<p>${T('Alleen je eigen keuzes, zoals kleur en tekstgrootte, onthoudt je browser. Die blijven op je apparaat.')}</p>`}
+<p><a href="${thuis('/privacy')}">${T('Privacyverklaring')}</a></p></div>
 <form class="paneel" id="toegankelijk" popover aria-label="${T('Toegankelijkheid')}"><h2>${T('Toegankelijkheid')}</h2>
 ${keus('tekst', T('Tekstgrootte'), TEKSTSTAPPEN.map((p, i) => [i, p + '%']))}
 ${schakel('contrast', T('Meer contrast'))}${schakel('onderstreep', T('Links onderstrepen'))}${schakel('ruim', T('Meer ruimte tussen de regels'))}${schakel('letter', T('Eenvoudig lettertype'))}${schakel('beweging', T('Minder beweging'))}
 <p>${T('Werkt er iets niet voor jou? Mail')} <a href="mailto:hello@gronn.studio">hello@gronn.studio</a>.</p>
 <button type="button" class="herstel">${T('Standaard herstellen')}</button></form>`)
-  const panelen = [...document.querySelectorAll('.paneel')], knoppen = [...document.querySelectorAll('[data-paneel]')]
+  const panelen = [...document.querySelectorAll('form.paneel')], knoppen = [...document.querySelectorAll('[data-paneel]')]
   const vul = () => { const s = leesStand(); for (const f of panelen) for (const i of f.elements) if (i.name) i.type === 'radio' ? i.checked = i.value === String(s[i.name]) : i.checked = s[i.name] }
   const kies = s => {
     const beweging = leesStand().beweging !== s.beweging
@@ -221,6 +238,22 @@ ${schakel('contrast', T('Meer contrast'))}${schakel('onderstreep', T('Links onde
     f.addEventListener('submit', e => e.preventDefault())
     f.addEventListener('change', e => { const i = e.target; kies({ ...leesStand(), [i.name]: i.type === 'checkbox' ? i.checked : i.name === 'tekst' ? +i.value : i.value }) })
     f.addEventListener('toggle', e => { for (const k of knoppen) if (k.dataset.paneel === f.id) k.classList.toggle('open', e.newState === 'open') })
+  }
+  const koek = document.getElementById('cookies')
+  koek.addEventListener('toggle', e => { for (const k of knoppen) if (k.dataset.paneel === 'cookies') k.classList.toggle('open', e.newState === 'open') })
+  if (COOKIES.length) {
+    const laad = () => { for (const c of COOKIES) document.head.append(Object.assign(document.createElement('script'), { src: c.script })) }
+    const keuze = localStorage.getItem('gronn-cookies')
+    if (keuze === 'ja') laad()
+    if (!keuze) koek.showPopover()
+    for (const k of koek.querySelectorAll('button')) k.addEventListener('click', () => {
+      const eerst = localStorage.getItem('gronn-cookies')
+      localStorage.setItem('gronn-cookies', k.value)
+      koek.hidePopover()
+      if (k.value === 'ja' && eerst !== 'ja') laad()
+      // Wat al geladen was, is pas weg na opnieuw laden
+      if (k.value === 'nee' && eerst === 'ja') location.reload()
+    })
   }
   document.querySelector('.herstel').addEventListener('click', () => { const s = { ...leesStand(), ...STANDAARD, kleur: leesStand().kleur, kop: leesStand().kop }; kies(s); vul() })
   document.head.append(Object.assign(document.createElement('script'), { src: '/g27/geluid.js' }))
