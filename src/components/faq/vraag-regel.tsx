@@ -11,7 +11,7 @@ export function VraagRegel({ vraag: nlVraag, en, nummer, open }: { vraag: Vraag;
   return (
     <details id={nlVraag.id} open={open} className="group scroll-mt-6 border-t border-lijn last:border-b">
       <summary className="grid cursor-pointer list-none grid-cols-[32px_minmax(0,1fr)_20px] items-baseline gap-x-3 py-[18px] after:text-right after:text-[20px] after:font-light after:leading-none after:text-gedempt after:content-['+'] group-open:after:content-['−'] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current md:grid-cols-[60px_minmax(0,1fr)_24px] md:gap-x-8 md:py-6 [&::-webkit-details-marker]:hidden">
-        <span className="lbl text-gedempt">{String(nummer).padStart(2, "0")}</span>
+        <span className="lbl g-nummer text-gedempt">{String(nummer).padStart(2, "0")}</span>
         <h2 className="syne m-0 text-[clamp(20px,2.1vw,28px)] leading-[1.2] tracking-[-.02em]">
           <Beide nl={nlVraag.vraag} en={en.vraag} />
         </h2>
@@ -26,7 +26,7 @@ function Antwoord({ vraag }: { vraag: Vraag }) {
   const stappen = vraag.id === "hoe-gaat-zo-n-traject"
   return (
     <>
-      <div className="mb-8 ml-11 max-w-[62ch] leading-[1.65] md:ml-[92px]">
+      <div className="g-inspring mb-8 ml-11 max-w-[62ch] leading-[1.65] md:ml-[92px]">
         {vraag.alineas.map((a, i) => (
           <p key={i} className="mt-0 mb-3.5">
             <Lopend tekst={a} />

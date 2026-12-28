@@ -62,7 +62,9 @@ export const GEWIJZIGD = "gronn-weergave-gewijzigd";
 export const TEKSTSTAPPEN = [100, 115, 130, 150] as const;
 const lees = (): Stand => {
   try {
-    const s = { ...STANDAARD, ...JSON.parse(localStorage.getItem(KEY) || "{}") };
+    // de nieuwe site (html.g27) begint licht, net als haar eigen pagina's
+    const kleur = document.documentElement.classList.contains("g27") ? "licht" : STANDAARD.kleur;
+    const s = { ...STANDAARD, kleur, ...JSON.parse(localStorage.getItem(KEY) || "{}") };
     // oude aan/uit-schakelaar "Grotere tekst" wordt stap 1
     if (s.groot && !s.tekst) s.tekst = 1;
     return { ...s, groot: false };

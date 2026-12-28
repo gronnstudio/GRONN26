@@ -22,6 +22,9 @@ import "@/components/wereld/wereld.css"
 import { Stempel } from "@/components/blad/stempel"
 import { BUSINESS } from "@/lib/business"
 import "./globals.css"
+import "@/components/g27/g27.css"
+import { G27Voet } from "@/components/g27/voet"
+import { G27_AAN } from "@/lib/g27-aan"
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://gronn.studio"),
@@ -53,11 +56,11 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 // zelf koos, gaat één keer terug naar Klassiek.
 // Voor de eerste verf: kies licht of donker uit de bewaarde weergave (of de
 // instelling van het toestel), zodat er geen flits is.
-const VOORVERF = `try{var s=JSON.parse(localStorage.getItem('gronn-weergave')||'{}'),k=s.kleur||'auto',h=new Date().getHours(),d=k==='donker'||(k==='auto'&&(h>=19||h<7)),c=document.documentElement.classList;c.toggle('donker',d);if(s.toegewezen){delete s.layout;delete s.toegewezen;localStorage.setItem('gronn-weergave',JSON.stringify(s))}c.toggle('plan',s.layout==='plan');c.toggle('stil',!!s.beweging);var t=s.tekst||(s.groot?1:0);c.toggle('tekst-1',t===1);c.toggle('tekst-2',t===2);c.toggle('tekst-3',t===3);c.toggle('contrast',!!s.contrast);c.toggle('onderstreep',!!s.onderstreep);if(s.taal==='en'){c.add('en');document.documentElement.lang='en'}localStorage.removeItem('gronn-dev')}catch(e){}`
+const VOORVERF = `try{var s=JSON.parse(localStorage.getItem('gronn-weergave')||'{}'),k=s.kleur||'${G27_AAN ? "licht" : "auto"}',h=new Date().getHours(),d=k==='donker'||(k==='auto'&&(h>=19||h<7)),c=document.documentElement.classList;c.toggle('donker',d);if(s.toegewezen){delete s.layout;delete s.toegewezen;localStorage.setItem('gronn-weergave',JSON.stringify(s))}c.toggle('plan',s.layout==='plan');c.toggle('stil',!!s.beweging);var t=s.tekst||(s.groot?1:0);c.toggle('tekst-1',t===1);c.toggle('tekst-2',t===2);c.toggle('tekst-3',t===3);c.toggle('contrast',!!s.contrast);c.toggle('onderstreep',!!s.onderstreep);if(s.taal==='en'){c.add('en');document.documentElement.lang='en'}localStorage.removeItem('gronn-dev')}catch(e){}`
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="nl" className={`${syne.variable} ${montserrat.variable} ${geistMono.variable} ${smal.variable} ${plex.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="nl" className={`${syne.variable} ${montserrat.variable} ${geistMono.variable} ${smal.variable} ${plex.variable} ${mono.variable}${G27_AAN ? " g27" : ""}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: VOORVERF }} />
       </head>
@@ -71,7 +74,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="alleen-klassiek contents">
           {/* De kop, het menu en de voet uit de visuele bouwbrief (21 nov 2026);
               het dock onderin is daarmee vervangen. */}
-          <SiteVoet />
+          {G27_AAN ? <G27Voet /> : <SiteVoet />}
           <AutoVegen />
           <ArKop />
         </div>
