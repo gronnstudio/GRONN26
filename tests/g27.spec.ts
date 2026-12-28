@@ -51,12 +51,12 @@ test("Engels en Duits hebben eigen adressen, wat er niet is gaat naar het Nederl
 
 test("voet: aanmelden voor de mailinglijst", async ({ page }) => {
   let post = ""
-  await page.route("**assets.mailerlite.com/**", (r) => { post = r.request().postData() ?? ""; return r.fulfill({ json: { success: true }, headers: { "access-control-allow-origin": "*" } }) })
+  await page.route("**/api/mailinglijst", (r) => { post = r.request().postData() ?? ""; return r.fulfill({ json: { ok: true } }) })
   await page.goto("/prijzen")
   await page.fill("#brief", "test@voorbeeld.nl")
   await page.getByRole("button", { name: "Aanmelden" }).click()
   await expect(page.locator("#brief-uit")).toContainText("Bijna klaar")
-  expect(post).toContain("fields[email]")
+  expect(post).toBe('{"email":"test@voorbeeld.nl"}')
 })
 
 test("oude adressen komen goed terecht", async ({ request }) => {

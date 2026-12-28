@@ -9,7 +9,7 @@ export const mailAan = () => Boolean(process.env.RESEND_API_KEY)
 const bijlage = (filename: string) => ({ filename, path: `https://gronn.studio/documenten/${filename}` })
 
 /** `sleutel` voorkomt dubbele mail: Resend verstuurt dezelfde sleutel binnen 24 uur één keer. */
-export async function stuurBevestiging(m: Mail, sleutel: string) {
+export async function stuurMail(m: Mail, sleutel: string, bijlagen: string[] = []) {
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": sleutel },
@@ -20,9 +20,13 @@ export async function stuurBevestiging(m: Mail, sleutel: string) {
       subject: m.onderwerp,
       html: m.html,
       text: m.tekst,
-      attachments: [bijlage("GRONN-algemene-voorwaarden-particulier.pdf"), bijlage("GRONN-modelformulier-herroeping.pdf")],
+      attachments: bijlagen.map(bijlage),
     }),
   })
   // Alleen de status: de foutmelding van Resend kan het e-mailadres bevatten.
   if (!r.ok) throw new Error(`Resend ${r.status}`)
 }
+
+/** Na betalen: met de voorwaarden en het herroepingsformulier, zoals de voorwaarden beloven. */
+export const stuurBevestiging = (m: Mail, sleutel: string) =>
+  stuurMail(m, sleutel, ["GRONN-algemene-voorwaarden-particulier.pdf", "GRONN-modelformulier-herroeping.pdf"])

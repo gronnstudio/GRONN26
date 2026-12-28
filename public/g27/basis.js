@@ -168,7 +168,7 @@ for (const e of ['contextmenu', 'dragstart']) document.addEventListener(e, ev =>
   if (document.elementsFromPoint(ev.clientX, ev.clientY).slice(0, 6).some(n => /^(img|canvas|video|picture)$/.test(n.localName))) ev.preventDefault()
 })
 
-// Voet: gegevens kopiëren en aanmelden voor de mailinglijst (MailerLite, met bevestiging per mail)
+// Voet: gegevens kopiëren en aanmelden voor de mailinglijst (/api/mailinglijst in GRONN26, met bevestiging per mail)
 const zeg = document.body.appendChild(Object.assign(document.createElement('p'), { className: 'stil-gezegd' }))
 zeg.setAttribute('role', 'status')
 for (const k of document.querySelectorAll('[data-kopie]')) {
@@ -186,9 +186,7 @@ for (const f of document.querySelectorAll('.brief')) f.addEventListener('submit'
   veld.removeAttribute('aria-invalid')
   if (!veld.value || !veld.checkValidity()) return fout(T('Vul een geldig e-mailadres in.'))
   knop.disabled = true
-  const d = new FormData()
-  for (const [k, w] of [['fields[email]', veld.value], ['ml-submit', '1'], ['anticsrf', 'true']]) d.append(k, w)
-  const goed = await fetch('https://assets.mailerlite.com/jsonp/2861488/forms/208105647532672048/subscribe', { method: 'POST', body: d }).then(r => r.json()).then(r => r.success, () => false)
+  const goed = await fetch('/api/mailinglijst', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: veld.value }) }).then(r => r.ok, () => false)
   knop.disabled = false
   if (!goed) return fout(T('Aanmelden lukte niet. Probeer het later nog eens.'))
   f.reset()

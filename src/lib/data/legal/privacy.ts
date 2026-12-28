@@ -28,8 +28,8 @@ import type { LegalDocument } from "./types"
 // De verwerkers hieronder zijn afgeleid uit de code, niet uit een
 // aanname: Vercel (hosting + Speed Insights + Blob), FormSubmit
 // (formsubmit.co, waar het intakeformulier rechtstreeks vanuit de browser
-// naartoe post), Supabase (klantaccounts en dossiers) en MailerLite
-// (maillijst). Slack kan de code aan, maar staat uit en dus niet in de lijst. Verdwijnt of verschijnt er één, dan moet deze
+// naartoe post), Supabase (klantaccounts en dossiers) en Resend
+// (bevestigingen en maillijst). Slack kan de code aan, maar staat uit en dus niet in de lijst. Verdwijnt of verschijnt er één, dan moet deze
 // tekst mee — daar is de test voor.
 
 export const PRIVACY: LegalDocument = {
@@ -85,7 +85,7 @@ export const PRIVACY: LegalDocument = {
       body: [
         "Wat wij verwerken: het e-mailadres waarmee je je aanmeldt.",
         "Waarvoor: om je een paar keer per jaar te mailen over wat er in tuin en vijver te doen is.",
-        "Grondslag: jouw toestemming (art. 6 lid 1 sub a AVG). Je bevestigt je aanmelding eerst via een link in je mail.",
+        "Grondslag: jouw toestemming (art. 6 lid 1 sub a AVG). Je bevestigt je aanmelding eerst via een link in je mail; zonder die klik bewaren wij je adres niet op de lijst.",
         "Hoe lang: tot je je afmeldt. Dat kan altijd, met de link onder elk bericht.",
       ],
     },
@@ -111,8 +111,7 @@ export const PRIVACY: LegalDocument = {
         "· **ElevenLabs** — zet om in tekst wat wij zelf inspreken in ons klantensysteem en leest antwoorden voor. Daarin kan je naam voorkomen; je e-mailadres, telefoonnummer en adres sturen wij niet mee.",
         "· **FormSubmit (formsubmit.co)** — bezorgt de ingevulde formuliervelden per e-mail bij ons. Het formulier post rechtstreeks vanuit je browser naar deze dienst.",
         "· **Mollie B.V.** — betalingen via een betaallink, voor een online bestelling of een factuur (iDEAL, Wero, creditcard).",
-        "· **Resend** — verstuurt de bevestiging per e-mail nadat je online hebt besteld en betaald.",
-        "· **MailerLite** — bewaart de adressen van onze mailinglijst en verstuurt die berichten.",
+        "· **Resend** — verstuurt de bevestiging per e-mail nadat je online hebt besteld en betaald, bewaart de adressen van onze mailinglijst en verstuurt die berichten.",
         "· **Google (Google Workspace)** — onze mailbox, agenda en bestandsopslag.",
         "· **DigiBoox** — offertes, facturen en boekhouding.",
         "Deze partijen verwerken gegevens alleen in onze opdracht. Sommige zijn in de Verenigde Staten gevestigd of kunnen daar gegevens verwerken; voor die doorgifte gelden de standaardbepalingen van de Europese Commissie of het EU-VS Data Privacy Framework.",
