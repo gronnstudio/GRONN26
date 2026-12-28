@@ -29,7 +29,7 @@ export default async function Geld() {
   const jaar = nu.slice(0, 4)
   const g = geldOverzicht(klanten, nu)
   const krijgen = documentRijen(klanten, "Factuur", nu).filter((r) => r.status !== "Betaald").sort((a, b) => a.stuk.datum.localeCompare(b.stuk.datum))
-  const wachten = documentRijen(klanten, "Offerte", nu).filter((r) => r.status === "Open")
+  const wachten = documentRijen(klanten, "Offerte", nu).filter((r) => r.status === "Open" && !r.stuk.archief)
   const betalen = teBetalen(inkoop)
   const dezeMaand = inkoop.filter((i) => i.datum.startsWith(nu.slice(0, 7)))
   const maanden = jaarOverzicht(klanten, [...RECONSTRUCTIE.map((r) => ({ datum: r.maandag, uren: weekTotaal(r) })), ...uren], jaar)

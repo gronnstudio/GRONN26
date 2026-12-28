@@ -283,3 +283,17 @@ test("cookies: komt er een dienst bij, dan vraagt de site het en laadt die pas n
   await expect(vraag).toBeHidden()
   await expect.poll(() => geladen).toBe(2)
 })
+
+test("WCAG: springlink, knoppen met een naam en labels die met Escape weggaan", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto("/prijzen")
+  await page.keyboard.press("Tab")
+  await expect(page.getByRole("link", { name: "Naar de inhoud" })).toBeInViewport()
+  await page.keyboard.press("Enter")
+  await expect(page.locator("main")).toBeFocused()
+  const knop = page.getByRole("button", { name: "Instellingen" }), label = page.locator(".zij span", { hasText: "Instellingen" })
+  await knop.hover()
+  await expect(label).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(label).toBeHidden()
+})

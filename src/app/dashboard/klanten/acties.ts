@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { eisEigenaar } from "@/lib/crm/toegang"
+import { magInArchief } from "@/lib/crm/documenten"
 import { leesCenten } from "@/lib/crm/geld"
 import { metFase } from "@/lib/crm/werkdag"
 import {
@@ -142,6 +143,15 @@ export async function stukRond(id: string, stuk: string, rond: boolean) {
     // Een goedgekeurde offerte zet de klus op Akkoord, als die nog niet verder was.
     const naar: KlantFase = s.soort === "Offerte" && rond && ["Aanvraag", "Opname", "Offerte"].includes(k.fase) ? "Akkoord" : k.fase
     return log({ ...k, fase: naar, stukken: k.stukken.map((x) => (x.id === stuk ? { ...x, rond } : x)) }, gebeurtenis("Stuk", `${s.soort} ${s.nummer} ${wat}`))
+  })
+}
+
+/** Uit de lijst of weer terug; het stuk zelf en de link van de klant blijven. */
+export async function stukArchief(id: string, stuk: string, aan: boolean) {
+  await pasAan(id, (k) => {
+    const s = k.stukken.find((x) => x.id === stuk)
+    if (!s || (aan && !magInArchief(s))) return k
+    return log({ ...k, stukken: k.stukken.map((x) => (x.id === stuk ? { ...x, archief: aan || undefined } : x)) }, gebeurtenis("Stuk", `${s.soort} ${s.nummer} ${aan ? "gearchiveerd" : "uit het archief gehaald"}`))
   })
 }
 

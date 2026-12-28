@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { leesKlanten } from "@/lib/beheer/klanten"
-import { STATUSSEN, documentRijen, filterRijen, somEuro, type Filter } from "@/lib/crm/documenten"
+import { ARCHIEF, STATUSSEN, documentRijen, filterRijen, somEuro, type Filter } from "@/lib/crm/documenten"
 import { toonNummer } from "@/lib/crm/nummer"
 import { vandaagNL } from "@/lib/crm/overzicht"
 import { euro } from "@/lib/format"
@@ -11,12 +11,13 @@ import { Stand, StukActies, padVan } from "./stukken"
 export async function Documenten({ soort, filter }: { soort: "Offerte" | "Factuur"; filter: Filter }) {
   const nu = vandaagNL()
   const alle = documentRijen(await leesKlanten(), soort, nu)
-  const status = (STATUSSEN[soort] as readonly string[]).includes(filter.status ?? "") ? filter.status : undefined
+  const status = [...STATUSSEN[soort], ARCHIEF].includes(filter.status as never) ? filter.status : undefined
   const jaren = [...new Set(alle.map((r) => r.stuk.datum.slice(0, 4)))].sort().reverse()
   const jaar = filter.jaar && jaren.includes(filter.jaar) ? filter.jaar : undefined
   const basis = soort === "Offerte" ? "/dashboard/offertes" : "/dashboard/facturen"
   const zonderStatus = filterRijen(alle, { q: filter.q, jaar })
-  const rijen = filterRijen(zonderStatus, { status })
+  const rijen = filterRijen(alle, { q: filter.q, jaar, status })
+  const archief = filterRijen(alle, { q: filter.q, jaar, status: ARCHIEF }).length
   const vraag = (s?: string) => new URLSearchParams({ ...(filter.q ? { q: filter.q } : {}), ...(jaar ? { jaar } : {}), ...(s ? { status: s } : {}) }).toString()
   const naar = (s?: string) => (vraag(s) ? `${basis}?${vraag(s)}` : basis)
   const open = zonderStatus.filter((r) => r.status !== "Betaald" && r.status !== "Akkoord")
@@ -41,6 +42,7 @@ export async function Documenten({ soort, filter }: { soort: "Offerte" | "Factuu
             const n = zonderStatus.filter((r) => r.status === s).length
             return <Link key={s} href={naar(s)} scroll={false} aria-current={status === s ? "true" : undefined}>{s}{n > 0 && ` ${n}`}</Link>
           })}
+          {(archief > 0 || status === ARCHIEF) && <Link href={naar(ARCHIEF)} scroll={false} aria-current={status === ARCHIEF ? "true" : undefined}>{ARCHIEF} {archief}</Link>}
         </nav>
         <form action={basis} role="search" className="rij los zoekrij">
           <input name="q" type="search" defaultValue={filter.q} aria-label="Zoek op nummer of klant" placeholder="Nummer of klant" />
