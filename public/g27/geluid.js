@@ -1,54 +1,58 @@
-// Opening: volledig scherm en tuingeluid. Geluid staat uit tot je erop klikt; dan pas laadt het.
-// Vogels vooraan, en hoe verder de tuin in, hoe dichter bij het water. Voorbij de opening is het stil.
+// Tuingeluid op elke pagina. Staat uit tot je erop klikt; dan pas laadt het. Daarna speelt het door naar de volgende
+// pagina, tot je het uitzet. Op de voorpagina: vogels vooraan, en hoe verder de tuin in, hoe dichter bij het water.
 // Opnames: BigSoundBank (Joseph Sardin), CC0, nummers 2749 en 0996.
-function maakGeluid(knoppen) {
-  const [klank, vol] = knoppen.querySelectorAll('button')
-  let c, hoofd, vogels, water, aan = false, s = 0
+{
+  const LANG = { vogels: 24, water: 22 }, knoppen = [...document.querySelectorAll('[data-geluid]')]
+  const staat = () => sessionStorage.getItem('geluid') === '1'
+  let c, hoofd, vogels, water, s = 4.6
 
-  function lusje(naam, lang) {
-    const kraan = c.createGain()
+  function lusje(naam) {
+    const kraan = c.createGain(), lang = LANG[naam]
     kraan.gain.value = 0
     kraan.connect(hoofd)
     fetch('/g27/geluid/' + naam + '.mp3').then(r => r.arrayBuffer()).then(b => c.decodeAudioData(b)).then(buffer => {
       const bron = c.createBufferSource()
       Object.assign(bron, { buffer, loop: true, loopStart: .2, loopEnd: .2 + lang })
       bron.connect(kraan)
-      bron.start(0, .2)
+      // verder waar de vorige pagina gebleven was
+      bron.start(0, .2 + (Date.now() - sessionStorage.getItem('geluid-begin')) / 1000 % lang)
     }).catch(() => {})
     return kraan
   }
   function meng() {
     if (!c) return
-    const weg = 1 - klem(s - 3.6), zet = (k, v) => k?.gain.setTargetAtTime(v * weg, c.currentTime, .3)
+    // voorbij de opening en op de andere pagina's zacht op de achtergrond
+    const weg = 1 - .6 * klem(s - 3.6), zet = (k, v) => k.gain.setTargetAtTime(v * weg, c.currentTime, .3)
     zet(vogels, mix(.5, .3, klem(s / 3)))
     zet(water, mix(.08, .6, klem(s / 3)))
   }
-  klank.addEventListener('click', () => {
-    aan = !aan
-    klank.setAttribute('aria-pressed', aan)
-    if (!c) {
+  function speel() {
+    const aan = staat()
+    document.documentElement.classList.toggle('klinkt', aan)
+    for (const k of knoppen) k.setAttribute('aria-pressed', aan)
+    if (aan && !c) {
       c = new AudioContext()
-      c.resume() // meteen in de klik, anders blijft de iPhone stil
       hoofd = c.createGain()
       hoofd.gain.value = 0
       hoofd.connect(c.destination)
-      vogels = lusje('vogels', 24)
-      water = lusje('water', 22)
+      vogels = lusje('vogels')
+      water = lusje('water')
       meng()
     }
+    if (!c) return
     if (aan) c.resume()
     hoofd.gain.setTargetAtTime(aan ? .7 : 0, c.currentTime, .4)
+  }
+  for (const k of knoppen) k.addEventListener('click', () => {
+    if (!staat()) sessionStorage.setItem('geluid-begin', Date.now())
+    sessionStorage.setItem('geluid', staat() ? '0' : '1')
+    speel()
   })
-  document.addEventListener('visibilitychange', () => c && (document.hidden ? c.suspend() : aan && c.resume()))
-
-  // De iPhone kan een pagina niet schermvullend maken; daar staat de knop er niet
-  vol.hidden = !document.fullscreenEnabled
-  vol.addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}))
-  document.addEventListener('fullscreenchange', () => {
-    const op = !!document.fullscreenElement
-    vol.classList.toggle('op-vol', op)
-    vol.querySelector('span').textContent = op ? T('Sluit volledig scherm') : T('Volledig scherm')
-  })
-  knoppen.hidden = false
-  return { naar(p) { if (Math.abs(p - s) > .02) { s = p; meng() } } }
+  // Sommige browsers laten geluid op een nieuwe pagina pas toe na de eerste tik of toets
+  for (const e of ['pointerup', 'keydown']) addEventListener(e, () => { if (staat() && c?.state === 'suspended') c.resume() })
+  document.addEventListener('visibilitychange', () => c && (document.hidden ? c.suspend() : staat() && c.resume()))
+  addEventListener('pageshow', e => e.persisted && speel())
+  // De opening van de voorpagina geeft door hoe ver je bent
+  addEventListener('tuinplek', e => { if (Math.abs(e.detail - s) > .02) { s = e.detail; meng() } })
+  speel()
 }

@@ -18,15 +18,15 @@
 <link rel="stylesheet" href="/g27/basis.css">
 <style>
 h1,h2{font-weight:300;letter-spacing:-.035em;line-height:1.08;text-wrap:balance}
-h1{font-size:clamp(38px,4.4vw,68px)}
-h2{font-size:clamp(30px,3vw,46px)}
+h1{font-size:calc(clamp(38px,4.4vw,68px)*var(--tk,1))}
+h2{font-size:calc(clamp(30px,3vw,46px)*var(--tk,1))}
 .tekst p{margin-top:20px;color:var(--grijs);text-wrap:pretty}
 .tekst .link{margin-top:26px}
 .eind{background:var(--zwart);color:var(--creme)}
 .eind>div{display:flex;flex-direction:column;align-items:flex-start;padding:40px var(--zij) 96px}
-.eind h2{font-size:clamp(30px,3.6vw,52px)}
-.eind p{margin:22px 0 32px;max-width:36em;text-wrap:balance;color:#cfcabd}
-.eind .regel{display:flex;flex-wrap:wrap;align-items:center;gap:0 44px;margin:64px 0 0;max-width:none;font-size:15px}
+.eind h2{font-size:calc(clamp(30px,3.6vw,52px)*var(--tk,1))}
+.eind p{margin:22px 0 32px;max-width:36em;text-wrap:balance;color:var(--licht)}
+.eind .regel{display:flex;flex-wrap:wrap;align-items:center;gap:0 44px;margin:64px 0 0;max-width:none;font-size:calc(15px*var(--t,1))}
 .regel a{display:inline-flex;align-items:center;min-height:44px}
 .regel a:hover{color:var(--creme)}
 
@@ -72,6 +72,7 @@ h2{font-size:clamp(30px,3vw,46px)}
 .js #kap{display:block;position:fixed;z-index:4;inset:0 0 auto;pointer-events:none;background:linear-gradient(to top,#F5F0E600,var(--creme) 24px)}
 }
 </style>
+<script src="/g27/weergave.js"></script>
 </head>
 <body data-pagina="werk">
 <main>

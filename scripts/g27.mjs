@@ -22,7 +22,7 @@ const schrijf = (f, inhoud) => {
 // Bestanden krijgen /g27/ ervoor, links naar pagina's blijven zoals ze zijn.
 const bestanden = (t) =>
   t
-    .replace(/(["'`])\/?((?:img|film|documenten|geluid)\/)/g, "$1/g27/$2")
+    .replace(/(["'`(])\/?((?:img|film|documenten|geluid)\/)/g, "$1/g27/$2")
     .replace(/(["'`])\/?([\w-]+\.(?:css|js|woff2))(?=["'`])/g, "$1/g27/$2")
     .replaceAll(`${SITE}/tuinen/`, "/tuinen/")
 
