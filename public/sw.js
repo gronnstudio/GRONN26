@@ -9,7 +9,7 @@
 //     field-marker page (precached at install).
 //
 // Bump the version to invalidate everything after a change here.
-const VERSION = "gronn26-sw-v2"
+const VERSION = "gronn26-sw-v3"
 const OFFLINE_URL = "/offline"
 const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png"]
 

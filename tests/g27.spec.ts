@@ -174,3 +174,14 @@ test("Donker: wat altijd zwart of oranje is houdt zijn eigen tekstkleur", async 
   expect(await kleuren(".ka.zw")).toEqual(["rgb(245, 240, 230)", "rgb(20, 20, 18)"])
   expect((await kleuren(".ka.or"))[0]).toBe("rgb(20, 20, 18)")
 })
+
+test("favicon en app-iconen bestaan, ook /favicon.ico", async ({ page, request }) => {
+  await page.goto("/")
+  const iconen = await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').evaluateAll(l => l.map(e => e.getAttribute("href")!))
+  const manifest = await (await request.get("/manifest.webmanifest")).json()
+  for (const pad of ["/favicon.ico", ...iconen, ...manifest.icons.map((i: { src: string }) => i.src)]) {
+    const r = await request.get(pad)
+    expect(r.status(), pad).toBe(200)
+    expect(r.headers()["content-type"], pad).toContain("image/")
+  }
+})
