@@ -46,6 +46,7 @@ h2{font-size:calc(clamp(30px,3vw,46px)*var(--tk,1))}
 .js .tekst{position:sticky;top:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:clamp(240px,31%,420px);height:100svh;padding-bottom:28px}
 .js .rechts .tekst{margin-left:auto}
 .js .eind{height:145svh;margin-top:0;background:none}
+.js .eind.dicht{background:var(--zwart)} /* is het zwarte vlak er eenmaal, dan kleurt de pagina zelf mee */
 .met-deur .eind{height:calc(145svh + 75vh)}
 .met-deur .rek{margin-top:-75vh}
 .eind .verder{align-self:stretch;margin-top:auto}
@@ -247,7 +248,10 @@ h2{font-size:calc(clamp(30px,3vw,46px)*var(--tk,1))}
     const l = heel(mix(A.x, B.x, kant === 'links' ? voor : na)), r = heel(mix(A.x + A.b, B.x + B.b, kant === 'links' ? na : voor))
     const boven = heel(mix(A.y, B.y, t)), onder = heel(mix(A.y + A.h, B.y + B.h, t)), breed = r - l
     kader.style.clipPath = `inset(${boven}px ${W - r}px ${HK - onder}px ${l}px round ${B.zwart ? 10 * (1 - t) : 10}px)`
-    kap.style.height = onder + 24 + 'px'
+    // Het slot is zelf ook zwart zodra het vlak er helemaal ligt: de tekst mag nooit op dat vlak alleen leunen
+    const dicht = !!B.zwart && u === 1
+    eind.classList.toggle('dicht', dicht)
+    kap.style.height = dicht ? 0 : onder + 24 + 'px'
 
     // De volgende foto schuift vanaf de zijkant over de vorige. Is hij later binnen dan de
     // scroll, dan komt hij alsnog rustig op in plaats van te verspringen.

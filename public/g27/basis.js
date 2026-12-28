@@ -225,6 +225,24 @@ ${schakel('contrast', T('Meer contrast'))}${schakel('onderstreep', T('Links onde
   document.head.append(Object.assign(document.createElement('script'), { src: '/g27/geluid.js' }))
 }
 
+// De site als app op je telefoon. Android mag dat met één knop; een iPhone laat het alleen zelf doen, dus daar staat hoe.
+// Alleen op de eerste pagina van een bezoek, niet in de app zelf, en na het kruisje nooit meer.
+if (self === top && matchMedia('(pointer: coarse)').matches && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches && !localStorage.getItem('gronn-app') && !sessionStorage.getItem('app')) {
+  const meld = (tekst, vraag) => {
+    sessionStorage.setItem('app', '1')
+    document.body.insertAdjacentHTML('beforeend', `<div class="app" role="region" aria-label="${T('GRØNN als app')}"><img src="/apple-icon.png" alt=""><div><b>${T('GRØNN als app')}</b><p>${tekst}</p></div>
+<button type="button" class="sluit" aria-label="${T('Melding sluiten')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>${vraag ? `<button type="button" class="haal">${T('Installeren')}</button>` : ''}</div>`)
+    const vak = document.querySelector('.app')
+    const dicht = () => { localStorage.setItem('gronn-app', '1'); vak.remove() }
+    vak.querySelector('.sluit').addEventListener('click', dicht)
+    vak.querySelector('.haal')?.addEventListener('click', () => { vraag.prompt(); dicht() })
+  }
+  const deel = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.5 12 3l4 3.5M8 10H6v11h12V10h-2"/></svg>'
+  // In de browser van Instagram en Facebook kan het niet
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !/Instagram|FBAN|FBAV/.test(navigator.userAgent)) setTimeout(() => meld(`${T('Tik op Deel')} ${deel} ${T('en kies ‘Zet op beginscherm’. Zie je Deel niet? Tik eerst op •••.')}`), 2500)
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); if (!document.querySelector('.app')) meld(T('Zet de site met één tik op je beginscherm.'), e) })
+}
+
 // teken(scroll, breedte, hoogte) loopt alleen als er gescrold of van maat veranderd is
 function lus(teken) {
   let bezig = 0

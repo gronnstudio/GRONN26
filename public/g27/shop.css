@@ -22,7 +22,7 @@
 /* De cadeaubon groeit met de scroll van kaart tot vol beeld */
 .bon{height:230vh;background:var(--creme)}
 .bon>div{position:sticky;top:0;height:100vh;overflow:hidden}
-.kaart{position:absolute;inset:0;background:var(--oranje);clip-path:inset(24vh 28vw round 16px)}
+.kaart{position:absolute;inset:0;background:var(--oranje);color:var(--zwart);clip-path:inset(24vh 28vw round 16px)}
 .kaart .voor{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-weight:500}
 .kaart .voor img{width:min(230px,38vw);height:auto}
 .kaart .binnen{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-bottom:60px}
@@ -45,7 +45,7 @@
 .planten{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(30px,7vw,120px);list-style:none;padding:0;margin-top:clamp(30px,6vh,60px)}
 .planten li{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:14px;padding:16px 0;border-top:1px solid var(--lijn)}
 .planten b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:calc(12px*var(--t,1));font-weight:700}
-.planten .boom{border:1px dashed}.planten .boom::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.planten b:not(.boom){color:var(--zwart)}.planten .boom{border:1px dashed}.planten .boom::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
 .planten i{color:var(--grijs)}
 @media(max-width:767px){
 .etalage,.meer,.planten{grid-template-columns:1fr}
