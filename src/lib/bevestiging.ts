@@ -20,10 +20,10 @@ const veilig = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").rep
 const regel = (s: string) => s.replace(/\s+/g, " ").trim()
 const voornaam = (naam: string) => regel(naam).split(" ")[0]
 
-type Inhoud = { aan: string; onderwerp: string; kop: string; alineas: string[]; knop?: { href: string; tekst: string }; rijen: [string, string][]; bedenktijd: string }
+type Inhoud = { aan: string; onderwerp: string; kop: string; alineas: string[]; knop?: { href: string; tekst: string }; rijen?: [string, string][]; slot: string[] }
 
 function bouw(m: Inhoud): Mail {
-  const slot = [m.bedenktijd, "De voorwaarden en het herroepingsformulier zitten als pdf bij deze mail."]
+  const { slot, rijen = [] } = m
   const wie = `${BUSINESS.name} · ${BUSINESS.address.area} · KVK ${BUSINESS.kvk} · btw ${BUSINESS.btw}`
   const p = (t: string, stijl = "") => `<p style="${LETTER}margin:0 0 16px;font-size:16px;line-height:25px;color:#141412;${stijl}">${veilig(t)}</p>`
   const html = `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${veilig(m.onderwerp)}</title></head>
@@ -33,9 +33,9 @@ function bouw(m: Inhoud): Mail {
 <h1 style="font-family:Syne,Montserrat,Arial,sans-serif;margin:0 0 20px;font-size:30px;line-height:36px;font-weight:700;color:#141412;">${veilig(m.kop)}<span style="color:#FF5B04;">.</span></h1>
 ${m.alineas.map((a) => p(a)).join("\n")}
 ${m.knop ? `<p style="margin:28px 0 36px;"><a href="${veilig(m.knop.href)}" style="${LETTER}display:inline-block;padding:15px 28px;border-radius:999px;background:#FF5B04;color:#141412;font-size:16px;line-height:20px;font-weight:600;text-decoration:none;">${veilig(m.knop.tekst)}</a></p>` : ""}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 32px;border-collapse:collapse;">
-${m.rijen.map(([k, w]) => `<tr><td style="${LETTER}padding:12px 16px 12px 0;border-top:1px solid #D8D2C4;font-size:15px;line-height:22px;color:#5C5A54;vertical-align:top;">${veilig(k)}</td><td align="right" style="${LETTER}padding:12px 0;border-top:1px solid #D8D2C4;font-size:15px;line-height:22px;color:#141412;font-weight:600;vertical-align:top;">${veilig(w)}</td></tr>`).join("\n")}
-</table>
+${rijen.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 32px;border-collapse:collapse;">
+${rijen.map(([k, w]) => `<tr><td style="${LETTER}padding:12px 16px 12px 0;border-top:1px solid #D8D2C4;font-size:15px;line-height:22px;color:#5C5A54;vertical-align:top;">${veilig(k)}</td><td align="right" style="${LETTER}padding:12px 0;border-top:1px solid #D8D2C4;font-size:15px;line-height:22px;color:#141412;font-weight:600;vertical-align:top;">${veilig(w)}</td></tr>`).join("\n")}
+</table>` : ""}
 ${p("Vragen? Antwoord gewoon op deze mail, dan lees ik hem zelf.")}
 ${p("Groet, Nick", "margin-bottom:36px;")}
 ${slot.map((s) => p(s, "font-size:13px;line-height:20px;margin-bottom:8px;color:#5C5A54;")).join("\n")}
@@ -45,7 +45,7 @@ ${p(wie, "font-size:13px;line-height:20px;margin:0;color:#5C5A54;")}
     `${m.kop}.`,
     ...m.alineas,
     ...(m.knop ? [`${m.knop.tekst}: ${m.knop.href}`] : []),
-    m.rijen.map(([k, w]) => `${k}: ${w}`).join("\n"),
+    ...(rijen.length ? [rijen.map(([k, w]) => `${k}: ${w}`).join("\n")] : []),
     "Vragen? Antwoord gewoon op deze mail, dan lees ik hem zelf.",
     "Groet, Nick",
     slot.join("\n"),
@@ -53,6 +53,8 @@ ${p(wie, "font-size:13px;line-height:20px;margin:0;color:#5C5A54;")}
   ].join("\n\n")
   return { aan: m.aan, onderwerp: regel(m.onderwerp), html, tekst }
 }
+
+const BIJLAGEN = "De voorwaarden en het herroepingsformulier zitten als pdf bij deze mail."
 
 export function bonMail(b: Bon): Mail {
   const voor = regel(b.voor)
@@ -72,7 +74,7 @@ export function bonMail(b: Bon): Mail {
       ["Betaald", priceLabel(b.bedrag + (b.adres ? DOOSJE_PRIJS : 0))],
       ["Geldig tot en met", datumLang(b.geldigTot)],
     ],
-    bedenktijd: "Je kunt de bon binnen veertien dagen na aankoop teruggeven, zolang hij niet is ingewisseld.",
+    slot: ["Je kunt de bon binnen veertien dagen na aankoop teruggeven, zolang hij niet is ingewisseld.", BIJLAGEN],
   })
 }
 
@@ -91,8 +93,22 @@ export function bestelMail(b: Bestelling): Mail {
       [geplant ? "Adres" : "Bezorgadres", b.adres],
       ["Betaald, incl. btw", priceLabel(b.bedrag)],
     ],
-    bedenktijd: geplant
-      ? "Je hebt veertien dagen bedenktijd. Hoe dat werkt, staat in de voorwaarden."
-      : "Je hebt veertien dagen bedenktijd vanaf de dag nadat je het pakket hebt ontvangen. Hoe dat werkt, staat in de voorwaarden.",
+    slot: [
+      geplant
+        ? "Je hebt veertien dagen bedenktijd. Hoe dat werkt, staat in de voorwaarden."
+        : "Je hebt veertien dagen bedenktijd vanaf de dag nadat je het pakket hebt ontvangen. Hoe dat werkt, staat in de voorwaarden.",
+      BIJLAGEN,
+    ],
   })
 }
+
+/** Aanmelden voor de mailinglijst: pas na een klik in deze mail staat iemand erop. */
+export const lijstMail = (aan: string, sleutel: string): Mail =>
+  bouw({
+    aan,
+    onderwerp: "Bevestig je aanmelding",
+    kop: "Nog één klik",
+    alineas: ["Je hebt dit adres opgegeven om af en toe een bericht uit de tuin te krijgen. Klik op de knop om dat te bevestigen."],
+    knop: { href: `${SITE}/api/mailinglijst?s=${encodeURIComponent(sleutel)}`, tekst: "Ja, meld me aan" },
+    slot: ["De link werkt zeven dagen. Heb je je niet aangemeld? Dan hoef je niets te doen en hoor je verder niets."],
+  })

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 import type { Bestelling, Bon } from "../src/lib/beheer/stand"
-import { bestelMail, bonMail } from "../src/lib/bevestiging"
+import { bestelMail, bonMail, lijstMail } from "../src/lib/bevestiging"
 
 const bon: Bon = { id: "a-b", nummer: "GR-2026-0009", datum: "2026-12-28", geldigTot: "2028-12-28", bedrag: 100, voor: "Robin", van: "Sam", boodschap: "", naam: "Sam de Tester", email: "sam@example.com", status: "betaald" }
 
@@ -30,4 +30,19 @@ test("wat een koper typt wordt nooit opmaak of een extra regel in het onderwerp"
   const m = bonMail({ ...bon, voor: '<img src=x onerror="a">\nBcc: iemand' })
   expect(m.html).not.toContain("<img src=x")
   expect(m.onderwerp).not.toContain("\n")
+})
+
+test("de mail voor de mailinglijst heeft één knop en geen bonregels", () => {
+  const m = lijstMail("sam@example.com", "abc.def")
+  expect(m.html).toContain("https://gronn.studio/api/mailinglijst?s=abc.def")
+  expect(m.tekst).toContain("Ja, meld me aan: https://gronn.studio/api/mailinglijst?s=abc.def")
+  expect(m.tekst).toContain("zeven dagen")
+  expect(m.html + m.tekst).not.toContain("herroeping")
+})
+
+test("mailinglijst: een verzonnen link zet niemand op de lijst", async ({ page }) => {
+  for (const s of ["", "abc", "abc.def"]) {
+    await page.goto(`/api/mailinglijst?s=${s}`)
+    await expect(page).toHaveURL(/\/mailinglijst\?stand=(verlopen|mislukt)$/)
+  }
 })
