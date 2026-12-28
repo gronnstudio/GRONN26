@@ -205,7 +205,7 @@ if (!PROEF) {
   if (doel) {
     // De balk in de voet: hij zegt waar je heen gaat en loopt oranje vol terwijl je doorscrolt
     const naam = DOOR[HIER] ? naamVan(doel) : document.querySelector('.volgend strong').textContent
-    document.querySelector('.voet .naam,.voet .regel,.eind .regel')?.insertAdjacentHTML('beforebegin', `<a class="verder" href="${thuis(doel)}"><span>${na ? T('Scroll door naar') : T('Verder naar')} <b></b></span><i aria-hidden="true"></i></a>`)
+    document.querySelector('.voetnaam,.voet .regel,.eind .regel')?.insertAdjacentHTML('beforebegin', `<a class="verder" href="${thuis(doel)}"><span>${na ? T('Scroll door naar') : T('Verder naar')} <b></b></span><i aria-hidden="true"></i></a>`)
     const b = document.querySelector('.verder b')
     if (b) b.textContent = naam
   }

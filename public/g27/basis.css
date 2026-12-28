@@ -70,10 +70,10 @@ html:not(.gescrold,.kan-terug) .boven{opacity:0;visibility:hidden;translate:0 12
 .kp:hover svg{opacity:1}.kp .ja,.kp.ok .nee{display:none}.kp.ok .ja{display:block;stroke:var(--oranje);stroke-width:2.4;opacity:1}
 .voet .links a{display:flex;align-items:center;width:max-content;min-height:44px;color:var(--licht);font-size:calc(16px*var(--t,1))}
 .voet .links a:hover{color:var(--creme)}
-.voet .naam{position:relative;margin:clamp(30px,5vh,54px) calc(var(--marge)*-.3) 0}
-.voet .naam img{width:100%;height:auto;aspect-ratio:784/167;-webkit-mask:linear-gradient(90deg,#000 39.2%,#0000 0 60.2%,#000 0);mask:linear-gradient(90deg,#000 39.2%,#0000 0 60.2%,#000 0)}
+.voetnaam{position:relative;margin:clamp(30px,5vh,54px) calc(var(--marge)*-.3) 0}
+.voetnaam img{width:100%;height:auto;aspect-ratio:784/167;-webkit-mask:linear-gradient(90deg,#000 39.2%,#0000 0 60.2%,#000 0);mask:linear-gradient(90deg,#000 39.2%,#0000 0 60.2%,#000 0)}
 /* De Ø uit het woordmerk als venster op de tuin */
-.voet .naam i{position:absolute;left:39.732%;top:.6%;width:19.388%;height:98.5%;background:url(/g27/img/voet-tuin.jpg) center/cover;--m:url(/g27/img/wit.svg) 49.288% 40%/515.79% 101.52% no-repeat;-webkit-mask:var(--m);mask:var(--m)}
+.voetnaam i{position:absolute;left:39.732%;top:.6%;width:19.388%;height:98.5%;background:url(/g27/img/voet-tuin.jpg) center/cover;--m:url(/g27/img/wit.svg) 49.288% 40%/515.79% 101.52% no-repeat;-webkit-mask:var(--m);mask:var(--m)}
 @media(max-width:1023px){.voet .bo{grid-template-columns:1fr}.voet .on{grid-template-columns:1fr 1fr}}
 @media(max-width:767px){.voet .on{grid-template-columns:1fr}.voet .links{display:grid;grid-template-columns:1fr 1fr}.brief div{padding-left:18px}.brief button{padding:0 16px}}
 .voet .regel a{display:inline-flex;align-items:center;min-height:44px;margin-block:-10px}
