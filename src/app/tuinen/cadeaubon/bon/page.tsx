@@ -42,7 +42,7 @@ export default async function Bon({ searchParams }: { searchParams: Promise<{ b?
     <>
       <Opening
         label={{ nl: `Cadeaubon · ${bon.nummer}`, en: `Gift card · ${bon.nummer}` }}
-        titel={{ nl: "Je bon is klaar!", en: "Your gift card is ready!" }}
+        titel={{ nl: "Je bon is klaar", en: "Your gift card is ready" }}
         zin={`Dank je wel, ${bon.naam.split(" ")[0]}. Print hem, bewaar hem als pdf, of stuur de link van deze pagina door naar ${bon.voor}.`}
       />
       <div className="wrap mt-[clamp(48px,6vw,96px)] grid items-start gap-[clamp(40px,6vw,88px)] lg:grid-cols-[1.1fr_1fr]">
