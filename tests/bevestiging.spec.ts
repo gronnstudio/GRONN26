@@ -1,6 +1,9 @@
+import { existsSync } from "node:fs"
 import { expect, test } from "@playwright/test"
-import type { Bestelling, Bon } from "../src/lib/beheer/stand"
-import { bestelMail, bonMail, lijstMail } from "../src/lib/bevestiging"
+import type { Bestelling, Bon, Lid } from "../src/lib/beheer/stand"
+import { AFMELDEN, bestelMail, bonMail, lezersMail, lidGestoptMail, lidMail, lijstMail } from "../src/lib/bevestiging"
+import { jaarLater, terugBijOpzeggen } from "../src/lib/data/maandmail"
+import { MAILS } from "../src/lib/data/mailing"
 
 const bon: Bon = { id: "a-b", nummer: "GR-2026-0009", datum: "2026-12-28", geldigTot: "2028-12-28", bedrag: 100, voor: "Robin", van: "Sam", boodschap: "", naam: "Sam de Tester", email: "sam@example.com", status: "betaald" }
 
@@ -44,5 +47,37 @@ test("mailinglijst: een verzonnen link zet niemand op de lijst", async ({ page }
   for (const s of ["", "abc", "abc.def"]) {
     await page.goto(`/api/mailinglijst?s=${s}`)
     await expect(page).toHaveURL(/\/mailinglijst\?stand=(verlopen|mislukt)$/)
+  }
+})
+
+const lid: Lid = { id: "l-1", datum: "2027-01-10T09:00:00Z", naam: "Sam de Tester", email: "sam@example.com", klant: "cst_1", mollie: "tr_1", betaald: ["tr_1"], tot: "2028-01-10", status: "actief" }
+
+test("maandmail: de welkomstmail noemt de prijs, de volgende incasso en hoe je opzegt", () => {
+  const t = lidMail(lid).tekst
+  for (const x of ["€12", "10 januari 2028", "https://gronn.studio/maandmail/lid?l=l-1", "Opzeggen", "veertien dagen"]) expect(t).toContain(x)
+  expect(lidGestoptMail(lid).tekst).toContain("tot en met 10 januari 2028")
+  expect(lidGestoptMail({ ...lid, terug: 12 }).tekst).toContain("€12 terug")
+})
+
+test("maandmail: wat je terugkrijgt bij opzeggen", () => {
+  expect(jaarLater("2028-02-29")).toBe("2029-03-01")
+  expect(terugBijOpzeggen("2027-01-10", "2028-01-10", "2027-01-24")).toBe(12) // bedenktijd
+  expect(terugBijOpzeggen("2027-01-10", "2028-01-10", "2027-01-25")).toBe(0) // rest van het eerste jaar
+  expect(terugBijOpzeggen("2027-01-10", "2029-01-10", "2028-01-10")).toBe(12)
+  expect(terugBijOpzeggen("2027-01-10", "2029-01-10", "2028-07-11")).toBe(5)
+  expect(terugBijOpzeggen("2027-01-10", "2029-01-10", "2028-12-20")).toBe(0)
+})
+
+test("mailing: elke gratis mail verwijst naar de maandmail en de shop, een betaalde niet", () => {
+  expect(new Set(MAILS.map((m) => m.id)).size).toBe(MAILS.length)
+  for (const m of MAILS) {
+    const { html, tekst } = lezersMail(m)
+    const fotos = [...html.matchAll(/brand\/mail\/foto\/([\w-]+\.jpg)/g)].map((f) => f[1])
+    expect(fotos.length, m.id).toBeGreaterThan(1)
+    for (const f of fotos) expect(existsSync(`public/brand/mail/foto/${f}`), f).toBe(true)
+    for (const t of [html, tekst]) {
+      expect(t).toContain(AFMELDEN)
+      for (const pad of ["https://gronn.studio/maandmail", "https://gronn.studio/shop"]) expect(t.includes(pad), `${m.id} ${pad}`).toBe(m.lijst === "Mailinglijst")
+    }
   }
 })

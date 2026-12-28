@@ -10,7 +10,7 @@ import { klantrij } from "@/lib/crm/dossier"
 import { vandaagNL } from "@/lib/crm/overzicht"
 import { datumLang } from "@/lib/data/cadeaubon"
 import { euro } from "@/lib/format"
-import { aanvraagKlaar, aanvraagNaarKlant, bestellingKlaar, bonIngewisseld, bonVerstuurd, nieuweAanvraag } from "../acties"
+import { aanvraagKlaar, aanvraagNaarKlant, bestellingKlaar, bonIngewisseld, bonVerstuurd, lidTerugbetaald, nieuweAanvraag } from "../acties"
 
 // Alles wat van buiten binnenkomt. Een aanvraag wordt met één knop een klant (met dubbelcontrole);
 // tot die tijd staat hij hier, en na 30 dagen gaat hij weg (privacyverklaring).
@@ -29,6 +29,7 @@ export default async function Aanvragen({ searchParams }: { searchParams: Promis
   const kennismaken = klanten.filter((k) => k.fase === "Aanvraag")
   const bestellingen = stand.bestellingen.filter((b) => b.status === "betaald")
   const bonnen = stand.bonnen.filter((b) => b.status === "betaald")
+  const leden = stand.leden.filter((l) => l.status !== "open")
 
   return (
     <main className="nc">
@@ -109,6 +110,23 @@ export default async function Aanvragen({ searchParams }: { searchParams: Promis
                     {b.adres && <Doe actie={bonVerstuurd.bind(null, b.id, !b.verstuurd)} klaar="Bijgewerkt" className={b.verstuurd ? "link" : "knop"}>{b.verstuurd ? "Toch niet verstuurd" : "Doosje verstuurd"}</Doe>}
                     <Doe actie={bonIngewisseld.bind(null, b.id, !b.ingewisseld)} klaar="Bijgewerkt" className={b.ingewisseld ? "link" : "knop"}>{b.ingewisseld ? "Toch niet ingewisseld" : "Ingewisseld"}</Doe>
                   </span>,
+                ],
+              }))}
+            />
+          </Deel>
+        )}
+        {leden.length > 0 && (
+          <Deel titel="Maandmail">
+            <Tabel
+              kop={["Abonnee", "Stand", ""]}
+              rechts={[2]}
+              leeg=""
+              rijen={leden.map((l) => ({
+                id: l.id,
+                cellen: [
+                  <span key="k">{l.naam}<small><a href={contactLink(l.email)}>{l.email}</a></small></span>,
+                  l.status === "actief" ? `Betaald tot en met ${datumLang(l.tot!)}` : l.status === "gestopt" ? "Opgezegd" : "Incasso mislukt",
+                  l.terug && !l.terugbetaald ? <span key="a" className="rij acties"><Doe actie={lidTerugbetaald.bind(null, l.id)} klaar="Bijgewerkt" className="knop">{euro(l.terug)} terugbetaald</Doe></span> : null,
                 ],
               }))}
             />

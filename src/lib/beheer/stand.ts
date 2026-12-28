@@ -59,10 +59,29 @@ export type Bon = {
   mail?: "wacht" | "verstuurd"
   ingewisseld?: boolean
 }
-export type Stand = { gepost: Record<string, string>; aanvragen: Aanvraag[]; planning: Plan[]; bestellingen: Bestelling[]; bonnen: Bon[] }
+/** Een abonnee van de betaalde maandmail (src/lib/maandmail.ts). */
+export type Lid = {
+  id: string
+  datum: string
+  naam: string
+  email: string
+  klant: string
+  mollie: string
+  abonnement?: string
+  /** Betaald tot en met deze dag; dan volgt de volgende incasso. */
+  tot?: string
+  /** De betalingen die al meetellen in `tot`, zodat een dubbele melding geen extra jaar geeft. */
+  betaald: string[]
+  status: "open" | "actief" | "gestopt" | "mislukt"
+  /** Herroepen of tussentijds opgezegd: dit moet Nick nog terugbetalen, in euro's. */
+  terug?: number
+  terugbetaald?: boolean
+  mail?: "wacht" | "verstuurd"
+}
+export type Stand = { gepost: Record<string, string>; aanvragen: Aanvraag[]; planning: Plan[]; bestellingen: Bestelling[]; bonnen: Bon[]; leden: Lid[] }
 
 const PAD = "dashboard/stand.json"
-const LEEG: Stand = { gepost: {}, aanvragen: [], planning: [], bestellingen: [], bonnen: [] }
+const LEEG: Stand = { gepost: {}, aanvragen: [], planning: [], bestellingen: [], bonnen: [], leden: [] }
 const DERTIG_DAGEN = 30 * 24 * 60 * 60 * 1000
 
 export { opslagAan }

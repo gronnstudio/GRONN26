@@ -475,6 +475,7 @@
   }
 }
 .veeg { display: none; }
+.mailvoorbeeld { display: block; width: 100%; max-width: 640px; height: 560px; margin-top: 16px; border: 1px solid var(--lijn, #8885); border-radius: 16px; background: #f5f0e6; }
 @media (max-width: 799.98px) {
   :root .crm-nieuw, :root .crm-nieuw[data-smal] { grid-template-columns: minmax(0, 1fr); }
   .crm-nieuw > .rail {
