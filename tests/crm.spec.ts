@@ -818,7 +818,7 @@ test("dashboard: niets valt van het scherm op de telefoon", async ({ page }) => 
 })
 
 // Het CRM naar de Master UI Prompt van 24 dec 2026.
-test("overzicht: filter, dossier, concept pas na goedkeuren, sneltoetsen en Blueprint", async ({ page }) => {
+test("overzicht: filter, dossier, concept pas na goedkeuren, sneltoetsen, licht en donker", async ({ page }) => {
   test.setTimeout(60_000)
   await log(page)
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -866,13 +866,26 @@ test("overzicht: filter, dossier, concept pas na goedkeuren, sneltoetsen en Blue
   await concept.getByRole("button", { name: "Weggooien" }).click()
   await expect(concept).toHaveCount(0)
 
-  // Blueprint en het ingeklapte menu blijven staan na verversen.
-  await page.getByRole("button", { name: "Weergave" }).click()
-  await page.getByLabel("Blueprint, met raster").check()
-  await page.getByRole("dialog", { name: "Weergave" }).getByRole("button", { name: "Sluiten" }).click()
+  // Licht en donker volgen de klok; de schakelaar geldt tot de klok weer omslaat, ook na verversen.
+  const donker = page.getByRole("switch", { name: "Donker" })
+  await page.clock.setFixedTime(new Date(2026, 5, 10, 12))
+  await page.reload()
+  await expect(page.locator("html")).not.toHaveClass(/donker/)
+  await donker.click()
+  await page.reload()
+  await expect(page.locator("html")).toHaveClass(/donker/)
+  await expect(donker).toBeChecked()
+  await page.clock.setFixedTime(new Date(2026, 5, 11, 12))
+  await page.reload()
+  await expect(donker).not.toBeChecked()
+  await page.clock.setFixedTime(new Date(2026, 5, 11, 20))
+  await page.reload()
+  await expect(donker).toBeChecked()
+  await expect(page.locator("html")).toHaveClass(/donker/)
+  // Het ingeklapte menu blijft staan na verversen.
   await page.getByRole("button", { name: "Inklappen" }).click()
   await page.reload()
-  await expect(page.locator(".crm-nieuw[data-raster][data-smal]")).toHaveCount(1)
+  await expect(page.locator(".crm-nieuw[data-smal]")).toHaveCount(1)
 
   // G en dan P is Offertes, maar niet terwijl je typt.
   await page.locator("h1").click()

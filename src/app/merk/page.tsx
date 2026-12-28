@@ -169,7 +169,7 @@ export default function Merk() {
             ))}
           </ul>
           <p className="mt-6 max-w-[66ch] text-[16px] leading-[1.6] text-gedempt">
-            <T t={{ nl: "60 % licht, 30 % donker, 10 % accent. Op de website staan alleen de eerste drie; groen komt uit de foto's en uit wat ik maak. Licht en donker op de site heten intern Gouden Uur en Blauwe Uur.", en: "60 % light, 30 % dark, 10 % accent. The website uses only the first three; green comes from the photos and from what I make. Internally, light and dark on the site are called Golden Hour and Blue Hour." }} />
+            <T t={{ nl: "60 % licht, 30 % donker, 10 % accent. Op de website staan alleen de eerste drie; groen komt uit de foto's en uit wat ik maak.", en: "60 % light, 30 % dark, 10 % accent. The website uses only the first three; green comes from the photos and from what I make." }} />
           </p>
         </section>
 

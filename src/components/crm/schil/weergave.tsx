@@ -4,21 +4,28 @@ import { useEffect, useState } from "react"
 import { isAvond } from "@/components/weergave"
 import { SPRONGEN } from "@/lib/crm/navigatie"
 
-// Kleur en beweging zijn dezelfde keuze als in Weergave op de site: wat je hier kiest geldt daar ook.
-// Het voorverf-script in src/app/layout.tsx zet ze vóór de eerste verf. Het raster is alleen van het CRM.
-type Kleur = "auto" | "licht" | "donker"
-const KEY = "gronn-weergave"
-const KEUZES: [Kleur, string][] = [
-  ["auto", "Auto, donker van 19:00 tot 07:00"],
-  ["licht", "Gouden Uur, licht"],
-  ["donker", "Blauwe Uur, donker"],
-]
-const lees = (): { kleur?: Kleur; beweging?: boolean } => {
+// Licht en donker lopen in het dashboard op de klok: donker van 19:00 tot 07:00 (Nick, 28 dec 2026:
+// "laat dash op klok omspringen van licht naar donker"). Met de schakelaar linksonder wissel je zelf;
+// dat geldt tot de klok weer omslaat. Los van de keuze op de site, die een eigen sleutel heeft.
+// Het voorverf-script in src/app/layout.tsx leest dezelfde sleutel vóór de eerste verf.
+const KEY = "gronn-dash-kleur"
+const lees = (sleutel = KEY): { donker?: boolean; tot?: number; kleur?: string } => {
   try {
-    return JSON.parse(localStorage.getItem(KEY) || "{}")
+    return JSON.parse(localStorage.getItem(sleutel) || "{}")
   } catch {
     return {}
   }
+}
+const isDonker = () => {
+  const s = lees()
+  return (s.tot ?? 0) > Date.now() ? !!s.donker : isAvond()
+}
+/** De eerstvolgende 07:00 of 19:00. */
+const omslag = () => {
+  const d = new Date()
+  const u = d.getHours()
+  d.setHours(u < 7 ? 7 : u < 19 ? 19 : 31, 0, 0, 0)
+  return d.getTime()
 }
 
 /** Een voorkeur voor een jaar in een koekje, zodat de server hem al weet bij het tekenen. */
@@ -26,55 +33,44 @@ export const onthoud = (naam: string, waarde: string) => {
   document.cookie = `${naam}=${encodeURIComponent(waarde)}; path=/dashboard; max-age=${waarde ? 31_536_000 : 0}; samesite=lax`
 }
 
-export function WeergaveVenster({ doos, raster, zetRaster, toetsen }: { doos: React.RefObject<HTMLDialogElement | null>; raster: boolean; zetRaster: (aan: boolean) => void; toetsen: () => void }) {
-  const [kleur, setKleur] = useState<Kleur>("auto")
-  const [rustig, setRustig] = useState(false)
+export function KleurSchakelaar() {
+  const [donker, setDonker] = useState(false)
 
   useEffect(() => {
-    const t = setTimeout(() => {
-      const s = lees()
-      setKleur(s.kleur ?? "auto")
-      setRustig(!!s.beweging)
-    }, 0)
-    // Staat het CRM open om 07:00 of 19:00, dan wisselt Auto vanzelf mee.
-    const klok = setInterval(() => (lees().kleur ?? "auto") === "auto" && document.documentElement.classList.toggle("donker", isAvond()), 60_000)
+    const zet = () => {
+      const d = isDonker()
+      document.documentElement.classList.toggle("donker", d)
+      setDonker(d)
+    }
+    const t = setTimeout(zet, 0)
+    // Staat het dashboard open om 07:00 of 19:00, dan wisselt het mee; een telefoon die wakker wordt ook.
+    const klok = setInterval(zet, 30_000)
+    document.addEventListener("visibilitychange", zet)
     return () => {
       clearTimeout(t)
       clearInterval(klok)
+      document.removeEventListener("visibilitychange", zet)
+      // Terug naar de site zonder herladen: daar geldt de keuze van de site weer.
+      const { kleur } = lees("gronn-weergave")
+      document.documentElement.classList.toggle("donker", kleur === "donker" || (kleur === "auto" && isAvond()))
     }
   }, [])
 
-  const bewaar = (deel: { kleur?: Kleur; beweging?: boolean }) => {
-    const s = { ...lees(), ...deel }
-    const c = document.documentElement.classList
-    c.toggle("donker", s.kleur === "donker" || ((s.kleur ?? "auto") === "auto" && isAvond()))
-    c.toggle("stil", !!s.beweging)
+  const wissel = () => {
+    const d = !donker
+    document.documentElement.classList.toggle("donker", d)
+    setDonker(d)
     try {
-      localStorage.setItem(KEY, JSON.stringify(s))
+      localStorage.setItem(KEY, JSON.stringify({ donker: d, tot: omslag() }))
     } catch {}
   }
 
   return (
-    <dialog ref={doos} aria-label="Weergave" className="klein-venster" onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
-      <div>
-        <h2>Weergave</h2>
-        <fieldset>
-          <legend>Kleur</legend>
-          {KEUZES.map(([k, naam]) => (
-            <label key={k}>
-              <input type="radio" name="crm-kleur" checked={kleur === k} onChange={() => { setKleur(k); bewaar({ kleur: k }) }} />
-              {naam}
-            </label>
-          ))}
-        </fieldset>
-        <label><input type="checkbox" checked={raster} onChange={(e) => zetRaster(e.target.checked)} />Blueprint, met raster</label>
-        <label><input type="checkbox" checked={rustig} onChange={(e) => { setRustig(e.target.checked); bewaar({ beweging: e.target.checked }) }} />Minder beweging</label>
-        <p>
-          <button type="button" onClick={() => doos.current?.close()}>Sluiten</button>
-          <button type="button" onClick={() => { doos.current?.close(); toetsen() }}>Sneltoetsen</button>
-        </p>
-      </div>
-    </dialog>
+    <button type="button" role="switch" aria-checked={donker} aria-label="Donker" title={donker ? "Naar licht" : "Naar donker"} className="kleur" onClick={wissel}>
+      <svg viewBox="0 0 24 24" aria-hidden><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" /></svg>
+      <span>Donker</span>
+      <span className="baan" aria-hidden />
+    </button>
   )
 }
 

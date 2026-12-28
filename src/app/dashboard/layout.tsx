@@ -61,7 +61,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
         tellers={tellers}
         spraak={Boolean(process.env.ELEVENLABS_API_KEY)}
         smal={koek.get("crm-smal")?.value === "1"}
-        raster={koek.get("crm-raster")?.value === "1"}
         seizoenen={keuzes}
         seizoen={gekozenSeizoen(keuzes, koek.get("crm-seizoen")?.value)}
       >

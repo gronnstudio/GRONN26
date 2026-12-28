@@ -19,16 +19,14 @@
   nav a[aria-current]:hover { color: #202020; }
   svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   b { margin-left: auto; font-size: 13px; font-weight: 600; }
-  i { display: none; font-style: normal; font-size: 13px; }
   .seizoen { min-height: 44px; margin-top: 12px; padding: 0 14px; border: 1.5px solid #8d8d89; border-radius: 22px; background: #202020; color: #efeeea; font-weight: 600; }
-  .klap { margin-top: auto; }
+  /* Linksonder: licht of donker, met daaronder Inklappen. */
+  .kleur { flex: none; margin-top: auto; }
+  .kleur .baan { position: relative; flex: none; width: 34px; height: 20px; margin-left: auto; border: 1.5px solid #8d8d89; border-radius: 10px; }
+  .kleur .baan::before { content: ""; position: absolute; top: 3px; left: 3px; width: 11px; height: 11px; border-radius: 50%; background: currentColor; transition: transform 0.2s; }
+  .kleur[aria-checked="true"] .baan::before { transform: translateX(14px); }
   .alleen-tel { display: none; }
 }
-/* In Blueprint staat de code op de plek van het icoon; samen passen ze niet. */
-@media (max-width: 799.98px), (min-width: 1100px) {
-  .crm-nieuw[data-raster]:not([data-smal]) > .rail nav { grid-template-columns: minmax(0, 1fr); a { gap: 8px; padding: 0 12px; } i { display: block; width: 32px; } svg { display: none; } }
-}
-
 .crm-nieuw .kopbalk {
   position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px; padding: 14px clamp(16px, 3vw, 40px); border-bottom: 1px solid var(--lijn); background: var(--grond);
   :is(.rand, .pil, .seizoen) { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--rand); border-radius: 22px; background: var(--vlak); font-weight: 600; white-space: nowrap; cursor: pointer; }
@@ -447,14 +445,8 @@
 }
 :root.donker .crm main.nc .vink[aria-checked="true"]::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23202020' stroke-width='2.4'%3E%3Cpath d='m4.5 10.5 3.5 3.5 7.5-8'/%3E%3C/svg%3E"); }
 
-/* Het raster loopt door tot onderaan, ook op een korte pagina. */
 .crm-nieuw > .blad { display: flex; flex-direction: column; }
 .crm-nieuw > .blad > main.nc { flex: 1 0 auto; }
-.crm-nieuw[data-raster] main.nc {
-  background-image: linear-gradient(to right, rgb(125 125 123 / 0.28) 1px, transparent 1px), linear-gradient(to bottom, rgb(125 125 123 / 0.28) 1px, transparent 1px); background-size: 24px 24px;
-  :is(.twee, .twee > div, .twee > aside, .stapel, .kolommen) > section, > table, > .lijst, .kpi a { background: color-mix(in oklab, var(--vlak) 82%, transparent); outline: 1px dashed var(--rand); }
-}
-
 @media (max-width: 1279.98px) {
   .crm main.nc {
     :is(.twee, .twee.gelijk) { grid-template-columns: minmax(0, 1fr); }
@@ -478,7 +470,7 @@
   :root .crm-nieuw { grid-template-columns: 76px minmax(0, 1fr); }
   .crm-nieuw > .rail {
     :is(nav a, button) { justify-content: center; padding: 0; }
-    :is(span, b, i, .klap) { display: none; }
+    :is(span, b, .klap) { display: none; }
     .logo { margin-inline: 0; }
   }
 }
@@ -577,7 +569,7 @@
 @media (min-width: 800px) {
   .crm-nieuw[data-smal] > .rail {
     :is(nav a, button) { justify-content: center; padding: 0; }
-    :is(span, b, i) { display: none; }
+    :is(span, b) { display: none; }
     .logo { margin-inline: 0; }
   }
 }
