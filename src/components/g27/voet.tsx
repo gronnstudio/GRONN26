@@ -1,7 +1,18 @@
-import Link from "next/link"
 import { Kopieer } from "@/components/kopieer"
-import { T } from "@/components/taal"
+import { T, type Tekst } from "@/components/taal"
 import { BUSINESS } from "@/lib/business"
+
+// Alleen wat niet al in het menu staat (Nick, 28 dec 2026).
+const LINKS: [string, Tekst][] = [
+  [BUSINESS.instagram, "Instagram"],
+  [BUSINESS.linkedin, "LinkedIn"],
+  ["/faq", { nl: "Veelgestelde vragen", en: "FAQ" }],
+  ["/tuinen/cadeaubon", { nl: "Cadeaubon", en: "Gift card" }],
+  ["/privacy", "Privacy"],
+  ["/voorwaarden", { nl: "Voorwaarden", en: "Terms" }],
+  ["/herroeping", { nl: "Herroeping", en: "Withdrawal" }],
+  ["/dashboard", "Dashboard"],
+]
 
 // De voet van de nieuwe site, voor de pagina's die hier blijven draaien. Zelfde
 // inhoud en beeld als de voet in gronnstudio/G27, zonder de mailinglijst.
@@ -21,13 +32,10 @@ export function G27Voet() {
             <Kopieer label="KVK" waarde={BUSINESS.kvk} kaal />
             <Kopieer label="Btw" waarde={BUSINESS.btw} kaal />
           </div>
-          <div className="g-voet-links">
-            <a href={BUSINESS.instagram}>Instagram</a>
-            <a href={BUSINESS.linkedin}>LinkedIn</a>
-            <Link href="/privacy">Privacy</Link>
-            <Link href="/voorwaarden"><T t={{ nl: "Voorwaarden", en: "Terms" }} /></Link>
-          </div>
         </div>
+        <nav className="g-voet-meer" aria-label="Meer">
+          {LINKS.map(([href, naam]) => <a key={href} href={href} rel={href === "/dashboard" ? "nofollow" : undefined}><T t={naam} /></a>)}
+        </nav>
         <div className="g-voet-naam" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/g27/img/wit.svg" alt="" width={784} height={167} loading="lazy" />
