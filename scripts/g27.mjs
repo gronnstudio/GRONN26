@@ -29,7 +29,11 @@ const bestanden = (t) =>
 let html = ""
 for (const f of paginas) {
   const naam = f.slice(0, -5)
-  const pad = naam === "index" ? "/" : `/${naam}`
+  const pad = `/${naam}`.replace(/\/index$/, "") || "/"
+  // Nederlands staat op de gewone adressen, Engels en Duits onder /en en /de.
+  const taal = pad.match(/^\/(en|de)(?=\/|$)/)?.[1] ?? "nl"
+  const kaal = taal === "nl" ? pad : pad.slice(3) || "/"
+  const adres = (t) => SITE + (t === "nl" ? "" : `/${t}`) + (kaal === "/" ? "" : kaal)
   let t = bestanden(readFileSync(join(BRON, f), "utf8"))
   const oud = existsSync(join(BUILD, f)) ? readFileSync(join(BUILD, f), "utf8") : ""
   const uit = (tekst, re) => tekst.match(re)?.[1]
@@ -38,13 +42,17 @@ for (const f of paginas) {
   const beeld = uit(t, /<img src="(\/g27\/img\/[^"]+\.jpg)"/) ?? "/projecten/vijverrenovatie/F08-2.jpg"
   const ld = [...oud.matchAll(/<script type="application\/ld\+json">.*?<\/script>/gs)].map((m) => m[0])
   const kop = [
-    pad === "/kennismaken/bedankt" ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${SITE}${pad === "/" ? "" : pad}">`,
+    kaal === "/kennismaken/bedankt"
+      ? '<meta name="robots" content="noindex">'
+      : `<link rel="canonical" href="${adres(taal)}">` +
+        ["nl", "en", "de"].map((t) => `<link rel="alternate" hreflang="${t}" href="${adres(t)}">`).join("") +
+        `<link rel="alternate" hreflang="x-default" href="${adres("nl")}">`,
     `<title>${titel}</title>`,
     `<meta name="description" content="${oms}">`,
     `<meta property="og:title" content="${titel}">`,
     `<meta property="og:description" content="${oms}">`,
     `<meta property="og:image" content="${SITE}${beeld}">`,
-    '<meta property="og:type" content="website"><meta property="og:locale" content="nl_NL"><meta property="og:site_name" content="GRØNN Studio">',
+    `<meta property="og:type" content="website"><meta property="og:locale" content="${{ nl: "nl_NL", en: "en_GB", de: "de_DE" }[taal]}"><meta property="og:site_name" content="GRØNN Studio">`,
     '<meta name="twitter:card" content="summary_large_image">',
     '<link rel="icon" href="/icon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-icon.png"><link rel="manifest" href="/manifest.webmanifest">',
     ...ld,

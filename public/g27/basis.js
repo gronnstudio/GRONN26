@@ -1,6 +1,5 @@
 // Gedeeld door alle pagina's: menu, logo, zacht opkomen en één scroll-lus.
-const TALEN = false // aan zodra de Engelse en Duitse pagina's er staan
-const WEERGAVE = TALEN ? 'Weergave en taal' : 'Weergave'
+const TALEN = true
 const RUST = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('stil')
 const klem = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 const mix = (a, b, t) => a + (b - a) * t
@@ -66,12 +65,12 @@ ${['werk', 'studio', 'prijzen'].map(id => link(id, 'tel', icoon(id), MENU[id][0]
 </nav>
 <a class="boven omhoog" href="#top" aria-label="${T('Naar boven')}">${ring(56, 56)}${icoon('omhoog')}</a>
 <div class="menu" id="menu" popover>${Object.keys(MENU).map(id => link(id, '', MENU[id][0])).join('')}<hr>
-<button type="button" data-paneel="weergave">${T(WEERGAVE)}${icoon('weergave')}</button>
+<button type="button" data-paneel="weergave">${TALEN ? T('Weergave en taal') : T('Weergave')}${icoon('weergave')}</button>
 <button type="button" data-paneel="toegankelijk">${T('Toegankelijkheid')}${icoon('toegankelijk')}</button>
 <button type="button" data-geluid aria-pressed="false">${T('Geluid')}${golf}</button></div>
 <div class="zij" role="group" aria-label="${T('Geluid en weergave')}">
 <button type="button" data-geluid aria-pressed="false">${golf}<span>${T('Geluid')}</span></button>
-<button type="button" data-paneel="weergave">${icoon('weergave')}<span>${T(WEERGAVE)}</span></button>
+<button type="button" data-paneel="weergave">${icoon('weergave')}<span>${TALEN ? T('Weergave en taal') : T('Weergave')}</span></button>
 <button type="button" data-paneel="toegankelijk">${icoon('toegankelijk')}<span>${T('Toegankelijkheid')}</span></button>
 </div>`)
 
@@ -106,12 +105,39 @@ for (const e of ['contextmenu', 'dragstart']) document.addEventListener(e, ev =>
   if (document.elementsFromPoint(ev.clientX, ev.clientY).slice(0, 6).some(n => /^(img|canvas|video|picture)$/.test(n.localName))) ev.preventDefault()
 })
 
+// Voet: gegevens kopiëren en aanmelden voor de mailinglijst (MailerLite, met bevestiging per mail)
+const zeg = document.body.appendChild(Object.assign(document.createElement('p'), { className: 'stil-gezegd' }))
+zeg.setAttribute('role', 'status')
+for (const k of document.querySelectorAll('[data-kopie]')) {
+  k.title = T('Kopieer')
+  k.addEventListener('click', () => navigator.clipboard?.writeText(k.dataset.kopie).then(() => {
+    k.classList.add('ok')
+    zeg.textContent = T('Gekopieerd')
+    setTimeout(() => { k.classList.remove('ok'); zeg.textContent = '' }, 1800)
+  }, () => {}))
+}
+for (const f of document.querySelectorAll('.brief')) f.addEventListener('submit', async e => {
+  e.preventDefault()
+  const veld = f.elements.email, uit = f.querySelector('[role=status]'), knop = f.querySelector('button')
+  const fout = t => { uit.textContent = t; veld.setAttribute('aria-invalid', 'true'); veld.focus() }
+  veld.removeAttribute('aria-invalid')
+  if (!veld.value || !veld.checkValidity()) return fout(T('Vul een geldig e-mailadres in.'))
+  knop.disabled = true
+  const d = new FormData()
+  for (const [k, w] of [['fields[email]', veld.value], ['ml-submit', '1'], ['anticsrf', 'true']]) d.append(k, w)
+  const goed = await fetch('https://assets.mailerlite.com/jsonp/2861488/forms/208105647532672048/subscribe', { method: 'POST', body: d }).then(r => r.json()).then(r => r.success, () => false)
+  knop.disabled = false
+  if (!goed) return fout(T('Aanmelden lukte niet. Probeer het later nog eens.'))
+  f.reset()
+  uit.textContent = T('Bijna klaar. Bevestig je aanmelding via de mail die ik je net stuurde.')
+})
+
 // Weergave (taal en kleur) en toegankelijkheid. Toepassen en bewaren doet weergave.js.
 if (self === top) {
   const keus = (naam, titel, rij) => `<fieldset><legend>${titel}</legend><div class="keus">${rij.map(([w, t]) => `<label><input type="radio" name="${naam}" value="${w}">${t}</label>`).join('')}</div></fieldset>`
   const schakel = (naam, titel) => `<label class="schakel"><span>${titel}</span><input type="checkbox" role="switch" name="${naam}"></label>`
   const taal = (pad, naam, kort) => `<a href="${pad + (pad && HIER === '/' ? '' : HIER)}" lang="${kort}" hreflang="${kort}"${pad === TAALPAD ? ' aria-current="true"' : ''}>${naam}</a>`
-  document.body.insertAdjacentHTML('beforeend', `<form class="paneel" id="weergave" popover aria-label="${T(WEERGAVE)}"><h2>${T('Weergave')}</h2>
+  document.body.insertAdjacentHTML('beforeend', `<form class="paneel" id="weergave" popover aria-label="${TALEN ? T('Weergave en taal') : T('Weergave')}"><h2>${T('Weergave')}</h2>
 ${TALEN ? `<fieldset><legend>${T('Taal')}</legend><div class="keus">${taal('', 'Nederlands', 'nl')}${taal('/en', 'English', 'en')}${taal('/de', 'Deutsch', 'de')}</div></fieldset>` : ''}
 ${keus('kleur', T('Kleur'), [['licht', T('Licht')], ['donker', T('Donker')], ['auto', T('Auto')]])}
 <p>${T('Auto: overdag licht, tussen 19:00 en 07:00 donker.')}</p></form>
@@ -179,7 +205,7 @@ if (!PROEF) {
   if (doel) {
     // De balk in de voet: hij zegt waar je heen gaat en loopt oranje vol terwijl je doorscrolt
     const naam = DOOR[HIER] ? naamVan(doel) : document.querySelector('.volgend strong').textContent
-    document.querySelector('.voet .regel,.eind .regel')?.insertAdjacentHTML('beforebegin', `<a class="verder" href="${thuis(doel)}"><span>${na ? T('Scroll door naar') : T('Verder naar')} <b></b></span><i aria-hidden="true"></i></a>`)
+    document.querySelector('.voet .naam,.voet .regel,.eind .regel')?.insertAdjacentHTML('beforebegin', `<a class="verder" href="${thuis(doel)}"><span>${na ? T('Scroll door naar') : T('Verder naar')} <b></b></span><i aria-hidden="true"></i></a>`)
     const b = document.querySelector('.verder b')
     if (b) b.textContent = naam
   }

@@ -1,7 +1,7 @@
 import type { NextConfig } from "next"
 import { readdirSync } from "node:fs"
 import { join } from "node:path"
-import { g27Paginas } from "./src/lib/g27"
+import { g27Bestand, g27Paginas } from "./src/lib/g27"
 
 // De wireframes (WF-001 en verder) blijven als statische HTML bestaan onder
 // /wireframes, met de naslag op /wireframes/archief. Ze stonden tot 5 okt 2026
@@ -44,6 +44,8 @@ const OUD: [string, string][] = [
 // die pagina's voor de huidige te staan; dashboard, kassa, offertes en API
 // blijven gelijk. Zonder de variabele verandert er niets. Zie docs/deployment/g27.md.
 const G27 = process.env.G27_AAN === "1" ? g27Paginas() : []
+// Eerste deel van de Engelse adressen die echt bestaan (/en/werk, /en/shop/…).
+const EN = [...new Set(G27.filter((pad) => pad.startsWith("/en/")).map((pad) => pad.split("/")[2]))].join("|")
 // Pagina's die in de nieuwe site zijn opgegaan. Tijdelijk (307), zodat uitzetten echt terug is.
 const G27_OP: [string, string][] = [
   ["/vijvers", "/vijvers/aanleggen"],
@@ -93,7 +95,7 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return {
-      beforeFiles: G27.map((pad) => ({ source: pad, destination: `/g27${pad === "/" ? "/index" : pad}.html` })),
+      beforeFiles: G27.map((pad) => ({ source: pad, destination: g27Bestand(pad) })),
       afterFiles: [
         { source: "/wireframes", destination: "/wireframes/index.html" },
         { source: "/wireframes/:naam((?!.*\\.).*)", destination: "/wireframes/:naam.html" },
@@ -112,9 +114,15 @@ const nextConfig: NextConfig = {
     ])
     const talen = [
       { source: "/nl", destination: "/", permanent: true },
-      { source: "/en", destination: "/", permanent: true },
       // overige /nl/… en /en/… (faq, privacy, voorwaarden, …) bestaan zonder voorvoegsel
-      { source: "/:taal(nl|en)/:pad*", destination: "/:pad*", permanent: true },
+      { source: "/nl/:pad*", destination: "/:pad*", permanent: true },
+      ...(EN
+        ? // de nieuwe site heeft Engels; alleen wat daar niet bestaat gaat naar het Nederlands
+          [{ source: `/en/:deel((?!(?:${EN})$)[^/]+)/:pad*`, destination: "/:deel/:pad*", permanent: false }]
+        : [
+            { source: "/en", destination: "/", permanent: true },
+            { source: "/en/:pad*", destination: "/:pad*", permanent: true },
+          ]),
     ]
     // Beheer heet sinds 10 okt 2026 Dashboard (eigenaar: "maak van beheer dashboard").
     const dashboard = [

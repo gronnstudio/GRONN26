@@ -48,8 +48,34 @@ html:not(.gescrold,.kan-terug) .boven{opacity:0;visibility:hidden;translate:0 12
 @starting-style{.menu:popover-open{opacity:0;transform:translate(-50%,14px)}}
 .menu a{display:flex;align-items:center;min-height:52px;padding:0 20px;border-radius:99px}
 .menu .hier{background:#ffffff24}.menu .kn{margin-top:8px}
-.voet{background:var(--zwart);color:var(--creme);padding:clamp(90px,16vh,180px) 0 130px}
-.voet p{margin:26px 0 34px;max-width:32em;color:var(--licht)}
+.voet{background:var(--zwart);color:var(--creme);padding:clamp(56px,8vh,100px) 0 112px}
+.voet h2{font-size:calc(clamp(38px,4.7vw,76px)*var(--tk,1))}
+.voet .bo{display:grid;grid-template-columns:7fr 5fr;gap:44px clamp(40px,7vw,120px)}
+.voet .on{display:grid;grid-template-columns:4fr 5fr 3fr;gap:36px clamp(30px,5vw,90px);margin-top:clamp(34px,5.4vh,64px)}
+.brief label{font-size:calc(clamp(20px,1.7vw,25px)*var(--t,1));letter-spacing:-.015em;line-height:1.3}
+.brief p{margin-top:8px;max-width:32em;color:var(--licht);font-size:calc(16px*var(--t,1));line-height:1.55}
+.brief p a{text-decoration:underline;text-underline-offset:.2em}
+.brief div{display:flex;align-items:center;min-height:60px;margin-top:20px;padding:6px 6px 6px 24px;border-radius:99px;background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff80}
+.brief div:focus-within{outline:3px solid var(--oranje);outline-offset:3px}
+.brief input{flex:1;min-width:0;height:48px;border:0;background:none;color:inherit;font:400 17px/1.2 Montserrat,sans-serif;outline:0}
+.brief input::placeholder{color:var(--licht);opacity:1}
+.brief button{flex:none;height:48px;padding:0 22px;border:0;border-radius:99px;background:var(--creme);color:var(--zwart);font:600 15px/1 Montserrat,sans-serif;cursor:pointer}
+.brief button:hover{background:#fff}.brief button[disabled]{opacity:.6}
+.voet .groot a{display:flex;align-items:center;width:max-content;max-width:100%;min-height:52px;font-size:calc(clamp(22px,2vw,31px)*var(--t,1));font-weight:300;letter-spacing:-.025em}
+.voet .groot span{display:block;margin-top:8px;color:var(--licht)}
+.gegevens{align-self:start;list-style:none;padding:0;border-bottom:1px solid #ffffff2e}.gegevens li{border-top:1px solid #ffffff2e}
+.kp{display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding:0;border:0;background:none;color:inherit;font:400 calc(16px*var(--t,1))/1.4 Montserrat,sans-serif;text-align:left;cursor:pointer}
+.kp span{min-width:3.4em;color:var(--licht)}.kp b{font-weight:500}
+.kp svg{flex:none;width:18px;height:18px;margin-left:auto;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.kp:hover svg{opacity:1}.kp .ja,.kp.ok .nee{display:none}.kp.ok .ja{display:block;stroke:var(--oranje);stroke-width:2.4;opacity:1}
+.voet .links a{display:flex;align-items:center;width:max-content;min-height:44px;color:var(--licht);font-size:calc(16px*var(--t,1))}
+.voet .links a:hover{color:var(--creme)}
+.voet .naam{position:relative;margin:clamp(30px,5vh,54px) calc(var(--marge)*-.3) 0}
+.voet .naam img{width:100%;height:auto;aspect-ratio:784/167;-webkit-mask:linear-gradient(90deg,#000 39.2%,#0000 0 60.2%,#000 0);mask:linear-gradient(90deg,#000 39.2%,#0000 0 60.2%,#000 0)}
+/* De Ø uit het woordmerk als venster op de tuin */
+.voet .naam i{position:absolute;left:39.732%;top:.6%;width:19.388%;height:98.5%;background:url(/g27/img/voet-tuin.jpg) center/cover;--m:url(/g27/img/wit.svg) 49.288% 40%/515.79% 101.52% no-repeat;-webkit-mask:var(--m);mask:var(--m)}
+@media(max-width:1023px){.voet .bo{grid-template-columns:1fr}.voet .on{grid-template-columns:1fr 1fr}}
+@media(max-width:767px){.voet .on{grid-template-columns:1fr}.voet .links{display:grid;grid-template-columns:1fr 1fr}.brief div{padding-left:18px}.brief button{padding:0 16px}}
 .voet .regel a{display:inline-flex;align-items:center;min-height:44px;margin-block:-10px}
 .voet .regel{display:flex;flex-wrap:wrap;gap:12px 48px;margin-top:clamp(70px,14vh,150px);padding-top:26px;border-top:1px solid #ffffff2e;color:var(--licht);font-size:calc(15px*var(--t,1))}
 .op{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
@@ -157,7 +183,7 @@ main{overflow-x:clip}
 .deur.links{transform:translateX(-100%)}
 .deur.links.in{transform:none}
 /* Bovenaan verder omhoog: dezelfde balk, nu terug naar de vorige pagina */
-.terug{position:fixed;z-index:44;inset:0 0 auto;padding:26px var(--zij) 24px;background:var(--zwart);color:var(--creme);font-size:calc(clamp(17px,1.4vw,21px)*var(--t,1));transform:translateY(calc(-101% + min(1,var(--terug,0)*5)*101%));visibility:hidden;pointer-events:none}
+.terug{position:fixed;z-index:44;inset:0 0 auto;display:grid;grid-template-columns:max-content;padding:26px var(--zij) 24px;background:var(--zwart);color:var(--creme);font-size:calc(clamp(17px,1.4vw,21px)*var(--t,1));transform:translateY(calc(-101% + min(1,var(--terug,0)*5)*101%));visibility:hidden;pointer-events:none}
 .trekt .terug{visibility:visible}
 .terug b{font-weight:600}
 .terug i{display:block;height:3px;margin-top:16px;border-radius:3px;background:linear-gradient(var(--oranje),var(--oranje)) 0 0/calc(var(--terug,0)*100%) 100% no-repeat #ffffff2e}
@@ -176,13 +202,14 @@ html::-webkit-scrollbar-thumb:hover{border-width:3px}
 .proef::-webkit-scrollbar,.einde::-webkit-scrollbar{display:none}
 .einde .dock,.einde .boven{display:none}
 .deur iframe{display:block;width:100%;height:100%;border:0}
-.verder{display:block;margin-top:clamp(50px,11vh,120px);color:var(--creme);font-size:calc(clamp(17px,1.4vw,21px)*var(--t,1))}
+.verder{display:block;width:max-content;max-width:100%;margin-top:clamp(30px,5vh,56px);color:var(--creme);font-size:calc(clamp(17px,1.4vw,21px)*var(--t,1))}
 .verder b{font-weight:600}
 .verder i{display:block;position:relative;height:3px;margin-top:18px;border-radius:3px;background:#ffffff2e;overflow:hidden}
-.verder i::before,.verder i::after{content:"";position:absolute;inset:0;border-radius:3px;background:var(--oranje);transform-origin:0 0;transform:scaleX(var(--vol,0))}
+.verder i::before{content:"";position:absolute;inset:0;border-radius:3px;background:var(--oranje);transform-origin:0 0;transform:scaleX(var(--vol,0))}
 .verder+.regel{margin-top:0;border:0}
-/* zolang je niet doorscrolt loopt er af en toe een streepje over de balk */
-.met-deur .verder i::after{width:12%;transform:translateX(-101%);animation:wenk 2.8s cubic-bezier(.5,0,.3,1) infinite}
-@keyframes wenk{60%,to{transform:translateX(840%)}}
 .meteen main *{transition:none!important}
 .meteen .regels .m>span,.meteen .regels.stip::after,.meteen .op{transition:none;transform:none;scale:1;opacity:1}
+
+.stil-gezegd{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html[lang=de] :is(h1,h2,h3){overflow-wrap:break-word}
+@media(max-width:767px){html[lang=de] :is(h1,h2,h3){hyphens:auto;-webkit-hyphens:auto}}

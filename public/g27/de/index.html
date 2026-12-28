@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="de" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://gronn.studio/de"><link rel="alternate" hreflang="nl" href="https://gronn.studio"><link rel="alternate" hreflang="en" href="https://gronn.studio/en"><link rel="alternate" hreflang="de" href="https://gronn.studio/de"><link rel="alternate" hreflang="x-default" href="https://gronn.studio">
+<title>GRØNN Studio</title>
+<meta name="description" content="Ich entwerfe, baue und pflege Teiche und naturnahe Gärten für Hausbesitzer in Stein und Umgebung, mit Festpreis vorab.">
+<meta property="og:title" content="GRØNN Studio">
+<meta property="og:description" content="Ich entwerfe, baue und pflege Teiche und naturnahe Gärten für Hausbesitzer in Stein und Umgebung, mit Festpreis vorab.">
+<meta property="og:image" content="https://gronn.studio/g27/img/hero.jpg">
+<meta property="og:type" content="website"><meta property="og:locale" content="de_DE"><meta property="og:site_name" content="GRØNN Studio">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-icon.png"><link rel="manifest" href="/manifest.webmanifest">
+<script>if(self===top)for(const s of["insights","speed-insights"])document.head.append(Object.assign(document.createElement("script"),{src:"/_vercel/"+s+"/script.js"}))</script>
+<link rel="preload" href="/g27/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/g27/basis.css">
+<link rel="stylesheet" href="/g27/groen.css" onerror="document.documentElement.classList.add('zonder-groen')">
+<style>
+h1,h2,h3{font-weight:300;letter-spacing:-.035em;line-height:1.06;text-wrap:balance}
+h1{font-size:calc(clamp(40px,6.6vw,100px)*var(--tk,1))}
+h2{font-size:calc(clamp(34px,4.6vw,68px)*var(--tk,1))}
+h3{font-size:calc(clamp(22px,1.9vw,28px)*var(--t,1));letter-spacing:-.02em;font-weight:400}
+
+/* Opening: door de naam de tuin in, twee teksten, dan schuift het volgende deel er van rechts overheen */
+.hero{height:580vh;position:relative}
+.hero>div{position:sticky;top:0;height:100vh;overflow:hidden}
+.foto,.beeld{position:absolute;inset:0}
+.film{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.foto{overflow:hidden;background:var(--zwart)}
+.beeld{transform-origin:50% 42%}
+.beeld::after{content:"";position:absolute;inset:0;background:linear-gradient(#14141266,#1414121a 40%,#141412b3)}
+.merk{position:absolute;inset:0 0 auto;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:94px}
+.merk::before{content:"";position:absolute;inset:40% 0 0;background:radial-gradient(56% 58% at 50% 60%,#14141294,#14141200),linear-gradient(#14141200,#14141259)}
+@media(max-width:767px){
+.beeld::after{background:linear-gradient(#1414124d,#14141200 22%,#14141200 60%,#14141266)}
+.merk::before{background:radial-gradient(70% 34% at 50% 74%,#1414126b,#14141200)}
+}
+.scroll{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:26px;color:#fff;font-size:calc(14px*var(--t,1));font-weight:500;text-shadow:0 0 14px #141412}
+.scroll i{width:1px;height:46px;background:#ffffff4d;overflow:hidden}
+.scroll i::after{content:"";display:block;height:50%;background:#fff}
+/* Groot opgemaakt en verkleind getoond, zodat de letters scherp blijven als ze op je af komen */
+.merk .vlieg{position:relative;width:min(62vw,132svh);aspect-ratio:784/167}
+.merk .vlieg img{position:absolute;left:0;top:0;width:300%;height:300%;object-fit:contain;scale:.3333;transform-origin:0 0;will-change:transform}
+.haak,.slot{position:absolute;left:var(--zij);right:var(--zij);color:#fff;opacity:0;visibility:hidden}
+.haak{top:50svh;translate:0 -50%;font-size:calc(clamp(28px,min(8.6vw,17svh),136px)*var(--tk,1));font-weight:300;letter-spacing:-.045em;line-height:1.02}
+.haak span{display:block}
+.slot{bottom:calc(100vh - 100svh + 108px)}
+.slot h1{font-size:calc(clamp(36px,5vw,76px)*var(--tk,1));max-width:11em}
+.slot>i{display:block;height:1px;background:#ffffff66;margin:clamp(20px,3.4vh,32px) 0;transform-origin:0 0}
+.slot p{font-size:calc(clamp(16px,1.35vw,20px)*var(--t,1));line-height:1.5;max-width:32em}
+.knopjes{position:absolute;z-index:3;top:18px;right:calc(var(--zij) - 14px);display:flex;gap:4px;color:#fff}
+.knopjes[hidden],.knopjes [hidden]{display:none}
+.knopjes button{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border:0;border-radius:99px;background:#14141280;color:inherit;font:500 14px/1 Montserrat,sans-serif;cursor:pointer;transition:background .3s}
+.knopjes button:hover{background:#141412cc}
+.knopjes svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.knopjes .in,.op-vol .uit{display:none}.op-vol .in{display:inline}
+.dim::before{content:"";position:absolute;inset:0;background:#141412;opacity:var(--vlak,0)}
+.dim{position:absolute;inset:0;opacity:0;background:linear-gradient(#14141200 25%,#141412cc 85%)}
+.voorbij .groen,.voorbij .merk{visibility:hidden}
+.zonder-groen .groen{display:none}
+@media(prefers-reduced-motion:no-preference){.merk .vlieg{animation:naam 1.5s cubic-bezier(.16,.8,.24,1) .15s both}}
+@media(prefers-reduced-motion:no-preference){.scroll i::after{animation:zak 2.4s cubic-bezier(.6,0,.3,1) infinite}}
+@keyframes zak{from{transform:translateY(-100%)}80%,to{transform:translateY(200%)}}
+@keyframes naam{from{opacity:0;transform:translateY(46%)}}
+
+
+.zo{padding-top:clamp(80px,15vh,160px);padding-bottom:clamp(70px,11vh,130px)}
+.zo .k{margin-left:41.6%}
+.zo ol{padding:0;margin-top:clamp(20px,6vh,60px)}
+.zo li{list-style:none;padding:clamp(44px,9vh,96px) 0;max-width:34em}
+.zo li p{margin-top:12px;color:var(--grijs)}
+#plant{position:absolute;pointer-events:none}
+/* Merken: een rustige band, stil te zetten */
+.merken{padding-top:clamp(90px,16vh,180px);overflow:hidden}
+.merken>.w{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 32px}
+.merken h2{font-size:calc(clamp(22px,1.9vw,28px)*var(--t,1));letter-spacing:-.02em;font-weight:400}
+.merken p{color:var(--grijs)}
+.merken button{margin-left:auto;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:calc(15px*var(--t,1));font-weight:500;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;cursor:pointer}
+.band{display:flex;width:max-content;margin-top:clamp(34px,6vh,60px);animation:band 48s linear infinite}
+.band ul{display:flex;align-items:center;gap:clamp(50px,6.4vw,110px);padding:0 clamp(50px,6.4vw,110px) 0 0;list-style:none}
+.band span{display:block;height:calc(24px*var(--h));aspect-ratio:var(--b)/var(--h);background:var(--grijs);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.stilgezet .band{animation-play-state:paused}
+@keyframes band{to{transform:translateX(-50%)}}
+@media(max-width:767px){.band span{height:calc(19px*var(--h))}.merken button{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.band{animation:none;width:auto;padding-inline:var(--zij)}.band ul{flex-wrap:wrap}.band ul+ul,.merken button{display:none}}
+
+/* Dunne lijnen breken de pagina: ze trekken zich tijdens het scrollen open */
+.lijn{position:absolute;background:#14141226;pointer-events:none}
+.lijn.h{left:0;right:0;height:1px;transform:scaleX(var(--uit,0));transform-origin:0 0}
+.lijn.v{top:0;bottom:0;left:calc(var(--zij) + (100% - 2*var(--zij))*.36);width:1px;transform:scaleY(var(--uit,0));transform-origin:0 0}
+.mij{position:relative}
+.aanbod>.lijn,.mij>.lijn{top:0}
+.aanbod,.mij{padding-top:clamp(90px,18vh,200px)}
+
+.werk{height:730vh;position:relative;background:var(--zwart);color:var(--creme)}
+.werk>div{position:sticky;top:0;height:100vh;overflow:hidden}
+.baan{position:absolute;inset:0;will-change:transform}
+.doek{position:absolute;top:0;bottom:0;left:0;width:100%}
+.doek:nth-child(2){left:100%}.doek:nth-child(3){left:200%}
+.doek .foto2{position:absolute;overflow:hidden;border-radius:6px;left:var(--zij);right:var(--zij);top:76px;bottom:200px}
+.woord{position:absolute;top:50%;left:0;right:0;font-size:clamp(34px,6vw,92px);font-weight:300;letter-spacing:-.04em;line-height:1}
+.woord span{position:absolute;top:-.5em;white-space:nowrap}
+.opent{position:absolute;overflow:hidden}
+.naam{position:absolute;left:var(--zij);right:var(--zij);bottom:92px;height:88px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.naam p{color:var(--licht)}
+
+.aanbod{padding-bottom:clamp(110px,24vh,260px)}
+.aanbod h2{max-width:11em;margin-bottom:clamp(40px,9vh,100px)}
+.rij{display:grid;grid-template-columns:5fr 7fr;gap:12px 32px;padding:30px 0;border-top:1px solid var(--lijn)}
+.rij p{color:var(--grijs);max-width:34em}
+
+.mij{display:grid;grid-template-columns:5fr 7fr;gap:clamp(28px,6vw,100px);align-items:center;padding-bottom:clamp(110px,24vh,260px)}
+.mij .f{aspect-ratio:4/5;overflow:hidden;border-radius:4px}
+.mij p{margin:24px 0 18px;color:var(--grijs);max-width:34em}
+
+
+@media(max-width:1023px) and (orientation:portrait){.merk .vlieg{width:74vw}}
+@media(max-width:767px){
+.hero{height:470vh}
+.werk{height:620vh}
+.merk{padding-bottom:90px}
+.merk .vlieg{width:88vw}
+.slot{bottom:calc(100vh - 100svh + 100px)}
+.haak{font-size:calc(min(9.4vw,17svh)*var(--tk,1))}
+html[lang=de] .haak{font-size:calc(min(7.8vw,17svh)*var(--tk,1))}
+.doek .foto2{bottom:224px}
+.zo .k{margin-left:104px}
+.lijn.v{display:none}
+.mij,.rij{grid-template-columns:1fr}
+.naam{bottom:80px;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;height:124px}
+}
+/* Rustig: geen scrollopening. De naam staat in de foto, de kop eronder. */
+@media(prefers-reduced-motion:reduce){
+.hero{height:auto}
+.hero>div{position:static;height:auto;overflow:visible}
+.foto{position:relative;height:100vh}
+.haak,.slot{position:static;opacity:1;visibility:visible;translate:none;color:var(--zwart);margin:clamp(60px,12vh,120px) var(--zij)}
+.slot>i{background:var(--lijn)}
+.schuif{margin-top:0}
+.werk,.werk>div{height:auto;position:static}
+.baan{position:static;display:grid;gap:60px;padding:80px 0 140px}
+.doek:nth-child(n){position:relative;left:0;height:90vh}
+.opent{inset:76px var(--zij) 200px;border-radius:6px}
+.woord,.dim{display:none}
+}
+</style>
+<script src="/g27/weergave.js"></script>
+</head>
+<body data-pagina="home">
+
+<main>
+<section class="hero"><div>
+  <div class="foto">
+    <div class="beeld">
+      <picture><source media="(max-width:767px)" srcset="/g27/img/hero-tel.jpg"><img src="/g27/img/hero.jpg" alt="Ein naturnaher Garten mit einem Teich im Abendlicht" fetchpriority="high"></picture>
+      <canvas class="film" aria-hidden="true"></canvas>
+    </div>
+    <div class="groen achter" aria-hidden="true"><img class="g1" src="/g27/img/groen-1.webp" alt=""><img class="g2" src="/g27/img/groen-2.webp" alt=""></div>
+    <div class="merk"><span class="scroll" aria-hidden="true">Scrollen<i></i></span><div class="vlieg"><img src="/g27/img/wit.svg" alt="GRØNN Studio" width="784" height="167"></div></div>
+    <div class="groen voor" aria-hidden="true"><img class="g3" src="/g27/img/groen-3.webp" alt=""></div>
+  </div>
+  <div class="dim" aria-hidden="true"></div>
+  <p class="haak"><span class="rg">Drinnen stimmt alles.</span><span class="rg stip">Jetzt noch draußen</span></p>
+  <div class="slot">
+    <h1 class="rg stip">Ein Garten, der mit Ihnen wächst</h1><i aria-hidden="true"></i>
+    <div><p class="rg">Ich entwerfe, baue und pflege Teiche und naturnahe Gärten für Hausbesitzer in Stein und Umgebung, mit Festpreis vorab.</p></div>
+  </div>
+  <div class="knopjes">
+    <button type="button" data-geluid aria-pressed="false"><i class="golf" aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>Ton</span></button>
+    <button type="button" class="vol" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path class="uit" d="M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5"/><path class="in" d="M7.5 3v4.5H3M17 7.5h-4.5V3M12.5 17v-4.5H17M3 12.5h4.5V17"/></svg><span>Vollbild</span></button>
+  </div>
+</div></section>
+
+<div class="schuif"><section class="zo" id="zo">
+  <i class="lijn v" aria-hidden="true"></i>
+  <canvas id="plant" aria-hidden="true"></canvas>
+  <div class="w"><div class="k"><h2 class="stip op">Erst schauen. Dann entscheiden</h2><ol><li class="op"><h3>Erst schauen</h3><p>Ich komme vorbei und schaue, wie Ihr Garten jetzt lebt: wo das Licht hinfällt, wo Wasser stehen bleibt, was schon wächst.</p></li><li class="op"><h3>Herausfinden, wie es funktioniert</h3><p>Ich erfasse, was der Ort mitbringt: den Boden, das Wasser, den Schatten. Was geht hier und was nicht?</p></li><li class="op"><h3>Zusammenhänge herstellen</h3><p>Boden, Wasser, Pflanzen, Tiere und Sie. Ich schaue, wie sich alle gegenseitig helfen können, statt gegeneinander zu arbeiten.</p></li><li class="op"><h3>Entwerfen</h3><p>Daraus mache ich einen klaren Plan. Einen Plan, den Sie lesen und verstehen können, auch wenn Sie kein Gärtner sind.</p></li><li class="op"><h3>Anlegen</h3><p>Ich lege den Garten an, bepflanze ihn und behalte ihn in seinen ersten Jahreszeiten im Blick.</p></li><li class="op"><h3>Wachsen lassen</h3><p>Danach bekommt der Garten Zeit. Er verändert sich mit den Jahreszeiten, und die Pflege stimmen wir auf das ab, was zu Ihnen passt.</p></li></ol></div></div>
+</section></div>
+
+<section class="werk" id="werk"><div><div class="baan"><div class="doek">
+  <h2 class="woord" aria-label="Eigene Arbeiten"><span class="l">Eigene</span><span class="rr">Arbeiten</span></h2>
+  <div class="opent"><img src="/g27/img/elsloo.jpg" style="object-position:0 0" alt="Rot blühende Cannas vor einem Wasserfall aus Naturstein in einem sanierten Teich" loading="lazy"></div>
+  <div class="naam"><div><h3>Teichsanierung, Elsloo</h3><p>Zwei Teiche, ein zusammenhängendes Wassersystem.</p></div><a class="link" href="/de/werk/vijverrenovatie">Projekt ansehen</a></div>
+  </div>
+  <div class="doek"><div class="foto2"><img src="/g27/img/beek2.jpg" alt="Parkplatz mit roten und grauen Pflastersteinen" loading="lazy"></div>
+  <div class="naam"><div><h3>Parkplatz, Beek</h3><p>77&nbsp;m² im Läuferverband.</p></div><a class="link" href="/de/werk/parkeerplaats-beek">Projekt ansehen</a></div></div>
+  <div class="doek"><div class="foto2"><img src="/g27/img/geulle.jpg" alt="Terrasse aus Keramikplatten" loading="lazy"></div>
+  <div class="naam"><div><h3>Terrasse, Geulle</h3><p>24&nbsp;m², in zwei Tagen verlegt.</p></div><a class="link" href="/de/werk/terras-geulle">Projekt ansehen</a></div></div>
+</div></div></section>
+
+<div class="schuif"><section class="aanbod w"><h2 class="op">Was braucht Ihr Außenbereich?</h2><div><div class="rij op"><h3>Entwurf und Beratung</h3><p>Erst klären, was zu Ihrem Garten, Ihrer Nutzung und Ihren Wünschen passt.</p></div><div class="rij op"><h3>Gärten und Umgestaltung</h3><p>Einen bestehenden Außenbereich neu gestalten, vom Plan bis zur Ausführung.</p></div><div class="rij op"><h3>Teiche und Wasser</h3><p>Mit Blick für Bau, Sanierung und das Zusammenspiel von Wasser, Pflanzen und Technik.</p></div><div class="rij op"><h3>Selbst anpacken</h3><p>Ein klarer Plan und gezielte Hilfe, wenn Sie selbst Hand anlegen möchten.</p></div></div></section></div>
+
+<section class="merken" aria-labelledby="merken">
+  <div class="w"><h2 id="merken" class="op">Womit ich arbeite</h2><p class="op">Selbst gekauft und täglich im Einsatz. Kein Sponsoring.</p><button type="button"><span>Anhalten</span></button></div>
+  <div class="band"><ul><li><span role="img" aria-label="Wovar" style="--m:url(/g27/img/merken/wovar.svg);--b:4.95;--h:1"></span></li><li><span role="img" aria-label="Butser" style="--m:url(/g27/img/merken/butser.png);--b:5.68;--h:1"></span></li><li><span role="img" aria-label="GRNFIX" style="--m:url(/g27/img/merken/grnfix.png);--b:4.24;--h:1"></span></li><li><span role="img" aria-label="Makita" style="--m:url(/g27/img/merken/makita.png);--b:3.56;--h:1.15"></span></li><li><span role="img" aria-label="Buckbootz" style="--m:url(/g27/img/merken/buckbootz.png);--b:4.97;--h:1"></span></li><li><span role="img" aria-label="Snickers Workwear" style="--m:url(/g27/img/merken/snickers.png);--b:3.41;--h:1.3"></span></li><li><span role="img" aria-label="Proforto" style="--m:url(/g27/img/merken/proforto.png);--b:7.69;--h:0.85"></span></li><li><span role="img" aria-label="HBM Machines" style="--m:url(/g27/img/merken/hbm.png);--b:2.24;--h:1.6"></span></li><li><span role="img" aria-label="Carat" style="--m:url(/g27/img/merken/carat.png);--b:4.95;--h:1"></span></li></ul><ul aria-hidden="true"><li><span role="img" aria-label="Wovar" style="--m:url(/g27/img/merken/wovar.svg);--b:4.95;--h:1"></span></li><li><span role="img" aria-label="Butser" style="--m:url(/g27/img/merken/butser.png);--b:5.68;--h:1"></span></li><li><span role="img" aria-label="GRNFIX" style="--m:url(/g27/img/merken/grnfix.png);--b:4.24;--h:1"></span></li><li><span role="img" aria-label="Makita" style="--m:url(/g27/img/merken/makita.png);--b:3.56;--h:1.15"></span></li><li><span role="img" aria-label="Buckbootz" style="--m:url(/g27/img/merken/buckbootz.png);--b:4.97;--h:1"></span></li><li><span role="img" aria-label="Snickers Workwear" style="--m:url(/g27/img/merken/snickers.png);--b:3.41;--h:1.3"></span></li><li><span role="img" aria-label="Proforto" style="--m:url(/g27/img/merken/proforto.png);--b:7.69;--h:0.85"></span></li><li><span role="img" aria-label="HBM Machines" style="--m:url(/g27/img/merken/hbm.png);--b:2.24;--h:1.6"></span></li><li><span role="img" aria-label="Carat" style="--m:url(/g27/img/merken/carat.png);--b:4.95;--h:1"></span></li></ul></div>
+</section>
+
+<section class="w mij"><i class="lijn h" aria-hidden="true"></i>
+  <div class="f op"><img src="/g27/img/nick2.jpg" alt="Nick bei der Arbeit an einem Teich" loading="lazy"></div>
+  <div><h2 class="stip op">Vom Entwurf bis zur Ausführung: ein Ansprechpartner</h2><p class="op">Ich bin Nick Peters, der Gestalter und Gärtner hinter GRØNN Studio. Ich schaue auf das Ganze und setze es draußen um: von Wasser und Bepflanzung bis zu den Übergängen zwischen den Materialien.</p><a class="link op" href="/de/over">Mehr über mich</a></div>
+</section>
+
+</main>
+
+<footer class="voet" id="kennismaken"><div class="w">
+  <div class="bo"><h2 class="stip op">Erzählen Sie, was Sie sich draußen wünschen</h2>
+    <form class="brief" novalidate><label for="brief">Ab und zu eine Nachricht aus dem Garten</label><p>Was jetzt in Garten und Teich zu tun ist. Ein paar Mal im Jahr, Abmelden jederzeit möglich. Siehe <a href="/de/privacy">Datenschutzerklärung</a>.</p><div><input id="brief" name="email" type="email" autocomplete="email" placeholder="naam@voorbeeld.nl" required aria-describedby="brief-uit"><button>Anmelden</button></div><p id="brief-uit" role="status"></p></form></div>
+  <div class="on"><div class="groot"><a href="tel:+31618118014">06 181 180 14</a><a href="mailto:hello@gronn.studio">hello@gronn.studio</a><span>Stein und Umgebung</span></div>
+    <ul class="gegevens"><li><button type="button" class="kp" data-kopie="GRØNN Studio"><span>Name</span><b>GRØNN Studio</b><svg class="nee" viewBox="0 0 20 20" aria-hidden="true"><rect x="7.5" y="7.5" width="9.5" height="9.5" rx="2"/><path d="M12.8 4.6v-.1a1.7 1.7 0 0 0-1.7-1.7H4.700A1.7 1.7 0 0 0 3 4.5v6.400a1.7 1.7 0 0 0 1.7 1.7h.1"/></svg><svg class="ja" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></button></li><li><button type="button" class="kp" data-kopie="42072154"><span>KVK</span><b>42072154</b><svg class="nee" viewBox="0 0 20 20" aria-hidden="true"><rect x="7.5" y="7.5" width="9.5" height="9.5" rx="2"/><path d="M12.8 4.6v-.1a1.7 1.7 0 0 0-1.7-1.7H4.700A1.7 1.7 0 0 0 3 4.5v6.400a1.7 1.7 0 0 0 1.7 1.7h.1"/></svg><svg class="ja" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></button></li><li><button type="button" class="kp" data-kopie="NL005473265B04"><span>USt-ID</span><b>NL005473265B04</b><svg class="nee" viewBox="0 0 20 20" aria-hidden="true"><rect x="7.5" y="7.5" width="9.5" height="9.5" rx="2"/><path d="M12.8 4.6v-.1a1.7 1.7 0 0 0-1.7-1.7H4.700A1.7 1.7 0 0 0 3 4.5v6.400a1.7 1.7 0 0 0 1.7 1.7h.1"/></svg><svg class="ja" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></button></li></ul>
+    <div class="links"><a href="https://www.instagram.com/gronn.studio">Instagram</a><a href="https://www.linkedin.com/in/nick-peters-58678a431">LinkedIn</a><a href="/de/privacy">Datenschutz</a><a href="/de/voorwaarden">AGB</a></div></div>
+  <div class="naam" aria-hidden="true"><img src="/g27/img/wit.svg" alt="" width="784" height="167" loading="lazy"><i></i></div>
+</div></footer>
+
+<script src="/g27/taal-de.js"></script>
+<script src="/g27/basis.js"></script>
+<script src="/g27/plant.js"></script>
+<script src="/g27/film.js"></script>
+<script>
+const $ = s => document.querySelector(s)
+const hero = $('.hero'), kader = $('.hero>div'), foto = $('.foto'), beeld = $('.beeld'), vlieg = $('.vlieg'), pijl = $('.scroll'), haak = $('.haak'), slot = $('.slot'), streep = $('.slot>i'), dim = $('.dim')
+const zo = $('.zo'), aanbod = $('.aanbod'), baan = $('.baan')
+const werk = $('.werk'), opent = $('.opent'), woord = $('.woord'), links = $('.woord .l'), rechts = $('.woord .rr'), naam = $('.naam')
+const film = maakFilm($('.film'), '/g27/film/', 121)
+const plant = maakPlant($('#plant'), $('#zo'))
+
+// Volledig scherm. De iPhone kan dat niet met een pagina; daar staat de knop er niet.
+const vol = $('.vol')
+vol.hidden = !document.fullscreenEnabled
+vol.addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}))
+document.addEventListener('fullscreenchange', () => {
+  const op = !!document.fullscreenElement
+  vol.classList.toggle('op-vol', op)
+  vol.querySelector('span').textContent = op ? T('Sluit volledig scherm') : T('Volledig scherm')
+})
+
+// Merken stilzetten
+$('.merken button').addEventListener('click', e => {
+  const stil = $('.merken').classList.toggle('stilgezet'), k = e.currentTarget
+  k.firstElementChild.textContent = stil ? T('Laat lopen') : T('Zet stil')
+})
+
+// Maten die alleen met het scherm veranderen
+let marge, letter, hoogte, vlak
+const meet = () => {
+  marge = parseFloat(getComputedStyle($('.zo .w')).paddingLeft)
+  letter = parseFloat(getComputedStyle(woord).fontSize)
+  vlak = { w: vlieg.offsetWidth, h: vlieg.offsetHeight, x: vlieg.offsetLeft, y: vlieg.offsetTop }
+  hoogte = kader.offsetHeight // 100vh, springt niet mee met de adresbalk van de telefoon
+}
+meet()
+addEventListener('resize', () => { meet(); vorige = undefined })
+
+// Lijnen: open naarmate ze door het beeld komen
+const lijnen = [...document.querySelectorAll('.lijn')]
+function trekLijnen(H) {
+  for (const l of lijnen) {
+    const r = l.parentElement.getBoundingClientRect(), v = l.classList.contains('v')
+    l.style.setProperty('--uit', RUST ? 1 : v ? klem((H * .7 - r.top) / r.height) : zacht(klem((H - r.top) / (H * .55))))
+  }
+}
+
+// Zichtbaar tussen a en b; de regels komen omhoog zodra het deel begint
+function tekstdeel(el, s, a, b) {
+  const o = klem((s - a) / .08) * (1 - klem((s - b) / .22))
+  el.style.opacity = o
+  el.style.visibility = o ? 'visible' : 'hidden'
+  el.style.transform = `translateY(${-klem((s - b) / .22) * 50}px)`
+  el.querySelectorAll('.rg').forEach(e => e.classList.toggle('in', s > a + .02))
+}
+
+let vorige
+const OPEN = [.468, .37] // het gat van de Ø waar je doorheen gaat, als deel van het woordmerk
+function opening(y) {
+  // 0 tot 3.6: de opening zelf. Daarna nog één schermhoogte waarin het volgende deel eroverheen schuift.
+  const lang = hero.offsetHeight - 2 * hoogte
+  const s = Math.min(4.6, y < lang ? y / lang * 3.6 : 3.6 + (y - lang) / hoogte)
+  if (s === vorige) return
+  vorige = s
+  const t = klem(s / .75), z = Math.pow(innerWidth < 768 ? 60 : 34, t * t * (2 - t)), naar = zacht(klem(t * 1.25))
+  const px = vlak.w * OPEN[0], py = vlak.h * OPEN[1]
+  const dx = (innerWidth / 2 - vlak.x - px) * naar, dy = (innerHeight * .46 - vlak.y - py) * naar
+  vlieg.style.transform = `translate(${dx + px * (1 - z)}px,${dy + py * (1 - z)}px) scale(${z})`
+  vlieg.style.transformOrigin = '0 0'
+  vlieg.style.opacity = 1 - klem((t - .8) / .2)
+  pijl.style.opacity = 1 - klem(s / .1)
+  foto.style.setProperty('--weg', zacht(klem(s / .5)).toFixed(4))
+  foto.classList.toggle('voorbij', t === 1)
+  film.naar(klem((s - .02) / 4.2))
+  if (innerWidth < 768) beeld.style.transform = `scale(${1 + s * .06})`
+  tekstdeel(haak, s, .7, 1.75)
+  tekstdeel(slot, s, 2.2, 9)
+  streep.style.transform = `scaleX(${zacht(klem((s - 2.25) / .5))})`
+  dim.style.opacity = mix(klem((s - .5) / .3) * .5, 1, klem((s - 1.85) / .4))
+  dim.style.setProperty('--vlak', .42 * (1 - klem((s - 1.75) / .5)))
+  kader.style.transform = `translateX(${-klem(s - 3.6) * 26}%)`
+}
+
+// Eigen werk: de foto opent tussen de twee woorden
+function openWerk(W, H) {
+  const r = werk.getBoundingClientRect()
+  if (RUST || r.bottom < 0 || r.top > H * 1.2) return
+  // eerst opent de foto, dan schuiven de projecten één voor één voorbij
+  const p = -r.top / (r.height - 2 * H), stap = (a, b) => zacht(klem((p - a) / (b - a)))
+  baan.style.transform = `translateX(${-(stap(.46, .64) + stap(.8, .98)) * W}px)`
+  const q = klem(-r.top / (H * 1.7)), a = zacht(klem(q / .35)), b = zacht(klem((q - .3) / .6))
+  const vol = H - 76 - (W < 768 ? 224 : 200)
+  const w = mix(letter * 1.5 * a, W - 2 * marge, b), h = mix(letter * 1.05, vol, b), cy = mix(H / 2, 76 + vol / 2, b)
+  const lw = links.offsetWidth, rw = rechts.offsetWidth, schuif = (lw - rw) / 2 * (1 - b), kier = letter * (.24 * a + .13 * (1 - a))
+  opent.style.cssText = `width:${w}px;height:${h}px;left:${(W - w) / 2}px;top:${cy - h / 2}px;border-radius:${mix(3, 6, b)}px;transform:translateX(${schuif}px)`
+  links.style.left = (W - w) / 2 + schuif - kier - lw + 'px'
+  rechts.style.left = (W + w) / 2 + schuif + kier + 'px'
+  links.style.opacity = rechts.style.opacity = 1 - klem((b - .35) * 3)
+  naam.style.opacity = klem((b - .8) * 5)
+}
+
+lus((y, W, H) => {
+  if (!RUST) opening(y)
+  dispatchEvent(new CustomEvent('tuinplek', { detail: RUST ? 3.6 * klem(y / H) + klem(y / H - 1) : vorige }))
+  const t = schuif(zo.parentElement, y, hoogte)
+  schuif(aanbod.parentElement, y, hoogte)
+  plant(y, H, t)
+  openWerk(W, H)
+  trekLijnen(H)
+})
+</script>
+</body>
+</html>

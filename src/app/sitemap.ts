@@ -34,7 +34,7 @@ const NU = [
 // Met de nieuwe site aan (G27_AAN) de pagina's daarvan, plus wat ernaast blijft bestaan.
 const ROUTES =
   process.env.G27_AAN === "1"
-    ? [...g27Paginas().filter((p) => p !== "/kennismaken/bedankt" && !p.startsWith("/journaal/")), "/tuinen/cadeaubon", "/faq"]
+    ? [...g27Paginas().filter((p) => !p.endsWith("/kennismaken/bedankt") && !p.startsWith("/journaal/")), "/tuinen/cadeaubon", "/faq"]
     : NU
 
 export default function sitemap(): MetadataRoute.Sitemap {

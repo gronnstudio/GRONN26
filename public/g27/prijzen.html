@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="canonical" href="https://gronn.studio/prijzen">
+<link rel="canonical" href="https://gronn.studio/prijzen"><link rel="alternate" hreflang="nl" href="https://gronn.studio/prijzen"><link rel="alternate" hreflang="en" href="https://gronn.studio/en/prijzen"><link rel="alternate" hreflang="de" href="https://gronn.studio/de/prijzen"><link rel="alternate" hreflang="x-default" href="https://gronn.studio/prijzen">
 <title>Prijzen · GRØNN Studio</title>
 <meta name="description" content="Wat vijver- en tuinwerk van GRØNN Studio kost, op één pagina. Vaste prijzen waar het kan, vanaf-prijzen waar de plek de rest bepaalt. Alles inclusief btw.">
 <meta property="og:title" content="Prijzen · GRØNN Studio">
@@ -19,77 +19,64 @@
 <link rel="stylesheet" href="/g27/basis.css">
 <link rel="stylesheet" href="/g27/project.css">
 <style>
-.kopstuk{padding-block:clamp(110px,22vh,210px) clamp(50px,10vh,110px)}
-.kopstuk p{margin-top:clamp(22px,4vh,40px);font-size:calc(clamp(19px,1.7vw,25px)*var(--t,1));line-height:1.5;font-weight:300;max-width:31em}
-.groep{display:grid;grid-template-columns:4fr 8fr;gap:clamp(30px,6vw,100px);padding-block:clamp(50px,10vh,110px)}
-.kant{position:sticky;top:clamp(60px,12vh,120px);align-self:start}
-.kant p{margin-top:16px;color:var(--grijs);max-width:20em}
-.groep ul{list-style:none;padding:0}
-.post{display:grid;grid-template-columns:1fr auto;gap:8px 32px;padding:clamp(24px,3.8vh,36px) 0;border-top:1px solid var(--lijn)}
-.post h3{font-size:calc(clamp(21px,1.9vw,28px)*var(--t,1));font-weight:400;letter-spacing:-.02em;line-height:1.25}
-.bedrag{font-size:calc(clamp(17px,1.4vw,20px)*var(--t,1));font-weight:500;line-height:1.75;font-variant-numeric:tabular-nums}
-.post>div{grid-column:1/-1}
-.post>div p{color:var(--grijs);max-width:36em}
-.post dl{margin:14px 0 6px}.post dl+p{padding-top:8px}
-.post dl>div{display:flex;justify-content:space-between;gap:24px;padding:12px 0}
-.post dl dd{white-space:nowrap;font-variant-numeric:tabular-nums}
-.venster{height:210vh}
-.venster>div{position:sticky;top:0;height:100vh;overflow:hidden}
-.venster .hoofd{clip-path:inset(18vh 26vw round 6px)}
-@media(max-width:767px){.groep{grid-template-columns:1fr}.kant{position:static}.post{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.venster,.venster>div{height:auto;position:static}.venster .hoofd{margin-block:40px}</style>
+h1,h2,h3{font-weight:300;letter-spacing:-.035em;line-height:1.06;text-wrap:balance}
+h1{font-size:calc(clamp(44px,6vw,92px)*var(--tk,1))}
+.pr>div{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:11px 0;border-top:1px solid var(--lijn)}
+.pr dd{flex:none;font-weight:500;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.noot{padding-top:12px;color:var(--grijs);font-size:calc(15px*var(--t,1))}
+.zw{background:var(--zwart);color:var(--creme);--lijn:#ffffff2e;--grijs:#cfcabd}
+.or{background:var(--oranje);color:var(--zwart);--lijn:#1414123d;--grijs:#141412}
+.kop{display:grid;grid-template-columns:5fr 7fr;gap:24px clamp(30px,6vw,100px);align-items:end;padding-block:clamp(120px,20vh,190px) clamp(40px,7vh,70px)}
+.kop p{max-width:38em;color:var(--grijs)}
+.d{padding-bottom:clamp(90px,16vh,180px)}
+.d h2{padding:clamp(50px,9vh,96px) 0 clamp(20px,3.4vh,34px);font-size:calc(clamp(34px,4.2vw,64px)*var(--tk,1))}
+.kn2{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(12px,1.2vw,20px)}
+.ka{grid-column:span 4;display:flex;flex-direction:column;padding:clamp(24px,2.3vw,40px);border-radius:28px;background:#ebe3d3;--lijn:#1414122b;--grijs:#4f4a40}
+.ka.zw{background:var(--zwart);--lijn:#ffffff2e;--grijs:#cfcabd}.ka.or{background:var(--oranje);--lijn:#1414123d;--grijs:#141412}
+.ka h3{font-size:calc(clamp(25px,2.1vw,34px)*var(--t,1))}
+.ka>p{margin:14px 0 28px;max-width:34em;color:var(--grijs)}
+.ka .on{margin-top:auto}
+.een{font-size:calc(clamp(28px,2.6vw,42px)*var(--tk,1));font-weight:300;letter-spacing:-.035em;line-height:1.15}
+.s7{grid-column:span 7}.s5{grid-column:span 5}.s6{grid-column:span 6}
+.plaat{overflow:hidden;border-radius:28px;min-height:380px;position:relative}.plaat img{position:absolute;inset:0}
+.drie{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;border-top:1px solid var(--lijn);padding-top:22px}
+.drie b{display:block;font-size:calc(clamp(34px,3.6vw,58px)*var(--tk,1));font-weight:300;letter-spacing:-.05em;line-height:1}
+.drie p{margin-top:14px;line-height:1.45}.drie strong{font-weight:600}
+@media(max-width:1023px){.ka,.s7,.s5,.s6{grid-column:1/-1}.plaat{min-height:56vw}}
+@media(max-width:767px){.kop{grid-template-columns:1fr}.drie{grid-template-columns:1fr}.drie>div{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline}.drie p{grid-column:1/-1;margin-top:6px}}
+.d>h2:first-child{padding-top:clamp(20px,4vh,40px)}
+.breed{grid-column:1/-1;min-height:clamp(320px,62vh,640px)}.breed img{object-position:0 0}
+</style>
 <script src="/g27/weergave.js"></script>
 </head>
 <body data-pagina="prijzen">
 <main>
 
-<header class="kopstuk w"><h1 class="rg stip">Wat het kost</h1><p class="rg">Vaste prijzen waar het kan, vanaf-prijzen waar de plek de rest bepaalt. Alles inclusief btw. Wat ik niet blind kan prijzen, bekijk ik eerst ter plaatse. Daarna krijg je een vaste prijs, voordat er iets gebeurt.</p></header>
+<header class="kop w"><h1 class="rg stip">Wat het kost</h1><p class="rg">Vaste prijzen waar het kan, vanaf-prijzen waar de plek de rest bepaalt. Alles inclusief btw. Wat ik niet blind kan prijzen, bekijk ik eerst ter plaatse. Daarna krijg je een vaste prijs, voordat er iets gebeurt.</p></header>
 
-<section class="groep w">
-  <div class="kant"><h2 class="stip op">Vijvers</h2><p class="op">Aanleggen, renoveren en het jaar rond onderhouden.</p></div>
-  <ul>
-    <li class="post"><h3>Nieuwe vijver of vijverrenovatie</h3><p class="bedrag">vanaf €&nbsp;2.500</p><div><p>Vijvers, beken, watervallen en natte zones. Ik kijk hoe het water door je tuin loopt, hoe het schoon blijft en hoe het regenwater een plek krijgt.</p><dl><div><dt>Nieuwe vijver</dt><dd>vanaf €&nbsp;2.500</dd></div><div><dt>Vijverrenovatie</dt><dd>vanaf €&nbsp;4.500</dd></div></dl></div></li>
-    <li class="post"><h3>Vijverdoorlichting</h3><p class="bedrag">€&nbsp;195</p><div><p>Een betaald diagnosebezoek voor een vijver die groen is, lekt, stinkt of waar niets in leeft. Gemeten, niet geraden, en op papier.</p><dl><div><dt>Vijverdoorlichting</dt><dd>€&nbsp;195</dd></div><div><dt>Tuinscan: bodem, beplanting en waterhuishouding</dt><dd>€&nbsp;175</dd></div><div><dt>Beide</dt><dd>€&nbsp;295</dd></div></dl><p>Ik verreken hem volledig bij een opdracht boven €&nbsp;750.</p></div></li>
-    <li class="post"><h3>Onderhoudsabonnement</h3><p class="bedrag">vanaf €&nbsp;45 per maand</p><div><p>Een vijver is geen apparaat dat je installeert en vergeet. Hij verandert elk jaar.</p><dl><div><dt>Basis, twee bezoeken per jaar</dt><dd>€&nbsp;45</dd></div><div><dt>Standaard, vier bezoeken per jaar</dt><dd>€&nbsp;85</dd></div><div><dt>Compleet, zes bezoeken per jaar met tuinonderhoud</dt><dd>€&nbsp;165</dd></div></dl><p>Bedragen per maand.</p></div></li>
-    <li class="post"><h3>Najaarsbeurt</h3><p class="bedrag">vanaf €&nbsp;250</p><div><p>Slib afgezogen, afgestorven groei teruggeknipt, filter gereinigd en het water gemeten vóór en na.</p><dl><div><dt>Klein, licht onderhouden</dt><dd>€&nbsp;250</dd></div><div><dt>Gemiddeld</dt><dd>€&nbsp;350</dd></div><div><dt>Verwaarloosd</dt><dd>€&nbsp;450 tot €&nbsp;650</dd></div></dl><p>Bij een verwaarloosde vijver krijg je de prijs pas nadat ik ben komen kijken.</p></div></li>
-    <li class="post"><h3>Bladnet plaatsen</h3><p class="bedrag">vanaf €&nbsp;125</p><div><p>Een net over de vijver vóór de bladval, en er in december weer af.</p><dl><div><dt>Tot 15&nbsp;m²</dt><dd>€&nbsp;125</dd></div><div><dt>15 tot 35&nbsp;m²</dt><dd>€&nbsp;175</dd></div><div><dt>Meer dan 35&nbsp;m²</dt><dd>€&nbsp;250</dd></div></dl><p>Het ophalen in december zit erbij.</p></div></li>
-    <li class="post"><h3>Winterklaar maken</h3><p class="bedrag">vanaf €&nbsp;95</p><div><p>Techniek eruit, ijsvrijhouder erin. Zo komt de vijver de kou door.</p><dl><div><dt>Basis</dt><dd>€&nbsp;95</dd></div><div><dt>Met bladnet ophalen</dt><dd>€&nbsp;135</dd></div><div><dt>Met ijsvrijhouder</dt><dd>€&nbsp;150</dd></div><div><dt>Alles</dt><dd>€&nbsp;185</dd></div></dl></div></li>
-  </ul>
-</section>
-
-<section class="venster"><div><div class="hoofd"><img src="/g27/img/p/vijverrenovatie-7.jpg" width="1800" height="1350" loading=lazy alt="Tuin met een klinkerpad, een treurwilg, ronde stapstenen in de vijver en borders met keien."></div></div></section>
-
-<section class="groep w">
-  <div class="kant"><h2 class="stip op">Tuinen</h2><p class="op">Van advies en ontwerp tot aanleg en beplanting.</p></div>
-  <ul>
-    <li class="post"><h3>Advies op locatie</h3><p class="bedrag">vanaf €&nbsp;195</p><div><p>Ik kom kijken, luister naar wat je wilt en zeg eerlijk wat ik zou doen. Je krijgt een advies dat je zelf kunt uitvoeren, in stappen als dat beter past.</p></div></li>
-    <li class="post"><h3>Tuinontwerp</h3><p class="bedrag">vanaf €&nbsp;2.500</p><div><p>Ik kijk naar de bodem, het water, het licht en naar hoe jij de tuin gebruikt. Daar maak ik één plan van dat met de jaren mee kan groeien. Laat je het door mij aanleggen? Dan verreken ik de helft van het ontwerpbedrag met de eerste factuur.</p></div></li>
-    <li class="post"><h3>Tuin aanleggen</h3><p class="bedrag">vanaf €&nbsp;2.500</p><div><p>Ik leg aan wat we samen bedacht hebben, van de grond tot de laatste plant.</p></div></li>
-    <li class="post"><h3>Bestaande tuin omvormen</h3><p class="bedrag">vanaf €&nbsp;5.000</p><div><p>Ik kijk wat kan blijven, wat weg mag en hoe de tuin stap voor stap meer leven krijgt.</p></div></li>
-    <li class="post"><h3>Beplanting</h3><p class="bedrag">vanaf €&nbsp;75 per m²</p><div><p>Planten in lagen, van bodembedekker tot boom, die passen bij de plek. De planten zijn bij de prijs inbegrepen.</p></div></li>
-  </ul>
-</section>
+<section class="d w"><h2 class="stip op">Vijvers</h2><div class="kn2">
+<article class="ka s7 zw"><h3>Vijver aanleggen of renoveren</h3><p>Vijvers, beken, watervallen en natte zones. Ik kijk hoe het water door je tuin loopt, hoe het schoon blijft en hoe het regenwater een plek krijgt.</p><div class="on"><dl class="pr"><div><dt>Nieuwe vijver</dt><dd>vanaf €&nbsp;2.500</dd></div><div><dt>Vijverrenovatie</dt><dd>vanaf €&nbsp;4.500</dd></div></dl></div></article><div class="plaat s5"><img src="/g27/img/p/vijverrenovatie-7.jpg" alt="Tuin met een klinkerpad, een treurwilg, ronde stapstenen in de vijver en borders met keien" loading="lazy"></div>
+<article class="ka s5"><h3>Vijverdoorlichting</h3><p>Een betaald diagnosebezoek voor een vijver die groen is, lekt, stinkt of waar niets in leeft. Gemeten, niet geraden, en op papier.</p><div class="on"><dl class="pr"><div><dt>Vijverdoorlichting</dt><dd>€&nbsp;195</dd></div><div><dt>Tuinscan: bodem, beplanting en waterhuishouding</dt><dd>€&nbsp;175</dd></div><div><dt>Beide</dt><dd>€&nbsp;295</dd></div></dl><p class="noot">Ik verreken hem volledig bij een opdracht boven €&nbsp;750.</p></div></article><article class="ka s7 or"><h3>Onderhoudsabonnement</h3><p>Een vijver is geen apparaat dat je installeert en vergeet. Hij verandert elk jaar.</p><div class="on"><div class="drie"><div><b>€&nbsp;45</b><span>per maand</span><p><strong>Basis</strong><br>Twee bezoeken per jaar</p></div><div><b>€&nbsp;85</b><span>per maand</span><p><strong>Standaard</strong><br>Vier bezoeken per jaar</p></div><div><b>€&nbsp;165</b><span>per maand</span><p><strong>Compleet</strong><br>Zes bezoeken per jaar met tuinonderhoud</p></div></div></div></article>
+<article class="ka "><h3>Najaarsbeurt</h3><p>Slib afgezogen, afgestorven groei teruggeknipt, filter gereinigd en het water gemeten vóór en na.</p><div class="on"><dl class="pr"><div><dt>Klein, licht onderhouden</dt><dd>€&nbsp;250</dd></div><div><dt>Gemiddeld</dt><dd>€&nbsp;350</dd></div><div><dt>Verwaarloosd</dt><dd>€&nbsp;450 tot €&nbsp;650</dd></div></dl><p class="noot">Bij een verwaarloosde vijver krijg je de prijs pas nadat ik ben komen kijken.</p></div></article><article class="ka "><h3>Bladnet plaatsen</h3><p>Een net over de vijver vóór de bladval, en er in december weer af.</p><div class="on"><dl class="pr"><div><dt>Tot 15&nbsp;m²</dt><dd>€&nbsp;125</dd></div><div><dt>15 tot 35&nbsp;m²</dt><dd>€&nbsp;175</dd></div><div><dt>Meer dan 35&nbsp;m²</dt><dd>€&nbsp;250</dd></div></dl><p class="noot">Het ophalen in december zit erbij.</p></div></article><article class="ka "><h3>Winterklaar maken</h3><p>Techniek eruit, ijsvrijhouder erin. Zo komt de vijver de kou door.</p><div class="on"><dl class="pr"><div><dt>Basis</dt><dd>€&nbsp;95</dd></div><div><dt>Met bladnet ophalen</dt><dd>€&nbsp;135</dd></div><div><dt>Met ijsvrijhouder</dt><dd>€&nbsp;150</dd></div><div><dt>Alles</dt><dd>€&nbsp;185</dd></div></dl></div></article>
+<div class="plaat breed"><img src="/g27/img/p/elsloo-hoofd.jpg" alt="Waterval van natuursteen met rode canna's ernaast" loading="lazy"></div>
+</div><h2 class="stip op">Tuinen</h2><div class="kn2">
+<div class="plaat s5"><img src="/g27/img/j/droge-border.jpg" alt="Border met lavendel en zonnehoed" loading="lazy"></div><article class="ka s7 zw"><h3>Tuinontwerp</h3><p>Ik kijk naar de bodem, het water, het licht en naar hoe jij de tuin gebruikt. Daar maak ik één plan van dat met de jaren mee kan groeien.</p><div class="on"><p class="een">vanaf €&nbsp;2.500</p><p class="noot">Laat je het door mij aanleggen? Dan verreken ik de helft van het ontwerpbedrag met de eerste factuur.</p></div></article>
+<article class="ka "><h3>Advies op locatie</h3><p>Ik kom kijken, luister naar wat je wilt en zeg eerlijk wat ik zou doen. Je krijgt een advies dat je zelf kunt uitvoeren, in stappen als dat beter past.</p><div class="on"><p class="een">vanaf €&nbsp;195</p></div></article><article class="ka "><h3>Tuin aanleggen</h3><p>Ik leg aan wat we samen bedacht hebben, van de grond tot de laatste plant.</p><div class="on"><p class="een">vanaf €&nbsp;2.500</p></div></article><article class="ka "><h3>Bestaande tuin omvormen</h3><p>Ik kijk wat kan blijven, wat weg mag en hoe de tuin stap voor stap meer leven krijgt.</p><div class="on"><p class="een">vanaf €&nbsp;5.000</p></div></article>
+<article class="ka s5"><h3>Beplanting</h3><p>Planten in lagen, van bodembedekker tot boom, die passen bij de plek. De planten zijn bij de prijs inbegrepen.</p><div class="on"><p class="een">vanaf €&nbsp;75 per m²</p></div></article><div class="plaat s7"><img src="/g27/img/j/vlinderborder.jpg" alt="Border met bloemen voor vlinders" loading="lazy"></div>
+</div></section>
 
 </main>
 
 <footer class="voet"><div class="w">
-  <h2 class="stip op">Vertel wat je buiten wilt</h2>
-  <p class="op">Laat kort weten wat er speelt en wat je graag zou veranderen.</p>
-  <a class="knop" href="/kennismaken">Kennismaken</a>
-  <div class="regel"><span>Stein en omgeving</span><a href="mailto:hello@gronn.studio">hello@gronn.studio</a><a href="tel:+31618118014">06 181 180 14</a><span>KVK 42072154</span><a href="/privacy">Privacy</a><a href="/voorwaarden">Voorwaarden</a></div>
+  <div class="bo"><h2 class="stip op">Vertel wat je buiten wilt</h2>
+    <form class="brief" novalidate><label for="brief">Af en toe een bericht uit de tuin</label><p>Wat er nu te doen is in tuin en vijver. Een paar keer per jaar, afmelden kan altijd. Zie de <a href="/privacy">privacyverklaring</a>.</p><div><input id="brief" name="email" type="email" autocomplete="email" placeholder="naam@voorbeeld.nl" required aria-describedby="brief-uit"><button>Aanmelden</button></div><p id="brief-uit" role="status"></p></form></div>
+  <div class="on"><div class="groot"><a href="tel:+31618118014">06 181 180 14</a><a href="mailto:hello@gronn.studio">hello@gronn.studio</a><span>Stein en omgeving</span></div>
+    <ul class="gegevens"><li><button type="button" class="kp" data-kopie="GRØNN Studio"><span>Naam</span><b>GRØNN Studio</b><svg class="nee" viewBox="0 0 20 20" aria-hidden="true"><rect x="7.5" y="7.5" width="9.5" height="9.5" rx="2"/><path d="M12.8 4.6v-.1a1.7 1.7 0 0 0-1.7-1.7H4.700A1.7 1.7 0 0 0 3 4.5v6.400a1.7 1.7 0 0 0 1.7 1.7h.1"/></svg><svg class="ja" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></button></li><li><button type="button" class="kp" data-kopie="42072154"><span>KVK</span><b>42072154</b><svg class="nee" viewBox="0 0 20 20" aria-hidden="true"><rect x="7.5" y="7.5" width="9.5" height="9.5" rx="2"/><path d="M12.8 4.6v-.1a1.7 1.7 0 0 0-1.7-1.7H4.700A1.7 1.7 0 0 0 3 4.5v6.400a1.7 1.7 0 0 0 1.7 1.7h.1"/></svg><svg class="ja" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></button></li><li><button type="button" class="kp" data-kopie="NL005473265B04"><span>Btw</span><b>NL005473265B04</b><svg class="nee" viewBox="0 0 20 20" aria-hidden="true"><rect x="7.5" y="7.5" width="9.5" height="9.5" rx="2"/><path d="M12.8 4.6v-.1a1.7 1.7 0 0 0-1.7-1.7H4.700A1.7 1.7 0 0 0 3 4.5v6.400a1.7 1.7 0 0 0 1.7 1.7h.1"/></svg><svg class="ja" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></button></li></ul>
+    <div class="links"><a href="https://www.instagram.com/gronn.studio">Instagram</a><a href="https://www.linkedin.com/in/nick-peters-58678a431">LinkedIn</a><a href="/privacy">Privacy</a><a href="/voorwaarden">Voorwaarden</a></div></div>
+  <div class="naam" aria-hidden="true"><img src="/g27/img/wit.svg" alt="" width="784" height="167" loading="lazy"><i></i></div>
 </div></footer>
 
 <script src="/g27/basis.js"></script>
-<script>
-{
-  document.querySelectorAll('.rg').forEach(e => requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add('in'))))
-  // De foto tussen vijvers en tuinen groeit met de scroll vol beeld
-  const venster = document.querySelector('.venster'), hoofd = venster.querySelector('.hoofd')
-  if (!RUST) lus((y, W, H) => {
-    const t = 1 - zacht(klem((y - venster.offsetTop + H * .35) / (H * 1.1))), smal = W < 768
-    hoofd.style.clipPath = `inset(${t * H * (smal ? .24 : .18)}px ${t * W * (smal ? .14 : .26)}px round ${6 * t}px)`
-  })
-}
-</script>
+<script>document.querySelectorAll('.rg').forEach(e => requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add('in'))))</script>
 </body>
 </html>
