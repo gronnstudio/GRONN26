@@ -1,36 +1,17 @@
 import { Kopieer } from "@/components/kopieer"
 import { T, type Tekst } from "@/components/taal"
 import { BUSINESS } from "@/lib/business"
-import { FAMILIE } from "@/lib/familie"
 
-const LINKS: [{ nl: string; en: string }, [string, Tekst][]][] = [
-  [{ nl: "Diensten", en: "Services" }, [
-    ["/vijvers/aanleggen", { nl: "Vijver aanleggen", en: "Building a pond" }],
-    ["/vijvers/renoveren-en-onderhoud", { nl: "Renovatie en onderhoud", en: "Renovation and maintenance" }],
-    ["/vijvers/waterval-en-beekloop", { nl: "Waterval en beekloop", en: "Waterfall and stream" }],
-    ["/werk", { nl: "Werk", en: "Work" }],
-    ["/prijzen", { nl: "Prijzen", en: "Prices" }],
-  ]],
-  [{ nl: "Studio", en: "Studio" }, [
-    ["/over", { nl: "Over mij", en: "About me" }],
-    ["/journaal", { nl: "Journaal", en: "Journal" }],
-    ["/shop", "Shop"],
-    ["/tuinen/cadeaubon", { nl: "Cadeaubon", en: "Gift card" }],
-    ["/faq", { nl: "Veelgestelde vragen", en: "FAQ" }],
-  ]],
-  [{ nl: "Volgen", en: "Follow" }, [
-    [BUSINESS.instagram, "Instagram"],
-    [BUSINESS.linkedin, "LinkedIn"],
-    [BUSINESS.whatsapp, "WhatsApp"],
-    ...FAMILIE.map((f): [string, Tekst] => [f.href, f.naam]),
-  ]],
-  [{ nl: "Service", en: "Service" }, [
-    ["/kennismaken", { nl: "Kennismaken", en: "Get in touch" }],
-    ["/privacy", "Privacy"],
-    ["/voorwaarden", { nl: "Voorwaarden", en: "Terms" }],
-    ["/herroeping", { nl: "Herroeping", en: "Withdrawal" }],
-    ["/dashboard", "Dashboard"],
-  ]],
+// Alleen wat niet al in het menu staat (Nick, 28 dec 2026).
+const LINKS: [string, Tekst][] = [
+  [BUSINESS.instagram, "Instagram"],
+  [BUSINESS.linkedin, "LinkedIn"],
+  ["/faq", { nl: "Veelgestelde vragen", en: "FAQ" }],
+  ["/tuinen/cadeaubon", { nl: "Cadeaubon", en: "Gift card" }],
+  ["/privacy", "Privacy"],
+  ["/voorwaarden", { nl: "Voorwaarden", en: "Terms" }],
+  ["/herroeping", { nl: "Herroeping", en: "Withdrawal" }],
+  ["/dashboard", "Dashboard"],
 ]
 
 // De voet van de nieuwe site, voor de pagina's die hier blijven draaien. Zelfde
@@ -52,13 +33,8 @@ export function G27Voet() {
             <Kopieer label="Btw" waarde={BUSINESS.btw} kaal />
           </div>
         </div>
-        <nav className="g-voet-meer" aria-label="Alle pagina’s">
-          {LINKS.map(([kop, rij]) => (
-            <div key={kop.nl}>
-              <p><T t={kop} /></p>
-              {rij.map(([href, naam]) => <a key={href} href={href} rel={href === "/dashboard" ? "nofollow" : undefined}><T t={naam} /></a>)}
-            </div>
-          ))}
+        <nav className="g-voet-meer" aria-label="Meer">
+          {LINKS.map(([href, naam]) => <a key={href} href={href} rel={href === "/dashboard" ? "nofollow" : undefined}><T t={naam} /></a>)}
         </nav>
         <div className="g-voet-naam" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -69,8 +69,7 @@ html:not(.gescrold,.kan-terug) .boven{opacity:0;visibility:hidden;translate:0 12
 .kp span{min-width:3.4em;color:var(--licht)}.kp b{font-weight:500}
 .kp svg{flex:none;width:18px;height:18px;margin-left:auto;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
 .kp:hover svg{opacity:1}.kp .ja,.kp.ok .nee{display:none}.kp.ok .ja{display:block;stroke:var(--oranje);stroke-width:2.4;opacity:1}
-.meer{display:grid;grid-template-columns:repeat(4,1fr);gap:28px clamp(20px,3vw,48px);margin-top:clamp(40px,6vh,72px)}
-.meer p{margin:0 0 6px;font-size:calc(16px*var(--t,1));font-weight:600}
+.meer{display:grid;grid-template-columns:repeat(4,1fr);column-gap:clamp(20px,3vw,48px);margin-top:clamp(40px,6vh,72px)}
 .meer a{display:flex;align-items:center;width:max-content;max-width:100%;min-height:44px;padding-block:5px;color:var(--licht);font-size:calc(16px*var(--t,1));line-height:1.3}
 .meer a:hover{color:var(--creme)}
 .voet.slank .meer{padding-top:56px}
