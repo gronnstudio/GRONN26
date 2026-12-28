@@ -119,7 +119,11 @@ document.addEventListener('click', e => {
   const komeet = `<svg class="komeet" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<rect width="100%" height="100%" pathLength="1" stroke-opacity="${((i + 1) / 14) ** 1.5}" stroke-dasharray="0 ${i * .01} .01 ${.99 - i * .01}"/>`).join('')}</svg>`
   const ring = (w, h) => `<svg class="ring" viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="${h / 2 - 2}" pathLength="1"/></svg>`
   const golf = '<i class="golf" aria-hidden="true"><b></b><b></b><b></b><b></b></i>'
-  document.body.insertAdjacentHTML('afterbegin', PROEF ? logo : `${logo}
+  const inhoud = document.querySelector('main')
+  inhoud.id ||= 'inhoud'
+  inhoud.tabIndex = -1
+  document.body.insertAdjacentHTML('afterbegin', PROEF ? logo : `<a class="spring" href="#${inhoud.id}">${T('Naar de inhoud')}</a>
+${logo}
 <nav class="dock" aria-label="${T('Menu')}">
 ${komeet}<i class="wijzer" aria-hidden="true"></i>
 ${Object.keys(MENU).map(id => link(id, 'desk', MENU[id][0])).join('')}
@@ -133,10 +137,10 @@ ${['werk', 'studio', 'prijzen'].map(id => link(id, 'tel', icoon(id), MENU[id][0]
 <button type="button" data-paneel="toegankelijk">${T('Toegankelijkheid')}${icoon('toegankelijk')}</button>
 <button type="button" data-paneel="cookies">Cookies${icoon('cookies')}</button></div>
 <div class="zij" role="group" aria-label="${T('Geluid en weergave')}">
-<button type="button" data-geluid aria-pressed="false">${golf}<span>${T('Geluid')}</span></button>
-<button type="button" data-paneel="weergave">${icoon('weergave')}<span>${T('Instellingen')}</span></button>
-<button type="button" data-paneel="toegankelijk">${icoon('toegankelijk')}<span>${T('Toegankelijkheid')}</span></button>
-<button type="button" data-paneel="cookies">${icoon('cookies')}<span>Cookies</span></button>
+<button type="button" data-geluid aria-pressed="false" aria-label="${T('Geluid')}">${golf}<span>${T('Geluid')}</span></button>
+<button type="button" data-paneel="weergave" aria-label="${T('Instellingen')}">${icoon('weergave')}<span>${T('Instellingen')}</span></button>
+<button type="button" data-paneel="toegankelijk" aria-label="${T('Toegankelijkheid')}">${icoon('toegankelijk')}<span>${T('Toegankelijkheid')}</span></button>
+<button type="button" data-paneel="cookies" aria-label="Cookies">${icoon('cookies')}<span>Cookies</span></button>
 </div>`)
 
   const io = new IntersectionObserver(rij => rij.forEach(e => {
@@ -155,12 +159,18 @@ if (!RUST) {
 }
 document.querySelectorAll('.op,.regels:not(.rg)').forEach(e => io.observe(e))
 
+  // Escape haalt een label bij de knoppen linksonder weg, tot je er opnieuw op gaat staan
+  const zij = document.querySelector('.zij')
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.documentElement.classList.add('tipweg') })
+  for (const e of ['pointerover', 'focusin']) zij?.addEventListener(e, ev => { if (ev.target.localName !== 'span') document.documentElement.classList.remove('tipweg') })
+
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]')
     if (!a || e.defaultPrevented) return
     e.preventDefault()
     const behavior = RUST ? 'auto' : 'smooth', doel = document.getElementById(a.hash.slice(1))
-    if (doel && a.hash !== '#top') doel.scrollIntoView({ behavior })
+    if (a.className === 'spring') doel.focus()
+    else if (doel && a.hash !== '#top') doel.scrollIntoView({ behavior })
     else scrollTo({ top: 0, behavior })
   })
 }

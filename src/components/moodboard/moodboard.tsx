@@ -15,6 +15,13 @@ import { DEEL, isVideo, MAX_MINUTEN, MAX_VIDEOS, maakVideo, NietGelukt } from ".
 import { adresVan, haalFilm, haalOp, sleutelUitAdres, zetOnline } from "./online"
 import "./moodboard.css"
 
+const STAPPEN = [
+  { naam: { nl: "Naar links", en: "Move left" }, draai: 180, x: -40, y: 0 },
+  { naam: { nl: "Omhoog", en: "Move up" }, draai: 270, x: 0, y: -40 },
+  { naam: { nl: "Omlaag", en: "Move down" }, draai: 90, x: 0, y: 40 },
+  { naam: { nl: "Naar rechts", en: "Move right" }, draai: 0, x: 40, y: 0 },
+]
+
 const MAX_STUKKEN = 60
 const MIN_B = 80
 const klem = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
@@ -663,6 +670,12 @@ export function Moodboard() {
             <button type="button" onClick={() => schaal(stuk.id, 1.2)}><T t={{ nl: "Groter", en: "Larger" }} /></button>
             <button type="button" onClick={() => naarVoren(stuk.id)}><T t={{ nl: "Bovenop", en: "On top" }} /></button>
             <button type="button" onClick={() => haalWeg(stuk.id)}><T t={{ nl: "Weghalen", en: "Remove" }} /></button>
+            {/* Verplaatsen zonder slepen (WCAG 2.5.7) */}
+            {STAPPEN.map(({ naam, draai, x, y }) => (
+              <button key={draai} type="button" aria-label={t(naam)} onClick={() => wijzig(stuk.id, (s) => ({ ...s, x: s.x + x, y: s.y + y }))}>
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ rotate: `${draai}deg` }}><path d="M3 8h10M9 4l4 4-4 4" /></svg>
+              </button>
+            ))}
           </div>
         ) : null}
       </div>

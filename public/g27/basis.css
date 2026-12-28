@@ -9,14 +9,18 @@ img{display:block;width:100%;height:100%;object-fit:cover}
 /* foto's niet te slepen, te selecteren of vast te houden; rechtsklikken vangt basis.js op */
 img,picture,canvas,video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 a{color:inherit;text-decoration:none}
-a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--oranje);outline-offset:4px;border-radius:6px}
+/* zwart en oranje samen: zo valt de focusrand op crème én op zwart op (WCAG 1.4.11) */
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--oranje);outline-offset:3px;box-shadow:0 0 0 3px #141412}
+main:focus{outline:0}
+.spring{position:fixed;z-index:60;top:12px;left:12px;padding:14px 22px;border-radius:99px;background:#141412;color:#F5F0E6;font-weight:600}
+.spring:not(:focus){clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden;white-space:nowrap}
 .w{padding-inline:var(--zij)}
 .rg{display:block}
 .stip::after{content:"";display:inline-block;width:.13em;height:.13em;border-radius:50%;background:var(--oranje);margin-left:.07em}
 .knop{display:inline-flex;align-items:center;min-height:52px;padding:0 28px;border-radius:99px;background:var(--oranje);color:var(--zwart);font-weight:600;font-size:calc(16px*var(--t,1));transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .knop:hover{transform:scale(1.03)}
 .link{white-space:nowrap;display:inline-flex;align-items:center;min-height:44px;font-weight:600;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 9px)/100% 1px no-repeat}
-.logo{position:absolute;z-index:40;top:24px;left:var(--zij);width:104px;height:22px}
+.logo{position:absolute;z-index:40;top:24px;left:var(--zij);width:104px;height:24px}
 .logo img{position:absolute;inset:0;object-fit:contain;object-position:left;transition:opacity .4s}
 .logo .wit{opacity:0}.op-donker .logo .wit{opacity:1}.op-donker .logo .zwart{opacity:0}
 .dock{position:fixed;z-index:50;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:6px;border-radius:99px;background:var(--zwart);color:var(--creme);font-size:14px;font-weight:500;box-shadow:0 0 0 1px #ffffff26}
@@ -83,7 +87,7 @@ html:not(.gescrold,.kan-terug) .boven{opacity:0;visibility:hidden;translate:0 12
 /* De Ø uit het woordmerk als venster op de tuin */
 .voetnaam i{position:absolute;left:39.732%;top:.6%;width:19.388%;height:98.5%;background:url(/g27/img/voet-tuin.jpg) center/cover;--m:url(/g27/img/wit.svg) 49.288% 40%/515.79% 101.52% no-repeat;-webkit-mask:var(--m);mask:var(--m)}
 @media(max-width:1023px){.voet .bo{grid-template-columns:1fr}.voet .on{grid-template-columns:1fr 1fr}}
-@media(max-width:767px){.voet .on{grid-template-columns:1fr}.voetlinks{grid-template-columns:1fr 1fr}.brief div{padding-left:18px}.brief button{padding:0 16px}}
+@media(max-width:767px){.voet .on{grid-template-columns:1fr}.voetlinks{grid-template-columns:repeat(2,minmax(0,1fr));overflow-wrap:anywhere}.brief div{padding-left:18px}.brief button{padding:0 16px}}
 .voet .regel a{display:inline-flex;align-items:center;min-height:44px;margin-block:-10px}
 .voet .regel{display:flex;flex-wrap:wrap;gap:12px 48px;margin-top:clamp(70px,14vh,150px);padding-top:26px;border-top:1px solid #ffffff2e;color:var(--licht);font-size:calc(15px*var(--t,1))}
 .op{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
@@ -137,7 +141,9 @@ main{overflow-x:clip}
 /* geluid staat in het paneel Weergave; hier alleen om het uit te zetten zolang het speelt */
 html:not(.klinkt) .zij [data-geluid]{display:none}
 .zij button:is(:hover,:focus-visible) span{opacity:1;visibility:visible}
-.zij button.open span{opacity:0}
+.zij button.open span,.tipweg .zij button span{opacity:0;visibility:hidden}
+/* de muis mag naar het label toe; Escape haalt het weg (WCAG 1.4.13) */
+.zij button:hover span{pointer-events:auto}.zij span::after{content:"";position:absolute;inset:100% 0 -14px}
 .menu button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0 20px;border:0;border-radius:99px;background:none;color:inherit;font:inherit;cursor:pointer}
 .menu hr{height:1px;margin:8px 20px;border:0;background:#ffffff26}
 .paneel{position:fixed;inset:auto auto 92px 24px;width:min(calc(100% - 32px),400px);max-height:calc(100dvh - 116px);overflow:auto;padding:26px;border:0;border-radius:28px;background:var(--zwart);color:var(--creme);font-size:16px;line-height:1.4;box-shadow:0 0 0 1px #ffffff26;opacity:0;transform:translateY(14px);transition:opacity .3s,transform .35s cubic-bezier(.2,.8,.2,1),display .35s allow-discrete,overlay .35s allow-discrete}
