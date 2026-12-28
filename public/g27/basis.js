@@ -1,5 +1,7 @@
 // Gedeeld door alle pagina's: menu, logo, zacht opkomen en één scroll-lus.
-const RUST = matchMedia('(prefers-reduced-motion: reduce)').matches
+const TALEN = false // aan zodra de Engelse en Duitse pagina's er staan
+const WEERGAVE = TALEN ? 'Weergave en taal' : 'Weergave'
+const RUST = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('stil')
 const klem = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 const mix = (a, b, t) => a + (b - a) * t
 const zacht = t => t * t * (3 - 2 * t)
@@ -41,6 +43,8 @@ else document.documentElement.classList.add(EINDE ? 'einde' : 'proef')
     prijzen: '<path d="M4 4h8l8 8-8 8-8-8z"/><path d="M8.5 8.5h.01"/>',
     menu: '<path d="M7 7h.01M17 7h.01M7 17h.01M17 17h.01" stroke-width="4"/>',
     omhoog: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+    weergave: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/>',
+    toegankelijk: '<circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="7.4" r=".9" fill="currentColor"/><path d="M7.6 10.2l4.4 1 4.4-1M12 11.2v3l-2 4M12 14.2l2 4"/>',
   }
   const hier = document.body.dataset.pagina
   const icoon = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICOON[n]}</svg>`
@@ -51,6 +55,7 @@ else document.documentElement.classList.add(EINDE ? 'einde' : 'proef')
   // De komeet: streepjes van uitgedoofd naar fel die samen over de rand lopen
   const komeet = `<svg class="komeet" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<rect width="100%" height="100%" pathLength="1" stroke-opacity="${((i + 1) / 14) ** 1.5}" stroke-dasharray="0 ${i * .01} .01 ${.99 - i * .01}"/>`).join('')}</svg>`
   const ring = (w, h) => `<svg class="ring" viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="${h / 2 - 2}" pathLength="1"/></svg>`
+  const golf = '<i class="golf" aria-hidden="true"><b></b><b></b><b></b><b></b></i>'
   document.body.insertAdjacentHTML('afterbegin', PROEF ? logo : `${logo}
 <nav class="dock" aria-label="${T('Menu')}">
 ${komeet}<i class="wijzer" aria-hidden="true"></i>
@@ -60,7 +65,15 @@ ${['werk', 'studio', 'prijzen'].map(id => link(id, 'tel', icoon(id), MENU[id][0]
 <a class="tel omhoog" href="#top" aria-label="${T('Naar boven')}">${ring(56, 44)}${icoon('omhoog')}</a>
 </nav>
 <a class="boven omhoog" href="#top" aria-label="${T('Naar boven')}">${ring(56, 56)}${icoon('omhoog')}</a>
-<div class="menu" id="menu" popover>${Object.keys(MENU).map(id => link(id, '', MENU[id][0])).join('')}</div>`)
+<div class="menu" id="menu" popover>${Object.keys(MENU).map(id => link(id, '', MENU[id][0])).join('')}<hr>
+<button type="button" data-paneel="weergave">${T(WEERGAVE)}${icoon('weergave')}</button>
+<button type="button" data-paneel="toegankelijk">${T('Toegankelijkheid')}${icoon('toegankelijk')}</button>
+<button type="button" data-geluid aria-pressed="false">${T('Geluid')}${golf}</button></div>
+<div class="zij" role="group" aria-label="${T('Geluid en weergave')}">
+<button type="button" data-geluid aria-pressed="false">${golf}<span>${T('Geluid')}</span></button>
+<button type="button" data-paneel="weergave">${icoon('weergave')}<span>${T(WEERGAVE)}</span></button>
+<button type="button" data-paneel="toegankelijk">${icoon('toegankelijk')}<span>${T('Toegankelijkheid')}</span></button>
+</div>`)
 
   const io = new IntersectionObserver(rij => rij.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) }
@@ -92,6 +105,38 @@ document.querySelectorAll('.op,.regels:not(.rg)').forEach(e => io.observe(e))
 for (const e of ['contextmenu', 'dragstart']) document.addEventListener(e, ev => {
   if (document.elementsFromPoint(ev.clientX, ev.clientY).slice(0, 6).some(n => /^(img|canvas|video|picture)$/.test(n.localName))) ev.preventDefault()
 })
+
+// Weergave (taal en kleur) en toegankelijkheid. Toepassen en bewaren doet weergave.js.
+if (self === top) {
+  const keus = (naam, titel, rij) => `<fieldset><legend>${titel}</legend><div class="keus">${rij.map(([w, t]) => `<label><input type="radio" name="${naam}" value="${w}">${t}</label>`).join('')}</div></fieldset>`
+  const schakel = (naam, titel) => `<label class="schakel"><span>${titel}</span><input type="checkbox" role="switch" name="${naam}"></label>`
+  const taal = (pad, naam, kort) => `<a href="${pad + (pad && HIER === '/' ? '' : HIER)}" lang="${kort}" hreflang="${kort}"${pad === TAALPAD ? ' aria-current="true"' : ''}>${naam}</a>`
+  document.body.insertAdjacentHTML('beforeend', `<form class="paneel" id="weergave" popover aria-label="${T(WEERGAVE)}"><h2>${T('Weergave')}</h2>
+${TALEN ? `<fieldset><legend>${T('Taal')}</legend><div class="keus">${taal('', 'Nederlands', 'nl')}${taal('/en', 'English', 'en')}${taal('/de', 'Deutsch', 'de')}</div></fieldset>` : ''}
+${keus('kleur', T('Kleur'), [['licht', T('Licht')], ['donker', T('Donker')], ['auto', T('Auto')]])}
+<p>${T('Auto: overdag licht, tussen 19:00 en 07:00 donker.')}</p></form>
+<form class="paneel" id="toegankelijk" popover aria-label="${T('Toegankelijkheid')}"><h2>${T('Toegankelijkheid')}</h2>
+${keus('tekst', T('Tekstgrootte'), TEKSTSTAPPEN.map((p, i) => [i, p + '%']))}
+${schakel('contrast', T('Meer contrast'))}${schakel('onderstreep', T('Links onderstrepen'))}${schakel('ruim', T('Meer ruimte tussen de regels'))}${schakel('letter', T('Eenvoudig lettertype'))}${schakel('beweging', T('Minder beweging'))}
+<p>${T('Werkt er iets niet voor jou? Mail')} <a href="mailto:hello@gronn.studio">hello@gronn.studio</a>.</p>
+<button type="button" class="herstel">${T('Standaard herstellen')}</button></form>`)
+  const panelen = [...document.querySelectorAll('.paneel')], knoppen = [...document.querySelectorAll('[data-paneel]')]
+  const vul = () => { const s = leesStand(); for (const f of panelen) for (const i of f.elements) if (i.name) i.type === 'radio' ? i.checked = i.value === String(s[i.name]) : i.checked = s[i.name] }
+  const kies = s => {
+    const beweging = leesStand().beweging !== s.beweging
+    bewaarStand(s)
+    // De hele pagina is op beweging gebouwd: opnieuw laden is dan het eerlijkst. De browser onthoudt waar je was.
+    if (beweging) location.reload()
+  }
+  for (const k of knoppen) k.addEventListener('click', () => { vul(); document.getElementById('menu')?.hidePopover(); document.getElementById(k.dataset.paneel).togglePopover() })
+  for (const f of panelen) {
+    f.addEventListener('submit', e => e.preventDefault())
+    f.addEventListener('change', e => { const i = e.target; kies({ ...leesStand(), [i.name]: i.type === 'checkbox' ? i.checked : i.name === 'tekst' ? +i.value : i.value }) })
+    f.addEventListener('toggle', e => { for (const k of knoppen) if (k.dataset.paneel === f.id) k.classList.toggle('open', e.newState === 'open') })
+  }
+  document.querySelector('.herstel').addEventListener('click', () => { const s = { ...leesStand(), ...STANDAARD, kleur: leesStand().kleur }; kies(s); vul() })
+  document.head.append(Object.assign(document.createElement('script'), { src: '/g27/geluid.js' }))
+}
 
 // teken(scroll, breedte, hoogte) loopt alleen als er gescrold of van maat veranderd is
 function lus(teken) {
@@ -292,7 +337,7 @@ if (!PROEF) {
   // per seconde. Zo vliegt een los draaiend wiel niet over drie delen heen. Boven en bij de voet stopt hij eerst.
   const SNEL = 1.8, VOORUIT = .7
   if (!RUST && !EINDE && matchMedia('(hover:hover) and (pointer:fine)').matches) {
-    let naar = null, plek = 0, vorig = 0, laatste = 0, vanBoven = false, vanVoet = false
+    let naar = null, plek = 0, vorig = 0, laatste = 0, vanBoven = 0, vanVoet = 0
     const loop = nu => {
       if (naar === null) return
       // Iets anders verzet de pagina (toets, scrollbalk, knop): dan laten wij los
@@ -312,16 +357,19 @@ if (!PROEF) {
       e.preventDefault()
       const H = innerHeight, d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? H : 1), nu = performance.now()
       const voetPlek = deur ? begin() : Infinity
-      // Een nieuwe beweging, of het uitlopen van de vorige?
-      if (e.timeStamp - laatste > 220) { vanBoven = scrollY < 1; vanVoet = scrollY > voetPlek - 2 }
+      // Een vlaag stopt eerst bovenaan of bij de voet. Wie daar doorscrolt gaat na een tel vanzelf verder.
+      const nieuw = e.timeStamp - laatste > 180, mag = sinds => sinds && (nieuw || e.timeStamp - sinds > 350)
       laatste = e.timeStamp
+      vanBoven = scrollY < 1 ? vanBoven || e.timeStamp : 0
+      vanVoet = scrollY > voetPlek - 2 ? vanVoet || e.timeStamp : 0
+      const magTerug = v || mag(vanBoven), magDoor = t || mag(vanVoet)
       if (weg) return
-      if (scrollY < 1 && d < 0) { if (vanBoven) trek?.(-d / (H * .75)); return }
+      if (scrollY < 1 && d < 0) { if (magTerug) trek?.(-d / (H * .75)); return }
       if (v && d > 0) return trek(-d / (H * .75))
       const loopt = naar !== null
       if (!loopt) { plek = scrollY; vorig = nu }
       const eind = html.scrollHeight - H
-      naar = klem(klem((loopt ? naar : plek) + d, plek - VOORUIT * H, plek + VOORUIT * H), 0, vanVoet ? eind : Math.min(eind, voetPlek))
+      naar = klem(klem((loopt ? naar : plek) + d, plek - VOORUIT * H, plek + VOORUIT * H), 0, magDoor ? eind : Math.min(eind, voetPlek))
       if (!loopt) requestAnimationFrame(loop)
     }, { passive: false })
   }

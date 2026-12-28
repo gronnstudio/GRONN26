@@ -20,30 +20,25 @@
 <link rel="stylesheet" href="/g27/project.css">
 <style>
 .kopstuk{padding-block:clamp(110px,22vh,210px) clamp(50px,10vh,110px)}
-.kopstuk p{margin-top:clamp(22px,4vh,40px);font-size:clamp(19px,1.7vw,25px);line-height:1.5;font-weight:300;max-width:31em}
+.kopstuk p{margin-top:clamp(22px,4vh,40px);font-size:calc(clamp(19px,1.7vw,25px)*var(--t,1));line-height:1.5;font-weight:300;max-width:31em}
 .groep{display:grid;grid-template-columns:4fr 8fr;gap:clamp(30px,6vw,100px);padding-block:clamp(50px,10vh,110px)}
 .kant{position:sticky;top:clamp(60px,12vh,120px);align-self:start}
 .kant p{margin-top:16px;color:var(--grijs);max-width:20em}
 .groep ul{list-style:none;padding:0}
 .post{display:grid;grid-template-columns:1fr auto;gap:8px 32px;padding:clamp(24px,3.8vh,36px) 0;border-top:1px solid var(--lijn)}
-.post h3{font-size:clamp(21px,1.9vw,28px);font-weight:400;letter-spacing:-.02em;line-height:1.25}
-.bedrag{font-size:clamp(17px,1.4vw,20px);font-weight:500;line-height:1.75;font-variant-numeric:tabular-nums}
+.post h3{font-size:calc(clamp(21px,1.9vw,28px)*var(--t,1));font-weight:400;letter-spacing:-.02em;line-height:1.25}
+.bedrag{font-size:calc(clamp(17px,1.4vw,20px)*var(--t,1));font-weight:500;line-height:1.75;font-variant-numeric:tabular-nums}
 .post>div{grid-column:1/-1}
 .post>div p{color:var(--grijs);max-width:36em}
-.post summary{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;font-weight:600;cursor:pointer;list-style:none}
-.post summary::-webkit-details-marker{display:none}
-.post summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 1.5px 1.5px 0;rotate:45deg;translate:0 -2px;transition:rotate .3s,translate .3s}
-.post details[open] summary::after{rotate:225deg;translate:0 2px}
-.post dl{margin:6px 0 14px}
+.post dl{margin:14px 0 6px}.post dl+p{padding-top:8px}
 .post dl>div{display:flex;justify-content:space-between;gap:24px;padding:12px 0}
 .post dl dd{white-space:nowrap;font-variant-numeric:tabular-nums}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .venster{height:210vh}
 .venster>div{position:sticky;top:0;height:100vh;overflow:hidden}
 .venster .hoofd{clip-path:inset(18vh 26vw round 6px)}
 @media(max-width:767px){.groep{grid-template-columns:1fr}.kant{position:static}.post{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.venster,.venster>div{height:auto;position:static}.venster .hoofd{margin-block:40px}.post summary::after{transition:none}}
-</style>
+@media(prefers-reduced-motion:reduce){.venster,.venster>div{height:auto;position:static}.venster .hoofd{margin-block:40px}</style>
+<script src="/g27/weergave.js"></script>
 </head>
 <body data-pagina="prijzen">
 <main>
@@ -53,12 +48,12 @@
 <section class="groep w">
   <div class="kant"><h2 class="stip op">Vijvers</h2><p class="op">Aanleggen, renoveren en het jaar rond onderhouden.</p></div>
   <ul>
-    <li class="post"><h3>Nieuwe vijver of vijverrenovatie</h3><p class="bedrag">vanaf €&nbsp;2.500</p><div><p>Vijvers, beken, watervallen en natte zones. Ik kijk hoe het water door je tuin loopt, hoe het schoon blijft en hoe het regenwater een plek krijgt.</p><details><summary>Alle prijzen<span class="vh"> voor nieuwe vijver of vijverrenovatie</span></summary><dl><div><dt>Nieuwe vijver</dt><dd>vanaf €&nbsp;2.500</dd></div><div><dt>Vijverrenovatie</dt><dd>vanaf €&nbsp;4.500</dd></div></dl></details></div></li>
-    <li class="post"><h3>Vijverdoorlichting</h3><p class="bedrag">€&nbsp;195</p><div><p>Een betaald diagnosebezoek voor een vijver die groen is, lekt, stinkt of waar niets in leeft. Gemeten, niet geraden, en op papier.</p><details><summary>Alle prijzen<span class="vh"> voor vijverdoorlichting</span></summary><dl><div><dt>Vijverdoorlichting</dt><dd>€&nbsp;195</dd></div><div><dt>Tuinscan: bodem, beplanting en waterhuishouding</dt><dd>€&nbsp;175</dd></div><div><dt>Beide</dt><dd>€&nbsp;295</dd></div></dl><p>Ik verreken hem volledig bij een opdracht boven €&nbsp;750.</p></details></div></li>
-    <li class="post"><h3>Onderhoudsabonnement</h3><p class="bedrag">vanaf €&nbsp;45 per maand</p><div><p>Een vijver is geen apparaat dat je installeert en vergeet. Hij verandert elk jaar.</p><details><summary>Alle prijzen<span class="vh"> voor onderhoudsabonnement</span></summary><dl><div><dt>Basis, twee bezoeken per jaar</dt><dd>€&nbsp;45</dd></div><div><dt>Standaard, vier bezoeken per jaar</dt><dd>€&nbsp;85</dd></div><div><dt>Compleet, zes bezoeken per jaar met tuinonderhoud</dt><dd>€&nbsp;165</dd></div></dl><p>Bedragen per maand.</p></details></div></li>
-    <li class="post"><h3>Najaarsbeurt</h3><p class="bedrag">vanaf €&nbsp;250</p><div><p>Slib afgezogen, afgestorven groei teruggeknipt, filter gereinigd en het water gemeten vóór en na.</p><details><summary>Alle prijzen<span class="vh"> voor najaarsbeurt</span></summary><dl><div><dt>Klein, licht onderhouden</dt><dd>€&nbsp;250</dd></div><div><dt>Gemiddeld</dt><dd>€&nbsp;350</dd></div><div><dt>Verwaarloosd</dt><dd>€&nbsp;450 tot €&nbsp;650</dd></div></dl><p>Bij een verwaarloosde vijver krijg je de prijs pas nadat ik ben komen kijken.</p></details></div></li>
-    <li class="post"><h3>Bladnet plaatsen</h3><p class="bedrag">vanaf €&nbsp;125</p><div><p>Een net over de vijver vóór de bladval, en er in december weer af.</p><details><summary>Alle prijzen<span class="vh"> voor bladnet plaatsen</span></summary><dl><div><dt>Tot 15&nbsp;m²</dt><dd>€&nbsp;125</dd></div><div><dt>15 tot 35&nbsp;m²</dt><dd>€&nbsp;175</dd></div><div><dt>Meer dan 35&nbsp;m²</dt><dd>€&nbsp;250</dd></div></dl><p>Het ophalen in december zit erbij.</p></details></div></li>
-    <li class="post"><h3>Winterklaar maken</h3><p class="bedrag">vanaf €&nbsp;95</p><div><p>Techniek eruit, ijsvrijhouder erin. Zo komt de vijver de kou door.</p><details><summary>Alle prijzen<span class="vh"> voor winterklaar maken</span></summary><dl><div><dt>Basis</dt><dd>€&nbsp;95</dd></div><div><dt>Met bladnet ophalen</dt><dd>€&nbsp;135</dd></div><div><dt>Met ijsvrijhouder</dt><dd>€&nbsp;150</dd></div><div><dt>Alles</dt><dd>€&nbsp;185</dd></div></dl></details></div></li>
+    <li class="post"><h3>Nieuwe vijver of vijverrenovatie</h3><p class="bedrag">vanaf €&nbsp;2.500</p><div><p>Vijvers, beken, watervallen en natte zones. Ik kijk hoe het water door je tuin loopt, hoe het schoon blijft en hoe het regenwater een plek krijgt.</p><dl><div><dt>Nieuwe vijver</dt><dd>vanaf €&nbsp;2.500</dd></div><div><dt>Vijverrenovatie</dt><dd>vanaf €&nbsp;4.500</dd></div></dl></div></li>
+    <li class="post"><h3>Vijverdoorlichting</h3><p class="bedrag">€&nbsp;195</p><div><p>Een betaald diagnosebezoek voor een vijver die groen is, lekt, stinkt of waar niets in leeft. Gemeten, niet geraden, en op papier.</p><dl><div><dt>Vijverdoorlichting</dt><dd>€&nbsp;195</dd></div><div><dt>Tuinscan: bodem, beplanting en waterhuishouding</dt><dd>€&nbsp;175</dd></div><div><dt>Beide</dt><dd>€&nbsp;295</dd></div></dl><p>Ik verreken hem volledig bij een opdracht boven €&nbsp;750.</p></div></li>
+    <li class="post"><h3>Onderhoudsabonnement</h3><p class="bedrag">vanaf €&nbsp;45 per maand</p><div><p>Een vijver is geen apparaat dat je installeert en vergeet. Hij verandert elk jaar.</p><dl><div><dt>Basis, twee bezoeken per jaar</dt><dd>€&nbsp;45</dd></div><div><dt>Standaard, vier bezoeken per jaar</dt><dd>€&nbsp;85</dd></div><div><dt>Compleet, zes bezoeken per jaar met tuinonderhoud</dt><dd>€&nbsp;165</dd></div></dl><p>Bedragen per maand.</p></div></li>
+    <li class="post"><h3>Najaarsbeurt</h3><p class="bedrag">vanaf €&nbsp;250</p><div><p>Slib afgezogen, afgestorven groei teruggeknipt, filter gereinigd en het water gemeten vóór en na.</p><dl><div><dt>Klein, licht onderhouden</dt><dd>€&nbsp;250</dd></div><div><dt>Gemiddeld</dt><dd>€&nbsp;350</dd></div><div><dt>Verwaarloosd</dt><dd>€&nbsp;450 tot €&nbsp;650</dd></div></dl><p>Bij een verwaarloosde vijver krijg je de prijs pas nadat ik ben komen kijken.</p></div></li>
+    <li class="post"><h3>Bladnet plaatsen</h3><p class="bedrag">vanaf €&nbsp;125</p><div><p>Een net over de vijver vóór de bladval, en er in december weer af.</p><dl><div><dt>Tot 15&nbsp;m²</dt><dd>€&nbsp;125</dd></div><div><dt>15 tot 35&nbsp;m²</dt><dd>€&nbsp;175</dd></div><div><dt>Meer dan 35&nbsp;m²</dt><dd>€&nbsp;250</dd></div></dl><p>Het ophalen in december zit erbij.</p></div></li>
+    <li class="post"><h3>Winterklaar maken</h3><p class="bedrag">vanaf €&nbsp;95</p><div><p>Techniek eruit, ijsvrijhouder erin. Zo komt de vijver de kou door.</p><dl><div><dt>Basis</dt><dd>€&nbsp;95</dd></div><div><dt>Met bladnet ophalen</dt><dd>€&nbsp;135</dd></div><div><dt>Met ijsvrijhouder</dt><dd>€&nbsp;150</dd></div><div><dt>Alles</dt><dd>€&nbsp;185</dd></div></dl></div></li>
   </ul>
 </section>
 

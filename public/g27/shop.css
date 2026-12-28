@@ -1,19 +1,19 @@
 /* Shop: overzicht en losse pakketten */
 .kopstuk{padding-block:clamp(110px,22vh,210px) clamp(50px,10vh,110px)}
-.kopstuk p{margin-top:clamp(22px,4vh,40px);font-size:clamp(19px,1.7vw,25px);line-height:1.5;font-weight:300;max-width:31em}
+.kopstuk p{margin-top:clamp(22px,4vh,40px);font-size:calc(clamp(19px,1.7vw,25px)*var(--t,1));line-height:1.5;font-weight:300;max-width:31em}
 .etalage{display:grid;grid-template-columns:1fr 1fr;gap:clamp(50px,10vh,110px) clamp(16px,2.4vw,40px);list-style:none}
 .etalage a{display:grid;grid-template-columns:1fr auto;gap:4px 20px}
 .etalage .f{grid-column:1/-1;aspect-ratio:4/3;overflow:hidden;border-radius:6px;margin-bottom:14px}
 .etalage img{transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
 .etalage a:hover img{transform:scale(1.03)}
-.etalage h2{font-size:clamp(23px,2.1vw,32px);font-weight:300;letter-spacing:-.028em;line-height:1.2}
+.etalage h2{font-size:calc(clamp(23px,2.1vw,32px)*var(--tk,1));font-weight:300;letter-spacing:-.028em;line-height:1.2}
 .etalage .prijs{font-weight:500;line-height:1.9;font-variant-numeric:tabular-nums}
 .etalage p{grid-column:1/-1;color:var(--grijs)}
 .meer{display:grid;grid-template-columns:4fr 8fr;gap:clamp(30px,6vw,100px);padding-block:clamp(110px,20vh,220px)}
-.meer h2{font-size:clamp(30px,3.6vw,54px)}
+.meer h2{font-size:calc(clamp(30px,3.6vw,54px)*var(--tk,1))}
 .meer ul{list-style:none;padding:0}
 .meer li{display:grid;grid-template-columns:1fr auto;gap:8px 32px;padding:clamp(24px,3.8vh,36px) 0;border-top:1px solid var(--lijn)}
-.meer h3{font-size:clamp(21px,1.9vw,28px);font-weight:400;letter-spacing:-.02em;line-height:1.25}
+.meer h3{font-size:calc(clamp(21px,1.9vw,28px)*var(--t,1));font-weight:400;letter-spacing:-.02em;line-height:1.25}
 .meer li p{color:var(--grijs);max-width:36em}
 .meer li .prijs{color:inherit;font-weight:500;line-height:1.9}
 .meer li .link{justify-self:start}
@@ -26,7 +26,7 @@
 .kaart .voor{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-weight:500}
 .kaart .voor img{width:min(230px,38vw);height:auto}
 .kaart .binnen{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-bottom:60px}
-.kaart .binnen p{margin:26px 0 34px;max-width:32em;font-size:clamp(17px,1.4vw,21px);font-weight:500}
+.kaart .binnen p{margin:26px 0 34px;max-width:32em;font-size:calc(clamp(17px,1.4vw,21px)*var(--t,1));font-weight:500}
 .knop.zwart{background:var(--zwart);color:var(--creme)}
 .bon .knop:focus-visible{outline-color:var(--zwart)}
 
@@ -38,13 +38,13 @@
 .maten th:first-child{text-align:left}
 .maten thead th{border:0;padding-top:0;color:var(--grijs);font-weight:400}
 .onderknop{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:30px}
-.klein{margin-top:22px;font-size:15px;color:var(--grijs);max-width:34em}
+.klein{margin-top:22px;font-size:calc(15px*var(--t,1));color:var(--grijs);max-width:34em}
 .plan{padding-bottom:clamp(110px,22vh,220px)}
 .plan h2{margin-bottom:clamp(30px,6vh,60px)}
 .plan .bed{display:block;width:100%;height:auto;overflow:visible}
 .planten{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(30px,7vw,120px);list-style:none;padding:0;margin-top:clamp(30px,6vh,60px)}
 .planten li{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:14px;padding:16px 0;border-top:1px solid var(--lijn)}
-.planten b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:12px;font-weight:700}
+.planten b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:calc(12px*var(--t,1));font-weight:700}
 .planten .boom{border:1px dashed}.planten .boom::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
 .planten i{color:var(--grijs)}
 @media(max-width:767px){

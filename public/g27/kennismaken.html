@@ -19,11 +19,11 @@
 <link rel="stylesheet" href="/g27/project.css">
 <style>
 .kennis{display:grid;grid-template-columns:5fr 6fr;gap:clamp(40px,8vw,140px);padding-block:clamp(110px,18vh,180px) clamp(140px,24vh,240px)}
-.kennis h1{font-size:clamp(40px,5vw,80px)}
+.kennis h1{font-size:calc(clamp(40px,5vw,80px)*var(--tk,1))}
 .direct{position:sticky;top:clamp(80px,14vh,140px);align-self:start}
 .direct>p{margin-top:clamp(20px,3vh,32px);color:var(--grijs);max-width:26em}
 .direct ul{list-style:none;padding:0;margin-top:clamp(28px,6vh,64px)}
-.direct li a{display:inline-flex;align-items:center;min-height:48px;font-size:clamp(19px,1.6vw,24px);background:linear-gradient(currentColor,currentColor) 0 calc(100% - 9px)/0 1px no-repeat;transition:background-size .5s cubic-bezier(.2,.7,.2,1)}
+.direct li a{display:inline-flex;align-items:center;min-height:48px;font-size:calc(clamp(19px,1.6vw,24px)*var(--t,1));background:linear-gradient(currentColor,currentColor) 0 calc(100% - 9px)/0 1px no-repeat;transition:background-size .5s cubic-bezier(.2,.7,.2,1)}
 .direct li a:hover{background-size:100% 1px}
 form{display:grid;gap:30px}
 label,legend{font-weight:500}
@@ -36,18 +36,18 @@ fieldset{border:0;padding:0}
 .keuzes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .keuzes label{position:relative;font-weight:400;cursor:pointer}
 .keuzes input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
-.keuzes span{display:flex;align-items:center;min-height:46px;padding:0 18px;border:1px solid #8a8476;border-radius:99px;font-size:15px;transition:background .25s,color .25s}
+.keuzes span{display:flex;align-items:center;min-height:46px;padding:0 18px;border:1px solid #8a8476;border-radius:99px;font-size:calc(15px*var(--t,1));transition:background .25s,color .25s}
 .keuzes input:checked+span{background:var(--zwart);border-color:var(--zwart);color:var(--creme)}
 #foto-kop strong{font-weight:500}
 #foto-stand{margin-top:10px}
 #foto-stand:empty{display:none}
 .keuzes input:focus-visible+span{outline:3px solid var(--oranje);outline-offset:3px}
-.fout{margin-top:8px;font-size:15px;font-weight:600}
+.fout{margin-top:8px;font-size:calc(15px*var(--t,1));font-weight:600}
 .fout:empty{display:none}
 [aria-invalid=true]{border-color:var(--zwart);box-shadow:0 1px 0 var(--zwart)}
 form .knop{justify-self:start;border:0;font-family:inherit;cursor:pointer}
 form .knop:disabled{opacity:.6;cursor:wait}
-.klein{font-size:14px;color:var(--grijs)}
+.klein{font-size:calc(14px*var(--t,1));color:var(--grijs)}
 .klein a{text-decoration:underline;text-underline-offset:3px}
 .val{position:absolute;left:-9999px}
 .klaar h2{outline:0}
@@ -55,6 +55,7 @@ form .knop:disabled{opacity:.6;cursor:wait}
 @media(max-width:767px){.kennis{grid-template-columns:1fr}.direct{position:static}}
 @media(prefers-reduced-motion:reduce){.veld,.keuzes span,.direct li a{transition:none}}
 </style>
+<script src="/g27/weergave.js"></script>
 </head>
 <body data-pagina="kennismaken">
 <main>
