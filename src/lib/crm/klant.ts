@@ -50,6 +50,8 @@ export type Stuk = {
   herinnerd?: string
   /** Uit de lijst gehaald, niet verwijderd (Nick, 28 dec 2026: naar links vegen, net als Gmail). */
   archief?: boolean
+  /** Offerte: het moment waarop de klant de link voor het eerst opende. */
+  bekeken?: string
 }
 
 export type Foto = {

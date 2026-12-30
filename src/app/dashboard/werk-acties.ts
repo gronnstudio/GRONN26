@@ -1,10 +1,12 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { gebeurtenis, wijzigKlanten, type Klant } from "@/lib/beheer/klanten"
+import { gebeurtenis, leesKlanten, wijzigKlanten, type Klant } from "@/lib/beheer/klanten"
 import { plusDagen, vandaagNL } from "@/lib/crm/overzicht"
 import { normaliseerProject, type Project } from "@/lib/crm/project"
 import { eisEigenaar } from "@/lib/crm/toegang"
+import { nieuwPlan } from "./acties"
+import { zetFase } from "./klanten/acties"
 
 // De acties van Vandaag, de klantpagina en de projecten. De rest staat bij klanten, uren en planning.
 
@@ -28,6 +30,24 @@ export async function offerteGevraagd(id: string, dagen: number) {
     const nieuw = { ...k, volgende: k.volgende || "Bellen over de offerte", opvolgen: plusDagen(vandaagNL(), later) }
     return later > 1 ? log(nieuw, "Naar de offerte gevraagd") : nieuw
   })
+}
+
+/** De factuur is ergens anders gemaakt, bijvoorbeeld in DigiBoox: de akkoorde offertes gaan naar het archief. */
+export async function alGefactureerd(id: string) {
+  await pasAan(id, (k) => {
+    if (!k.stukken.some((s) => s.soort === "Offerte" && s.rond && !s.archief)) return k
+    return log({ ...k, stukken: k.stukken.map((s) => (s.soort === "Offerte" && s.rond ? { ...s, archief: true } : s)) }, "Alles is gefactureerd, offerte naar het archief")
+  })
+}
+
+/** Een akkoorde klus krijgt zijn eerste werkdag: in de agenda, en de klant gaat naar Gepland. */
+export async function planKlus(id: string, d: FormData) {
+  await eisEigenaar()
+  const k = (await leesKlanten()).find((x) => x.id === id)
+  if (!k || !/^\d{4}-\d{2}-\d{2}$/.test(veld(d, "datum", 10))) return
+  d.set("wat", `${k.naam}: start klus`)
+  await nieuwPlan(d)
+  await zetFase(id, "Gepland")
 }
 
 /** Gebeld of gesproken: wat er gezegd is op de tijdlijn, en meteen de volgende stap. */

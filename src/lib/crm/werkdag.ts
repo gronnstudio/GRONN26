@@ -1,5 +1,5 @@
 import { klusdagen, onderhoudsbeurten } from "./agenda"
-import { betaalstand, geld, hoortBij, isOpen, type Klant, type KlantFase } from "./klant"
+import { betaalstand, geld, hoortBij, isOpen, type Klant, type KlantFase, type Stuk } from "./klant"
 import { metBtw, type Inkoop } from "./inkoop"
 import { BERICHTEN } from "./mail"
 import { berichtLink, dagenTussen, geldOverzicht, opTeVolgen, plusDagen, vandaagNL } from "./overzicht"
@@ -12,6 +12,8 @@ const hoofd = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 export const OFFERTE_NABELLEN = 3
 /** Een klant zonder volgende stap waar zo lang niets gebeurde, komt vanzelf boven (idee uit Pipedrive). */
 export const STIL_NA = 7
+/** Sinds deze dag wordt bijgehouden of een klant de offerte opende; over oudere offertes weten we niets. */
+const BEKEKEN_SINDS = "2026-12-31"
 /** Hooguit zoveel stille klanten tegelijk, zodat Vandaag kort blijft. */
 const STIL_MAX = 3
 /** Nazorg: twee weken na de oplevering vragen hoe het bevalt. */
@@ -28,7 +30,7 @@ export function metFase(k: Klant, fase: KlantFase, nu: string): Klant {
 
 export type Dagtaak = {
   id: string
-  soort: "stap" | "offerte" | "factuur" | "aanvraag" | "stil" | "agenda"
+  soort: "stap" | "offerte" | "factuur" | "aanvraag" | "klaar" | "plannen" | "stil" | "agenda"
   /** Wat je doet, als opdracht: "Bel de familie Jansen". */
   kop: string
   naam: string
@@ -55,6 +57,13 @@ type Bakje = {
 const euro = (n: number) => `€ ${n.toLocaleString("nl-NL", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`
 const klantPad = (id: string) => `/dashboard/klanten/${id}`
 
+/** "geopend op 2 januari", of dat het nog niet gebeurde. Leeg als we het niet weten. */
+export function geopend(s: Pick<Stuk, "link" | "datum" | "bekeken">, nu: string) {
+  if (!s.bekeken) return s.link && s.datum >= BEKEKEN_SINDS ? "nog niet geopend" : ""
+  const dag = vandaagNL(new Date(s.bekeken))
+  return dag === nu ? "vandaag geopend" : `geopend op ${new Date(`${dag}T12:00:00Z`).toLocaleDateString("nl-NL", { day: "numeric", month: "long", timeZone: "UTC" })}`
+}
+
 function stapKop(naam: string, stap: string) {
   if (stap === NAZORG) return `Vraag ${naam} hoe het bevalt`
   if (/^(na|terug|op)?bel/i.test(stap) || /\b(na|terug|op)?bellen\b/i.test(stap)) return `Bel ${naam}`
@@ -80,7 +89,7 @@ export function dagtaken(klanten: Klant[], stand: Bakje, nu: string, review = ""
     const oud = dagenTussen(s.datum, nu)
     if (s.klant.opvolgen || oud < OFFERTE_NABELLEN || gezien.has(s.klant.id) || !["Aanvraag", "Opname", "Offerte"].includes(s.klant.fase)) return []
     gezien.add(s.klant.id)
-    return [{ id: `offerte-${s.klant.id}`, soort: "offerte" as const, kop: `Vraag ${s.klant.naam} naar de offerte`, naam: s.klant.naam, wat: `Offerte van ${euro(s.bedrag)}, ${oud} dagen geleden, nog geen antwoord`, laat: oud - OFFERTE_NABELLEN, href: klantPad(s.klant.id), klantId: s.klant.id, telefoon: s.klant.telefoon, email: s.klant.email, bericht: overOfferte(s.klant) }]
+    return [{ id: `offerte-${s.klant.id}`, soort: "offerte" as const, kop: `Vraag ${s.klant.naam} naar de offerte`, naam: s.klant.naam, wat: `Offerte van ${euro(s.bedrag)}, ${oud} dagen geleden, ${geopend(s, nu) || "nog geen antwoord"}`, laat: oud - OFFERTE_NABELLEN, href: klantPad(s.klant.id), klantId: s.klant.id, telefoon: s.klant.telefoon, email: s.klant.email, bericht: overOfferte(s.klant) }]
   })
   const facturen: Dagtaak[] = klanten.flatMap((k) =>
     k.stukken.flatMap((s) => {
@@ -90,12 +99,22 @@ export function dagtaken(klanten: Klant[], stand: Bakje, nu: string, review = ""
       return [{ id: `factuur-${s.id}`, soort: "factuur" as const, kop: `Herinner ${k.naam} aan de factuur`, naam: k.naam, wat: `${euro(s.bedrag)} staat nog open`, laat: b.dagen, href: `/dashboard/klanten/${k.id}?tab=stukken`, klantId: k.id, doel: s.id, bedrag: s.bedrag }]
     }),
   )
+  // Het geld dat je het makkelijkst vergeet: de klus is klaar, maar de (laatste) factuur is er nog niet.
+  // Een offerte in het archief telt niet mee, zo gaat de taak ook weg als de factuur ergens anders is gemaakt.
+  const klaar: Dagtaak[] = klanten.flatMap((k) => {
+    const open = geld({ ...k, stukken: k.stukken.filter((s) => s.soort === "Factuur" || !s.archief) }).teFactureren
+    if (k.fase !== "Opgeleverd" || open < 1) return []
+    return [{ id: `klaar-${k.id}`, soort: "klaar", kop: `Maak de factuur voor ${k.naam}`, naam: k.naam, wat: `${euro(open)} staat nog niet op een factuur`, laat: 0, href: `/dashboard/klanten/${k.id}?tab=stukken`, klantId: k.id }]
+  })
+  const plannen: Dagtaak[] = klanten
+    .filter((k) => k.fase === "Akkoord" && !k.volgende && !k.opvolgen && !agendaBij(k, stand, nu).length)
+    .map((k) => ({ id: `plannen-${k.id}`, soort: "plannen", kop: `Plan de klus van ${k.naam}`, naam: k.naam, wat: "Nog geen dag in de agenda", laat: 0, href: klantPad(k.id), klantId: k.id, telefoon: k.telefoon }))
   const aanvragen: Dagtaak[] = stand.aanvragen.filter((a) => !a.klaar).map((a) => ({
     id: `aanvraag-${a.id}`, soort: "aanvraag", kop: `Nieuwe aanvraag van ${a.naam}`, naam: a.naam, wat: a.wat.split("\n")[0] || "Geen bericht erbij", laat: Math.max(0, dagenTussen(vandaagNL(new Date(a.datum)), nu) - 1), href: "/dashboard/aanvragen", doel: a.id, telefoon: a.contact.includes("@") ? "" : a.contact, email: a.contact.includes("@") ? a.contact : "",
     bericht: berichtLink(a.contact.includes("@") ? { telefoon: "", email: a.contact } : { telefoon: a.contact, email: "" }, "Je aanvraag bij GRØNN Studio", BERICHTEN.aanvraag(a.naam)),
   }))
   const stil: Dagtaak[] = klanten
-    .filter((k) => ["Aanvraag", "Opname", "Offerte", "Akkoord"].includes(k.fase) && !k.volgende && !k.opvolgen && !gezien.has(k.id))
+    .filter((k) => ["Aanvraag", "Opname", "Offerte"].includes(k.fase) && !k.volgende && !k.opvolgen && !gezien.has(k.id))
     .map((k) => ({ k, dagen: dagenTussen([...k.activiteit, ...k.stukken].reduce((d, g) => (g.datum > d ? g.datum : d), k.aangemaakt), nu) }))
     .filter(({ k, dagen }) => dagen >= STIL_NA && !agendaBij(k, stand, nu).length)
     .sort((a, b) => b.dagen - a.dagen)
@@ -103,7 +122,7 @@ export function dagtaken(klanten: Klant[], stand: Bakje, nu: string, review = ""
     .map(({ k, dagen }) => ({ id: `stil-${k.id}`, soort: "stil", kop: `Hoe gaat het verder met ${k.naam}?`, naam: k.naam, wat: `Al ${dagen} dagen niets gebeurd en geen volgende stap`, laat: 0, href: klantPad(k.id), klantId: k.id, telefoon: k.telefoon }))
   const agenda: Dagtaak[] = agendaVan(klanten, stand, nu, nu).map((a) => ({ id: `agenda-${a.id}`, soort: "agenda", kop: a.wat, naam: a.wat, wat: "Staat vandaag in de agenda", laat: 0, href: a.href }))
   const opLaat = (a: Dagtaak, b: Dagtaak) => b.laat - a.laat
-  return [...aanvragen.sort(opLaat), ...[...stappen, ...offertes, ...facturen].sort(opLaat), ...agenda, ...stil]
+  return [...aanvragen.sort(opLaat), ...[...stappen, ...offertes, ...facturen, ...klaar, ...plannen].sort(opLaat), ...agenda, ...stil]
 }
 
 /** Heeft iemand meer facturen open, dan is dat één ding om te doen: één herinnering voor alles samen. */

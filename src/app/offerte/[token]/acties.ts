@@ -1,7 +1,10 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { gebeurtenis, wijzigKlanten } from "@/lib/beheer/klanten"
+import { cookies } from "next/headers"
+import { gebeurtenis, leesKlanten, wijzigKlanten } from "@/lib/beheer/klanten"
+import type { Klant } from "@/lib/crm/klant"
+import { KOEKJE, isEigenaar } from "@/lib/eigenaar"
 import { leesOfferte, verlopen, wijzigOfferte } from "@/lib/crm/offerte"
 
 // De klant zegt akkoord via de privélink. Wie de link heeft mag dit; meer kan
@@ -28,4 +31,20 @@ export async function geefAkkoord(token: string, d: FormData) {
   )
   revalidatePath(`/offerte/${token}`)
   revalidatePath("/dashboard", "layout")
+}
+
+/** De klant heeft de offerte voor zich. Alleen de eerste keer telt, en nooit als Nick zelf kijkt. */
+export async function offerteGeopend(token: string) {
+  if (await isEigenaar((await cookies()).get(KOEKJE)?.value)) return
+  const o = await leesOfferte(token)
+  if (!o || o.status !== "open") return
+  const nieuw = (k: Klant) => k.id === o.klantId && k.stukken.some((s) => s.link === token && !s.bekeken)
+  if (!(await leesKlanten()).some(nieuw)) return
+  await wijzigKlanten((lijst) =>
+    lijst.map((k) =>
+      nieuw(k)
+        ? { ...k, stukken: k.stukken.map((s) => (s.link === token ? { ...s, bekeken: new Date().toISOString() } : s)), activiteit: [gebeurtenis("Stuk", `Offerte ${o.nummer} geopend door de klant`, "Formulier"), ...k.activiteit].slice(0, 500) }
+        : k,
+    ),
+  )
 }

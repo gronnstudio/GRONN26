@@ -5,6 +5,7 @@ import { magInArchief } from "@/lib/crm/documenten"
 import { betaalstand, type Klant, type Stuk } from "@/lib/crm/klant"
 import { mailVoor, mailtoLink } from "@/lib/crm/mail"
 import { toonNummer } from "@/lib/crm/nummer"
+import { geopend } from "@/lib/crm/werkdag"
 import { euro } from "@/lib/format"
 import { kort } from "./delen"
 import { Mail } from "./mail"
@@ -14,7 +15,7 @@ import { Doe, Kopieer, Meer, Verwijder } from "./venster"
 export const padVan = (s: Stuk) => (s.factuur ? `/factuur/${s.factuur}` : s.link ? `/offerte/${s.link}` : undefined)
 
 export function Stand({ s, nu }: { s: Stuk; nu: string }) {
-  if (s.soort === "Offerte") return <>{s.rond ? "akkoord" : "wacht op antwoord"}</>
+  if (s.soort === "Offerte") return <>{s.rond ? "akkoord" : geopend(s, nu) || "wacht op antwoord"}</>
   const b = betaalstand(s, nu)
   if (b.stand === "betaald") return <>betaald</>
   if (b.stand === "te laat") return <span className="rood">{b.dagen} {b.dagen === 1 ? "dag" : "dagen"} te laat</span>

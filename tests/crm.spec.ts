@@ -244,6 +244,12 @@ test("van aanvraag tot calculatie", async ({ page, request }) => {
   await expect(page).toHaveURL(/tab=stukken/)
   const href = (await page.getByText("Bekijk als klant").getAttribute("href"))!
   expect(href).toMatch(/^\/offerte\/[A-Za-z0-9_-]{32}$/)
+  // Kijkt de eigenaar zelf, dan telt dat niet als geopend.
+  const kijk = await page.context().newPage()
+  await Promise.all([kijk.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/offerte/")), kijk.goto(href)])
+  await kijk.close()
+  await page.reload()
+  await expect(page.getByRole("row").filter({ hasText: "GR-O" })).not.toContainText("vandaag geopend")
   const klant = await page.context().browser()!.newContext({ baseURL: "http://localhost:3210" })
   const kp = await klant.newPage()
   await kp.goto(href)
@@ -255,6 +261,11 @@ test("van aanvraag tot calculatie", async ({ page, request }) => {
   // inkoop (€ 25,00 per m²), opslag en uren staan er niet op
   await expect(kp.locator("article")).not.toContainText("€ 25,00")
   await expect(kp.locator("article")).not.toContainText(/opslag|inkoop|44 uur/i)
+  // De klant opende hem: dat staat bij de offerte.
+  await expect(async () => {
+    await page.reload()
+    await expect(page.getByRole("row").filter({ hasText: "GR-O" })).toContainText("vandaag geopend", { timeout: 1000 })
+  }).toPass()
   await kp.getByLabel("Je naam").fill("Test Klant")
   await kp.getByLabel(/Ik ga akkoord/).check()
   await kp.getByRole("button", { name: "Akkoord geven" }).click()
