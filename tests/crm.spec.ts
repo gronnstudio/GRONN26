@@ -236,6 +236,7 @@ test("van aanvraag tot calculatie", async ({ page, request }) => {
 
   // 8. Offerte met privélink uit versie 2; de klant geeft akkoord zonder inlog.
   await rij.getByRole("link", { name: naam }).click()
+  await page.getByRole("link", { name: "Open klantpagina" }).click()
   await naarTab(page, "calculaties")
   await page.getByRole("link", { name: /Oprit/ }).first().click()
   await page.getByRole("button", { name: "Maak de offerte" }).click()
@@ -855,15 +856,16 @@ test("dashboard: klant, stap en project", async ({ page }) => {
   // Slepen op het bord.
   await page.goto("/dashboard/pipeline")
   await page.getByRole("link", { name: new RegExp(naam) }).dragTo(page.getByRole("region", { name: "Gepland" }).getByRole("heading"))
-  await expect(page.getByRole("region", { name: "Gepland" }).getByText(naam)).toBeVisible()
+  await expect(page.locator("[data-melding]")).toContainText("staat op gepland")
   await page.reload()
   await expect(page.getByRole("region", { name: "Gepland" }).getByText(naam, { exact: true })).toBeVisible()
   // Zonder slepen: kiezen op de kaart. Na de oplevering kan iemand in het onderhoud.
   const verplaats = page.getByRole("combobox", { name: `Verplaats ${naam}` })
   await verplaats.selectOption("Opgeleverd")
   await expect(page.getByRole("region", { name: "Nazorg" }).getByText(naam, { exact: true })).toBeVisible()
+  await expect(page.locator("[data-melding]")).toContainText("staat op opgeleverd")
   await verplaats.selectOption("Onderhoud")
-  await expect(page.getByRole("region", { name: "Onderhoud" }).getByText(naam, { exact: true })).toBeVisible()
+  await expect(page.locator("[data-melding]")).toContainText("staat op onderhoud")
   await page.reload()
   await expect(page.getByRole("region", { name: "Onderhoud" }).getByText(naam, { exact: true })).toBeVisible()
 
