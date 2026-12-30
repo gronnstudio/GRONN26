@@ -372,6 +372,21 @@
   .staaf { display: block; height: 8px; margin-top: 5px; border-radius: 4px; background: var(--rand); }
   .staaf[data-reel] { background: var(--inkt); }
 
+  /* De Studio: van idee tot geplaatst. */
+  .bord.zes { grid-template-columns: repeat(6, minmax(168px, 1fr)); }
+  .bord.zes section { min-height: 180px; }
+  .faselijn.zes { grid-template-columns: repeat(6, 1fr); }
+  .vorm .vormkeuze { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 8px; }
+  .vorm .openingen { margin-top: 18px; }
+  .openingen label.aan { padding: 8px 0; border-top: 1px solid var(--lijn); font-weight: 500; }
+  .openingen legend + label.aan { border-top: 0; }
+  .openingen label.aan:has(:checked) { font-weight: 700; }
+  .vorm textarea { field-sizing: content; }
+  .stapwat { margin-top: 10px; overflow-wrap: anywhere; }
+  .stapel.smal { max-width: 860px; margin-top: 28px; }
+  .uitschieter { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 4px 18px; padding: 14px 0; }
+  .uitschieter .cijfer { font-size: 24px; }
+
   .inzin { text-decoration: underline; text-underline-offset: 3px; }
   .keuze { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
   .keuze button { min-height: 44px; padding: 0 8px; border: 1.5px solid var(--rand); border-radius: 10px; background: var(--veld); font-size: 14px; font-weight: 600; cursor: pointer; }
@@ -551,8 +566,11 @@
     .weekbalk { grid-column: 1 / 3; grid-row: 2; }
 
     .bord { grid-template-columns: repeat(7, 72vw); scroll-snap-type: x proximity; }
+    .bord.zes { grid-template-columns: repeat(6, 72vw); }
     .bord section { min-height: 200px; scroll-snap-align: start; }
     .faselijn { grid-template-columns: repeat(4, 1fr); row-gap: 10px; }
+    .faselijn.zes { grid-template-columns: repeat(3, 1fr); }
+    .uitschieter { grid-template-columns: minmax(0, 1fr); }
     dialog { padding: 22px 20px; }
     .aanvragen > li { grid-template-columns: minmax(0, 1fr); }
     .vorm .velden { grid-template-columns: minmax(0, 1fr); }

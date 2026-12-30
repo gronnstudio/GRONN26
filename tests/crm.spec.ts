@@ -596,6 +596,8 @@ test("systeem: elke pagina één h1, geen fouten, geen overloop, licht en donker
     "/dashboard/uren",
     "/dashboard/social",
     "/dashboard/instagram",
+    "/dashboard/studio",
+    "/dashboard/studio/brein",
     "/dashboard/media",
     "/dashboard/links",
   ]
@@ -607,7 +609,7 @@ test("systeem: elke pagina één h1, geen fouten, geen overloop, licht en donker
     await expect(page.getByRole("navigation", { name: "Hoofdmenu" }).locator('[aria-current="page"]'), pad).toHaveCount(1)
   }
   // donker: dezelfde pagina's, andere tokens (de grond is antraciet, niet gebroken wit)
-  await page.evaluate(() => localStorage.setItem("gronn-weergave", JSON.stringify({ kleur: "donker" })))
+  await page.evaluate(() => localStorage.setItem("gronn-dash-kleur", JSON.stringify({ donker: true, tot: Date.now() + 3_600_000 })))
   for (const pad of ["/dashboard", "/dashboard/klanten/clannad-stijn"]) {
     await page.goto(pad)
     const grond = await page.locator(".crm").first().evaluate((e) => getComputedStyle(e).backgroundColor)
