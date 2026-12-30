@@ -87,7 +87,8 @@ export function wijzigJson<T>(pad: string, start: () => T, f: (d: T) => T | void
   rij.set(pad, klaar.catch(() => undefined))
   return klaar
 }
-const rij = new Map<string, Promise<unknown>>()
+// Via globalThis: Next laadt deze module apart voor API-routes en voor schermen, en de rij moet dezelfde zijn.
+const rij = ((globalThis as { crmRij?: Map<string, Promise<unknown>> }).crmRij ??= new Map())
 
 async function wijzig<T>(pad: string, start: () => T, f: (d: T) => T | void): Promise<T> {
   for (let poging = 0; poging < 2; poging++) {

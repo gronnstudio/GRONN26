@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ontwerpWeg, wijzigOntwerp } from "@/app/dashboard/ontwerpen/acties"
 import { ONTWERP_TYPES } from "@/lib/crm/klant"
-import { stapelsVan, type Ontwerprij } from "@/lib/crm/ontwerpen"
+import { kadersVan, type Ontwerprij } from "@/lib/crm/ontwerpen"
 import { Venster } from "./venster"
 
 const datumNL = (d: string) => new Date(`${d}T12:00Z`).toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })
@@ -78,22 +78,20 @@ export function OntwerpBeeld({ o }: { o: Ontwerprij }) {
   )
 }
 
-const aantal = (n: number, een: string, meer: string) => (n ? [`${n} ${n === 1 ? een : meer}`] : [])
-const inhoud = (s: Ontwerprij[]) => {
-  const beelden = s.filter((o) => o.beeld).length
-  const pdf = s.filter((o) => o.vlak === "PDF" && !o.beeld).length
-  return [...aantal(beelden, "beeld", "beelden"), ...aantal(pdf, "PDF", "PDF's"), ...aantal(s.length - beelden - pdf, "link", "links")].join(", ")
-}
+const SOORTEN = [["Beelden", "beeld", "beelden"], ["PDF's", "PDF", "PDF's"], ["Links", "link", "links"]] as const
+const soortVan = (o: Ontwerprij) => SOORTEN[o.beeld ? 0 : o.vlak === "PDF" ? 1 : 2]
+/** Een stapel in beelden, PDF's en links; wat er niet in zit, blijft weg. */
+const perSoort = (s: Ontwerprij[]) => SOORTEN.map((soort) => ({ soort, stuks: s.filter((o) => soortVan(o) === soort) })).filter((d) => d.stuks.length)
+const inhoud = (s: Ontwerprij[]) => perSoort(s).map(({ soort, stuks }) => `${stuks.length} ${stuks.length === 1 ? soort[1] : soort[2]}`).join(", ")
 
-/** Eén kader per dag en klant, met de ontwerpen op een stapel. Openklikken legt de stapel uit. */
+/** Eén kader per dag en klant, met daarin een stapel per ontwerp. Openklikken legt de stapel uit. */
 export function Ontwerplijst({ rijen, klanten, metKlant, leeg }: { rijen: Ontwerprij[]; klanten: Keuze[]; metKlant?: boolean; leeg: string }) {
   if (!rijen.length) return <p className="leeg" style={{ marginTop: 28 }}>{leeg}</p>
   const naarKlant = (o: Ontwerprij) => metKlant && <Link href={`/dashboard/klanten/${o.klant.id}?tab=ontwerpen`} className="link">{o.klant.naam}</Link>
-  const stuk = (o: Ontwerprij, los?: boolean) => (
+  const stuk = (o: Ontwerprij) => (
     <>
       <OntwerpBeeld o={o} />
       <p className="naam">{o.naam}</p>
-      {los && <p className="dim klein">{naarKlant(o)}{metKlant && ", "}<span className="heeldatum">{datumNL(o.datum)}</span></p>}
       {o.soort === "Ontwerp" && (
         <div className="rij">
           <Venster knop={<>Wijzig<span className="weg-uit-beeld">: {o.naam}</span></>} className="link" titel="Ontwerp wijzigen" actie={wijzigOntwerp.bind(null, o.klant.id, o.id)}>
@@ -106,24 +104,35 @@ export function Ontwerplijst({ rijen, klanten, metKlant, leeg }: { rijen: Ontwer
     </>
   )
   return (
-    <ul className="stapels">
-      {stapelsVan(rijen).map((s) => (
-        <li key={`${s[0].klant.id}-${s[0].datum}`} className={s.length === 1 ? "media" : undefined}>
-          {s.length === 1 ? stuk(s[0], true) : (
-            <details>
-              <summary>
-                <span className="hoop" aria-hidden="true">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- privé beeld achter de inlog */}
-                  {[...s].sort((a, b) => +b.beeld - +a.beeld).slice(0, 3).map((o) => (o.beeld ? <img key={o.id} src={o.href} alt="" loading="lazy" /> : <span key={o.id} className="blad">{o.vlak}</span>))}
-                </span>
-                <span className="naam">{metKlant && <>{s[0].klant.naam}, </>}<span className="heeldatum">{datumNL(s[0].datum)}</span></span>
-                <span className="dim klein">{inhoud(s)}</span>
-                <span className="open">Stapel</span>
-              </summary>
-              {metKlant && <p>{naarKlant(s[0])}</p>}
-              <ul className="media">{s.map((o) => <li key={o.id}>{stuk(o)}</li>)}</ul>
-            </details>
-          )}
+    <ul className="kaders">
+      {kadersVan(rijen).map((dag) => (
+        <li key={`${dag[0][0].klant.id}-${dag[0][0].datum}`} data-breed={dag.length > 1 || undefined}>
+          <h2>{naarKlant(dag[0][0])}{metKlant && ", "}<span className="heeldatum">{datumNL(dag[0][0].datum)}</span></h2>
+          <ul className="stapels media">
+            {dag.map((s) => (
+              <li key={s[0].id}>
+                {s.length === 1 ? <div className="los1">{stuk(s[0])}</div> : (
+                  <details>
+                    <summary>
+                      <span className="hoop" aria-hidden="true">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- privé beeld achter de inlog */}
+                        {[...s].sort((a, b) => +b.beeld - +a.beeld).slice(0, 3).map((o) => (o.beeld ? <img key={o.id} src={o.href} alt="" loading="lazy" /> : <span key={o.id} className="blad">{o.vlak}</span>))}
+                      </span>
+                      <span className="naam">{s[0].naam}</span>
+                      <span className="dim klein">{inhoud(s)}</span>
+                      <span className="open">Stapel</span>
+                    </summary>
+                    {perSoort(s).map(({ soort, stuks }, _, delen) => (
+                      <section key={soort[0]}>
+                        {delen.length > 1 && <h3>{soort[0]}</h3>}
+                        <ul className="media">{stuks.map((o) => <li key={o.id}>{stuk(o)}</li>)}</ul>
+                      </section>
+                    ))}
+                  </details>
+                )}
+              </li>
+            ))}
+          </ul>
         </li>
       ))}
     </ul>

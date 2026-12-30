@@ -24,12 +24,13 @@ export function ontwerpenVan(klanten: Klant[]): Ontwerprij[] {
     .sort((a, b) => b.datum.localeCompare(a.datum))
 }
 
-/** Wat bij dezelfde klant op dezelfde dag is gemaakt, ligt op één stapel (Nick, 30 dec 2026). */
-export function stapelsVan(rijen: Ontwerprij[]): Ontwerprij[][] {
+const groepeer = (rijen: Ontwerprij[], sleutel: (o: Ontwerprij) => string) => {
   const uit = new Map<string, Ontwerprij[]>()
-  for (const o of rijen) {
-    const sleutel = `${o.datum} ${o.klant.id}`
-    uit.set(sleutel, [...(uit.get(sleutel) ?? []), o])
-  }
+  for (const o of rijen) uit.set(sleutel(o), [...(uit.get(sleutel(o)) ?? []), o])
   return [...uit.values()]
 }
+
+/** Per klant en dag een kader, met daarin per ontwerp een stapel (Nick, 30 dec 2026). Stukken horen bij
+ *  hetzelfde ontwerp als hun naam tot de dubbele punt gelijk is: "Versie 2: avond" en "Versie 2: pdf". */
+export const kadersVan = (rijen: Ontwerprij[]): Ontwerprij[][][] =>
+  groepeer(rijen, (o) => `${o.datum} ${o.klant.id}`).map((dag) => groepeer(dag, (o) => o.naam.split(":")[0].trim().toLowerCase()))
