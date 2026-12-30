@@ -5,10 +5,10 @@ import { useFormStatus } from "react-dom"
 import { meld } from "../melding"
 
 /** Een knop voor een server-actie: dicht zolang hij bezig is, zodat een tweede tik niets dubbel doet. */
-export function Knop({ children, className = "knop", ...rest }: React.ComponentProps<"button">) {
+export function Knop({ children, className = "knop", bezig, ...rest }: React.ComponentProps<"button"> & { bezig?: string }) {
   const { pending } = useFormStatus()
   return (
-    <button {...rest} disabled={pending} className={className}>{children}</button>
+    <button {...rest} disabled={pending} className={className}>{pending && bezig ? bezig : children}</button>
   )
 }
 
@@ -73,7 +73,7 @@ export function Venster({ knop, className = "knop", titel, uitleg, bewaar = "Ops
 }
 
 /** Een formulier dat gewoon op de pagina staat, met onderaan één knop. */
-export function Vorm({ bewaar = "Opslaan", klaar = "Opgeslagen", actie, naast, children }: { bewaar?: string; klaar?: string; actie: Bewaar; naast?: React.ReactNode; children: React.ReactNode }) {
+export function Vorm({ bewaar = "Opslaan", klaar = "Opgeslagen", bezig, actie, naast, children }: { bewaar?: string; klaar?: string; bezig?: string; actie: Bewaar; naast?: React.ReactNode; children: React.ReactNode }) {
   const [fout, setFout] = useState("")
   return (
     <form
@@ -86,7 +86,7 @@ export function Vorm({ bewaar = "Opslaan", klaar = "Opgeslagen", actie, naast, c
     >
       {children}
       {fout && <p role="alert" className="rood fout">{fout}</p>}
-      <div className="rij onderaan"><Knop className="knop vol">{bewaar}</Knop>{naast}</div>
+      <div className="rij onderaan"><Knop className="knop vol" bezig={bezig}>{bewaar}</Knop>{naast}</div>
     </form>
   )
 }

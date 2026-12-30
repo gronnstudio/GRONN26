@@ -13,7 +13,7 @@ import { useVegen } from "./vegen"
 import { KleurSchakelaar, Sneltoetsen, onthoud } from "./weergave"
 import "./nieuw.css"
 
-// Het menu om elk scherm (Nicks Master UI Prompt, 24 dec 2026): acht vakken links, bovenaan zoeken,
+// Het menu om elk scherm (Nicks Master UI Prompt, 24 dec 2026): de vakken links, bovenaan zoeken,
 // Greun en één oranje knop. De schermen van een vak staan boven de pagina. Op de telefoon
 // schuift het menu open met de knop Menu.
 const GREUN = "gronn-greun-open"
@@ -99,7 +99,7 @@ export function Schil({ index, tellers, spraak, smal: beginSmal, seizoenen, seiz
       <div className="blad">
         <header className="kopbalk print:hidden">
           <button type="button" className="rand menuknop" aria-expanded={menu} aria-controls="crm-menu" onClick={() => setMenu(!menu)}>Menu</button>
-          <button type="button" onClick={() => dispatchEvent(new Event(OPEN_ZOEKVENSTER))} className="rand zoek"><Icoon naam="zoek" /><span>Zoeken</span><kbd aria-hidden>Ctrl K</kbd></button>
+          <button type="button" onClick={() => dispatchEvent(new Event(OPEN_ZOEKVENSTER))} className="rand zoek" aria-label="Zoeken"><Icoon naam="zoek" /><span>Zoeken</span><kbd aria-hidden>Ctrl K</kbd></button>
           {pad === "/dashboard" && <SeizoenKeuze keuzes={seizoenen} nu={seizoen} className="breed" />}
           <button type="button" onClick={() => zetGreun(true)} aria-pressed={greun} aria-label="Vraag Greun" className="rand"><span><span className="breed">Vraag </span>Greun</span></button>
           <Link href="/dashboard/aanvragen?nieuw=1" className="pil">Nieuwe aanvraag</Link>

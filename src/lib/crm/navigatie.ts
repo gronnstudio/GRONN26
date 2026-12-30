@@ -44,6 +44,17 @@ export const VAKKEN: Vak[] = [
     ],
   },
   { naam: "Onderhoud", teller: "onderhoud", pad: "M20 12a8 8 0 1 1-3-6M20 3v5h-5", onderdelen: [{ naam: "Onderhoud", href: "/dashboard/onderhoud" }] },
+  {
+    naam: "Studio",
+    toets: "S",
+    pad: "M4 6h16v13H4zM4 10.5h16M8 6l3 4.5M13 6l3 4.5",
+    onderdelen: [
+      { naam: "Studio", href: "/dashboard/studio" },
+      { naam: "Wat werkt", href: "/dashboard/instagram" },
+      { naam: "Brein", href: "/dashboard/studio/brein" },
+      { naam: "Feed", href: "/dashboard/social" },
+    ],
+  },
   { naam: "Drafts en log", teller: "concepten", pad: "M4 5h16M4 10h16M4 15h10M4 20h7", onderdelen: [{ naam: "Drafts en log", href: "/dashboard/log" }] },
   {
     naam: "Instellingen",
@@ -54,8 +65,6 @@ export const VAKKEN: Vak[] = [
       { naam: "Leveranciers", href: "/dashboard/leveranciers" },
       { naam: "Vragenlijst", href: "/dashboard/vragenlijst" },
       { naam: "Mailing", href: "/dashboard/mailing" },
-      { naam: "Social", href: "/dashboard/social" },
-      { naam: "Instagram", href: "/dashboard/instagram" },
       { naam: "Links", href: "/dashboard/links" },
     ],
   },

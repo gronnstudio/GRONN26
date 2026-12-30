@@ -10,7 +10,7 @@ import { zetGepost } from "../acties"
 
 // Je Instagram-feed zoals hij wordt, met per post de beelden en de tekst. Geen koppeling met
 // Instagram zelf: Nick plaatst elke post zelf.
-export const metadata: Metadata = { title: "Social" }
+export const metadata: Metadata = { title: "Feed" }
 export const dynamic = "force-dynamic"
 
 const beeld = (p: Post, i = 1) => `/social/${p.map}/${i}.jpg`
@@ -30,7 +30,7 @@ export default async function Social({ searchParams }: { searchParams: Promise<{
 
   return (
     <main className="nc">
-      <Kop titel="Social" sub={volgende && !gepostOp(volgende.p) ? `Hierna aan de beurt: ${naam(volgende.p)}` : "Alles wat klaarstond is gepost"}>
+      <Kop titel="Feed" sub={volgende && !gepostOp(volgende.p) ? `Hierna aan de beurt: ${naam(volgende.p)}` : "Alles wat klaarstond is gepost"}>
         <Link href="/dashboard/instagram" className="knop">Hoe het loopt</Link>
       </Kop>
       <div className="twee dicht">
