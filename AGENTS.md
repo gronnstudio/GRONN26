@@ -8,22 +8,13 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# Samenwerking Claude Code × GPT/Codex
+# Werken in deze repo
 
-Geldt voor elke AI-agent in deze repo. Uitleg: [docs/ai-samenwerking.md](docs/ai-samenwerking.md),
-waarom: [ADR 0008](docs/architecture/decisions/0008-gpt-als-reviewer.md).
-
-- **Rollen.** Claude Code schrijft de code. GPT/Codex reviewt en adviseert, maar pusht nooit naar
-  een branch van Claude. Vraagt Nick Codex om code, dan komt die op een eigen `codex/`-branch met
-  een eigen PR. Nick beslist over scope, kosten, privacy en productie.
-- **Niemand krijgt automatisch gelijk.** Een bevinding zonder bestand:regel en zonder manier om het
-  te controleren telt niet. Claude geeft per bevinding één status: `opgelost` (commit + test),
-  `weerlegd` (bewijs: code, test, documentatie) of `besluit Nick`. Op een weerlegging krijgt de
-  reviewer één tegenronde; wat daarna openstaat gaat naar Nick. Een review is advies, geen
-  mergetoestemming.
-- **Wanneer verplicht** (Nick, 29 okt 2026): PR's die `src/app/api`, `src/lib/crm`,
-  `src/app/dashboard`, inlog/toegang of `.github/` raken. Niet mergen zolang daar een P0 of P1
-  openstaat. Al het andere blijft auto-merge na groene CI.
+- **Rollen.** Claude Code schrijft de code en controleert zijn eigen werk met tests, tsc en eslint.
+  Nick beslist over scope, kosten, privacy en productie. De controle door GPT/Codex is op 30 dec 2026
+  gestopt (Nick: "laatste controle door gpt weghalen"); vraag er niet meer om.
+- **Mergen.** Na groene CI, ook voor API, CRM en dashboard. Een nieuwe lay-out ziet Nick eerst; die
+  gaat pas live na zijn akkoord.
 - **Geen botsingen.** Elke PR noemt de mappen die hij raakt. Voor je begint: kijk welke open PR's
   dezelfde bestanden raken; bij overlap wachten of rebasen. Nooit op andermans branch pushen.
 - **Data.** Naar een extern model gaat alleen code, nooit `.env*`, `.crm-data/`, uploads, foto's of
@@ -43,7 +34,7 @@ Let vooral op:
   bedoelde privélink.
 - Vercel Blob: klantbestanden zijn privé (`access: "private"`), nooit een publieke terugval.
 - Bedragen in centen (ADR 0002), hoeveelheden uit rekenfuncties, niet uit modeluitvoer.
-- Modelaanroepen (Anthropic, OpenAI): geen telefoon, e-mail of adres in de prompt
+- Modelaanroepen (Anthropic): geen telefoon, e-mail of adres in de prompt
   (`src/lib/crm/context.ts`); modeluitvoer is onbetrouwbare invoer.
 - Geen nieuwe afhankelijkheid zonder ADR (ADR 0003).
 - Toegankelijkheid: zichtbare labels, `prefers-reduced-motion`, contrast.

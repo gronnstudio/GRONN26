@@ -13,7 +13,8 @@ Stand: 29 okt 2026.
 | --- | --- | --- |
 | 4 okt 2026 | **Gouden regel: functioneel en eenvoudig.** De eenvoudigste versie die werkt; geen complexiteit die bezoeker of Nick niet nodig heeft. | Nick: "Aangezien ik graag overcompliceer en over-engineer, moet je dat als gouden regel vastleggen." |
 | 10 okt 2026 | **Nick beslist over smaak.** Een concrete ontwerpkeuze van Nick wordt gebouwd; een risico noem je in één zin. | "Mijn gezag hierop niet ondermijnd." De gouden regel gaat over complexiteit, niet over zijn smaak. |
-| 29 okt 2026 | **Claude Code schrijft, GPT/Codex reviewt.** Review verplicht voor API, CRM, dashboard, inlog en `.github/`; de rest auto-merge na groene CI. | Eén schrijver per branch; een tweede model vangt wat de schrijver mist. [ADR 0008](architecture/decisions/0008-gpt-als-reviewer.md) |
+| 30 dec 2026 | **Geen controle door GPT/Codex meer.** Claude merget na groene CI, ook API, CRM en dashboard; een nieuwe lay-out ziet Nick eerst. | Nick zegde het abonnement op. |
+| 29 okt 2026, vervallen 30 dec 2026 | **Claude Code schrijft, GPT/Codex reviewt.** Review verplicht voor API, CRM, dashboard, inlog en `.github/`; de rest auto-merge na groene CI. | Eén schrijver per branch; een tweede model vangt wat de schrijver mist. [ADR 0008](architecture/decisions/0008-gpt-als-reviewer.md) |
 | 29 sep / 9 okt 2026 | **Claude merget zijn eigen PR's** na groene CI, tot Nick anders zegt. | Snelheid; Nick hoeft niet elke PR te openen. |
 | 9 okt 2026 | **Geen previews per branch** op Vercel, alleen productie. Een preview alleen op verzoek. | Kosten (Vercel Pro zo laag mogelijk). |
 | 21 okt 2026 | **CI één keer per commit**, met caches; docs-only draait niet. | Minder Actions-minuten, geen geforceerde herhalingen. |

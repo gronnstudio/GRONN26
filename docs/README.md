@@ -26,7 +26,6 @@ nu echt werkt, en [roadmap.md](roadmap.md) voor wat komt.
 | Gegevensmodel | [architecture/database.md](architecture/database.md) |
 | Intake en projectvoorbereiding (plan) | [architecture/intake.md](architecture/intake.md) |
 | Beslissingen (ADR), met overzicht | [architecture/decisions/](architecture/decisions/README.md) |
-| AI-samenwerking (Claude × GPT/Codex) | [ai-samenwerking.md](ai-samenwerking.md) |
 | Ontwerp en tokens | [design/design-system.md](design/design-system.md) |
 | Componenten | [design/components.md](design/components.md) |
 | Modules en hun stand | [product/modules.md](product/modules.md) |
