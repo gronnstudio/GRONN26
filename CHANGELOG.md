@@ -7,6 +7,7 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Nog niet uitgebracht
 
+- **30 dec 2026 · Ontwerpen op een stapel per dag** (Nick: "zet alles van zelfde datum in zelfde kader"): elk kader is één dag bij één klant. Openen legt alle stukken naast elkaar, met de hele naam eronder.
 - **30 dec 2026 · Ontwerpen uit de chat in het dashboard**: wat Claude voor een klant tekent, kan hij nu zelf bij die klant onder Ontwerpen zetten. Alleen erbij zetten; wijzigen en weghalen doe je zelf.
 - **30 dec 2026 · Studio denkt vooruit** (Nick: "dat jij me het zware werk uit handen neemt"):
   - Claude houdt zelf ideeën voor je klaar en vult ze aan als er minder dan vijf liggen. Met één knop krijg je er vijf bij.

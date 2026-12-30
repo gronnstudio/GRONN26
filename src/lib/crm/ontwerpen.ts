@@ -23,3 +23,13 @@ export function ontwerpenVan(klanten: Klant[]): Ontwerprij[] {
     })
     .sort((a, b) => b.datum.localeCompare(a.datum))
 }
+
+/** Wat bij dezelfde klant op dezelfde dag is gemaakt, ligt op één stapel (Nick, 30 dec 2026). */
+export function stapelsVan(rijen: Ontwerprij[]): Ontwerprij[][] {
+  const uit = new Map<string, Ontwerprij[]>()
+  for (const o of rijen) {
+    const sleutel = `${o.datum} ${o.klant.id}`
+    uit.set(sleutel, [...(uit.get(sleutel) ?? []), o])
+  }
+  return [...uit.values()]
+}

@@ -1,7 +1,7 @@
 import { expect, test } from "./fixtures"
 import { normaliseer, voegSamen } from "../src/lib/crm/klant"
 import { VAKKEN, plekVan } from "../src/lib/crm/navigatie"
-import { ontwerpenVan } from "../src/lib/crm/ontwerpen"
+import { ontwerpenVan, stapelsVan } from "../src/lib/crm/ontwerpen"
 import { KOEKJE, maakKoekje } from "../src/lib/eigenaar"
 
 // Ontwerpen hangen aan een klant, moodboards horen er vanzelf bij, en alleen de eigenaar ziet ze.
@@ -15,6 +15,8 @@ test("ontwerpen: nieuwste eerst, een moodboard één keer, en bij samenvoegen ga
   const a = normaliseer({ id: "a", naam: "Test Een", activiteit: [g("1"), g("2")], ontwerpen: [{ id: "o1", naam: "Voortuin", datum: "2026-12-10", ext: "pdf" }] })
   const b = normaliseer({ id: "b", naam: "Test Twee", ontwerpen: [{ id: "o2", naam: "Vijver", datum: "2026-12-28", link: "https://voorbeeld.nl/" }] })
   expect(ontwerpenVan([a, b]).map((o) => [o.naam, o.klant.naam, o.vlak])).toEqual([["Vijver", "Test Twee", "Link"], ["Moodboard", "Test Een", "Moodboard"], ["Voortuin", "Test Een", "PDF"]])
+  const zelfdeDag = normaliseer({ id: "c", naam: "Test Drie", ontwerpen: [{ id: "o3", naam: "Een", datum: "2026-12-10", ext: "jpg" }, { id: "o4", naam: "Twee", datum: "2026-12-10", ext: "jpg" }] })
+  expect(stapelsVan(ontwerpenVan([a, b, zelfdeDag])).map((s) => s.map((o) => o.naam))).toEqual([["Vijver"], ["Moodboard"], ["Voortuin"], ["Een", "Twee"]])
   expect(voegSamen(a, b).ontwerpen.map((o) => o.id)).toEqual(["o2", "o1"])
 })
 
@@ -48,8 +50,13 @@ test("ontwerp erbij, zien, naar een andere klant en weg; zonder inlog dicht", as
   ])
   await venster.getByRole("button", { name: "Opslaan" }).click()
   await expect(venster).toHaveCount(0)
-  const regel = (t: string) => page.locator(".media > li").filter({ hasText: t })
-  await expect(regel(`blad-${merk}`)).toContainText(namen[0])
+  // Twee stukken van dezelfde dag liggen op één stapel; los staat elk in een eigen kader.
+  const regel = (t: string) => page.locator(".media > li, .stapels > li.media").filter({ hasText: t })
+  const stapel = page.locator(".stapels > li").filter({ hasText: namen[0] })
+  await expect(stapel.locator("summary")).toContainText("1 beeld, 1 PDF")
+  await expect(regel(`blad-${merk}`)).toBeHidden()
+  await stapel.locator("summary").click()
+  await expect(regel(`blad-${merk}`)).toBeVisible()
   const beeld = (await regel(`plan-${merk}`).locator("img").getAttribute("src"))!
   expect((await page.request.get(beeld)).headers()["content-type"]).toBe("image/png")
 
@@ -60,13 +67,14 @@ test("ontwerp erbij, zien, naar een andere klant en weg; zonder inlog dicht", as
   await venster.getByRole("button", { name: "Opslaan" }).click()
   await regel(`Achtertuin ${merk}`).getByRole("link", { name: namen[1], exact: true }).click()
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ontwerpen")
-  await expect(page.locator(".media > li")).toHaveCount(1)
+  await expect(page.locator(".stapels > li")).toHaveCount(1)
 
   // Een link bij deze klant; alleen https.
   const link = (l: string) => page.request.post("/api/crm/ontwerp", { multipart: { klantId: /klanten\/([^?]+)/.exec(page.url())![1], link: l } })
   expect((await link("javascript:alert(1)")).status()).toBe(400)
   expect((await link("https://voorbeeld.nl/tuin")).status()).toBe(200)
   await page.reload()
+  await page.locator(".stapels summary").click()
   await expect(regel("voorbeeld.nl").getByRole("link")).toHaveAttribute("href", "https://voorbeeld.nl/tuin")
 
   await regel(`Achtertuin ${merk}`).getByRole("button", { name: /^Weg/ }).click()
