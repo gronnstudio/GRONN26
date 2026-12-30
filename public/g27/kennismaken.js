@@ -2,7 +2,7 @@
 // Lukt verzenden niet, dan opent een e-mail met dezelfde tekst.
 {
   const MAIL = 'hello@gronn.studio'
-  const plek = document.getElementById('plek'), form = plek.querySelector('form'), knop = form.querySelector('button')
+  const plek = document.getElementById('plek'), form = plek.querySelector('form'), knop = form.querySelector('.knop')
   requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector('h1').classList.add('in')))
 
   // ?dienst=vijver kiest het onderwerp alvast
@@ -85,12 +85,40 @@
   // Een eigen adres na een echte aanvraag: daarop telt Google Ads
   const klaar = () => { location.href = TAALPAD + '/kennismaken/bedankt' }
 
+  // Eén vraag tegelijk. De knop onderaan is Volgende tot de laatste vraag; dan verstuurt hij.
+  const stappen = [...form.querySelectorAll('.stap')], ver = form.querySelector('.ver'), terug = form.querySelector('.knoppen .link')
+  const IN_STAP = [[], ['budget'], ['bericht'], ['naam', 'email']]
+  let stap = 0
+  function toon(nr, focus) {
+    stap = nr
+    const over = stappen.length - 1 - nr
+    stappen.forEach((s, i) => { s.hidden = i !== nr })
+    ver.hidden = false
+    ver.querySelector('p').textContent = over > 1 ? T('Nog {} vragen hierna').replace('{}', over) : over ? T('Nog één vraag hierna') : T('Laatste vraag')
+    ver.style.setProperty('--deel', (nr + 1) / stappen.length * 100 + '%')
+    knop.textContent = over ? T('Volgende') : T('Verstuur')
+    terug.hidden = !nr
+    if (!focus) return
+    const v = stappen[nr].querySelector('input:checked,input,textarea')
+    v.focus({ preventScroll: true })
+    if (ver.getBoundingClientRect().top < 0) ver.scrollIntoView({ block: 'center' })
+  }
+  terug.addEventListener('click', () => toon(stap - 1, true))
+  toon(keuze || pakket ? 1 : 0)
+
   form.addEventListener('submit', async e => {
     e.preventDefault()
+    if (stap < stappen.length - 1) {
+      const mis = IN_STAP[stap].filter(controleer)[0]
+      if (!mis) return toon(stap + 1, true)
+      const f = form.elements[mis]
+      return (f.tagName ? f : f[0]).focus()
+    }
     if (waarde('website')) return klaar() // alleen bots vullen dit in
     const fouten = Object.keys(REGELS).filter(controleer)
     if (fouten.length) {
       const f = form.elements[fouten[0]]
+      toon(IN_STAP.findIndex(s => s.includes(fouten[0])))
       return (f.tagName ? f : f[0]).focus()
     }
     knop.disabled = true
