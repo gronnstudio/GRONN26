@@ -7,6 +7,11 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Nog niet uitgebracht
 
+- **30 dec 2026 · Studio denkt vooruit** (Nick: "dat jij me het zware werk uit handen neemt"):
+  - Claude houdt zelf ideeën voor je klaar en vult ze aan als er minder dan vijf liggen. Met één knop krijg je er vijf bij.
+  - Een idee dat tien dagen geel blijft, wordt rood en gaat naar het archief. Er gaat niets weg en terugzetten kan altijd.
+  - Kaarten sleep je naar een andere stap, naar een dag in je week of naar het archief.
+- **30 dec 2026 · Overzicht laat alles zien**: elk onderdeel van het bedrijf heeft een tegel, van aanvragen tot winkel. De schermen binnen een onderdeel zijn nu duidelijke tabjes.
 - **30 dec 2026 · Winst per klus**: op Projecten zie je per klus wat er na inkoop overblijft en wat je per uur overhoudt, naast wat je vooraf had gerekend. Loopt een klus nog, dan staat er wat het wordt; bij een klus die uitloopt zakt dat bedrag mee.
 - **30 dec 2026 · Moodboard ligt vanzelf netjes** (Nick: "ook als klant alles op een hoop gooit"): foto's komen in een raster dat het canvas vult. Een oud bord dat een hoop of een lange sliert is, wordt bij het openen rechtgelegd. Wat iemand zelf neerlegde blijft liggen; de knop Ordenen legt alles recht, en terugzetten kan. Nieuw: het moodboard op volledig scherm.
 - **30 dec 2026 · Studio verfijnd en kleur in de pipeline** (Nick: "maak studio veel verfijnder"):

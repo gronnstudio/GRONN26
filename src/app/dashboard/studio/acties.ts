@@ -5,7 +5,7 @@ import { redirect } from "next/navigation"
 import { MAX_BEELDEN, MAX_KIJK, isVideo, mediaPad, montageVoor, legeMontage, schoonBeelden, type Beeld, type Bestand, type Gezicht, type Kijk } from "@/lib/beheer/montage"
 import { nuNL, vroegst } from "@/lib/beheer/inplannen"
 import { nieuweId } from "@/lib/beheer/stand"
-import { BREIN, FASEN, VORMEN, bedenkWeek, breinVan, kanInplannen, leesStudio, monteerPost, schrijfElders, schrijfPost, vindGezichten, vragenVan, vrijeDagen, vulIn, wijzigStudio, type Fase, type StudioPost } from "@/lib/beheer/studio"
+import { BREIN, FASEN, VORMEN, actief, bedenkIdeeen, bedenkWeek, breinVan, kanInplannen, leesStudio, monteerPost, schrijfElders, schrijfPost, vindGezichten, vragenVan, vrijeDagen, vulIn, wijzigStudio, type Fase, type StudioPost } from "@/lib/beheer/studio"
 import { lijstBestanden } from "@/lib/crm/opslag"
 import { vandaagNL } from "@/lib/crm/overzicht"
 import { eisEigenaar } from "@/lib/crm/toegang"
@@ -61,7 +61,7 @@ export async function nieuwIdee(d: FormData) {
   if (!idee) return "Schrijf eerst je idee op."
   const vorm = VORMEN.find((v) => v === d.get("vorm")) ?? "Reel"
   const id = nieuweId()
-  await wijzigStudio((s) => void s.posts.unshift({ id, vorm, fase: "Idee", idee, hook: "", hooks: [], script: "", opnames: "", caption: "", datum: "" }))
+  await wijzigStudio((s) => void s.posts.unshift({ id, vorm, fase: "Idee", idee, hook: "", hooks: [], script: "", opnames: "", caption: "", datum: "", sinds: vandaagNL() }))
   revalidatePath("/dashboard", "layout")
   redirect(`/dashboard/studio/${id}`)
 }
@@ -70,9 +70,19 @@ export async function nieuwIdee(d: FormData) {
 export async function vulWeek(d: FormData) {
   await eisEigenaar()
   const s = await leesStudio()
-  const dagen = vrijeDagen(s.posts, vandaagNL())
+  const dagen = vrijeDagen(actief(s.posts, vandaagNL()), vandaagNL())
   if (!dagen.length) return "Je week staat al vol."
   const uit = await bedenkWeek(s.posts, breinVan(s), dagen, tekst(d, "speelt", 1000))
+  if (typeof uit === "string") return uit
+  await wijzigStudio((nu) => void nu.posts.unshift(...uit.map((p) => ({ ...p, id: nieuweId() }))))
+  revalidatePath("/dashboard", "layout")
+}
+
+/** Claude legt nieuwe ideeën op de plank. */
+export async function meerIdeeen() {
+  await eisEigenaar()
+  const s = await leesStudio()
+  const uit = await bedenkIdeeen(s.posts, breinVan(s), 5, vandaagNL())
   if (typeof uit === "string") return uit
   await wijzigStudio((nu) => void nu.posts.unshift(...uit.map((p) => ({ ...p, id: nieuweId() }))))
   revalidatePath("/dashboard", "layout")
@@ -130,11 +140,62 @@ export async function bewaarPost(id: string, d: FormData) {
   })
 }
 
+/** Een andere stap. Wie terug gaat, haalt hem ook uit de planning; wat al in Metricool staat, moet daar weg. */
+function naarFase(p: StudioPost, fase: Fase): string | undefined {
+  if (!["Ingepland", "Geplaatst"].includes(fase) && p.plan) {
+    if (p.plan.stand === "klaar" && p.plan.om > nuNL()) return "Hij staat al in Metricool. Haal hem daar eerst weg."
+    p.plan = undefined
+  }
+  p.fase = fase
+  p.archief = undefined
+  if (fase === "Idee") p.sinds = vandaagNL()
+  if (fase === "Geplaatst" && !p.datum) p.datum = vandaagNL()
+}
+
 export async function zetFase(id: string, fase: Fase) {
-  if (!FASEN.includes(fase)) return
+  let fout: string | undefined
+  if (FASEN.includes(fase)) await wijzigPost(id, (p) => void (fout = naarFase(p, fase)))
+  return fout
+}
+
+/** Een kaart losgelaten in de Studio: op een stap, op het archief, op een dag of op "Geen dag". */
+export async function versleep(id: string, naar: string) {
+  const nu = nuNL()
+  let fout: string | undefined
+  const mis = await wijzigPost(id, (p) => {
+    fout = undefined
+    if (FASEN.includes(naar as Fase)) return void (fout = naarFase(p, naar as Fase) ?? undefined)
+    if (p.plan?.stand === "klaar" && p.plan.om > nu) return void (fout = "Hij staat al in Metricool. Verzet hem daar.")
+    if (naar === "Archief") {
+      if (p.plan?.stand !== "klaar") losPlan(p)
+      p.archief = true
+      return
+    }
+    if (p.fase === "Geplaatst") return void (fout = "Deze is al geplaatst.")
+    if (naar === "Geen dag") {
+      losPlan(p)
+      p.datum = ""
+      return
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(naar) || naar < nu.slice(0, 10)) return void (fout = "Kies een dag die nog komt.")
+    if (p.plan) {
+      // Hij hield zijn tijd; alleen de dag schuift op.
+      const om = `${naar}T${p.plan.om.slice(11)}`
+      if (om < vroegst(nu)) return void (fout = "Dat is te snel voor Metricool. Kies een latere dag.")
+      p.plan = { om, linkedin: p.plan.linkedin, stand: "wacht" }
+    }
+    p.datum = naar
+    if (p.archief || p.fase === "Idee") p.sinds = vandaagNL()
+    p.archief = undefined
+  })
+  return mis ?? fout
+}
+
+/** Uit het archief: hij staat weer waar hij stond, en een idee begint opnieuw te tellen. */
+export async function haalTerug(id: string) {
   await wijzigPost(id, (p) => {
-    p.fase = fase
-    if (fase === "Geplaatst" && !p.datum) p.datum = vandaagNL()
+    p.archief = undefined
+    p.sinds = vandaagNL()
   })
 }
 
@@ -159,6 +220,7 @@ export async function laatSchrijven(id: string, d: FormData) {
     Object.assign(nu, uit, { hook: uit.hooks[0] })
     if (!opening) nu.oudeVorm = undefined
     if (nu.fase === "Idee") nu.fase = "Script"
+    nu.archief = undefined
   })
 }
 

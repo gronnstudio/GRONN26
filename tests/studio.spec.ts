@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs"
 import { expect, test, type Page } from "./fixtures"
 import { montageVoor, passend, uitsnede } from "../src/lib/beheer/montage"
+import { dagenGeel, inArchief } from "../src/lib/beheer/fasen"
 import { gemist, volgendeRonde, vroegst, voorstel, zonderVragen } from "../src/lib/beheer/inplannen"
 import { KOEKJE, maakKoekje } from "../src/lib/eigenaar"
 
@@ -174,6 +175,78 @@ test("een vervolg op een uitschieter komt als idee in de Studio; het Brein wordt
   }
   await page.reload()
   await expect(bewijs).toHaveValue(echt)
+})
+
+test("tien dagen geel is archief, tenzij er een dag gepland staat of het geen idee meer is", () => {
+  const p = { fase: "Idee" as const, datum: "", sinds: "2027-01-01" }
+  expect(dagenGeel(p, "2027-01-10")).toBe(9)
+  expect(inArchief(p, "2027-01-10")).toBe(false)
+  expect(inArchief(p, "2027-01-11")).toBe(true)
+  expect(inArchief({ ...p, datum: "2027-01-12" }, "2027-01-11")).toBe(false)
+  expect(inArchief({ ...p, fase: "Script" }, "2027-02-11")).toBe(false)
+  expect(inArchief({ ...p, fase: "Script", archief: true }, "2027-01-02")).toBe(true)
+  // Van voor deze regel: telt vanaf de eerste dag van de Studio.
+  expect(inArchief({ fase: "Idee", datum: "" }, "2027-01-08")).toBe(false)
+  expect(inArchief({ fase: "Idee", datum: "" }, "2027-01-09")).toBe(true)
+})
+
+test("een kaart slepen naar een stap, een dag en het archief, en een oud idee terugzetten", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 4000 })
+  await log(page)
+  const idee = `Sleep ${Date.now()}`
+  await page.goto("/dashboard/studio")
+  await page.getByLabel("Je idee").fill(idee)
+  await page.getByRole("button", { name: "Zet erin" }).click()
+  await expect(page).toHaveURL(/[0-9a-f-]{36}$/)
+  const id = page.url().split("/").pop()!
+  await page.goto("/dashboard/studio")
+  await page.getByRole("button", { name: "Geef me vijf nieuwe ideeën" }).click()
+  await expect(page.locator("main").getByRole("alert")).toHaveText("Claude is niet ingesteld.")
+
+  const sleep = async (van: string, naar: string) => {
+    await page.locator(van).first().scrollIntoViewIfNeeded()
+    const a = (await page.locator(van).first().boundingBox())!
+    const b = (await page.locator(naar).first().boundingBox())!
+    await page.mouse.move(a.x + a.width / 2, a.y + 20)
+    await page.mouse.down()
+    await page.mouse.move(a.x + a.width / 2 + 12, a.y + 30, { steps: 3 })
+    await page.mouse.move(b.x + b.width / 2, b.y + 30, { steps: 8 })
+    await expect(page.locator(naar).first()).toHaveAttribute("data-op", "")
+    await page.mouse.up()
+  }
+  const kaart = `.kaart:has(a[href$="${id}"])`
+  await sleep(`.bord ${kaart}`, '.bord [data-doel="Filmen"]')
+  await expect(page.locator('.bord [data-doel="Filmen"]').getByRole("link", { name: idee })).toBeVisible()
+  await sleep(`.bord ${kaart}`, ".week li:nth-child(3)")
+  const dag = page.locator(".week li").nth(2)
+  await expect(dag.locator(`a[href$="${id}"]`)).toBeVisible()
+  await sleep(`.week a[href$="${id}"]`, ".week li:nth-child(5)")
+  await expect(page.locator(".week li").nth(4).locator(`a[href$="${id}"]`)).toBeVisible()
+  await expect(page.getByText(/^Staat op /).last()).toBeVisible()
+  await page.reload()
+  await expect(page.locator(".week li").nth(4).locator(`a[href$="${id}"]`)).toBeVisible()
+  await sleep(`.bord ${kaart}`, ".archief section")
+  await expect(page.locator(".archief").getByRole("link", { name: idee })).toBeVisible()
+  await expect(page.locator(`.week a[href$="${id}"]`)).toHaveCount(0)
+
+  // Terug vanaf het blad van de post: hij staat weer waar hij stond.
+  await expect(async () => {
+    await page.goto(`/dashboard/studio/${id}`)
+    await expect(page.locator(".inarchief")).toBeVisible({ timeout: 1000 })
+  }).toPass()
+  await page.locator(".inarchief").getByRole("button", { name: "Zet terug" }).click()
+  await expect(page.locator(".inarchief")).toHaveCount(0)
+  await expect(page.getByRole("button", { name: "Filmen", exact: true })).toHaveAttribute("aria-current", "step")
+
+  // Een idee van lang geleden ligt vanzelf in het archief; terugzetten begint opnieuw te tellen.
+  const bestand = ".crm-data/dashboard/studio.json"
+  const s = JSON.parse(readFileSync(bestand, "utf8"))
+  Object.assign(s.posts.find((p: { id: string }) => p.id === id), { fase: "Idee", datum: "", sinds: "2026-12-01" })
+  writeFileSync(bestand, JSON.stringify(s))
+  await page.goto("/dashboard/studio")
+  await page.locator(".archief").getByRole("button", { name: `Zet terug ${idee}` }).click()
+  await expect(page.locator('.bord [data-doel="Idee"]').getByRole("link", { name: idee })).toBeVisible()
+  await expect(page.locator(".archief").getByRole("link", { name: idee })).toHaveCount(0)
 })
 
 /** De opslag bij Vercel, nagebootst: uploaden lukt, en ophalen geeft altijd de testopname terug. */
