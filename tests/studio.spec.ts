@@ -39,6 +39,19 @@ test("van idee tot geplaatst, en daarna weg", async ({ page }) => {
   await expect(page.getByLabel("Tekst onder de post")).toHaveValue("Regel één\n\nRegel twee")
   await expect(page.getByLabel("Vorm")).toHaveValue("Carrousel")
 
+  // Is er tekst, dan kan Claude alleen de opening opnieuw doen; de opmerking blijft bewaard, ook als Claude niet antwoordt.
+  await expect(page.getByRole("radio", { name: "Alleen drie nieuwe openingen" })).toBeChecked()
+  const les = `Kortere zinnen ${Date.now()}`
+  await page.getByLabel("Wat moet er anders?").fill(les)
+  await page.getByLabel("Onthoud dit voor elke volgende post").check()
+  await page.getByRole("button", { name: "Schrijf nieuw" }).click()
+  await expect(page.locator("main").getByRole("alert")).toHaveText("Claude is niet ingesteld.")
+  await expect(page.getByLabel("Tekst onder de post")).toHaveValue("Regel één\n\nRegel twee")
+  const brein = await page.context().newPage()
+  await brein.goto("/dashboard/studio/brein")
+  await expect(brein.locator("textarea[name=geleerd]")).toHaveValue(new RegExp(`${les}$`))
+  await brein.close()
+
   await page.getByRole("button", { name: "Ingepland" }).click()
   await expect(page.getByRole("button", { name: "Ingepland" })).toHaveAttribute("aria-current", "step")
   const adres = page.url()

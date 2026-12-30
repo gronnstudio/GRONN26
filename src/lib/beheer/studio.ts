@@ -56,6 +56,12 @@ export const BREIN = [
     uitleg: "Hier houdt Claude zich altijd aan.",
     begin: "Geen hashtags. Geen algemene verkooppraat. Geen verzonnen verhalen, klanten of cijfers. Geen adres. Niet vragen om te bellen, wel om een foto of een DM. Geen kinderen in beeld. Geen emoji twee keer in dezelfde tekst.",
   },
+  {
+    sleutel: "geleerd",
+    naam: "Onthouden",
+    uitleg: "Opmerkingen die je bij een post liet onthouden. Eén per regel, haal weg wat niet meer klopt.",
+    begin: "",
+  },
 ] as const
 export type BreinVak = (typeof BREIN)[number]["sleutel"]
 export type Brein = Record<BreinVak, string>
@@ -69,7 +75,11 @@ export const wijzigStudio = (f: (s: Studio) => void) => wijzigJson<Studio>(PAD, 
 
 /** Wat Nick bewaarde, en anders wat we al van hem weten. */
 export const breinVan = (s: Studio) => Object.fromEntries(BREIN.map((b) => [b.sleutel, s.brein?.[b.sleutel] ?? b.begin])) as Brein
-export const gevuld = (b: Brein) => Math.round((100 * BREIN.filter((x) => b[x.sleutel].trim().length >= 40).length) / BREIN.length)
+/** Onthouden telt niet mee: dat vult zich vanzelf. */
+export const gevuld = (b: Brein) => {
+  const vakken = BREIN.filter((x) => x.begin)
+  return Math.round((100 * vakken.filter((x) => b[x.sleutel].trim().length >= 40).length) / vakken.length)
+}
 
 /** Wat nu het meeste oplevert: eerst wat vandaag online moet, dan wat het verst gevorderd is. */
 export function volgendeStap(posts: StudioPost[], nu: string): { wat: string; waarom: string; post?: StudioPost } {
@@ -100,6 +110,8 @@ const SCHEMA = {
   },
 }
 
+const ALLEEN_HOOKS = { ...SCHEMA, required: ["hooks"], properties: { hooks: SCHEMA.properties.hooks } }
+
 const VORMREGEL: Record<Soort, string> = {
   Reel: "Een reel van 20 tot 35 seconden. Het script is wat Nick zegt, hooguit 80 woorden. In de eerste twee seconden is de fout of het resultaat al in beeld.",
   Carrousel: "Een carrousel van 5 tot 7 beelden om te bewaren. Het script is de tekst per beeld, elk beeld op een eigen regel, hooguit 15 woorden per beeld.",
@@ -108,25 +120,27 @@ const VORMREGEL: Record<Soort, string> = {
 
 const REGELS = `Je schrijft Instagram-posts voor Nick, in zijn stem en in de ik-vorm. Nick leest alles na en plaatst zelf.
 Gebruik alleen feiten uit het idee en uit het Brein. Ontbreekt er iets, zoals een maat, een plaats of wat er precies gebeurde, zet dan [vul in: …] op die plek. Verzin nooit een gebeurtenis, uitspraak, klant of getal.
-Drie openingszinnen die echt van elkaar verschillen: een fout of misverstand, iets persoonlijks, en een resultaat of vraag. Hooguit twaalf woorden, hard en concreet.
+Drie openingszinnen die echt van elkaar verschillen: een fout of misverstand, iets persoonlijks, en een resultaat of vraag. Hooguit twaalf woorden, hard en concreet. Elke opening is een hele zin die je snapt zonder het beeld of de rest te kennen, en noemt waar het over gaat (vijver, border, oprit). Een getal maakt hem sterker, maar alleen een getal uit het idee of het Brein.
 De caption begint met een sterke eerste regel, vertelt daarna een verhaal en eindigt met één vraag of één verzoek. Noem dienst en streek waar dat vanzelf past. Een paar emoji's, elke hooguit één keer.
 Platte tekst: geen markdown, geen hashtags, geen gedachtestreepjes.`
 
-/** Laat Claude hooks, script, opnames en caption schrijven. Geeft een zin terug als het niet lukte. */
-export async function schrijfPost(p: Pick<StudioPost, "vorm" | "idee" | "hook" | "script" | "caption">, brein: Brein, opmerking: string): Promise<Omit<Tekst, "hook"> | string> {
+/** Laat Claude hooks, script, opnames en caption schrijven, of alleen drie andere openingen. Geeft een zin terug als het niet lukte. */
+export async function schrijfPost(p: Pick<StudioPost, "vorm" | "idee" | "hook" | "hooks" | "script" | "opnames" | "caption">, brein: Brein, opmerking: string, alleenOpening: boolean): Promise<Omit<Tekst, "hook"> | string> {
   const beste = uitschieters().slice(0, 6).map((u) => `- ${u.post.soort}, ${keerTekst(u.keer)} zijn gemiddelde: ${u.post.hook}`)
   const opdracht = [
     `Idee: ${p.idee}`,
     VORMREGEL[p.vorm],
     `Zijn best bekeken posts:\n${beste.join("\n")}`,
     `Wat zijn cijfers leren:\n${LESSEN.map((l) => `- ${l}`).join("\n")}`,
-    opmerking && p.caption && `Dit stond er al. Opening: ${p.hook}\nScript: ${p.script}\nCaption: ${p.caption}`,
+    (opmerking || alleenOpening) && p.caption && `Dit stond er al. Opening: ${p.hook}\nScript: ${p.script}\nCaption: ${p.caption}`,
+    alleenOpening && `Schrijf alleen drie nieuwe openingen die bij dit script passen, anders dan deze:\n${[p.hook, ...p.hooks].filter(Boolean).join("\n")}`,
     opmerking && `Wat Nick anders wil: ${opmerking}`,
   ]
-  const d = await vraagClaude(`${REGELS}\n\n${breinTekst(brein)}`, [{ type: "text", text: zonderContact(opdracht.filter(Boolean).join("\n\n")) }], SCHEMA)
+  const d = await vraagClaude(`${REGELS}\n\n${breinTekst(brein)}`, [{ type: "text", text: zonderContact(opdracht.filter(Boolean).join("\n\n")) }], alleenOpening ? ALLEEN_HOOKS : SCHEMA)
   if (typeof d === "string") return d
   const regels = (x: unknown) => (Array.isArray(x) ? x.map((y) => String(y).trim()).filter(Boolean) : [])
   const hooks = regels(d.hooks).slice(0, 3).map((h) => h.slice(0, 200))
+  if (alleenOpening && hooks.length) return { hooks, script: p.script, opnames: p.opnames, caption: p.caption }
   if (!hooks.length || !String(d.caption ?? "").trim()) return "Er kwam geen bruikbare tekst terug. Probeer het nog eens."
   return { hooks, script: String(d.script ?? "").trim().slice(0, 5000), opnames: regels(d.opnames).join("\n").slice(0, 3000), caption: String(d.caption).trim().slice(0, 2200) }
 }
@@ -187,7 +201,7 @@ ${breinTekst(brein)}`,
   return beelden.length ? beelden : "Claude kon hier geen montage van maken. Probeer andere opnames."
 }
 
-const breinTekst = (brein: Brein) => `Het Brein van Nick:\n${BREIN.map((b) => `${b.naam}: ${brein[b.sleutel]}`).join("\n\n")}`
+const breinTekst = (brein: Brein) => `Het Brein van Nick:\n${BREIN.filter((b) => brein[b.sleutel]).map((b) => `${b.naam}: ${brein[b.sleutel]}`).join("\n\n")}`
 
 /** Eén vraag aan Claude met een vast antwoordschema. Geeft een zin voor Nick terug als het niet lukte. */
 async function vraagClaude(systeem: string, inhoud: Anthropic.Beta.BetaContentBlockParam[], schema: Record<string, unknown>): Promise<Record<string, unknown> | string> {
