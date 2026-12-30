@@ -1,6 +1,6 @@
 import { spraakAan } from "@/lib/crm/spraakpoort"
 import type { Metadata } from "next"
-import { cookies } from "next/headers"
+import { cookies, headers } from "next/headers"
 import { geistMono as mono, montserrat, syne } from "@/fonts"
 import { Schil } from "@/components/crm/schil/schil"
 import type { Treffer } from "@/components/crm/zoekvenster"
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic"
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const [klanten, catalogus, stand, teksten, koek] = await Promise.all([leesKlanten(), leesCatalogus(), leesStand(), leesTeksten(), cookies()])
+  const [klanten, catalogus, stand, teksten, koek, h] = await Promise.all([leesKlanten(), leesCatalogus(), leesStand(), leesTeksten(), cookies(), headers()])
   const nu = vandaagNL()
 
   // Wat het zoekvenster kan vinden. Bewust zonder telefoon, e-mail of adres.
@@ -61,6 +61,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <Schil
         index={index}
         tellers={tellers}
+        // In een kader van /dashboard/naast: alleen het scherm zelf, zonder menu.
+        ingebed={h.get("sec-fetch-dest") === "iframe"}
         spraak={spraakAan()}
         smal={koek.get("crm-smal")?.value === "1"}
         seizoenen={keuzes}

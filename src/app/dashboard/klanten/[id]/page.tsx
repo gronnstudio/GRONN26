@@ -6,7 +6,10 @@ import { Calculaties, Gegevens, Ontwerpen, Stukken, Tuinen, Uren } from "./delen
 import Overzicht from "./overzicht"
 
 // De klantpagina. Zonder ?tab= het overzicht; elk onderdeel heeft een eigen pagina in delen.tsx.
-export const metadata: Metadata = { title: "Klant" }
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params
+  return { title: (await leesKlanten()).find((k) => k.id === id)?.naam ?? "Klant" }
+}
 export const dynamic = "force-dynamic"
 
 const DELEN = { ontwerpen: Ontwerpen, stukken: Stukken, calculaties: Calculaties, tuinen: Tuinen, uren: Uren, gegevens: Gegevens }

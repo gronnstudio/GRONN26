@@ -18,7 +18,7 @@ import "./nieuw.css"
 // schuift het menu open met de knop Menu.
 const GREUN = "gronn-greun-open"
 
-export function Schil({ index, tellers, spraak, smal: beginSmal, seizoenen, seizoen, children }: { index: Treffer[]; tellers: Record<Teller, number>; spraak: boolean; smal: boolean; seizoenen: string[]; seizoen: string; children: React.ReactNode }) {
+export function Schil({ ingebed, index, tellers, spraak, smal: beginSmal, seizoenen, seizoen, children }: { ingebed: boolean; index: Treffer[]; tellers: Record<Teller, number>; spraak: boolean; smal: boolean; seizoenen: string[]; seizoen: string; children: React.ReactNode }) {
   const pad = usePathname()
   const router = useRouter()
   const plek = plekVan(pad)
@@ -62,8 +62,9 @@ export function Schil({ index, tellers, spraak, smal: beginSmal, seizoenen, seiz
   }
   const getal = (t?: Teller) => t && tellers[t] > 0 && <b>{tellers[t]}</b>
 
+  if (pad === "/dashboard/naast") return <div className="crm crm-nieuw kaal">{children}<div hidden><KleurSchakelaar /></div></div>
   return (
-    <div className="crm crm-nieuw" data-smal={smal || undefined} data-menu={menu || undefined}>
+    <div className="crm crm-nieuw" data-ingebed={ingebed || undefined} data-smal={smal || undefined} data-menu={menu || undefined}>
       <div className="rail print:hidden" id="crm-menu">
         <Link href="/dashboard" aria-label="GRØNN Studio, naar het overzicht" className="logo" onClick={() => setMenu(false)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -102,6 +103,7 @@ export function Schil({ index, tellers, spraak, smal: beginSmal, seizoenen, seiz
           <button type="button" onClick={() => dispatchEvent(new Event(OPEN_ZOEKVENSTER))} className="rand zoek" aria-label="Zoeken"><Icoon naam="zoek" /><span>Zoeken</span><kbd aria-hidden>Ctrl K</kbd></button>
           {pad === "/dashboard" && <SeizoenKeuze keuzes={seizoenen} nu={seizoen} className="breed" />}
           <button type="button" onClick={() => zetGreun(true)} aria-pressed={greun} aria-label="Vraag Greun" className="rand"><span><span className="breed">Vraag </span>Greun</span></button>
+          <Link href={`/dashboard/naast?open=${encodeURIComponent(pad)}`} onClick={(e) => { e.preventDefault(); router.push(`/dashboard/naast?open=${encodeURIComponent(pad + location.search)}`) }} className="rand naastknop">Naast elkaar</Link>
           <Link href="/dashboard/aanvragen?nieuw=1" className="pil">Nieuwe aanvraag</Link>
         </header>
         {plek && plek.vak.onderdelen.length > 1 && (
@@ -117,7 +119,7 @@ export function Schil({ index, tellers, spraak, smal: beginSmal, seizoenen, seiz
         {children}
       </div>
 
-      <Greun open={greun} zetOpen={zetGreun} klantId={klantId} spraak={spraak} />
+      {!ingebed && <Greun open={greun} zetOpen={zetGreun} klantId={klantId} spraak={spraak} />}
       <Melding />
       <Zoekvenster index={index} />
       <Sneltoetsen doos={toetsen} />

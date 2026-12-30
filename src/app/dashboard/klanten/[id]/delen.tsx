@@ -11,7 +11,7 @@ import { Mail } from "@/components/crm/schil/mail"
 import { Stand, StukActies, padVan } from "@/components/crm/schil/stukken"
 import { Doe, Kopieer, Meer, Venster, Verwijder, Vorm } from "@/components/crm/schil/venster"
 import { leesInkoop } from "@/lib/beheer/inkoop"
-import { BRONNEN, leesKlanten, KLANT_FASEN, KLANT_SOORTEN, PRIORITEITEN, VERLOREN_REDENEN, VOORKEUREN, geld, geplandeUren, hoortBij, sleutel, type Klant } from "@/lib/beheer/klanten"
+import { BRONNEN, KLANT_FASEN, KLANT_SOORTEN, PRIORITEITEN, VERLOREN_REDENEN, VOORKEUREN, geld, geplandeUren, hoortBij, sleutel, type Klant } from "@/lib/beheer/klanten"
 import { leesUren } from "@/lib/beheer/uren"
 import { leesVragenlijst } from "@/lib/beheer/vragenlijst"
 import { leesWerkbonnen } from "@/lib/beheer/werkbon"
@@ -128,8 +128,8 @@ export async function Stukken({ k, klanten }: Eigenschappen) {
   )
 }
 
-export async function Ontwerpen({ k }: Eigenschappen) {
-  const klanten = (await leesKlanten()).map((x) => ({ id: x.id, naam: x.naam })).sort((a, b) => a.naam.localeCompare(b.naam, "nl"))
+export function Ontwerpen({ k, klanten: alle }: Eigenschappen) {
+  const klanten = alle.map((x) => ({ id: x.id, naam: x.naam })).sort((a, b) => a.naam.localeCompare(b.naam, "nl"))
   return (
     <>
       <KlantKop k={k} deel="ontwerpen">

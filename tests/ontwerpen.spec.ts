@@ -73,6 +73,7 @@ test("ontwerp erbij, zien, naar een andere klant en weg; zonder inlog dicht", as
   await venster.getByLabel("Naam").fill(`Achtertuin ${merk}`)
   await venster.getByLabel("Van welke klant?").selectOption({ label: namen[1] })
   await venster.getByRole("button", { name: "Opslaan" }).click()
+  await expect(venster).toHaveCount(0)
   await expect(regel(`Achtertuin ${merk}`)).toHaveCount(0)
   await page.goto("/dashboard/ontwerpen")
   await vak(namen[1]).getByRole("link").click()

@@ -37,6 +37,46 @@
   .pil { margin-left: auto; border-color: var(--accent); background: var(--accent); color: var(--op-accent); font-weight: 700; }
   .menuknop { display: none; }
 }
+/* Naast elkaar: tot drie schermen in één beeld (naast.tsx). In zo'n kader vervallen menu en bovenbalk. */
+:root .crm-nieuw:is([data-ingebed], .kaal) { grid-template-columns: minmax(0, 1fr); }
+.crm-nieuw[data-ingebed] > .rail, .crm-nieuw[data-ingebed] .kopbalk { display: none; }
+.crm-nieuw .naast {
+  display: flex; flex-direction: column; height: 100dvh; min-width: 0; background: var(--grond);
+  button { min-width: 44px; min-height: 44px; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  svg { width: 18px; height: 18px; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .naastkop { display: flex; align-items: center; gap: 10px; padding: 10px 12px 0; box-shadow: inset 0 -1.5px var(--rand); }
+  .naastkop > ul { display: flex; flex: 1; gap: 6px; min-width: 0; }
+  .naastkop li { display: flex; flex: 0 1 230px; min-width: 0; border: 1.5px solid var(--lijn-sterk); border-bottom-color: var(--rand); border-radius: 12px 12px 0 0; background: var(--spoor); color: var(--gedempt); }
+  .naastkop li[data-voor] { border-color: var(--rand); border-bottom-color: var(--grond); background: var(--grond); color: var(--inkt); box-shadow: inset 0 3px var(--accent); }
+  .naastkop li > :first-child { flex: 1; min-width: 0; padding: 0 0 0 16px; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+  .kruis { flex: none; }
+  :is(.los, .keus) { flex: none; margin-bottom: 8px; border: 1.5px solid var(--rand); border-radius: 23px; background: var(--vlak); }
+  .los { padding: 0 18px; }
+  .los:hover { border-color: var(--inkt); }
+  .keus { display: flex; }
+  .keus button { padding: 0 16px; border-radius: 22px; }
+  .keus [aria-pressed="true"] { background: var(--inkt); color: var(--grond); }
+  .delen { flex: 1; display: grid; gap: 10px; min-height: 0; padding: 10px; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  .delen[data-aantal="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .delen[data-aantal="3"] { grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); }
+  section { display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 1.5px solid var(--lijn-sterk); border-radius: 14px; background: var(--grond); overflow: hidden; }
+  section[hidden] { display: none; }
+  section[data-plek="0"] { order: -1; }
+  section[data-plek="2"] { order: 2; }
+  .delen[data-aantal="3"] section[data-plek="0"] { grid-row: 1 / 3; }
+  .deelkop { display: flex; flex: none; align-items: center; padding-left: 16px; border-bottom: 1px solid var(--lijn); background: var(--vlak); }
+  .deelkop b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .deelkop .procent { min-width: 56px; font-variant-numeric: tabular-nums; }
+  .kader { flex: 1; min-height: 0; overflow: hidden; }
+  iframe { display: block; border: 0; transform-origin: 0 0; }
+  .kies { padding: 26px 28px; overflow-y: auto; }
+  .kies h2 { margin: 0 0 14px; font-family: var(--font-syne), sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .kies li { display: flex; flex-wrap: wrap; gap: 0 22px; border-top: 1px solid var(--lijn); }
+  .kies button { text-align: left; }
+  .kies button:hover { text-decoration: underline; text-underline-offset: 4px; }
+}
+@media (max-width: 1099px) { .crm-nieuw .kopbalk .naastknop { display: none; } }
 .crm-nieuw kbd { padding: 1px 7px; border: 1px solid var(--rand); border-radius: 6px; font: inherit; font-size: 13px; font-weight: 600; }
 .crm-nieuw .sub {
   /* Echte tabjes (Nick, 30 dec 2026): het open tabblad loopt over in de pagina, de rest ligt erachter. */
