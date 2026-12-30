@@ -3,7 +3,7 @@ import Link from "next/link"
 import { Deel, Kop, kort } from "@/components/crm/schil/delen"
 import { Vorm } from "@/components/crm/schil/venster"
 import { POSTTIJDEN } from "@/lib/beheer/social"
-import { FASEN, VORMEN, breinVan, gevuld, leesStudio, volgendeStap, vrijeDagen } from "@/lib/beheer/studio"
+import { FASEN, VORMEN, breinVan, faseNaam, gevuld, leesStudio, volgendeStap, vrijeDagen } from "@/lib/beheer/studio"
 import { plusDagen, vandaagNL } from "@/lib/crm/overzicht"
 import { nieuwIdee, vulWeek } from "./acties"
 
@@ -30,7 +30,7 @@ export default async function Studio() {
               <li key={datum} data-leeg={!posts.length || undefined}>
                 <h3>{kort(datum, nu).replace(/ \d{4}$/, "")}</h3>
                 {posts.map((p) => (
-                  <Link key={p.id} href={`/dashboard/studio/${p.id}`} className="kaart"><b>{p.hook || p.idee}</b><span className="dim">{p.vorm}, {p.fase.toLowerCase()}</span></Link>
+                  <Link key={p.id} href={`/dashboard/studio/${p.id}`} className="kaart"><b>{p.hook || p.idee}</b><span className="dim">{p.vorm}, {faseNaam(p.vorm, p.fase).toLowerCase()}</span></Link>
                 ))}
                 {!posts.length && <span className="dim">Nog niets</span>}
               </li>

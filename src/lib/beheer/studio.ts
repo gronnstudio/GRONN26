@@ -3,7 +3,7 @@ import { zonderContact } from "@/lib/crm/agenda"
 import { leesJson, wijzigJson } from "@/lib/crm/opslag"
 import { plusDagen } from "@/lib/crm/overzicht"
 import { FILMEN, LESSEN, keerTekst, uitschieters, type Soort } from "./instagram-cijfers"
-import { MAX_BEELDEN, STIL, schoonBeelden, type Beeld, type Bestand, type Kijk, type Montage, type Gezicht } from "./montage"
+import { MAX_BEELDEN, STIL, passend, schoonBeelden, type Beeld, type Bestand, type Kijk, type Montage, type Gezicht } from "./montage"
 
 // De Studio (eigenaar, 30 dec 2026: "Graag wil ik een dashboard zoals" een content hub): van idee
 // tot geplaatste post op één plek. Claude schrijft hooks, script en tekst; Nick kiest, filmt en
@@ -21,9 +21,11 @@ export type StudioPost = Tekst & {
   idee: string
   /** de dag waarop hij online komt, JJJJ-MM-DD */
   datum: string
-  /** wat er stond voordat Claude opnieuw schreef */
-  vorige?: Tekst
+  /** wat er stond voordat Claude opnieuw schreef; na een andere vorm ook die vorm en de montage */
+  vorige?: Tekst & { vorm?: Soort; montage?: Montage }
   montage?: Montage
+  /** de vorm waarvoor de tekst nog geschreven is, zolang Claude hem niet omschreef */
+  oudeVorm?: Soort
   /** dezelfde post voor LinkedIn en als story */
   elders?: { linkedin: string; story: string }
 }
@@ -73,8 +75,15 @@ type Studio = { posts: StudioPost[]; brein?: Partial<Brein> }
 const PAD = "dashboard/studio.json"
 const start = (): Studio => ({ posts: [] })
 
-export const leesStudio = () => leesJson<Studio>(PAD, start)
+export async function leesStudio(): Promise<Studio> {
+  const s = await leesJson<Studio>(PAD, start)
+  return { ...s, posts: s.posts.map((p) => ({ ...p, ...passend(p.vorm, p) })) }
+}
 export const wijzigStudio = (f: (s: Studio) => void) => wijzigJson<Studio>(PAD, start, f)
+
+/** De stappen heten naar wat je echt doet: een foto film je niet. */
+export const faseNaam = (vorm: Soort, f: Fase) =>
+  vorm === "Reel" ? f : f === "Script" ? "Tekst" : f === "Filmen" ? (vorm === "Foto" ? "Foto maken" : "Foto's maken") : f === "Monteren" ? "Opmaken" : f
 
 /** Wat Nick bewaarde, en anders wat we al van hem weten. */
 export const breinVan = (s: Studio) => Object.fromEntries(BREIN.map((b) => [b.sleutel, s.brein?.[b.sleutel] ?? b.begin])) as Brein
@@ -90,14 +99,14 @@ export function volgendeStap(posts: StudioPost[], nu: string): { wat: string; wa
   const klaar = in_("Ingepland")
   if (klaar?.datum && klaar.datum <= nu) return { wat: klaar.datum === nu ? "Plaats vandaag" : "Is deze al geplaatst?", waarom: "Kopieer de tekst, plaats hem in Instagram en zet hem op Geplaatst.", post: klaar }
   const monteren = in_("Monteren")
-  if (monteren?.montage?.klaar.length) return { wat: "Kies een dag", waarom: "De montage is klaar. Kies wanneer hij online komt en zet hem op Ingepland.", post: monteren }
-  if (monteren) return { wat: "Maak de montage af", waarom: "Het beeld is er al. Dit is de kortste weg naar een nieuwe post.", post: monteren }
+  if (monteren?.montage?.klaar.length) return { wat: "Kies een dag", waarom: "Het beeld is klaar. Kies wanneer hij online komt en zet hem op Ingepland.", post: monteren }
+  if (monteren) return { wat: monteren.vorm === "Reel" ? "Maak de montage af" : "Zet de tekst op je foto", waarom: "Het beeld is er al. Dit is de kortste weg naar een nieuwe post.", post: monteren }
   const filmen = in_("Filmen")
-  if (filmen) return { wat: "Ga filmen", waarom: "Het script staat klaar, met wat je in beeld nodig hebt.", post: filmen }
+  if (filmen) return { wat: filmen.vorm === "Reel" ? "Ga filmen" : filmen.vorm === "Foto" ? "Maak je foto" : "Maak je foto's", waarom: "De tekst staat klaar, met wat je in beeld nodig hebt.", post: filmen }
   const script = in_("Script")
-  if (script) return { wat: "Kies je opening", waarom: "Kies de eerste zin, lees het script na en ga filmen.", post: script }
+  if (script) return { wat: "Kies je opening", waarom: script.vorm === "Reel" ? "Kies de eerste zin, lees het script na en ga filmen." : "Kies de eerste zin en lees de tekst na.", post: script }
   const idee = in_("Idee")
-  if (idee) return { wat: "Laat er een script van maken", waarom: "Het idee staat er al.", post: idee }
+  if (idee) return { wat: "Laat Claude hem schrijven", waarom: "Het idee staat er al.", post: idee }
   return { wat: "Begin met een idee", waarom: "Er staat niets klaar. Laat Claude je week bedenken, of typ zelf een idee." }
 }
 
@@ -124,7 +133,7 @@ export function controle(p: StudioPost): { goed: boolean; wat: string }[] {
     { goed: !vragenVan(p).length, wat: vragenVan(p).length ? "Er staan nog vragen open" : "Niets meer in te vullen" },
     { goed: !/(^|\s)#\p{L}/u.test(tekst), wat: /(^|\s)#\p{L}/u.test(tekst) ? "Haal de hashtags weg" : "Geen hashtags" },
     { goed: new Set(emoji).size === emoji.length, wat: new Set(emoji).size === emoji.length ? "Geen emoji dubbel" : "Er staat een emoji dubbel in" },
-    { goed: Boolean(p.montage?.klaar.length), wat: p.montage?.klaar.length ? "Beeld is gemaakt" : "Maak het beeld bij Montage" },
+    { goed: Boolean(p.montage?.klaar.length), wat: p.montage?.klaar.length ? "Beeld is gemaakt" : p.vorm === "Reel" ? "Maak de video" : p.vorm === "Foto" ? "Maak de foto met tekst" : "Maak de beelden" },
     { goed: Boolean(p.datum), wat: p.datum ? "Dag gekozen" : "Kies een dag" },
   ]
 }
@@ -154,8 +163,8 @@ const ALLEEN_HOOKS = { ...SCHEMA, required: ["hooks"], properties: { hooks: SCHE
 
 const VORMREGEL: Record<Soort, string> = {
   Reel: "Een reel van 20 tot 35 seconden. Het script is wat Nick zegt, hooguit 80 woorden. In de eerste twee seconden is de fout of het resultaat al in beeld.",
-  Carrousel: "Een carrousel van 5 tot 7 beelden om te bewaren. Het script is de tekst per beeld, elk beeld op een eigen regel, hooguit 15 woorden per beeld.",
-  Foto: "Eén foto. Het script is de korte tekst op de foto, of leeg als de foto zonder tekst sterker is.",
+  Carrousel: "Een carrousel van 5 tot 7 beelden om te bewaren. Het script is de tekst per beeld, elk beeld op een eigen regel, hooguit 15 woorden per beeld. Zet geen \"Beeld 1\" of een ander nummer voor de regel. Opnames zijn foto's, geen filmpjes.",
+  Foto: "Eén foto, dus één beeld. De openingszin is de tekst die op de foto staat, hooguit acht woorden. Het script is leeg. Opnames is één regel: welke foto Nick maakt. De caption vertelt het hele verhaal zelf. Schrijf nergens over een video, filmen, swipen of een tweede beeld.",
 }
 
 const REGELS = `Je schrijft Instagram-posts voor Nick, in zijn stem en in de ik-vorm. Nick leest alles na en plaatst zelf.
@@ -165,13 +174,14 @@ De caption begint met een sterke eerste regel, vertelt daarna een verhaal en ein
 Platte tekst: geen markdown, geen hashtags, geen gedachtestreepjes.`
 
 /** Laat Claude hooks, script, opnames en caption schrijven, of alleen drie andere openingen. Geeft een zin terug als het niet lukte. */
-export async function schrijfPost(p: Pick<StudioPost, "vorm" | "idee" | "hook" | "hooks" | "script" | "opnames" | "caption">, brein: Brein, opmerking: string, alleenOpening: boolean): Promise<Omit<Tekst, "hook"> | string> {
+export async function schrijfPost(p: Pick<StudioPost, "vorm" | "idee" | "hook" | "hooks" | "script" | "opnames" | "caption">, brein: Brein, opmerking: string, alleenOpening: boolean, was?: Soort): Promise<Omit<Tekst, "hook"> | string> {
   const opdracht = [
     `Idee: ${p.idee}`,
     VORMREGEL[p.vorm],
     watWerkt(),
-    (opmerking || alleenOpening) && p.caption && `Dit stond er al. Opening: ${p.hook}\nScript: ${p.script}\nCaption: ${p.caption}`,
+    (opmerking || alleenOpening || was) && (p.caption || p.script) && `Dit stond er al. Opening: ${p.hook}\nScript: ${p.script}\nCaption: ${p.caption}`,
     alleenOpening && `Schrijf alleen drie nieuwe openingen die bij dit script passen, anders dan deze:\n${[p.hook, ...p.hooks].filter(Boolean).join("\n")}`,
+    was && `Dit was een ${was.toLowerCase()} en Nick maakt er nu een ${p.vorm.toLowerCase()} van. Houd het onderwerp, de feiten en de toon. Schrijf script, opnames en caption opnieuw voor deze vorm, zodat niets meer naar een ${was.toLowerCase()} verwijst.`,
     opmerking && `Wat Nick anders wil: ${opmerking}`,
   ]
   const d = await vraagClaude(`${REGELS}\n\n${breinTekst(brein)}`, [{ type: "text", text: zonderContact(opdracht.filter(Boolean).join("\n\n")) }], alleenOpening ? ALLEEN_HOOKS : SCHEMA)
@@ -180,16 +190,16 @@ export async function schrijfPost(p: Pick<StudioPost, "vorm" | "idee" | "hook" |
     const hooks = regels(d.hooks).slice(0, 3).map((h) => h.slice(0, 200))
     return hooks.length ? { hooks, script: p.script, opnames: p.opnames, caption: p.caption } : LEEG
   }
-  return alsTekst(d) ?? LEEG
+  return alsTekst(d, p.vorm) ?? LEEG
 }
 
 const LEEG = "Er kwam geen bruikbare tekst terug. Probeer het nog eens."
 const regels = (x: unknown) => (Array.isArray(x) ? x.map((y) => String(y).trim()).filter(Boolean) : [])
 /** Het antwoord van Claude, op maat geknipt. Niets als de opening of de caption ontbreekt. */
-function alsTekst(d: Record<string, unknown>): Omit<Tekst, "hook"> | undefined {
+function alsTekst(d: Record<string, unknown>, vorm: Soort): Omit<Tekst, "hook"> | undefined {
   const hooks = regels(d.hooks).slice(0, 3).map((h) => h.slice(0, 200))
   const caption = String(d.caption ?? "").trim().slice(0, 2200)
-  if (hooks.length && caption) return { hooks, script: String(d.script ?? "").trim().slice(0, 5000), opnames: regels(d.opnames).join("\n").slice(0, 3000), caption }
+  if (hooks.length && caption) return { hooks, ...passend(vorm, { script: String(d.script ?? "").trim().slice(0, 5000), opnames: regels(d.opnames).join("\n").slice(0, 3000) }), caption }
 }
 
 const watWerkt = () => `Zijn best bekeken posts:
@@ -230,9 +240,10 @@ export async function bedenkWeek(posts: StudioPost[], brein: Brein, dagen: strin
   const d = await vraagClaude(`${REGELS}\n\n${breinTekst(brein)}`, [{ type: "text", text: zonderContact(opdracht.filter(Boolean).join("\n\n")) }], WEEK, 16000)
   if (typeof d === "string") return d
   const uit = (Array.isArray(d.posts) ? (d.posts as Record<string, unknown>[]) : []).slice(0, dagen.length).flatMap((x, i) => {
-    const t = alsTekst(x)
+    const vorm = VORMEN.find((v) => v === x.vorm) ?? "Reel"
+    const t = alsTekst(x, vorm)
     const idee = String(x.idee ?? "").trim().slice(0, 1000)
-    return t && idee ? [{ ...t, idee, hook: t.hooks[0], vorm: VORMEN.find((v) => v === x.vorm) ?? "Reel", fase: "Script" as const, datum: dagen[i] }] : []
+    return t && idee ? [{ ...t, idee, hook: t.hooks[0], vorm, fase: "Script" as const, datum: dagen[i] }] : []
   })
   return uit.length ? uit : LEEG
 }
@@ -243,7 +254,7 @@ const ELDERS = {
   required: ["linkedin", "story"],
   properties: {
     linkedin: { type: "string", description: "De LinkedIn-post." },
-    story: { type: "string", description: "De tekst voor drie storybeelden, elk beeld op een eigen regel." },
+    story: { type: "string", description: "De tekst voor de story, elk beeld op een eigen regel." },
   },
 }
 
@@ -255,7 +266,7 @@ export async function schrijfElders(p: StudioPost, brein: Brein): Promise<NonNul
 
 Maak er twee dingen van, met alleen feiten die hierboven staan:
 LinkedIn: zakelijker, voor mensen bij gemeenten, woningcorporaties en bedrijven met een terrein. Een eerste zin die een aanname omdraait, daarna korte alinea's, en één vraag aan het eind. Hooguit 150 woorden, hooguit één emoji.
-Story: drie beelden, elk hooguit tien woorden. Het eerste maakt nieuwsgierig, het laatste vraagt om een reactie of een DM.`) }],
+Story: ${p.vorm === "Foto" ? "één beeld, dus één zin van hooguit twaalf woorden die om een reactie of een DM vraagt." : "drie beelden, elk hooguit tien woorden. Het eerste maakt nieuwsgierig, het laatste vraagt om een reactie of een DM. Zet geen nummers voor de regels."}`) }],
     ELDERS,
   )
   if (typeof d === "string") return d
