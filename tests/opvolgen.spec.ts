@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures"
-import { normaliseer, type Klant } from "../src/lib/crm/klant"
+import { moodboardIn, normaliseer, zonderMoodboardlink, type Klant } from "../src/lib/crm/klant"
 import { berichtLink } from "../src/lib/crm/overzicht"
 import { kolomVan, perBron, pijpcijfers, pijpkaarten } from "../src/lib/crm/pijplijn"
 import { NAZORG, dagtaken, metFase } from "../src/lib/crm/werkdag"
@@ -106,4 +106,13 @@ test("de pijplijn: wat het langst wacht bovenaan, en de cijfers kloppen", () => 
   expect(pijpkaarten(l).map((k) => k.naam)).toEqual(["Bert", "Anna", "Cor"])
   expect(pijpcijfers(l)).toEqual({ onderweg: 5000, afgesproken: 5000, ja: 1, beslist: 2 })
   expect(perBron(l)).toEqual([{ bron: "Google", n: 2, ja: 0 }, { bron: "Via via", n: 1, ja: 1 }, { bron: "Niet ingevuld", n: 1, ja: 0 }])
+})
+
+test("het moodboard uit een aanvraag wordt een knop, en alleen naar deze site", () => {
+  const id = "11111111-2222-4333-8444-555555555555"
+  const tekst = `Aanvraag via formulier (2026-12-24): Moodboard\nBekijken: https://gronn.studio/api/moodboard?id=${id}\nOp het canvas: https://gronn.studio/moodboard#${id}\n\nWaar ligt de tuin?`
+  expect(moodboardIn(tekst)).toBe(`/api/moodboard?id=${id}`)
+  expect(moodboardIn(`https://elders.nl/moodboard#${id}`)).toBe(`/moodboard#${id}`)
+  expect(moodboardIn("Bekijken: https://elders.nl/api/moodboard?id=x")).toBeUndefined()
+  expect(zonderMoodboardlink(tekst)).toBe("Aanvraag via formulier (2026-12-24): Moodboard\n\nWaar ligt de tuin?")
 })

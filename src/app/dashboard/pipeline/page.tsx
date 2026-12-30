@@ -31,7 +31,7 @@ export default async function Pipeline() {
   ]
   return (
     <main className="nc">
-      <Kop titel="Pipeline" sub="Van het eerste bericht tot betaald en onderhoud. Sleep een kaart, of kies Verplaats." />
+      <Kop titel="Pipeline" sub="Van het eerste bericht tot betaald en onderhoud. Sleep een kaart naar de volgende stap. Op je telefoon houd je hem even vast." />
       <ul className="kpi">
         {cijfers.map(([naam, getal, uitleg, href]) => (
           <li key={naam}><Link href={href}><b>{naam}</b><span className="cijfer">{getal}</span><span className="dim klein">{uitleg}</span></Link></li>
@@ -39,7 +39,7 @@ export default async function Pipeline() {
       </ul>
       <Dubbelen klanten={klanten} inkoop={inkoop} />
       <Bord
-        nieuw={nieuw.map((a) => ({ id: a.id, naam: a.naam, wat: a.wat.split("\n")[0].slice(0, 90) || "Geen bericht erbij", wanneer: `Binnen: ${kort(vandaagNL(new Date(a.datum)), nu)}` }))}
+        nieuw={nieuw.map((a) => ({ id: a.id, moodboard: a.moodboard ? `/api/moodboard?id=${a.moodboard}` : undefined, naam: a.naam, wat: a.wat.split("\n")[0].slice(0, 90) || "Geen bericht erbij", wanneer: `Binnen: ${kort(vandaagNL(new Date(a.datum)), nu)}` }))}
         kaarten={pijpkaarten(klanten).map((k) => ({ ...k, wanneer: k.dag ? kort(k.dag, nu) : "", laat: !!k.dag && k.dag < nu }))}
       />
       {klaar > 0 && <p className="dim" style={{ marginTop: 22 }}><Link href="/dashboard/projecten" className="link">{klaar} {klaar === 1 ? "klant is" : "klanten zijn"} helemaal klaar</Link>: betaald, en niets meer te doen.</p>}

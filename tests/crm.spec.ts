@@ -1,3 +1,4 @@
+import type { Locator } from "@playwright/test"
 import { expect, test, type Page } from "./fixtures"
 import { KOEKJE, maakKoekje } from "../src/lib/eigenaar"
 
@@ -855,19 +856,35 @@ test("dashboard: klant, stap en project", async ({ page }) => {
 
   // Slepen op het bord.
   await page.goto("/dashboard/pipeline")
-  await page.getByRole("link", { name: new RegExp(naam) }).dragTo(page.getByRole("region", { name: "Gepland" }).getByRole("heading"))
-  await expect(page.locator("[data-melding]")).toContainText("staat op gepland")
+  const kaart = page.getByRole("link", { name: new RegExp(naam) })
+  const sleep = async (doel: Locator) => {
+    await kaart.hover()
+    await page.mouse.down()
+    await page.mouse.move(400, 300, { steps: 4 })
+    await doel.scrollIntoViewIfNeeded()
+    const b = (await doel.boundingBox())!
+    await page.mouse.move(b.x + b.width / 2, b.y + Math.min(b.height / 2, 40), { steps: 6 })
+    await page.mouse.up()
+  }
+  const vak = (n: string) => page.getByRole("region", { name: n })
+  const melding = page.locator("[data-melding]")
+  await sleep(vak("Gepland"))
+  await expect(melding).toContainText("staat op gepland")
+  await expect(page).toHaveURL(/\/pipeline$/)
   await page.reload()
-  await expect(page.getByRole("region", { name: "Gepland" }).getByText(naam, { exact: true })).toBeVisible()
-  // Zonder slepen: kiezen op de kaart. Na de oplevering kan iemand in het onderhoud.
-  const verplaats = page.getByRole("combobox", { name: `Verplaats ${naam}` })
-  await verplaats.selectOption("Opgeleverd")
-  await expect(page.getByRole("region", { name: "Nazorg" }).getByText(naam, { exact: true })).toBeVisible()
-  await expect(page.locator("[data-melding]")).toContainText("staat op opgeleverd")
-  await verplaats.selectOption("Onderhoud")
-  await expect(page.locator("[data-melding]")).toContainText("staat op onderhoud")
+  await expect(vak("Gepland").getByText(naam, { exact: true })).toBeVisible()
+  // Onderhoud kan pas na de oplevering.
+  await sleep(vak("Onderhoud"))
+  await expect(melding).toContainText("na de oplevering")
+  await sleep(vak("Nazorg"))
+  await expect(melding).toContainText("staat op opgeleverd")
+  await sleep(vak("Onderhoud"))
+  await expect(melding).toContainText("staat op onderhoud")
   await page.reload()
-  await expect(page.getByRole("region", { name: "Onderhoud" }).getByText(naam, { exact: true })).toBeVisible()
+  await expect(vak("Onderhoud").getByText(naam, { exact: true })).toBeVisible()
+  // Gewoon klikken opent de klant.
+  await kaart.click()
+  await expect(page).toHaveURL(new RegExp(id))
 
   await page.goto("/dashboard/facturen")
   await expect(menu.getByRole("link", { name: /^Offertes/ })).toHaveAttribute("aria-current", "page")

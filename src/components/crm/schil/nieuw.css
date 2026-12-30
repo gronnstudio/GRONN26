@@ -243,9 +243,19 @@
   .pijp .bord { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-top: 12px; padding-bottom: 0; overflow: visible; }
   .pijp .bord section { min-height: 120px; }
   .pijp h3 { font-size: 15px; font-weight: 700; }
-  .pijp .kaart a { display: block; }
-  .pijp .kaart > :is(select, button, form) { min-height: 44px; margin-top: 8px; }
-  .pijp .kaart > select { width: 100%; padding: 0 10px; border: 1px solid var(--rand); border-radius: 10px; background: var(--vlak); font-size: 14px; font-weight: 600; cursor: pointer; }
+  .pijp .kaart > a:not(.knop) { display: block; }
+  .pijp .kaart > :is(.knop, form) { margin-top: 10px; }
+  .sleep { cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .sleep a { cursor: inherit; -webkit-user-drag: none; }
+  .sleep[data-weg] { opacity: 0.35; }
+  .sleep.mee { position: fixed; z-index: 60; margin: 0; border-color: var(--inkt); box-shadow: 0 14px 34px rgb(32 32 32 / 0.24); pointer-events: none; opacity: 1; rotate: 1.5deg; }
+  [data-sleept] { cursor: grabbing; }
+  [data-sleept] .bord section { outline: 1.5px dashed var(--rand); outline-offset: 5px; border-radius: 4px; }
+  [data-sleept] .bord section[data-op] { outline: 2px solid var(--inkt); }
+  .sleepbalk { position: fixed; inset: auto 0 0; z-index: 40; display: flex; justify-content: center; gap: 10px; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--rand); background: var(--grond); }
+  .sleepbalk span { display: grid; place-items: center; min-width: 220px; min-height: 56px; padding: 0 12px; border: 1.5px dashed var(--rand); border-radius: 14px; background: var(--vlak); font-weight: 650; }
+  .sleepbalk span:not(:last-child) { display: none; }
+  .sleepbalk [data-op] { border-style: solid; border-color: var(--inkt); background: var(--inkt); color: var(--grond); }
   .kaart { display: block; margin-top: 10px; padding: 12px; border: 1px solid var(--lijn); border-radius: 12px; background: var(--veld); }
   .kaart:hover { border-color: var(--inkt); }
   .kaart b { display: block; font-weight: 650; }
@@ -394,6 +404,8 @@
   .openingen legend + label.aan { border-top: 0; }
   .openingen label.aan:has(:checked) { font-weight: 700; }
   .vorm textarea { field-sizing: content; }
+  .zoonline { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--lijn); white-space: pre-line; overflow-wrap: anywhere; }
+  .zoonline b { display: block; color: var(--inkt); }
   .stapwat { margin-top: 10px; overflow-wrap: anywhere; }
   .week { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
   .week li { padding-top: 8px; border-top: 4px solid var(--inkt); }
@@ -618,6 +630,8 @@
     .bord section { min-height: 200px; scroll-snap-align: start; }
     .pijp .bord { grid-template-columns: minmax(0, 1fr); gap: 18px; }
     .pijp .bord section { min-height: 0; }
+    .sleepbalk { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-inline: 12px; }
+    .sleepbalk span, .sleepbalk span:not(:last-child) { display: grid; min-width: 0; min-height: 50px; }
     .faselijn { grid-template-columns: repeat(4, 1fr); row-gap: 10px; }
     .faselijn.zes { grid-template-columns: repeat(3, 1fr); }
     .week { grid-template-columns: 1fr; gap: 0; }

@@ -1,5 +1,5 @@
 import { isOnderhoud } from "./agenda"
-import { geld, type Klant, type KlantFase } from "./klant"
+import { geld, moodboardVan, type Klant, type KlantFase } from "./klant"
 import { LEADS, LOPEND, waardeVan } from "./overzicht"
 
 // De hele pijplijn op één bord (Nick, 30 dec 2026: "ik wil een gehele pipeline!"): van het eerste
@@ -30,7 +30,7 @@ export function kolomVan(k: Klant): Kolom | undefined {
   return k.volgende || k.opvolgen ? "Nazorg" : undefined
 }
 
-export type Pijpkaart = { id: string; kolom: Kolom; naam: string; wat: string; bedrag: number; href: string; stap: string; dag: string }
+export type Pijpkaart = { id: string; kolom: Kolom; naam: string; wat: string; bedrag: number; href: string; stap: string; dag: string; moodboard?: string }
 
 /** Wat het langst wacht staat bovenaan; zonder datum onderaan. In Betalen telt wat er nog open staat. */
 export function pijpkaarten(klanten: Klant[]): Pijpkaart[] {
@@ -38,7 +38,7 @@ export function pijpkaarten(klanten: Klant[]): Pijpkaart[] {
     .flatMap((k) => {
       const kolom = kolomVan(k)
       if (!kolom) return []
-      return [{ id: k.id, kolom, naam: k.naam, wat: k.wat, bedrag: kolom === "Betalen" ? geld(k).open : kolom === "Onderhoud" || kolom === "Nazorg" ? 0 : (waardeVan(k) ?? 0), href: `/dashboard/${LOPEND.includes(k.fase) ? "projecten" : "klanten"}/${k.id}`, stap: k.volgende, dag: k.opvolgen }]
+      return [{ id: k.id, kolom, naam: k.naam, wat: k.wat, bedrag: kolom === "Betalen" ? geld(k).open : kolom === "Onderhoud" || kolom === "Nazorg" ? 0 : (waardeVan(k) ?? 0), href: `/dashboard/${LOPEND.includes(k.fase) ? "projecten" : "klanten"}/${k.id}`, stap: k.volgende, dag: k.opvolgen, moodboard: moodboardVan(k) }]
     })
     .sort((a, b) => (a.dag || "9").localeCompare(b.dag || "9") || a.naam.localeCompare(b.naam, "nl"))
 }
