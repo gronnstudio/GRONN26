@@ -54,11 +54,14 @@ export async function leesJson<T>(pad: string, start: () => T): Promise<T> {
 
 async function schrijf(pad: string, data: unknown, etag?: string, alleenNieuw = false) {
   if (LOKAAL()) {
-    const { mkdir, writeFile } = await import("node:fs/promises")
+    const { mkdir, rename, writeFile } = await import("node:fs/promises")
     const { dirname } = await import("node:path")
     const p = await lokaalPad(pad)
     await mkdir(dirname(p), { recursive: true })
-    await writeFile(p, JSON.stringify(data))
+    // In één keer op zijn plek: wie net leest, zag anders een half bestand en dus een lege lijst.
+    const half = `${p}.${crypto.randomUUID()}`
+    await writeFile(half, JSON.stringify(data))
+    await rename(half, p)
     return
   }
   if (!process.env.BLOB_READ_WRITE_TOKEN) throw new Error("Opslag staat uit: zet BLOB_READ_WRITE_TOKEN.")

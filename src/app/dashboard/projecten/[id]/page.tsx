@@ -49,6 +49,8 @@ export default async function Project({ params }: { params: Promise<{ id: string
         <Venster knop="Dag plannen" titel="In de agenda" actie={nieuwPlan}>
           <label className="heel">Wat<input name="wat" required maxLength={160} defaultValue={`${k.naam}: werkdag`} /></label>
           <label className="heel">Dag<input name="datum" type="date" required defaultValue={plusDagen(nu, 1)} /></label>
+          <label>Van<input type="time" name="van" /></label>
+          <label>Tot<input type="time" name="tot" /></label>
         </Venster>
       </Kop>
 

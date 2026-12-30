@@ -19,7 +19,8 @@ export type Aanvraag = {
   /** De persoonlijke link naar het online bord, zodat Nick hetzelfde canvas ziet. */
   moodboardOnline?: string
 }
-export type Plan = { id: string; datum: string; wat: string }
+/** `van` en `tot` zijn tijden (UU:MM); zonder tijd geldt hij de hele dag. */
+export type Plan = { id: string; datum: string; wat: string; van?: string; tot?: string }
 /** Een borderpakket dat online is besteld en via Mollie betaald (src/lib/mollie.ts). */
 export type Bestelling = {
   id: string
