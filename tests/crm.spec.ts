@@ -580,6 +580,8 @@ test("systeem: elke pagina één h1, geen fouten, geen overloop, licht en donker
     "/dashboard/aanvragen",
     "/dashboard/doorlichtingen",
     "/dashboard/onderhoud",
+    "/dashboard/ontwerpen",
+    "/dashboard/klanten/clannad-stijn?tab=ontwerpen",
     "/dashboard/log",
     "/dashboard?dossier=clannad-stijn",
     "/dashboard/inkoop",
@@ -699,8 +701,8 @@ test("telefoon: menu achter de knop Menu, pagina's vallen niet van het scherm", 
   await menu.getByRole("link", { name: /^Projecten/ }).click()
   await expect(menu).toBeHidden()
   await expect(page).toHaveURL(/\/dashboard\/projecten$/)
-  await page.getByRole("link", { name: "Agenda", exact: true }).click()
-  await expect(page).toHaveURL(/\/dashboard\/planning/)
+  await page.getByRole("link", { name: "Foto's en video's", exact: true }).click()
+  await expect(page).toHaveURL(/\/dashboard\/media/)
   expect(await page.evaluate(() => innerWidth)).toBe(390)
   await page.getByRole("link", { name: "Nieuwe aanvraag" }).click()
   await expect(page.getByRole("dialog", { name: "Aanvraag erbij" })).toBeVisible()
@@ -898,7 +900,7 @@ test("dashboard: klant, stap en project", async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(id))
 
   await page.goto("/dashboard/facturen")
-  await expect(menu.getByRole("link", { name: /^Offertes/ })).toHaveAttribute("aria-current", "page")
+  await expect(menu.getByRole("link", { name: /^Geld/ })).toHaveAttribute("aria-current", "page")
 })
 
 test("dashboard: niets valt van het scherm op de telefoon", async ({ page }) => {

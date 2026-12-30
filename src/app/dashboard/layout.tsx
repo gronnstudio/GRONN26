@@ -38,6 +38,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     ...klanten.map((k) => ({ groep: "Klanten", titel: k.naam, sub: [k.fase, k.wat, k.plaats, k.bedrijf, ...k.tags].filter(Boolean).join(", "), href: `/dashboard/klanten/${k.id}` })),
     ...klanten.flatMap((k) => k.tuinen.map((t) => ({ groep: "Tuinen", titel: t.naam, sub: k.naam, href: `/dashboard/klanten/${k.id}/tuin/${t.id}` }))),
     ...klanten.flatMap((k) => k.calculaties.map((c) => ({ groep: "Calculaties", titel: c.titel, sub: k.naam, href: `/dashboard/klanten/${k.id}/calculatie/${c.id}` }))),
+    ...klanten.flatMap((k) => k.ontwerpen.map((o) => ({ groep: "Ontwerpen", titel: o.naam, sub: k.naam, href: `/dashboard/klanten/${k.id}?tab=ontwerpen` }))),
     ...klanten.flatMap((k) => k.stukken.map((s) => ({ groep: "Offertes en facturen", titel: s.nummer, sub: `${s.soort}, ${k.naam}`, href: `/dashboard/klanten/${k.id}?tab=stukken` }))),
     // Alleen eigen items: de duizenden regels uit prijslijsten zoek je op de catalogus zelf.
     ...catalogus.filter(isEigen).map((i) => ({ groep: "Catalogus", titel: i.naam, sub: [i.leverancier, i.eenheid].filter(Boolean).join(", "), href: `/dashboard/catalogus?q=${encodeURIComponent(i.naam)}` })),

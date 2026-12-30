@@ -6,6 +6,7 @@ import { FactuurVelden } from "@/components/crm/schil/factuur-velden"
 import { InkoopErbij } from "@/components/crm/schil/inkoop"
 import { Inkooplijst } from "@/components/crm/schil/inkooplijst"
 import { KlantKop } from "@/components/crm/schil/klantdelen"
+import { OntwerpErbij, Ontwerplijst } from "@/components/crm/schil/ontwerpen"
 import { Mail } from "@/components/crm/schil/mail"
 import { Stand, StukActies, padVan } from "@/components/crm/schil/stukken"
 import { Doe, Kopieer, Meer, Venster, Verwijder, Vorm } from "@/components/crm/schil/venster"
@@ -17,6 +18,7 @@ import { leesWerkbonnen } from "@/lib/beheer/werkbon"
 import { volgendFactuurNummer } from "@/lib/crm/factuur-reken"
 import { toonDecimaal } from "@/lib/crm/geld"
 import { naInkoop } from "@/lib/crm/inkoop"
+import { ontwerpenVan } from "@/lib/crm/ontwerpen"
 import { mailVoor, mailtoLink } from "@/lib/crm/mail"
 import { toonNummer } from "@/lib/crm/nummer"
 import { vandaagNL } from "@/lib/crm/overzicht"
@@ -122,6 +124,17 @@ export async function Stukken({ k, klanten }: Eigenschappen) {
           </Deel>
         </aside>
       </div>
+    </>
+  )
+}
+
+export function Ontwerpen({ k }: Eigenschappen) {
+  return (
+    <>
+      <KlantKop k={k} deel="ontwerpen">
+        <OntwerpErbij klanten={[{ id: k.id, naam: k.naam }]} klantId={k.id} />
+      </KlantKop>
+      <Ontwerplijst rijen={ontwerpenVan([k])} klanten={[{ id: k.id, naam: k.naam }]} leeg="Nog geen ontwerp. Zet er een tekening, een PDF of een link bij." />
     </>
   )
 }

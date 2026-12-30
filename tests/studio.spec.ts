@@ -104,7 +104,7 @@ test("van idee tot geplaatst, en daarna weg", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Ingepland" })).toHaveAttribute("aria-current", "step")
   const adres = page.url()
   await page.goto("/dashboard/studio")
-  await expect(page.locator(".bord").getByText("Dit doek lag er twintig jaar.")).toBeVisible()
+  await expect(page.locator(".bord b").getByText("Dit doek lag er twintig jaar.")).toBeVisible()
 
   await page.goto(adres)
   await page.getByRole("button", { name: "Verwijderen" }).click()
@@ -123,7 +123,7 @@ test("een open vraag gaat nooit mee online: alleen die zin valt weg", () => {
 test("de week, de vragen die alleen Nick kan beantwoorden en de laatste controle", async ({ page }) => {
   await log(page)
   await page.goto("/dashboard/studio")
-  await expect(page.locator(".week li")).toHaveCount(8)
+  await expect(page.locator(".week li")).toHaveCount(7)
   await page.getByRole("button", { name: /^Bedenk .* voor me$/ }).click()
   await expect(page.locator("main").getByRole("alert")).toHaveText("Claude is niet ingesteld.")
 

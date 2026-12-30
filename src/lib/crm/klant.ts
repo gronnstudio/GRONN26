@@ -54,6 +54,13 @@ export type Stuk = {
   bekeken?: string
 }
 
+/** Een ontwerp bij een klant (Nick, 30 dec 2026): een bestand in de privé-opslag, of een link naar elders. */
+export type Ontwerp = { id: string; naam: string; datum: string; ext?: OntwerpExt; link?: string }
+export const ONTWERP_TYPES = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } as const
+export type OntwerpExt = (typeof ONTWERP_TYPES)[keyof typeof ONTWERP_TYPES]
+/** Waar je het bekijkt: het bestand achter de inlog, of de link. */
+export const ontwerpPad = (o: Pick<Ontwerp, "id" | "link">) => o.link ?? `/api/crm/ontwerp?id=${o.id}`
+
 export type Foto = {
   id: string
   datum: string
@@ -217,6 +224,8 @@ export type Klant = {
   verlorenReden: string
   notities: string
   stukken: Stuk[]
+  /** Nieuwste eerst. */
+  ontwerpen: Ontwerp[]
   tuinen: Tuin[]
   calculaties: Calculatie[]
   projecten: Project[]
@@ -356,6 +365,7 @@ export function normaliseer(k: Partial<Klant> & Pick<Klant, "id" | "naam">): Kla
     verlorenReden: tekst(k.verlorenReden, 200),
     notities: tekst(k.notities, 8000),
     stukken: Array.isArray(k.stukken) ? k.stukken : [],
+    ontwerpen: Array.isArray(k.ontwerpen) ? k.ontwerpen : [],
     tuinen: (Array.isArray(k.tuinen) ? k.tuinen : []).map(normaliseerTuin),
     // Oude calculaties zonder eigen titel krijgen er bij het lezen een uit klantnaam en tuin (30 okt 2026).
     calculaties: (Array.isArray(k.calculaties) ? k.calculaties : []).map(normaliseerCalculatie).map((c) =>
@@ -518,6 +528,7 @@ export function voegSamen(blijft: Klant, weg: Klant): Klant {
   uit.notities = [blijft.notities, weg.notities, ...ook].filter(Boolean).join("\n").slice(0, 8000)
   uit.tags = [...new Set([...blijft.tags, ...weg.tags])]
   uit.tuinen = [...blijft.tuinen, ...weg.tuinen]
+  uit.ontwerpen = [...blijft.ontwerpen, ...weg.ontwerpen].sort((a, b) => b.datum.localeCompare(a.datum))
   uit.activiteit = [...blijft.activiteit, ...weg.activiteit].sort((a, b) => b.datum.localeCompare(a.datum)).slice(0, 500)
   if (weg.aangemaakt < uit.aangemaakt) uit.aangemaakt = weg.aangemaakt
   return uit

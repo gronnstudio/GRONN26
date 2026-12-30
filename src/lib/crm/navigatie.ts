@@ -13,11 +13,12 @@ export const VAKKEN: Vak[] = [
     onderdelen: [
       { naam: "Overzicht", href: "/dashboard" },
       { naam: "Alle klanten", href: "/dashboard/klanten" },
+      { naam: "Drafts en log", href: "/dashboard/log", teller: "concepten" },
     ],
   },
   { naam: "Pipeline", toets: "B", pad: "M4 5h5v14H4zM11 5h5v9h-5zM18 5h3v5h-3z", onderdelen: [{ naam: "Pipeline", href: "/dashboard/pipeline" }] },
-  { naam: "Aanvragen", toets: "V", teller: "aanvragen", pad: "M4 6h16v12H4zM4 7l8 6 8-6", onderdelen: [{ naam: "Aanvragen", href: "/dashboard/aanvragen" }] },
-  { naam: "Doorlichtingen", toets: "T", teller: "doorlichtingen", pad: "M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z", onderdelen: [{ naam: "Doorlichtingen", href: "/dashboard/doorlichtingen" }] },
+  { naam: "Aanvragen", toets: "V", teller: "aanvragen", pad: "M4 6h16v12H4zM4 7l8 6 8-6", onderdelen: [{ naam: "Aanvragen", href: "/dashboard/aanvragen" }, { naam: "Doorlichtingen", href: "/dashboard/doorlichtingen", teller: "doorlichtingen" }] },
+  { naam: "Ontwerpen", toets: "O", pad: "M4 20l1-5L16 4l4 4L9 19zM13 7l4 4", onderdelen: [{ naam: "Ontwerpen", href: "/dashboard/ontwerpen" }] },
   {
     naam: "Offertes",
     toets: "P",
@@ -27,9 +28,6 @@ export const VAKKEN: Vak[] = [
       { naam: "Offertes", href: "/dashboard/offertes" },
       { naam: "Calculaties", href: "/dashboard/calculaties", ook: ["/dashboard/calculatie"] },
       { naam: "Prijs berekenen", href: "/dashboard/prijs" },
-      { naam: "Facturen", href: "/dashboard/facturen", teller: "facturen" },
-      { naam: "Geld", href: "/dashboard/geld" },
-      { naam: "Inkoop", href: "/dashboard/inkoop" },
     ],
   },
   {
@@ -39,9 +37,27 @@ export const VAKKEN: Vak[] = [
     pad: "M4 20l9-9M11 5l8 8M14 2l8 8-4 3-7-7z",
     onderdelen: [
       { naam: "Projecten", href: "/dashboard/projecten" },
+      { naam: "Foto's en video's", href: "/dashboard/media" },
+    ],
+  },
+  {
+    naam: "Agenda",
+    toets: "A",
+    pad: "M4 6h16v14H4zM4 10.5h16M8 3v5M16 3v5",
+    onderdelen: [
       { naam: "Agenda", href: "/dashboard/planning" },
       { naam: "Uren", href: "/dashboard/uren" },
-      { naam: "Foto's en video's", href: "/dashboard/media" },
+    ],
+  },
+  {
+    naam: "Geld",
+    toets: "E",
+    teller: "facturen",
+    pad: "M18 6.5a7 7 0 1 0 0 11M4 10.5h9M4 13.5h9",
+    onderdelen: [
+      { naam: "Geld", href: "/dashboard/geld" },
+      { naam: "Facturen", href: "/dashboard/facturen", teller: "facturen" },
+      { naam: "Inkoop", href: "/dashboard/inkoop" },
     ],
   },
   { naam: "Onderhoud", teller: "onderhoud", pad: "M20 12a8 8 0 1 1-3-6M20 3v5h-5", onderdelen: [{ naam: "Onderhoud", href: "/dashboard/onderhoud" }] },
@@ -56,7 +72,6 @@ export const VAKKEN: Vak[] = [
       { naam: "Feed", href: "/dashboard/social" },
     ],
   },
-  { naam: "Drafts en log", teller: "concepten", pad: "M4 5h16M4 10h16M4 15h10M4 20h7", onderdelen: [{ naam: "Drafts en log", href: "/dashboard/log" }] },
   {
     naam: "Instellingen",
     pad: "M4 8h10M18 8h2M4 16h2M10 16h10M14 6v4M8 14v4",
@@ -71,8 +86,8 @@ export const VAKKEN: Vak[] = [
   },
 ]
 
-/** G en dan een letter. De klantentabel heeft een eigen toets, naast de vakken. */
-export const SPRONGEN = [...VAKKEN.filter((v) => v.toets).map((v) => ({ naam: v.naam, toets: v.toets!, href: v.onderdelen[0].href })), { naam: "Alle klanten", toets: "K", href: "/dashboard/klanten" }]
+/** G en dan een letter. De klantentabel en de doorlichtingen hebben een eigen toets, naast de vakken. */
+export const SPRONGEN = [...VAKKEN.filter((v) => v.toets).map((v) => ({ naam: v.naam, toets: v.toets!, href: v.onderdelen[0].href })), { naam: "Alle klanten", toets: "K", href: "/dashboard/klanten" }, { naam: "Doorlichtingen", toets: "T", href: "/dashboard/doorlichtingen" }]
 
 /** Het vak en het onderdeel waar een pad onder valt: het langste dat past. */
 export function plekVan(pad: string): { vak: Vak; onderdeel: Onderdeel } | undefined {
@@ -92,6 +107,7 @@ export const NIEUW: { naam: string; href: string; uitleg: string }[] = [
   { naam: "Aanvraag", href: "/dashboard/aanvragen?nieuw=1", uitleg: "WhatsApp of telefoontje" },
   { naam: "Calculatie", href: "/dashboard/prijs", uitleg: "Rekenblad, bewaren bij een klant" },
   { naam: "Afspraak", href: "/dashboard/planning?nieuw=1", uitleg: "In de planning" },
+  { naam: "Ontwerp", href: "/dashboard/ontwerpen?nieuw=1", uitleg: "Tekening of link bij een klant" },
   { naam: "Uren", href: "/dashboard/uren?nieuw=1", uitleg: "Een werkdag invullen" },
   { naam: "Inkoopfactuur", href: "/dashboard/inkoop?nieuw=1", uitleg: "Factuur van een leverancier" },
   { naam: "Catalogusitem", href: "/dashboard/catalogus?nieuw=1", uitleg: "Inkoopprijs onthouden" },

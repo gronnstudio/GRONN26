@@ -49,6 +49,8 @@ export function Venster({ knop, className = "knop", titel, uitleg, bewaar = "Ops
           onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
         >
           <form
+            // Ging het mis, dan blijft staan wat je invulde; React maakt een formulier anders altijd leeg.
+            onReset={(e) => e.preventDefault()}
             action={async (d) => {
               const mis = await actie(d)
               setFout(mis || "")
@@ -75,11 +77,14 @@ export function Venster({ knop, className = "knop", titel, uitleg, bewaar = "Ops
 /** Een formulier dat gewoon op de pagina staat, met onderaan één knop. */
 export function Vorm({ bewaar = "Opslaan", klaar = "Opgeslagen", bezig, actie, naast, children }: { bewaar?: string; klaar?: string; bezig?: string; actie: Bewaar; naast?: React.ReactNode; children: React.ReactNode }) {
   const [fout, setFout] = useState("")
+  const mislukt = useRef(false)
   return (
     <form
       className="vorm"
+      onReset={(e) => mislukt.current && e.preventDefault()}
       action={async (d) => {
         const mis = await actie(d)
+        mislukt.current = !!mis
         setFout(mis || "")
         if (!mis) meld(klaar)
       }}

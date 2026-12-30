@@ -14,6 +14,8 @@ import { MAX_BEELDEN, STIL, passend, schoonBeelden, type Beeld, type Bestand, ty
 export const VORMEN: Soort[] = ["Reel", "Carrousel", "Foto"]
 export const FASEN = ["Idee", "Script", "Filmen", "Monteren", "Ingepland", "Geplaatst"] as const
 export type Fase = (typeof FASEN)[number]
+/** Elke stap zijn kleur, zoals op de Pipeline. De naam staat er altijd bij. */
+export const FASE_KLEUR: Record<Fase, string> = { Idee: "#e3a008", Script: "#7c5cc4", Filmen: "#1f8fb3", Monteren: "#3b6fd1", Ingepland: "#17917f", Geplaatst: "#4f9d4a" }
 
 type Tekst = { hook: string; hooks: string[]; script: string; opnames: string; caption: string }
 export type StudioPost = Tekst & {
@@ -88,6 +90,13 @@ export const wijzigStudio = (f: (s: Studio) => void) => wijzigJson<Studio>(PAD, 
 /** De stappen heten naar wat je echt doet: een foto film je niet. */
 export const faseNaam = (vorm: Soort, f: Fase) =>
   vorm === "Reel" ? f : f === "Script" ? "Tekst" : f === "Filmen" ? (vorm === "Foto" ? "Foto maken" : "Foto's maken") : f === "Monteren" ? "Opmaken" : f
+
+/** Wat er op de tegel van een post te zien is: het gemaakte beeld, anders de eerste opname, anders alleen de tekst. */
+export function omslagVan(p: StudioPost): { pad: string; tekst: string } {
+  const klaar = p.montage?.klaar[0]
+  if (klaar) return { pad: klaar, tekst: "" }
+  return { pad: p.montage?.beelden.find((b) => b.pad)?.pad ?? "", tekst: (p.montage?.beelden[0]?.tekst || p.hook || p.idee).replace(VRAAG, "…") }
+}
 
 /** Wat Nick bewaarde, en anders wat we al van hem weten. */
 export const breinVan = (s: Studio) => Object.fromEntries(BREIN.map((b) => [b.sleutel, s.brein?.[b.sleutel] ?? b.begin])) as Brein
