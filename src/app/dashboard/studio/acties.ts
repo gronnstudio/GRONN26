@@ -61,10 +61,17 @@ export async function zetFase(id: string, fase: Fase) {
 
 export async function laatSchrijven(id: string, d: FormData) {
   await eisEigenaar()
+  const opmerking = tekst(d, "opmerking", 500).replace(/\n+/g, " ")
+  if (opmerking && d.get("onthoud")) await wijzigStudio((s) => {
+    const oud = breinVan(s).geleerd.split("\n").filter((r) => r && r !== opmerking)
+    // Vol? Dan valt de oudste opmerking eraf.
+    while ([...oud, opmerking].join("\n").length > 4000) oud.shift()
+    s.brein = { ...s.brein, geleerd: [...oud, opmerking].join("\n") }
+  })
   const s = await leesStudio()
   const p = s.posts.find((x) => x.id === id)
   if (!p) return WEG
-  const uit = await schrijfPost(p, breinVan(s), tekst(d, "opmerking", 500))
+  const uit = await schrijfPost(p, breinVan(s), opmerking, d.get("wat") === "opening" && Boolean(p.caption || p.script))
   if (typeof uit === "string") return uit
   return wijzigPost(id, (nu) => {
     if (nu.caption || nu.script || nu.hook) nu.vorige = { hook: nu.hook, hooks: nu.hooks, script: nu.script, opnames: nu.opnames, caption: nu.caption }

@@ -26,8 +26,16 @@ export default async function Post({ params }: { params: Promise<{ id: string }>
   const schrijf = (
     <Deel titel={geschreven ? "Laat Claude het anders doen" : "Laat Claude schrijven"}>
       <p className="dim">{geschreven ? "Bewaar eerst wat je zelf hebt aangepast. De oude tekst kun je terugzetten." : "Drie openingen, een script, wat je moet filmen en de tekst eronder. In jouw stem, uit je Brein."}</p>
-      <Vorm actie={laatSchrijven.bind(null, p.id)} bewaar={geschreven ? "Schrijf opnieuw" : "Schrijf mijn post"} bezig="Claude schrijft…" klaar="De tekst staat klaar">
+      <Vorm actie={laatSchrijven.bind(null, p.id)} bewaar={geschreven ? "Schrijf nieuw" : "Schrijf mijn post"} bezig="Claude schrijft…" klaar="De tekst staat klaar">
+        {geschreven && (
+          <fieldset className="openingen">
+            <legend>Wat mag er nieuw?</legend>
+            <label className="aan"><input type="radio" name="wat" value="opening" defaultChecked />Alleen drie nieuwe openingen</label>
+            <label className="aan"><input type="radio" name="wat" value="alles" />De hele tekst</label>
+          </fieldset>
+        )}
         <label>{geschreven ? "Wat moet er anders?" : "Iets wat erin moet?"}<textarea name="opmerking" rows={3} maxLength={500} /></label>
+        {geschreven && <label className="aan"><input type="checkbox" name="onthoud" />Onthoud dit voor elke volgende post</label>}
       </Vorm>
       {p.vorige && <Doe actie={zetVorigeTerug.bind(null, p.id)} klaar="Vorige tekst staat terug" className="link">Zet de vorige tekst terug</Doe>}
     </Deel>
