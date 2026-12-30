@@ -290,6 +290,31 @@ if (self === top && matchMedia('(pointer: coarse)').matches && !navigator.standa
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); if (vaker && !document.querySelector('.app')) meld(T('Zet de site met één tik op je beginscherm.'), e) })
 }
 
+// Volledig scherm. Aan gaat het met de knop op Home (de iPhone kan het niet, daar staat hij er niet). Uit kan overal: de
+// buitenste pagina zet er een sluitknop bij die blijft staan, ook als er een andere pagina in het kader komt. Escape werkt ook.
+if (HOOFD) {
+  const d = top.document, kan = document.querySelector('.vol'), sluit = () => { if (d.fullscreenElement) d.exitFullscreen().catch(() => {}) }
+  // Met F11 aangezet is het van de browser en kan een pagina het niet uitzetten: dan zegt de knop welke toets het doet
+  const f11 = top.matchMedia('(display-mode: fullscreen)')
+  const toon = () => {
+    const vol = !!d.fullscreenElement
+    document.documentElement.classList.toggle('schermvol', vol)
+    if (kan) {
+      kan.hidden = !document.fullscreenEnabled
+      kan.querySelector('span').textContent = !vol && f11.matches ? T('Sluit met F11') : T('Volledig scherm')
+    }
+  }
+  if (!KADER) {
+    document.body.insertAdjacentHTML('beforeend', `<button type="button" class="volsluit"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 3v4.5H3M17 7.5h-4.5V3M12.5 17v-4.5H17M3 12.5h4.5V17"/></svg>${T('Sluit volledig scherm')}</button>`)
+    document.querySelector('.volsluit').addEventListener('click', sluit)
+  }
+  kan?.addEventListener('click', () => { if (!f11.matches) d.documentElement.requestFullscreen().catch(() => {}) })
+  addEventListener('keydown', e => { if (e.key === 'Escape') sluit() })
+  d.addEventListener('fullscreenchange', toon)
+  f11.addEventListener('change', toon)
+  toon()
+}
+
 // teken(scroll, breedte, hoogte) loopt alleen als er gescrold of van maat veranderd is
 function lus(teken) {
   let bezig = 0
@@ -526,12 +551,12 @@ if (!PROEF) {
   // per seconde. Zo vliegt een los draaiend wiel niet over drie delen heen. Boven en bij de voet stopt hij eerst.
   const SNEL = 1.8, VOORUIT = .7
   if (!RUST && !EINDE && matchMedia('(hover:hover) and (pointer:fine)').matches) {
-    let naar = null, plek = 0, vorig = 0, laatste = 0, vanBoven = 0, vanVoet = 0
+    let naar = null, traag = 110, plek = 0, vorig = 0, laatste = 0, vanBoven = 0, vanVoet = 0
     const loop = nu => {
       if (naar === null) return
       // Iets anders verzet de pagina (toets, scrollbalk, knop): dan laten wij los
       if (Math.abs(scrollY - plek) > 3) { naar = null; return }
-      const dt = Math.min(50, nu - vorig), stap = (naar - plek) * (1 - Math.exp(-dt / 110)), max = SNEL * innerHeight * dt / 1000
+      const dt = klem(nu - vorig, 0, 50), stap = (naar - plek) * (1 - Math.exp(-dt / traag)), max = SNEL * innerHeight * dt / 1000
       vorig = nu
       plek += klem(stap, -max, max)
       if (Math.abs(naar - plek) < .5) plek = naar
@@ -545,6 +570,8 @@ if (!PROEF) {
         if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return
       e.preventDefault()
       const H = innerHeight, d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? H : 1), nu = performance.now()
+      // Een trackpad loopt zelf al vloeiend uit: die volgen we op de voet, een muiswiel met zijn grote stappen strijken we glad
+      traag = Math.abs(d) < 40 ? 45 : 110
       const voetPlek = deur ? begin() : Infinity
       // Een vlaag stopt eerst bovenaan of bij de voet. Wie daar doorscrolt gaat na een tel vanzelf verder.
       const nieuw = e.timeStamp - laatste > 180, mag = sinds => sinds && (nieuw || e.timeStamp - sinds > 350)

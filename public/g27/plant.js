@@ -3,7 +3,7 @@
 // Geeft teken(scroll, schermhoogte) terug.
 function maakPlant(cv, sectie) {
   const B = 672, HB = 4096, STAM = 336 // maat van de foto's en het midden van de stam daarin
-  const tekst = sectie.querySelector('.k'), gl = cv.getContext('webgl', { premultipliedAlpha: true, antialias: false })
+  const tekst = sectie.querySelector('.k'), gl = cv.getContext('webgl', { premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true })
   const beelden = ['/g27/img/stam.webp', '/g27/img/rank.webp', '/g27/img/groei.png'].map(src => Object.assign(new Image(), { src }))
   let L = 0, S = 1, klaar = -1, plek, breedte = innerWidth, laatst
 
@@ -54,6 +54,10 @@ function maakPlant(cv, sectie) {
 
   function teken(tot) {
     gl.viewport(0, 0, cv.width, cv.height)
+    // Alleen de strook waar net iets groeit opnieuw tekenen; de rest staat er al
+    const px = cv.height / L, b = Math.max(0, (Math.min(tot, klaar) - 810 * S) * px | 0), e = Math.min(cv.height, Math.ceil((Math.max(tot, klaar) + 270 * S) * px))
+    if (klaar < 0) gl.disable(gl.SCISSOR_TEST)
+    else { if (e <= b) return; gl.enable(gl.SCISSOR_TEST); gl.scissor(0, cv.height - e, cv.width, e - b) }
     gl.clearColor(0, 0, 0, 0)
     gl.clear(gl.COLOR_BUFFER_BIT)
     // Is het deel langer dan de foto, dan volgt dezelfde stam gespiegeld: zo loopt hij zonder naad door.
