@@ -1,3 +1,4 @@
+import { spraakAan } from "@/lib/crm/spraakpoort"
 import type { Metadata } from "next"
 import { cookies } from "next/headers"
 import { geistMono as mono, montserrat, syne } from "@/fonts"
@@ -59,7 +60,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <Schil
         index={index}
         tellers={tellers}
-        spraak={Boolean(process.env.ELEVENLABS_API_KEY)}
+        spraak={spraakAan()}
         smal={koek.get("crm-smal")?.value === "1"}
         seizoenen={keuzes}
         seizoen={gekozenSeizoen(keuzes, koek.get("crm-seizoen")?.value)}

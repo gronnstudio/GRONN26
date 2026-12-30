@@ -1,5 +1,7 @@
+import { gehoor } from "@/lib/crm/greun"
+
 // Luisteren en praten in de browser, zonder scherm eromheen. Opnemen gaat met MediaRecorder en stopt
-// vanzelf als Nick even stil is; dat werkt ook op de iPhone. Staat ElevenLabs niet aan, dan
+// vanzelf als Nick even stil is; dat werkt ook op de iPhone. Staat spraak op de server uit, dan
 // gebruiken we de herkenning en de stem van het apparaat zelf.
 
 type Uitslag = { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }>; resultIndex: number }
@@ -30,13 +32,19 @@ export function wekGeluid() {
 const STIL_NA = 1400
 const NIETS_NA = 8000
 const LANGST = 90_000
-const HOORBAAR = 0.015
+
+/** Op de iPhone: praten klinkt ook als het schuifje op stil staat, en opnemen mag er weer tussendoor. */
+function zetIphone(type: "playback" | "play-and-record") {
+  const sessie = (navigator as unknown as { audioSession?: { type: string } }).audioSession
+  if (sessie) sessie.type = type
+}
 
 export class GeenMicrofoon extends Error {}
 
 /** Neemt op tot Nick stil is, `klaar` afgaat of het te lang duurt. Geeft niets terug als hij niets zei. */
 export async function neemOp(stop: AbortSignal, klaar: AbortSignal): Promise<Blob | undefined> {
-  const stroom = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).catch(() => {
+  zetIphone("play-and-record")
+  const stroom = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).catch(() => {
     throw new GeenMicrofoon()
   })
   try {
@@ -53,11 +61,12 @@ export async function neemOp(stop: AbortSignal, klaar: AbortSignal): Promise<Blo
     recorder.start()
     const begin = performance.now()
     let laatst = 0
+    const hoort = gehoor()
     await new Promise<void>((uit) => {
       const klok = setInterval(() => {
         const nu = performance.now()
         meter.getFloatTimeDomainData(golf)
-        if (Math.sqrt(golf.reduce((t, x) => t + x * x, 0) / golf.length) > HOORBAAR) laatst = nu
+        if (hoort(Math.sqrt(golf.reduce((t, x) => t + x * x, 0) / golf.length))) laatst = nu
         const genoeg = laatst ? nu - laatst > STIL_NA : nu - begin > NIETS_NA
         if (!genoeg && nu - begin < LANGST && !stop.aborted && !klaar.aborted) return
         clearInterval(klok)
@@ -118,6 +127,8 @@ export function luisterMee(stop: AbortSignal, zin: (tekst: string) => void, gewe
 
 /** Speelt een geluidsbestand af tot het klaar is of `stop` afgaat. */
 export async function speel(mp3: ArrayBuffer, stop: AbortSignal) {
+  zetIphone("playback")
+  if (geluid!.state !== "running") await geluid!.resume()
   const klank = await geluid!.decodeAudioData(mp3)
   if (stop.aborted) return
   const bron = geluid!.createBufferSource()
@@ -130,13 +141,24 @@ export async function speel(mp3: ArrayBuffer, stop: AbortSignal) {
   })
 }
 
+/** Chrome kent zijn stemmen pas na een moment; zonder wachten praat hij met de eerste de beste. */
+const stemmen = () =>
+  new Promise<SpeechSynthesisVoice[]>((goed) => {
+    const nu = speechSynthesis.getVoices()
+    if (nu.length) return goed(nu)
+    const klaar = () => goed(speechSynthesis.getVoices())
+    speechSynthesis.addEventListener("voiceschanged", klaar, { once: true })
+    setTimeout(klaar, 1000)
+  })
+
 /** Leest voor met de beste Nederlandse stem van het apparaat. */
 export async function leesVoor(tekst: string, stop: AbortSignal) {
   if (!("speechSynthesis" in window)) return
   const punten = (v: SpeechSynthesisVoice) => (/natural|online|neural|premium|enhanced|verbeterd/i.test(v.name) ? 4 : 0) + (/google/i.test(v.name) ? 2 : 0) + (v.lang === "nl-NL" ? 1 : 0)
   const u = new SpeechSynthesisUtterance(tekst)
   u.lang = "nl-NL"
-  u.voice = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith("nl")).sort((a, b) => punten(b) - punten(a))[0] ?? null
+  u.voice = (await stemmen()).filter((v) => v.lang.toLowerCase().startsWith("nl")).sort((a, b) => punten(b) - punten(a))[0] ?? null
+  if (stop.aborted) return
   await new Promise<void>((af) => {
     u.onend = u.onerror = () => af()
     stop.addEventListener("abort", () => { speechSynthesis.cancel(); af() })

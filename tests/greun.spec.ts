@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures"
-import { dag, hardop, jaOfNee, maakVoorstel, naGreun, vindKlant } from "../src/lib/crm/greun"
+import { dag, gehoor, hardop, jaOfNee, maakVoorstel, naGreun, uitspraak, vindKlant } from "../src/lib/crm/greun"
 import { dagOverzicht } from "../src/lib/crm/context"
 import { normaliseer } from "../src/lib/crm/klant"
 import { KOEKJE, maakKoekje } from "../src/lib/eigenaar"
@@ -34,6 +34,22 @@ test("hoort zijn naam, ja en nee", () => {
   expect(jaOfNee("Laat maar")).toBe("nee")
   expect(jaOfNee("Ja maar maak er vier uur van")).toBeUndefined()
   expect(hardop("Er staat € 40 open.\n\nLijst")).toBe("Er staat € 40 open.")
+})
+
+test("spreekt bedragen, maten en datums uit zoals je ze zegt", () => {
+  expect(uitspraak("Er staat € 2.520,50 open, en € 40,00 voor 12 m² zand.")).toBe("Er staat 2520 euro 50 open, en 40 euro voor 12 vierkante meter zand.")
+  expect(uitspraak("Op 04-01-2027 van 9 tot 12-13 uur")).toBe("Op 4 januari van 9 tot 12-13 uur")
+})
+
+test("hoort praten boven het geluid op de achtergrond uit", () => {
+  const stil = gehoor()
+  for (let i = 0; i < 20; i++) expect(stil(0.002)).toBe(false)
+  expect(stil(0.05)).toBe(true)
+  // Buiten: een constante ruis van 0,03 is geen stem, praten wel, en daarna is het weer stil.
+  const buiten = gehoor()
+  for (let i = 0; i < 50; i++) expect(buiten(0.03)).toBe(false)
+  for (let i = 0; i < 80; i++) expect(buiten(i % 8 ? 0.14 : 0.04)).toBe(Boolean(i % 8))
+  expect(buiten(0.03)).toBe(false)
 })
 
 test("in de prompt staat geen telefoon, mail of adres", () => {
