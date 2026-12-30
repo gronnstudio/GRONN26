@@ -46,7 +46,19 @@ fieldset{border:0;padding:0}
 .fout{margin-top:8px;font-size:calc(15px*var(--t,1));font-weight:600}
 .fout:empty{display:none}
 [aria-invalid=true]{border-color:var(--zwart);box-shadow:0 1px 0 var(--zwart)}
-form .knop{justify-self:start;border:0;font-family:inherit;cursor:pointer}
+/* Eén vraag tegelijk; kennismaken.js laat zien welke */
+.stap{display:grid;gap:30px}
+.stap[hidden]{display:none}
+.stap>fieldset>legend,.stap>legend,.stap label[for=bericht]{font-size:calc(clamp(24px,2.1vw,32px)*var(--t,1));font-weight:400;line-height:1.25;letter-spacing:-.02em}
+.stap legend{padding:0}
+.stap>legend{margin-bottom:30px}
+.stap .veld{margin-top:10px}
+.ver p{color:var(--grijs)}
+.ver i{display:block;height:3px;margin-top:12px;border-radius:3px;background:linear-gradient(var(--oranje),var(--oranje)) 0/var(--deel,25%) 100% no-repeat var(--lijn);transition:background-size .5s cubic-bezier(.2,.7,.2,1)}
+.knoppen{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px}
+.knoppen .link{padding:0;border:0;background-color:transparent;color:inherit;font:600 calc(16px*var(--t,1))/1.6 Montserrat,sans-serif;cursor:pointer}
+.knoppen .link[hidden]{display:none}
+form .knop{border:0;font-family:inherit;cursor:pointer}
 form .knop:disabled{opacity:.6;cursor:wait}
 .klein{font-size:calc(14px*var(--t,1));color:var(--grijs)}
 .klein a{text-decoration:underline;text-underline-offset:3px}
@@ -54,7 +66,7 @@ form .knop:disabled{opacity:.6;cursor:wait}
 .klaar h2{outline:0}
 .klaar p{margin:22px 0 28px;color:var(--grijs);max-width:30em}
 @media(max-width:767px){.kennis{grid-template-columns:1fr}.direct{position:static}}
-@media(prefers-reduced-motion:reduce){.veld,.keuzes span,.direct li a{transition:none}}
+@media(prefers-reduced-motion:reduce){.ver i,.veld,.keuzes span,.direct li a{transition:none}}
 </style>
 <script src="/g27/weergave.js"></script>
 </head>
@@ -71,16 +83,25 @@ form .knop:disabled{opacity:.6;cursor:wait}
 
   <div id="plek">
   <form novalidate aria-label="Kennismaken">
-    <div><label for="naam">Naam</label><input class="veld" id="naam" name="naam" autocomplete="name" placeholder="Anna de Vries" required aria-describedby="naam-fout"><p class="fout" id="naam-fout"></p></div>
-    <div><label for="email">E-mail</label><input class="veld" id="email" name="email" inputmode="email" autocomplete="email" placeholder="naam@voorbeeld.nl" required aria-describedby="email-fout"><p class="fout" id="email-fout"></p></div>
-    <div><label for="telefoon">Telefoon <span class="vrij">(mag leeg)</span></label><input class="veld" id="telefoon" name="telefoon" type="tel" autocomplete="tel" placeholder="06 12 34 56 78"></div>
-    <div><label for="plaats">Adres of plaats <span class="vrij">(mag leeg)</span></label><input class="veld" id="plaats" name="plaats" placeholder="Stein"></div>
-    <fieldset><legend>Waar gaat het over?</legend><div class="keuzes"><label><input type="radio" name="soort" value="Ontwerp of advies" data-id="ontwerp"><span>Ontwerp of advies</span></label><label><input type="radio" name="soort" value="Aanleg" data-id="aanleg"><span>Aanleg</span></label><label><input type="radio" name="soort" value="Onderhoud" data-id="onderhoud"><span>Onderhoud</span></label><label><input type="radio" name="soort" value="Vijver of water" data-id="vijver"><span>Vijver of water</span></label><label><input type="radio" name="soort" value="Borderpakket" data-id="border"><span>Borderpakket</span></label><label><input type="radio" name="soort" value="Weet ik nog niet" data-id="anders" checked><span>Weet ik nog niet</span></label></div></fieldset>
-    <fieldset aria-describedby="budget-fout"><legend>Wat is je budget?</legend><div class="keuzes"><label><input type="radio" name="budget" value="Tot € 2.500" required><span>Tot €&nbsp;2.500</span></label><label><input type="radio" name="budget" value="€ 2.500–5.000" required><span>€&nbsp;2.500–5.000</span></label><label><input type="radio" name="budget" value="€ 5.000–15.000" required><span>€&nbsp;5.000–15.000</span></label><label><input type="radio" name="budget" value="Meer dan € 15.000" required><span>Meer dan €&nbsp;15.000</span></label></div><p class="fout" id="budget-fout"></p></fieldset>
-    <div><label for="bericht">Vertel kort over je tuin of vijver</label><textarea class="veld" id="bericht" name="bericht" rows="5" placeholder="Een vijver van zo’n 3 × 4 meter die elke zomer groen wordt" required aria-describedby="bericht-fout"></textarea><p class="fout" id="bericht-fout"></p></div>
-    <div hidden><p id="foto-kop"><strong>Foto van je tuin of vijver</strong> <span class="vrij">(mag leeg)</span></p><div class="keuzes"><label><input type="file" id="foto" accept="image/*" aria-describedby="foto-kop foto-stand"><span>Kies een foto</span></label></div><p class="klein" id="foto-stand" role="status"></p></div>
+    <div class="ver" hidden><p role="status"></p><i aria-hidden="true"></i></div>
+    <div class="stap">
+      <fieldset><legend>Waar gaat het over?</legend><div class="keuzes"><label><input type="radio" name="soort" value="Ontwerp of advies" data-id="ontwerp"><span>Ontwerp of advies</span></label><label><input type="radio" name="soort" value="Aanleg" data-id="aanleg"><span>Aanleg</span></label><label><input type="radio" name="soort" value="Onderhoud" data-id="onderhoud"><span>Onderhoud</span></label><label><input type="radio" name="soort" value="Vijver of water" data-id="vijver"><span>Vijver of water</span></label><label><input type="radio" name="soort" value="Borderpakket" data-id="border"><span>Borderpakket</span></label><label><input type="radio" name="soort" value="Weet ik nog niet" data-id="anders" checked><span>Weet ik nog niet</span></label></div></fieldset>
+    </div>
+    <div class="stap">
+      <fieldset aria-describedby="budget-fout"><legend>Wat is je budget?</legend><div class="keuzes"><label><input type="radio" name="budget" value="Tot € 2.500" required><span>Tot €&nbsp;2.500</span></label><label><input type="radio" name="budget" value="€ 2.500–5.000" required><span>€&nbsp;2.500–5.000</span></label><label><input type="radio" name="budget" value="€ 5.000–15.000" required><span>€&nbsp;5.000–15.000</span></label><label><input type="radio" name="budget" value="Meer dan € 15.000" required><span>Meer dan €&nbsp;15.000</span></label></div><p class="fout" id="budget-fout"></p></fieldset>
+    </div>
+    <div class="stap">
+      <div><label for="bericht">Vertel kort over je tuin of vijver</label><textarea class="veld" id="bericht" name="bericht" rows="5" placeholder="Een vijver van zo’n 3 × 4 meter die elke zomer groen wordt" required aria-describedby="bericht-fout"></textarea><p class="fout" id="bericht-fout"></p></div>
+      <div hidden><p id="foto-kop"><strong>Foto van je tuin of vijver</strong> <span class="vrij">(mag leeg)</span></p><div class="keuzes"><label><input type="file" id="foto" accept="image/*" aria-describedby="foto-kop foto-stand"><span>Kies een foto</span></label></div><p class="klein" id="foto-stand" role="status"></p></div>
+    </div>
+    <fieldset class="stap"><legend>Hoe bereik ik je?</legend>
+      <div><label for="naam">Naam</label><input class="veld" id="naam" name="naam" autocomplete="name" placeholder="Anna de Vries" required aria-describedby="naam-fout"><p class="fout" id="naam-fout"></p></div>
+      <div><label for="email">E-mail</label><input class="veld" id="email" name="email" inputmode="email" autocomplete="email" placeholder="naam@voorbeeld.nl" required aria-describedby="email-fout"><p class="fout" id="email-fout"></p></div>
+      <div><label for="telefoon">Telefoon <span class="vrij">(mag leeg)</span></label><input class="veld" id="telefoon" name="telefoon" type="tel" autocomplete="tel" placeholder="06 12 34 56 78"></div>
+      <div><label for="plaats">Adres of plaats <span class="vrij">(mag leeg)</span></label><input class="veld" id="plaats" name="plaats" placeholder="Stein"></div>
+    </fieldset>
     <div class="val" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
-    <button class="knop" type="submit">Verstuur</button>
+    <div class="knoppen"><button class="knop" type="submit">Verstuur</button><button class="link" type="button" hidden>Vorige vraag</button></div>
     <p class="klein">Je bericht gaat via FormSubmit naar mijn mailbox. <a href="/privacy">Privacy</a></p>
   </form>
   </div>
