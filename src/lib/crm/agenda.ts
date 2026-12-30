@@ -33,6 +33,9 @@ export function klusdagen(klanten: Klant[]): Klusdag[] {
   )
 }
 
+/** "10:00-11:30 Roy", of zonder tijd gewoon wat het is. */
+export const metTijd = ({ wat, van, tot }: { wat: string; van?: string; tot?: string }) => `${van ? `${van}${tot ? `-${tot}` : ""} ` : ""}${wat}`
+
 // Voor de agendalink: e-mailadressen en telefoonnummers uit vrije tekst halen, voor het geval
 // ze in "Wat en waar" zijn getypt. De link is geheim, maar hoort geen contactgegevens te dragen.
 export function zonderContact(tekst: string) {

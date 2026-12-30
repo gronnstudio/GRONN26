@@ -15,7 +15,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ sleutel
   const [klanten, stand] = await Promise.all([leesKlanten(), leesStand()])
   const items = [
     ...klusdagen(klanten).map((p) => ({ id: p.id, titel: zonderContact(p.wat), van: p.datum, tot: p.datum })),
-    ...stand.planning.map((p) => ({ id: p.id, titel: zonderContact(p.wat), van: p.datum, tot: p.datum })),
+    ...stand.planning.map((p) => ({ id: p.id, titel: zonderContact(p.wat), van: p.datum, tot: p.datum, tijd: p.van, eind: p.tot })),
   ]
   const ics = agendaBestand(items).replace("CALSCALE:GREGORIAN", "CALSCALE:GREGORIAN\r\nX-WR-CALNAME:GRØNN planning\r\nX-WR-TIMEZONE:Europe/Amsterdam")
   return new Response(ics, { headers: { "Content-Type": "text/calendar; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } })

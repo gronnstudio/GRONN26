@@ -13,7 +13,8 @@ import { leesStand } from "@/lib/beheer/stand"
 import { actief, leesStudio, volgendeStap } from "@/lib/beheer/studio"
 import { leesTeksten } from "@/lib/beheer/teksten"
 import { leesUren, weekVan } from "@/lib/beheer/uren"
-import { isOnderhoud } from "@/lib/crm/agenda"
+import { isOnderhoud, metTijd } from "@/lib/crm/agenda"
+import { telefoonAgenda } from "@/lib/crm/telefoon-agenda"
 import { PLEKKEN, gekozenSeizoen, plekVanKlant, seizoenen, urenIn } from "@/lib/crm/dossier"
 import { ontwerpenVan } from "@/lib/crm/ontwerpen"
 import { LOPEND, geldOverzicht, geldPerMaand, plusDagen, vandaagNL, waardeVan } from "@/lib/crm/overzicht"
@@ -84,7 +85,10 @@ export default async function Overzicht({ searchParams }: { searchParams: Promis
   const aantal = lijst.length + over.length
   const maanden = geldPerMaand(klanten, inkoop, nu)
   const hoogst = Math.max(1, ...maanden.flatMap((m) => [m.gefactureerd, m.inkoop]))
-  const agenda = agendaVan(klanten, stand, plusDagen(nu, 1), plusDagen(nu, 60)).slice(0, 5)
+  // Ook wat er op zijn telefoon staat; dat blijft op het scherm en gaat niet naar Greun.
+  const telefoon = (await telefoonAgenda(nu, plusDagen(nu, 60))).punten.map((p) => ({ id: p.id, datum: p.datum, wat: metTijd(p), href: "/dashboard/planning" }))
+  const agendaTot = (van: string, tot: string) => [...agendaVan(klanten, stand, van, tot), ...telefoon.filter((p) => p.datum >= van && p.datum <= tot)].sort((a, b) => a.datum.localeCompare(b.datum) || a.wat.localeCompare(b.wat))
+  const agenda = agendaTot(plusDagen(nu, 1), plusDagen(nu, 60)).slice(0, 5)
   const geld = geldOverzicht(klanten, nu)
   const nieuw = stand.aanvragen.filter((a) => !a.klaar).length
 
@@ -95,7 +99,7 @@ export default async function Overzicht({ searchParams }: { searchParams: Promis
   // Het hele bedrijf in één blik (Nick, 30 dec 2026: "ik wil in overzicht een overzicht van alles"): elk onderdeel één tegel.
   const lopend = klanten.filter((k) => LOPEND.includes(k.fase))
   const vast = klanten.filter(isOnderhoud).length
-  const week = agendaVan(klanten, stand, nu, plusDagen(nu, 7))
+  const week = agendaTot(nu, plusDagen(nu, 7))
   const ontwerpen = ontwerpenVan(klanten)
   const maand = maanden.find((m) => m.maand === nu.slice(0, 7))
   const gewerkt = uren.filter((r) => weekVan(r.datum).maandag === weekVan(nu).maandag).reduce((t, r) => t + r.uren, 0)

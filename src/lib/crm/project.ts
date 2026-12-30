@@ -1,3 +1,4 @@
+import { moment } from "./ics"
 import { deel, type Centen, type Milli } from "./geld"
 import type { PlanFase } from "./planning"
 
@@ -176,15 +177,22 @@ export function planDagen(plan: PlanFase[], start: string) {
   })
 }
 
-/** Een .ics-bestand: werkt met Google Agenda, Apple Agenda en Outlook. Hele dagen, eind exclusief. */
-export function agendaBestand(items: { id: string; titel: string; van: string; tot: string; plaats?: string }[]) {
+/** Een .ics-bestand: werkt met Google Agenda, Apple Agenda en Outlook. Hele dagen (eind exclusief), of met `tijd` een uur op die dag. */
+export function agendaBestand(items: { id: string; titel: string; van: string; tot: string; plaats?: string; tijd?: string; eind?: string }[]) {
   const d = (x: string) => x.replaceAll("-", "")
   const na = (x: string) => { const t = new Date(`${x}T12:00:00Z`); t.setUTCDate(t.getUTCDate() + 1); return d(t.toISOString().slice(0, 10)) }
   const esc = (x: string) => x.replace(/[\\;,]/g, (m) => `\\${m}`).replace(/\n/g, "\\n")
-  const nu = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z"
+  const utc = (t: number) => new Date(t).toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z"
+  const nu = utc(Date.now())
+  // Zonder eindtijd rekenen we een uur, net als je telefoon.
+  const wanneer = (i: (typeof items)[number]) => {
+    if (!i.tijd) return [`DTSTART;VALUE=DATE:${d(i.van)}`, `DTEND;VALUE=DATE:${na(i.tot)}`]
+    const begin = moment(i.van, i.tijd)
+    return [`DTSTART:${utc(begin)}`, `DTEND:${utc(i.eind ? moment(i.van, i.eind) : begin + 3_600_000)}`]
+  }
   return [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//GRONN Studio//CRM//NL", "CALSCALE:GREGORIAN",
-    ...items.flatMap((i) => ["BEGIN:VEVENT", `UID:${i.id}@gronn.studio`, `DTSTAMP:${nu}`, `DTSTART;VALUE=DATE:${d(i.van)}`, `DTEND;VALUE=DATE:${na(i.tot)}`, `SUMMARY:${esc(i.titel)}`, ...(i.plaats ? [`LOCATION:${esc(i.plaats)}`] : []), "END:VEVENT"]),
+    ...items.flatMap((i) => ["BEGIN:VEVENT", `UID:${i.id}@gronn.studio`, `DTSTAMP:${nu}`, ...wanneer(i), `SUMMARY:${esc(i.titel)}`, ...(i.plaats ? [`LOCATION:${esc(i.plaats)}`] : []), "END:VEVENT"]),
     "END:VCALENDAR",
   ].join("\r\n")
 }

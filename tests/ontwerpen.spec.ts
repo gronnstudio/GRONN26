@@ -1,7 +1,7 @@
 import { expect, test } from "./fixtures"
 import { normaliseer, voegSamen } from "../src/lib/crm/klant"
 import { VAKKEN, plekVan } from "../src/lib/crm/navigatie"
-import { ontwerpenVan, kadersVan } from "../src/lib/crm/ontwerpen"
+import { kadersVan, nieuwsteVan, ontwerpenVan, type Ontwerprij } from "../src/lib/crm/ontwerpen"
 import { KOEKJE, maakKoekje } from "../src/lib/eigenaar"
 
 // Ontwerpen hangen aan een klant, moodboards horen er vanzelf bij, en alleen de eigenaar ziet ze.
@@ -51,13 +51,17 @@ test("ontwerp erbij, zien, naar een andere klant en weg; zonder inlog dicht", as
   ])
   await venster.getByRole("button", { name: "Opslaan" }).click()
   await expect(venster).toHaveCount(0)
+  // Op Ontwerpen staat van elke klant alleen het nieuwste; de rest vind je bij de klant.
+  const vak = (n: string) => page.locator(".kaders > li").filter({ hasText: n })
+  await expect(vak(namen[0])).toHaveCount(1)
+  await expect(vak(namen[0])).toContainText("1 beeld, 1 PDF")
+  await vak(namen[0]).getByRole("link").click()
+  await expect(page).toHaveURL(/tab=ontwerpen/)
   // Twee stukken van hetzelfde ontwerp liggen op één stapel; wat los is, staat er meteen.
   const regel = (t: string) => page.locator("section .media > li, .los1").filter({ hasText: t })
-  await expect(page.locator(".kaders > li").filter({ hasText: namen[0] })).toHaveCount(1)
-  const stapel = page.locator(".kaders > li").filter({ hasText: namen[0] })
+  const stapel = page.locator(".kaders > li")
+  await expect(stapel).toHaveCount(1)
   await expect(stapel.locator("summary")).toContainText("1 beeld, 1 PDF")
-  await expect(regel(`Plan ${merk}: blad`)).toBeHidden()
-  await stapel.locator("summary").click()
   await expect(regel(`Plan ${merk}: blad`)).toBeVisible()
   await expect(stapel.locator("section").filter({ has: page.getByRole("heading", { name: "Beelden" }) }).locator("li")).toHaveCount(1)
   await expect(stapel.locator("section").filter({ has: page.getByRole("heading", { name: "PDF's" }) }).locator("li")).toContainText(`Plan ${merk}: blad`)
@@ -69,7 +73,10 @@ test("ontwerp erbij, zien, naar een andere klant en weg; zonder inlog dicht", as
   await venster.getByLabel("Naam").fill(`Achtertuin ${merk}`)
   await venster.getByLabel("Van welke klant?").selectOption({ label: namen[1] })
   await venster.getByRole("button", { name: "Opslaan" }).click()
-  await page.locator(".kaders > li").filter({ hasText: namen[1] }).getByRole("link", { name: namen[1], exact: true }).click()
+  await expect(regel(`Achtertuin ${merk}`)).toHaveCount(0)
+  await page.goto("/dashboard/ontwerpen")
+  await vak(namen[1]).getByRole("link").click()
+  await expect(page).toHaveURL(/tab=ontwerpen/)
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ontwerpen")
   await expect(page.locator(".stapels > li")).toHaveCount(1)
 
@@ -87,10 +94,20 @@ test("ontwerp erbij, zien, naar een andere klant en weg; zonder inlog dicht", as
 
   // Zonder inlog: niets te zien, niets te bewaren, geen uploadtoken.
   await page.goto("/dashboard/ontwerpen")
+  await vak(namen[0]).getByRole("link").click()
   const pdf = (await regel(`Plan ${merk}: blad`).locator("a").first().getAttribute("href"))!
   const vreemd = await browser.newContext({ baseURL: "http://localhost:3210" })
   expect((await vreemd.request.get(pdf)).status()).toBe(401)
   expect((await vreemd.request.post("/api/crm/ontwerp", { multipart: { klantId: "x" } })).status()).toBe(401)
   expect((await request.post("/api/crm/ontwerp", { data: { type: "blob.generate-client-token", payload: { pathname: "crm/ontwerpen/x.pdf" } } })).status()).toBe(401)
   await vreemd.close()
+})
+
+test("het nieuwste ontwerp: de laatste dag, met alles wat erbij hoort", () => {
+  const o = (naam: string, datum: string, soort = "Ontwerp") => ({ id: naam, naam, datum, href: "", klant: { id: "k", naam: "K" }, soort, beeld: true, vlak: "" }) as Ontwerprij
+  const namen = (r: Ontwerprij[]) => nieuwsteVan(r).map((x) => x.naam)
+  expect(namen([o("Sfeer", "2026-12-28", "Moodboard"), o("Versie 9: avond", "2026-12-24"), o("Versie 9: blad", "2026-12-24"), o("Versie 8: avond", "2026-12-24"), o("Schets 1", "2026-12-23")])).toEqual(["Versie 9: avond", "Versie 9: blad"])
+  expect(namen([o("Voortuin", "2026-12-24"), o("Achtertuin", "2026-12-24"), o("Oud", "2026-12-01")])).toEqual(["Voortuin", "Achtertuin"])
+  expect(namen([o("Sfeer", "2026-12-28", "Moodboard")])).toEqual(["Sfeer"])
+  expect(nieuwsteVan([])).toEqual([])
 })

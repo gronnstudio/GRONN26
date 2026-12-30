@@ -7,6 +7,8 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Nog niet uitgebracht
 
+- **30 dec 2026 · Agenda met tijden, en je iPhone erbij** (Nick: "kan daar geen tijd aan verbinden", "zie niks uit agenda in dashboard verschijnen"): een afspraak krijgt een begin- en eindtijd en is te wijzigen. Met de link van je iPhone-agenda staan die afspraken ook in de Agenda en op het Overzicht.
+- **30 dec 2026 · Ontwerpen begint met het nieuwste** (Nick: "enkel laatste versies tonen"): op Ontwerpen staat van elke klant alleen de nieuwste versie. Oudere versies en moodboards kies je bij de klant; na verversen staat hij weer op de nieuwste.
 - **30 dec 2026 · Ontwerpen op stapels** (Nick: "stapel visualisatie tot stapel, per datum"): per dag één kader, met daarin een stapel per ontwerp. Stukken waarvan de naam tot de dubbele punt gelijk is, horen bij elkaar. Openen legt eerst de beelden uit en daaronder apart de PDF's.
 - **30 dec 2026 · Ontwerpen uit de chat in het dashboard**: wat Claude voor een klant tekent, kan hij nu zelf bij die klant onder Ontwerpen zetten. Alleen erbij zetten; wijzigen en weghalen doe je zelf.
 - **30 dec 2026 · Studio denkt vooruit** (Nick: "dat jij me het zware werk uit handen neemt"):

@@ -34,3 +34,11 @@ const groepeer = (rijen: Ontwerprij[], sleutel: (o: Ontwerprij) => string) => {
  *  hetzelfde ontwerp als hun naam tot de dubbele punt gelijk is: "Versie 2: avond" en "Versie 2: pdf". */
 export const kadersVan = (rijen: Ontwerprij[]): Ontwerprij[][][] =>
   groepeer(rijen, (o) => `${o.datum} ${o.klant.id}`).map((dag) => groepeer(dag, (o) => o.naam.split(":")[0].trim().toLowerCase()))
+
+/** Wat je als eerste wilt zien: het nieuwste ontwerp met alles wat erbij hoort. Losse stukken zonder dubbele
+ *  punt in de naam horen bij elkaar als ze van dezelfde dag zijn. Is er alleen een moodboard, dan dat. */
+export function nieuwsteVan(rijen: Ontwerprij[]): Ontwerprij[] {
+  const dag = kadersVan(rijen.filter((o) => o.soort === "Ontwerp"))[0]
+  if (!dag) return rijen.slice(0, 1)
+  return dag[0][0].naam.includes(":") ? dag[0] : dag.filter((s) => !s[0].naam.includes(":")).flat()
+}

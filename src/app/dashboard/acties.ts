@@ -6,6 +6,7 @@ import { redirect } from "next/navigation"
 import { KOEKJE, isEigenaar } from "@/lib/eigenaar"
 import { leesStand, nieuweId, schrijfStand, type Aanvraag, type Stand } from "@/lib/beheer/stand"
 import { AFMELDEN_LOS, lezersMail } from "@/lib/bevestiging"
+import { zetLinks } from "@/lib/crm/telefoon-agenda"
 import { BUSINESS } from "@/lib/business"
 import { MAILS, WELKOM } from "@/lib/data/mailing"
 import { ruimLijstOp } from "@/lib/maandmail"
@@ -73,11 +74,26 @@ export async function aanvraagKlaar(id: string, klaar: boolean) {
   })
 }
 
-export async function nieuwPlan(d: FormData) {
-  const datum = tekst(d, "datum", 10)
-  const wat = tekst(d, "wat", 160)
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(datum) || !wat) return
-  await wijzig((s) => s.planning.push({ id: nieuweId(), datum, wat }))
+export const nieuwPlan = async (d: FormData) => zetPlan("", d)
+
+/** Een afspraak erbij, of met een id een bestaande wijzigen. */
+export async function zetPlan(id: string, d: FormData): Promise<string | void> {
+  const tijd = (n: string) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(tekst(d, n, 5)) ? tekst(d, n, 5) : "")
+  const [datum, wat, van, tot] = [tekst(d, "datum", 10), tekst(d, "wat", 160), tijd("van"), tijd("tot")]
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(datum) || !wat) return "Vul in wat het is en op welke dag."
+  if (tot && !van) return "Vul ook in hoe laat het begint."
+  if (tot && tot <= van) return "De eindtijd moet na de begintijd liggen."
+  const plan = { id: id || nieuweId(), datum, wat, ...(van && { van }), ...(tot && { tot }) }
+  await wijzig((s) => {
+    s.planning = [...s.planning.filter((p) => p.id !== id), plan]
+  })
+}
+
+export async function telefoonLinks(d: FormData): Promise<string | void> {
+  if (!(await isEigenaar((await cookies()).get(KOEKJE)?.value))) throw new Error("Niet ingelogd")
+  const mis = await zetLinks(tekst(d, "links", 3000))
+  if (mis) return mis
+  revalidatePath("/dashboard", "layout")
 }
 
 export async function planWeg(id: string) {

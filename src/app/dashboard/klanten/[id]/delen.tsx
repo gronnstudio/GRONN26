@@ -6,12 +6,12 @@ import { FactuurVelden } from "@/components/crm/schil/factuur-velden"
 import { InkoopErbij } from "@/components/crm/schil/inkoop"
 import { Inkooplijst } from "@/components/crm/schil/inkooplijst"
 import { KlantKop } from "@/components/crm/schil/klantdelen"
-import { OntwerpErbij, Ontwerplijst } from "@/components/crm/schil/ontwerpen"
+import { OntwerpErbij, Ontwerpkiezer } from "@/components/crm/schil/ontwerpen"
 import { Mail } from "@/components/crm/schil/mail"
 import { Stand, StukActies, padVan } from "@/components/crm/schil/stukken"
 import { Doe, Kopieer, Meer, Venster, Verwijder, Vorm } from "@/components/crm/schil/venster"
 import { leesInkoop } from "@/lib/beheer/inkoop"
-import { BRONNEN, KLANT_FASEN, KLANT_SOORTEN, PRIORITEITEN, VERLOREN_REDENEN, VOORKEUREN, geld, geplandeUren, hoortBij, sleutel, type Klant } from "@/lib/beheer/klanten"
+import { BRONNEN, leesKlanten, KLANT_FASEN, KLANT_SOORTEN, PRIORITEITEN, VERLOREN_REDENEN, VOORKEUREN, geld, geplandeUren, hoortBij, sleutel, type Klant } from "@/lib/beheer/klanten"
 import { leesUren } from "@/lib/beheer/uren"
 import { leesVragenlijst } from "@/lib/beheer/vragenlijst"
 import { leesWerkbonnen } from "@/lib/beheer/werkbon"
@@ -128,13 +128,14 @@ export async function Stukken({ k, klanten }: Eigenschappen) {
   )
 }
 
-export function Ontwerpen({ k }: Eigenschappen) {
+export async function Ontwerpen({ k }: Eigenschappen) {
+  const klanten = (await leesKlanten()).map((x) => ({ id: x.id, naam: x.naam })).sort((a, b) => a.naam.localeCompare(b.naam, "nl"))
   return (
     <>
       <KlantKop k={k} deel="ontwerpen">
         <OntwerpErbij klanten={[{ id: k.id, naam: k.naam }]} klantId={k.id} />
       </KlantKop>
-      <Ontwerplijst rijen={ontwerpenVan([k])} klanten={[{ id: k.id, naam: k.naam }]} leeg="Nog geen ontwerp. Zet er een tekening, een PDF of een link bij." />
+      <Ontwerpkiezer rijen={ontwerpenVan([k])} klanten={klanten} leeg="Nog geen ontwerp. Zet er een tekening, een PDF of een link bij." />
     </>
   )
 }

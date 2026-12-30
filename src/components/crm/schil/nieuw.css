@@ -321,7 +321,10 @@
   .dagknop small { overflow: hidden; font-size: 12px; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
   .dagknop:hover { background: color-mix(in oklab, var(--inkt) 8%, transparent); }
   .punt { display: block; overflow: hidden; margin: 2px 4px 0; padding: 3px 0 3px 8px; border-left: 4px solid var(--kleur); font-size: 13px; font-weight: 600; line-height: 1.35; white-space: nowrap; text-overflow: ellipsis; }
-  a.punt:hover { text-decoration: underline; }
+  button.punt { width: calc(100% - 8px); --kleur: var(--gedempt); background: none; color: inherit; text-align: left; cursor: pointer; }
+  .stappen { margin: 14px 0 0; padding-left: 20px; list-style: decimal; }
+  .stappen li + li { margin-top: 6px; }
+  :is(a, button).punt:hover { text-decoration: underline; }
 
   .weken li { display: grid; grid-template-columns: 170px minmax(0, 1fr) 130px; gap: 20px; align-items: center; min-height: 64px; padding: 8px 0; }
   .weken li b { display: block; }
@@ -395,7 +398,8 @@
   .kaders > li { min-width: 0; padding: 20px 20px 10px; border: 1px solid var(--lijn); border-radius: 16px; background: var(--vlak); }
   .kaders > li:is([data-breed], :has(details[open])) { grid-column: 1 / -1; }
   .kaders h2 { font-size: 19px; }
-  .kaders h2 .link { min-height: 0; }
+  .kaders > li > a { display: block; }
+  .kaders > li > a:hover h2 { text-decoration: underline; text-underline-offset: 4px; }
   .kaders h3 { font-size: 16px; font-weight: 650; }
   .kaders :is(img, .blad) { aspect-ratio: 3 / 2; object-position: top; }
   .kaders .naam { white-space: normal; }
@@ -748,6 +752,7 @@
     .dagknop { justify-content: center; min-height: 44px; padding: 0; }
     .dagknop small { display: none; }
     .punt { height: 5px; margin: 2px 6px 0; padding: 0; border: 0; border-radius: 3px; background: var(--kleur); font-size: 0; }
+    :is(a, button).punt { height: 24px; margin-top: 0; background: linear-gradient(var(--kleur), var(--kleur)) center / 100% 5px no-repeat; }
     .weken li { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
     .weekbalk { grid-column: 1 / 3; grid-row: 2; }
 

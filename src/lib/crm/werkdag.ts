@@ -1,4 +1,4 @@
-import { klusdagen, onderhoudsbeurten } from "./agenda"
+import { klusdagen, metTijd, onderhoudsbeurten } from "./agenda"
 import { betaalstand, geld, hoortBij, isOpen, type Klant, type KlantFase, type Stuk } from "./klant"
 import { metBtw, type Inkoop } from "./inkoop"
 import { BERICHTEN } from "./mail"
@@ -140,10 +140,10 @@ export type Agendaregel = { id: string; datum: string; wat: string; href: string
 
 /** Klusdagen, onderhoudsbeurten en eigen afspraken van `van` tot en met `tot`, op datum. */
 export function agendaVan(klanten: Klant[], stand: Pick<Bakje, "planning">, van: string, tot: string): Agendaregel[] {
-  return [...klusdagen(klanten), ...onderhoudsbeurten(klanten, van, tot), ...stand.planning.map((p) => ({ ...p, href: "/dashboard/planning" }))]
+  return [...klusdagen(klanten), ...onderhoudsbeurten(klanten, van, tot), ...stand.planning.map((p) => ({ ...p, wat: metTijd(p), href: "/dashboard/planning" }))]
     .filter((p) => p.datum >= van && p.datum <= tot)
     .map(({ id, datum, wat, href }) => ({ id, datum, wat, href }))
-    .sort((a, b) => a.datum.localeCompare(b.datum))
+    .sort((a, b) => a.datum.localeCompare(b.datum) || a.wat.localeCompare(b.wat))
 }
 
 /** Berichten die klaarstaan om na te kijken: wat Nick zelf schreef eerst, dan wat bij de taken van vandaag hoort. */
