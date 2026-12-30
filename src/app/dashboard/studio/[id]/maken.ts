@@ -311,7 +311,9 @@ export async function maakVideo(beelden: Beeld[], metGeluid: boolean, bron: Bron
           const woorden = i > 0 && b.tekst ? verdeel(b.tekst, hoor.length ? hoor : [[0, duur * 0.8]]) : []
           const eerste = await video.getFirstTimestamp()
           const tijden = Array.from({ length: n }, (_, k) => Math.max(eerste, b.van + k / FPS))
-          const crop = uitsnede(await video.getDisplayWidth(), await video.getDisplayHeight(), 1080, 1920, gezichten[i])
+          const u = uitsnede(await video.getDisplayWidth(), await video.getDisplayHeight(), 1080, 1920, gezichten[i])
+          // mediabunny wil hele pixels.
+          const crop = { left: Math.round(u.left), top: Math.round(u.top), width: Math.round(u.width), height: Math.round(u.height) }
           let k = 0
           for await (const f of new mb.CanvasSink(video, { crop, width: 1080, height: 1920, fit: "fill", poolSize: 3 }).canvasesAtTimestamps(tijden)) {
             if (f) d.drawImage(f.canvas, 0, 0)

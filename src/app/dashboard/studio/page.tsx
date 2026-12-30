@@ -23,24 +23,26 @@ export default async function Studio() {
       <Kop titel="Studio" sub="Van idee tot geplaatste post">
         <Link href="/dashboard/studio/brein" className="knop">Brein, {gevuld(breinVan(s))}% gevuld</Link>
       </Kop>
-      <Deel titel="Je week">
-        <ol className="week">
-          {week.map(({ datum, posts }) => (
-            <li key={datum} data-leeg={!posts.length || undefined}>
-              <h3>{kort(datum, nu).replace(/ \d{4}$/, "")}</h3>
-              {posts.map((p) => (
-                <Link key={p.id} href={`/dashboard/studio/${p.id}`} className="kaart"><b>{p.hook || p.idee}</b><span className="dim">{p.vorm}, {p.fase.toLowerCase()}</span></Link>
-              ))}
-              {!posts.length && <span className="dim">Nog niets</span>}
-            </li>
-          ))}
-        </ol>
-        {vrij > 0 && (
-          <Vorm actie={vulWeek} bewaar={`Bedenk ${vrij === 1 ? "één post" : `${vrij} posts`} voor me`} bezig="Claude bedenkt je week, dat duurt ongeveer een minuut…" klaar="Je week staat klaar">
-            <label>Speelt er iets deze week? Mag leeg<textarea name="speelt" rows={2} maxLength={1000} placeholder="Bijvoorbeeld: donderdag leg ik een terras in Geulle" /></label>
-          </Vorm>
-        )}
-      </Deel>
+      <div className="stapel">
+        <Deel titel="Je week">
+          <ol className="week">
+            {week.map(({ datum, posts }) => (
+              <li key={datum} data-leeg={!posts.length || undefined}>
+                <h3>{kort(datum, nu).replace(/ \d{4}$/, "")}</h3>
+                {posts.map((p) => (
+                  <Link key={p.id} href={`/dashboard/studio/${p.id}`} className="kaart"><b>{p.hook || p.idee}</b><span className="dim">{p.vorm}, {p.fase.toLowerCase()}</span></Link>
+                ))}
+                {!posts.length && <span className="dim">Nog niets</span>}
+              </li>
+            ))}
+          </ol>
+          {vrij > 0 && (
+            <Vorm actie={vulWeek} bewaar={`Bedenk ${vrij === 1 ? "één post" : `${vrij} posts`} voor me`} bezig="Claude bedenkt je week, dat duurt ongeveer een minuut…" klaar="Je week staat klaar">
+              <label>Speelt er iets deze week? Mag leeg<textarea name="speelt" rows={2} maxLength={1000} placeholder="Bijvoorbeeld: donderdag leg ik een terras in Geulle" /></label>
+            </Vorm>
+          )}
+        </Deel>
+      </div>
       <div className="twee">
         <div>
           <Deel titel="Of begin met je eigen idee">

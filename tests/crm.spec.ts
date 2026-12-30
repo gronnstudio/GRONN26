@@ -967,7 +967,7 @@ test("twee kaarten van dezelfde persoon worden er één", async ({ page }) => {
   await page.goto("/dashboard/projecten")
   const kaarten = page.locator(".bord .kaart", { hasText: naam })
   await expect(kaarten).toHaveCount(2)
-  await page.getByRole("button", { name: `Voeg samen: ${naam} Otten en ${naam}`, exact: true }).click()
+  await page.getByRole("button", { name: new RegExp(`^Voeg samen.*${naam} Otten en ${naam}$`) }).click()
   await expect(kaarten).toHaveCount(1)
   await expect(kaarten).toContainText(`${naam} Otten`)
 })

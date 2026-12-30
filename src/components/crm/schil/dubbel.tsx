@@ -18,7 +18,7 @@ export function Dubbelen({ klanten, inkoop }: { klanten: Klant[]; inkoop: Inkoop
             <li key={blijft.id + weg.id} className="regel">
               <span>
                 <b>{blijft.naam} en {weg.naam}</b>
-                <span className="dim">Bij samenvoegen blijft alles bewaard. <Link href={`/dashboard/klanten/${weg.id}`}>Bekijk {weg.naam}</Link></span>
+                <span className="dim">Bij samenvoegen blijft alles bewaard. <Link href={`/dashboard/klanten/${weg.id}`} className="link">Bekijk {weg.naam}</Link></span>
               </span>
               <Doe actie={voegKlantenSamen.bind(null, blijft.id, weg.id)} klaar="Samengevoegd">Voeg samen<span className="weg-uit-beeld">: {blijft.naam} en {weg.naam}</span></Doe>
             </li>
