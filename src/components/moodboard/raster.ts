@@ -6,12 +6,12 @@ import type { Stuk } from "./bewaar"
 // mogelijk op het canvas past. Puur rekenen, zonder scherm.
 
 const HOOG = 240
-const TUSSEN = 20
+export const TUSSEN = 20
 export type Vlak = { b: number; h: number }
 
 const losVan = (l: Stuk[]) => l.filter((s) => s.soort !== "notitie")
 /** Hoeveel beeld je ziet als alles in dit vlak moet passen. */
-const zichtbaar = (l: Stuk[], v: Vlak) => {
+export const zichtbaar = (l: Stuk[], v: Vlak) => {
   const o = omvang(l)
   return losVan(l).reduce((t, s) => t + s.b * s.h, 0) * Math.min(v.b / o.b, v.h / o.h) ** 2
 }
@@ -40,10 +40,9 @@ function rijen(vorm: number[], n: number): number[] {
   return uit
 }
 
-function leg(stukken: Stuk[], n: number): Stuk[] {
-  const fotos = losVan(stukken)
+/** Foto's in n rijen die precies `breed` zijn. `onder` is waar het volgende mag beginnen. */
+export function blok(fotos: Stuk[], n: number, breed: number) {
   const vorm = fotos.map((s) => s.b / s.h)
-  const breed = Math.round((HOOG * vorm.reduce((t, a) => t + a, 0)) / n + (TUSSEN * (fotos.length - n)) / n)
   const plek = new Map<string, Stuk>()
   let y = 0
   let van = 0
@@ -57,11 +56,24 @@ function leg(stukken: Stuk[], n: number): Stuk[] {
     y += h + TUSSEN
     van = tot
   }
+  return { plek, onder: y }
+}
+
+function leg(stukken: Stuk[], n: number): Stuk[] {
+  const fotos = losVan(stukken)
+  const breed = Math.round((HOOG * fotos.reduce((t, s) => t + s.b / s.h, 0)) / n + (TUSSEN * (fotos.length - n)) / n)
+  const { plek, onder } = blok(fotos, n, breed)
+  return metNotities(stukken, plek, { x: 0, y: onder, breed })
+}
+
+/** Zet elk stuk op zijn plek uit `plek` en legt de notities erbij. */
+export function metNotities(stukken: Stuk[], plek: Map<string, Stuk>, { x: x0, y, breed }: { x: number; y: number; breed: number }): Stuk[] {
+  const fotos = losVan(stukken)
   // Een notitie op een foto gaat met die foto mee; de andere komen eronder te liggen.
-  let x = 0
+  let x = x0
   let hoogste = 0
   return stukken.map((s) => {
-    if (s.soort !== "notitie") return plek.get(s.id)!
+    if (s.soort !== "notitie" || s.rol) return plek.get(s.id) ?? s
     const hoog = Math.max(s.h, Math.ceil((s.tekst.length * 10) / Math.max(40, s.b - 32)) * 26 + 32)
     const mx = s.x + s.b / 2
     const my = s.y + hoog / 2
@@ -70,8 +82,8 @@ function leg(stukken: Stuk[], n: number): Stuk[] {
       const p = plek.get(op.id)!
       return { ...s, x: p.x + ((s.x - op.x) / op.b) * p.b, y: p.y + ((s.y - op.y) / op.h) * p.h }
     }
-    if (x && x + s.b > breed) {
-      x = 0
+    if (x > x0 && x + s.b > x0 + breed) {
+      x = x0
       y += hoogste + TUSSEN
       hoogste = 0
     }

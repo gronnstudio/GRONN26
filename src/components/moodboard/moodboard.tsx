@@ -11,7 +11,8 @@ import { bewaarFilm, leesBord, leesLaatste, ruimFilmsOp, schrijfBord, wordtOnlin
 import { isPdf, MAX_PAGINAS, pdfPaginas } from "./pdf"
 import type { Antwoorden } from "@/lib/data/moodboard-vragen"
 import { Vragen } from "./vragen"
-import { isHoop, isRaster, raster } from "./raster"
+import { groepVlak, hartLetter, heeftHart, isGroep, isHart, lijnen, schik } from "./hart"
+import { isHoop, isRaster } from "./raster"
 import { DEEL, isVideo, MAX_MINUTEN, MAX_VIDEOS, maakVideo, NietGelukt } from "./video"
 import { adresVan, haalFilm, haalOp, sleutelUitAdres, zetOnline } from "./online"
 import "./moodboard.css"
@@ -39,9 +40,16 @@ const VIDEO_MELDING: Record<"formaat" | "groot" | "veel" | "ingekort", L> = {
   ingekort: { nl: `Van een lange video komen de eerste ${MAX_MINUTEN} minuten op het bord.`, en: `The first ${MAX_MINUTEN} minutes of a long video are placed on the board.` },
 }
 
+const rolVan = (s: Stuk) => (s.soort === "notitie" ? s.rol : undefined)
+const ROL: Record<"notitie" | "hart" | "groep", { naam: L; veld: L; typ: L }> = {
+  notitie: { naam: { nl: "Notitie", en: "Note" }, veld: { nl: "Tekst van de notitie", en: "Note text" }, typ: { nl: "Typ je notitie", en: "Type your note" } },
+  hart: { naam: { nl: "Kernwoord", en: "Key word" }, veld: { nl: "Kernwoord", en: "Key word" }, typ: { nl: "Jouw woord", en: "Your word" } },
+  groep: { naam: { nl: "Groep", en: "Group" }, veld: { nl: "Naam van de groep", en: "Group name" }, typ: { nl: "Naam van de groep", en: "Group name" } },
+}
+
 type Zicht = { x: number; y: number; z: number }
 type Greep =
-  | { soort: "schuif"; id: string; px: number; py: number; x: number; y: number }
+  | { soort: "schuif"; id: string; px: number; py: number; x: number; y: number; mee: Map<string, { x: number; y: number }> }
   | { soort: "schaal"; id: string; px: number; b: number; h: number; foto: boolean }
   | { soort: "zicht"; px: number; py: number; x: number; y: number }
   | { soort: "knijp"; afstand: number; mx: number; my: number; zicht: Zicht }
@@ -55,7 +63,7 @@ export function Moodboard() {
   const [typt, setTypt] = useState<string | null>(null)
   const [zicht, setZicht] = useState<Zicht>({ x: 0, y: 0, z: 1 })
   const [melding, setMelding] = useState<L | null>(null)
-  const [weg, setWeg] = useState<{ stuk: Stuk; plek: number } | null>(null)
+  const [weg, setWeg] = useState<{ stuk: Stuk; plek: number; alles?: Stuk[] } | null>(null)
   const [verlegd, setVerlegd] = useState<Stuk[] | null>(null) // hoe het lag voor het raster
   const [bezig, setBezig] = useState(false)
   const [link, setLink] = useState<OnlineLink | null>(null)
@@ -104,12 +112,12 @@ export function Moodboard() {
   /** Een hoop komt vanzelf in het raster; wat iemand met zorg neerlegde blijft liggen. */
   const nietOpEenHoop = useCallback((l: Stuk[]) => {
     const v = vlakVan(bord.current!)
-    const hoop = isHoop(l, v)
+    const hoop = !heeftHart(l) && isHoop(l, v)
     setVerlegd(hoop ? l : null)
-    return hoop ? raster(l, v) : l
+    return hoop ? schik(l, v) : l
   }, [])
   function ordenen() {
-    const l = raster(stukken, vlakVan(bord.current!))
+    const l = schik(stukken, vlakVan(bord.current!))
     setVerlegd(stukken)
     setMelding(null)
     setWeg(null)
@@ -301,9 +309,9 @@ export function Moodboard() {
         })
         // Heeft niemand iets verschoven, dan verdeelt het raster alles opnieuw.
         const los = [...oud, ...erbij]
-        const net = !oud.some((s) => s.soort !== "notitie") || isRaster(oud)
+        const net = heeftHart(oud) || !oud.some((s) => s.soort !== "notitie") || isRaster(oud)
         if (net) setVerlegd(null)
-        const samen = net ? raster(los, vlakVan(el)) : nietOpEenHoop(los)
+        const samen = net ? schik(los, vlakVan(el)) : nietOpEenHoop(los)
         const plek = new Map(samen.map((s) => [s.id, s]))
         // Wat er tijdens het laden bij kwam (een notitie) blijft staan.
         setStukken((l) => [...l.map((s) => ({ ...s, ...(({ x, y, b, h }) => ({ x, y, b, h }))(plek.get(s.id) ?? s) })), ...samen.slice(oud.length)])
@@ -317,6 +325,30 @@ export function Moodboard() {
     },
     [allesTonen, nietOpEenHoop],
   )
+
+  /* ---------- één woord in het midden, groepjes eromheen ---------- */
+  function rondWoord() {
+    const naam = (nl: string, en: string): Stuk => ({ id: nieuw(), soort: "notitie", rol: "groep", x: 0, y: 0, b: 400, h: 48, tekst: t({ nl, en }) })
+    const al = heeftHart(stukken)
+    const erbij: Stuk[] = al
+      ? [{ ...naam("", ""), y: 0 }]
+      : [{ id: nieuw(), soort: "notitie", rol: "hart", x: 0, y: 0, b: 420, h: 420, tekst: "" }, naam("Sfeer", "Mood"), naam("Planten", "Plants"), naam("Materiaal", "Materials"), naam("Water", "Water")]
+    if (stukken.length + erbij.length > MAX_STUKKEN) return setMelding({ nl: `Er passen ${MAX_STUKKEN} foto's, video's en notities op een moodboard.`, en: `A moodboard holds ${MAX_STUKKEN} photos, videos and notes.` })
+    const l = schik([...stukken, ...erbij], vlakVan(bord.current!))
+    setVerlegd(null)
+    setWeg(null)
+    setMelding(al ? null : { nl: "Welk woord past bij je tuin? Typ het in het midden. Sleep daarna elke foto naar een groep.", en: "Which word fits your garden? Type it in the middle. Then drag each photo to a group." })
+    setStukken(l)
+    allesTonen(l)
+    setGekozen(erbij[0].id)
+    setTypt(erbij[0].id)
+  }
+  function zetInGroep(id: string, groep: string | undefined) {
+    const l = schik(nu.current.stukken.map((s) => (s.id === id && s.soort !== "notitie" ? { ...s, groep } : s)), vlakVan(bord.current!))
+    setMelding(null)
+    setStukken(l)
+    allesTonen(l)
+  }
 
   function voegNotitieToe() {
     const el = bord.current
@@ -388,7 +420,7 @@ export function Moodboard() {
       return
     }
     setGekozen(s.id)
-    greep.current = { soort: "schuif", id: s.id, px: e.clientX, py: e.clientY, x: s.x, y: s.y }
+    greep.current = { soort: "schuif", id: s.id, px: e.clientX, py: e.clientY, x: s.x, y: s.y, mee: new Map(isGroep(s) ? stukken.filter((f) => f.soort !== "notitie" && f.groep === s.id).map((f) => [f.id, { x: f.x, y: f.y }]) : []) }
   }
 
   function beweeg(e: Wijzer<HTMLDivElement>) {
@@ -408,7 +440,12 @@ export function Moodboard() {
       setZicht((v) => ({ ...v, x: g.x + e.clientX - g.px, y: g.y + e.clientY - g.py }))
     } else if (g.soort === "schuif") {
       const z = zicht.z
-      wijzig(g.id, (s) => ({ ...s, x: g.x + (e.clientX - g.px) / z, y: g.y + (e.clientY - g.py) / z }))
+      const dx = (e.clientX - g.px) / z
+      const dy = (e.clientY - g.py) / z
+      setStukken((l) => l.map((s) => {
+        const van = s.id === g.id ? g : g.mee.get(s.id) // een groep neemt haar foto's mee
+        return van ? { ...s, x: van.x + dx, y: van.y + dy } : s
+      }))
     } else {
       const b = klem(g.b + (e.clientX - g.px) / zicht.z, MIN_B, 2400)
       wijzig(g.id, (s) => ({ ...s, b, h: g.foto ? (g.h / g.b) * b : s.h }))
@@ -417,7 +454,20 @@ export function Moodboard() {
 
   function laatLos(e: Wijzer<HTMLDivElement>) {
     wijzers.current.delete(e.pointerId)
+    const g = greep.current
     greep.current = null
+    // losgelaten op een andere groep: dan hoort de foto daar voortaan bij
+    if (g?.soort !== "schuif" || Math.hypot(e.clientX - g.px, e.clientY - g.py) < 6) return
+    const l = nu.current.stukken
+    const s = l.find((x) => x.id === g.id)
+    if (!s || s.soort === "notitie") return
+    const mx = s.x + s.b / 2
+    const my = s.y + s.h / 2
+    const op = l.filter(isGroep).find((k) => {
+      const v = groepVlak(l.filter((x) => x.id !== s.id), k)
+      return mx > v.x - 40 && mx < v.x + v.b + 40 && my > v.y - 40 && my < v.y + v.h + 40
+    })
+    if (op && op.id !== s.groep) zetInGroep(s.id, op.id)
   }
 
   /* ---------- het canvas zelf groter slepen ---------- */
@@ -530,6 +580,16 @@ export function Moodboard() {
   /* ---------- een gekozen stuk ---------- */
   const stuk = stukken.find((s) => s.id === gekozen)
 
+  const groepen = stukken.filter(isGroep)
+  const draden = lijnen(stukken)
+  const leegHart = t({ nl: "Jouw woord", en: "Your word" })
+  /** Zoals in Prezi: naar één groep toe, en met Alles tonen weer terug. */
+  function naarGroep(g: Stuk) {
+    const o = groepVlak(stukken, g)
+    allesTonen([{ ...g, ...o }])
+    setGekozen(null)
+  }
+
   function schaal(id: string, f: number) {
     wijzig(id, (s) => {
       const b = klem(s.b * f, MIN_B, 2400)
@@ -540,21 +600,30 @@ export function Moodboard() {
   function haalWeg(id: string) {
     const plek = stukken.findIndex((s) => s.id === id)
     if (plek < 0) return
-    setWeg({ stuk: stukken[plek], plek })
-    setStukken((l) => l.filter((s) => s.id !== id))
+    if (isHart(stukken[plek])) {
+      // zonder woord ook geen groepen: alles weer in het gewone raster
+      const l = schik(stukken.filter((s) => s.soort !== "notitie" || !s.rol), vlakVan(bord.current!))
+      setWeg({ stuk: stukken[plek], plek, alles: stukken })
+      setStukken(l)
+      allesTonen(l)
+    } else {
+      setWeg({ stuk: stukken[plek], plek })
+      setStukken((l) => l.filter((s) => s.id !== id))
+    }
     setGekozen(null)
     setTypt(null)
     bord.current?.focus({ preventScroll: true })
   }
   function zetTerug() {
     if (!weg) return
-    setStukken((l) => [...l.slice(0, weg.plek), weg.stuk, ...l.slice(weg.plek)])
+    if (weg.alles) allesTonen(weg.alles)
+    setStukken((l) => weg.alles ?? [...l.slice(0, weg.plek), weg.stuk, ...l.slice(weg.plek)])
     setGekozen(weg.stuk.id)
     setWeg(null)
   }
   function stopTypen() {
     // een lege notitie laat niets achter
-    setStukken((l) => (l.some((s) => s.id === typt && s.soort === "notitie" && !s.tekst.trim()) ? l.filter((s) => s.id !== typt) : l))
+    setStukken((l) => (l.some((s) => s.id === typt && s.soort === "notitie" && s.rol !== "hart" && !s.tekst.trim()) ? l.filter((s) => s.id !== typt) : l))
     setTypt(null)
   }
 
@@ -586,9 +655,9 @@ export function Moodboard() {
     const el = bord.current!
     const lijst = nu.current.stukken
       .filter((s) => s.soort !== "notitie" || s.tekst.trim())
-      .map((s) => (s.soort === "notitie" ? { ...s, h: el.querySelector<HTMLElement>(`[data-stuk="${s.id}"]`)?.offsetHeight ?? s.h } : s))
+      .map((s) => (s.soort === "notitie" && !s.rol ? { ...s, h: el.querySelector<HTMLElement>(`[data-stuk="${s.id}"]`)?.offsetHeight ?? s.h } : s))
     const v = { b: 1500, h: 1000 }
-    return tekenBord(isHoop(lijst, v) ? raster(lijst, v) : lijst, getComputedStyle(el).fontFamily)
+    return tekenBord(!heeftHart(lijst) && isHoop(lijst, v) ? schik(lijst, v) : lijst, getComputedStyle(el).fontFamily, getComputedStyle(el).getPropertyValue("--font-syne") || "sans-serif")
   }, [])
 
   const leeg = geladen && !stukken.length
@@ -616,6 +685,9 @@ export function Moodboard() {
         </button>
         <button type="button" className="ls-knop ls-knop-lijn" onClick={voegNotitieToe} disabled={!geladen}>
           <T t={{ nl: "Notitie", en: "Note" }} />
+        </button>
+        <button type="button" className="ls-knop ls-knop-lijn" onClick={rondWoord} disabled={!geladen || !stukken.length}>
+          <T t={heeftHart(stukken) ? { nl: "Groep erbij", en: "Add group" } : { nl: "Kernwoord", en: "Key word" }} />
         </button>
         <button type="button" className="ls-knop ls-knop-lijn mb-volknop" onClick={() => setVol(!vol)}>
           <T t={vol ? { nl: "Sluiten", en: "Close" } : { nl: "Volledig scherm", en: "Full screen" }} />
@@ -686,16 +758,22 @@ export function Moodboard() {
             </div>
           ) : null}
           <div className="mb-wereld" style={{ transform: `translate(${zicht.x}px, ${zicht.y}px) scale(${zicht.z})`, ["--z" as string]: zicht.z }}>
+            {draden.length ? (
+              <svg className="mb-draden" aria-hidden="true">
+                {draden.map(({ id, d }) => <path key={id} d={d} />)}
+              </svg>
+            ) : null}
             {stukken.map((s, i) => (
               <div
                 key={s.id}
                 data-stuk={s.id}
                 data-gekozen={s.id === gekozen || undefined}
-                className={`mb-stuk mb-${s.soort}`}
-                style={{ transform: `translate(${s.x}px, ${s.y}px)`, width: s.b, height: s.soort !== "notitie" ? s.h : undefined }}
+                className={`mb-stuk mb-${isGroep(s) ? "kopje" : (rolVan(s) ?? s.soort)}`}
+                data-rechts={draden.find((d) => d.id === s.id)?.links || undefined}
+                style={{ transform: `translate(${s.x}px, ${s.y}px)`, width: s.b, height: s.soort !== "notitie" ? s.h : undefined, ...(isHart(s) ? { ["--letter" as string]: `${hartLetter(s.tekst || leegHart, s.b)}px` } : isGroep(s) ? { ["--letter" as string]: `${s.h * 0.75}px` } : {}) }}
                 tabIndex={0}
                 role="group"
-                aria-label={s.soort !== "notitie" ? `${t(s.soort === "video" ? { nl: "Video", en: "Video" } : { nl: "Foto", en: "Photo" })} ${i + 1}: ${s.naam}` : `${t({ nl: "Notitie", en: "Note" })}: ${s.tekst}`}
+                aria-label={s.soort !== "notitie" ? `${t(s.soort === "video" ? { nl: "Video", en: "Video" } : { nl: "Foto", en: "Photo" })} ${i + 1}: ${s.naam}` : `${t(ROL[rolVan(s) ?? "notitie"].naam)}: ${s.tekst}`}
                 onFocus={(e) => e.target === e.currentTarget && setGekozen(s.id)}
                 onKeyDown={(e) => toets(e, s)}
                 onDoubleClick={() => s.soort === "notitie" && setTypt(s.id)}
@@ -705,14 +783,19 @@ export function Moodboard() {
                 ) : s.soort === "foto" ? (
                   <Beeld beeld={s.beeld} />
                 ) : typt === s.id ? (
-                  <span className="mb-groei" data-tekst={`${s.tekst} `}>
+                  <span className="mb-groei" data-tekst={`${s.tekst || (isHart(s) ? leegHart : "")} `}>
                     <textarea
                       autoFocus
                       rows={1}
-                      maxLength={600}
+                      maxLength={s.rol ? 24 : 600}
                       value={s.tekst}
-                      aria-label={t({ nl: "Tekst van de notitie", en: "Note text" })}
-                      placeholder={t({ nl: "Typ je notitie", en: "Type your note" })}
+                      aria-label={t(ROL[s.rol ?? "notitie"].veld)}
+                      placeholder={t(ROL[s.rol ?? "notitie"].typ)}
+                      onKeyDown={(e) => {
+                        if (!s.rol || e.key !== "Enter") return
+                        e.preventDefault()
+                        stopTypen()
+                      }}
                       onChange={(e) => {
                         const tekst = e.currentTarget.value
                         wijzig(s.id, (x) => (x.soort === "notitie" ? { ...x, tekst } : x))
@@ -721,9 +804,9 @@ export function Moodboard() {
                     />
                   </span>
                 ) : (
-                  <span className="mb-groei" data-tekst={s.tekst} />
+                  <span className="mb-groei" data-tekst={s.tekst || (isHart(s) ? leegHart : "")} />
                 )}
-                {s.id === gekozen && typt !== s.id ? <span className="mb-greep" data-schaal aria-hidden /> : null}
+                {s.id === gekozen && typt !== s.id && !rolVan(s) ? <span className="mb-greep" data-schaal aria-hidden /> : null}
               </div>
             ))}
           </div>
@@ -755,15 +838,29 @@ export function Moodboard() {
             {stuk.soort === "notitie" ? (
               <button type="button" onClick={() => setTypt(stuk.id)}><T t={{ nl: "Tekst", en: "Text" }} /></button>
             ) : null}
-            <button type="button" onClick={() => schaal(stuk.id, 1 / 1.2)}><T t={{ nl: "Kleiner", en: "Smaller" }} /></button>
-            <button type="button" onClick={() => schaal(stuk.id, 1.2)}><T t={{ nl: "Groter", en: "Larger" }} /></button>
-            <button type="button" onClick={() => naarVoren(stuk.id)}><T t={{ nl: "Bovenop", en: "On top" }} /></button>
+            {isGroep(stuk) ? (
+              <button type="button" onClick={() => naarGroep(stuk)}><T t={{ nl: "Dichterbij", en: "Zoom in" }} /></button>
+            ) : null}
+            {rolVan(stuk) ? null : (
+              <>
+                <button type="button" onClick={() => schaal(stuk.id, 1 / 1.2)}><T t={{ nl: "Kleiner", en: "Smaller" }} /></button>
+                <button type="button" onClick={() => schaal(stuk.id, 1.2)}><T t={{ nl: "Groter", en: "Larger" }} /></button>
+                <button type="button" onClick={() => naarVoren(stuk.id)}><T t={{ nl: "Bovenop", en: "On top" }} /></button>
+              </>
+            )}
             <button type="button" onClick={() => haalWeg(stuk.id)}><T t={{ nl: "Weghalen", en: "Remove" }} /></button>
             {/* Verplaatsen zonder slepen (WCAG 2.5.7) */}
             {STAPPEN.map(({ naam, draai, x, y }) => (
               <button key={draai} type="button" aria-label={t(naam)} onClick={() => wijzig(stuk.id, (s) => ({ ...s, x: s.x + x, y: s.y + y }))}>
                 <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ rotate: `${draai}deg` }}><path d="M3 8h10M9 4l4 4-4 4" /></svg>
               </button>
+            ))}
+          </div>
+        ) : null}
+        {stuk && stuk.soort !== "notitie" && groepen.length ? (
+          <div className="mb-doe mb-kies" role="group" aria-label={t({ nl: "Groep van deze foto", en: "Group of this photo" })}>
+            {groepen.map((g) => (
+              <button key={g.id} type="button" aria-pressed={stuk.groep === g.id} onClick={() => zetInGroep(stuk.id, stuk.groep === g.id ? undefined : g.id)}>{g.tekst || "…"}</button>
             ))}
           </div>
         ) : null}
@@ -817,7 +914,7 @@ export function Moodboard() {
 
       <Vragen antwoorden={antwoorden} zet={(id, a) => setAntwoorden((v) => ({ ...v, [id]: a }))} uit={!geladen} />
 
-      <Versturen antwoorden={antwoorden} leeg={!stukken.some((s) => s.soort !== "notitie" || s.tekst.trim())} metVideo={stukken.some((s) => s.soort === "video")} maakBeeld={maakBeeld} zetOnline={() => (link && !vuil ? Promise.resolve(link.sleutel) : bewaarOnline())} />
+      <Versturen antwoorden={antwoorden} leeg={!stukken.some((s) => s.soort !== "notitie" || (s.rol !== "groep" && s.tekst.trim()))} metVideo={stukken.some((s) => s.soort === "video")} maakBeeld={maakBeeld} zetOnline={() => (link && !vuil ? Promise.resolve(link.sleutel) : bewaarOnline())} />
     </div>
   )
 }

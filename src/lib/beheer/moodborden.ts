@@ -7,7 +7,7 @@ import type { Antwoorden } from "@/lib/data/moodboard-vragen"
 export const DAGEN = 90 // na de laatste keer bewaren (privacyverklaring)
 export const verlopen = (datum: string | Date) => Date.now() - new Date(datum).getTime() > DAGEN * 86_400_000
 
-export type Stuk = { id: string; soort: "foto" | "video" | "notitie"; x: number; y: number; b: number; h: number; naam?: string; tekst?: string; delen?: number }
+export type Stuk = { id: string; soort: "foto" | "video" | "notitie"; x: number; y: number; b: number; h: number; naam?: string; tekst?: string; delen?: number; groep?: string; rol?: "hart" | "groep" }
 export type Bord = {
   versie: number
   bewaard: string
@@ -28,7 +28,7 @@ export async function bewaardeBorden() {
       if (!bord?.gedeeld || verlopen(bord.bewaard)) return []
       const antwoorden = Object.values(bord.antwoorden ?? {}).filter((a) => a.trim())
       if (!bord.stukken.length && !antwoorden.length) return []
-      const aantal = (soort: Stuk["soort"]) => bord.stukken.filter((s) => s.soort === soort).length
+      const aantal = (soort: Stuk["soort"]) => bord.stukken.filter((s) => s.soort === soort && !s.rol).length
       return [{
         sleutel,
         bewaard: bord.bewaard,
@@ -37,7 +37,7 @@ export async function bewaardeBorden() {
         notities: aantal("notitie"),
         antwoorden: antwoorden.length,
         // waaraan Nick het bord herkent
-        herken: (bord.antwoorden?.adres?.trim() || bord.stukken.find((s) => s.tekst?.trim())?.tekst || "").slice(0, 120),
+        herken: (bord.antwoorden?.adres?.trim() || bord.stukken.find((s) => s.tekst?.trim() && s.rol !== "groep")?.tekst || "").slice(0, 120),
       }]
     })
     .slice(0, MAX)

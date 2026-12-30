@@ -1,7 +1,9 @@
 import type { Stuk } from "./bewaar"
+import { hartLetter, lijnen } from "./hart"
 
 export const PAPIER = "#f8f9fa"
 export const INKT = "#212529"
+const ORANJE = "#ff5b04"
 /** Zelfde hoek als elke foto op de site (--foto-hoek in landschap.css). */
 const HOEK = 24
 export const NOTITIE = { rand: 16, letter: 18, regel: 26 }
@@ -71,7 +73,7 @@ function speelteken(c: CanvasRenderingContext2D, x: number, y: number) {
 }
 
 /** Het hele bord als één JPG, onder de 4 MB zodat het verstuurd kan worden. */
-export async function tekenBord(stukken: Stuk[], letter: string): Promise<Blob> {
+export async function tekenBord(stukken: Stuk[], letter: string, kop: string): Promise<Blob> {
   const rand = 60
   const o = omvang(stukken)
   const b = o.b + rand * 2
@@ -79,6 +81,7 @@ export async function tekenBord(stukken: Stuk[], letter: string): Promise<Blob> 
   const h = o.h + rand * 2 + NOTITIE.regel
   let schaal = Math.min(3, 3600 / Math.max(b, h))
   await document.fonts.load(`500 18px ${letter}`).catch(() => {})
+  await document.fonts.load(`700 84px ${kop}`).catch(() => {})
   for (;;) {
     const doek = document.createElement("canvas")
     doek.width = Math.round(b * schaal)
@@ -88,6 +91,10 @@ export async function tekenBord(stukken: Stuk[], letter: string): Promise<Blob> 
     c.fillRect(0, 0, doek.width, doek.height)
     c.scale(schaal, schaal)
     c.translate(rand - o.x, rand - o.y)
+    c.strokeStyle = INKT
+    c.lineWidth = 3
+    const draden = lijnen(stukken)
+    for (const { d } of draden) c.stroke(new Path2D(d))
     for (const s of stukken) {
       if (s.soort !== "notitie") {
         const bron = await createImageBitmap(s.beeld)
@@ -99,6 +106,30 @@ export async function tekenBord(stukken: Stuk[], letter: string): Promise<Blob> 
         c.restore()
         if (s.soort === "video") speelteken(c, s.x + s.b / 2, s.y + s.h / 2)
         bron.close()
+        continue
+      }
+      c.textBaseline = "middle"
+      if (s.rol === "hart") {
+        const g = hartLetter(s.tekst, s.b)
+        c.fillStyle = ORANJE
+        c.beginPath()
+        c.arc(s.x + s.b / 2, s.y + s.b / 2, s.b / 2, 0, Math.PI * 2)
+        c.fill()
+        c.fillStyle = INKT
+        c.font = `700 ${g}px ${kop}`
+        c.textAlign = "center"
+        const w = regels(c, s.tekst, s.b - 40)
+        w.forEach((t, i) => c.fillText(t, s.x + s.b / 2, s.y + s.b / 2 + (i - (w.length - 1) / 2) * g * 1.05))
+        c.textAlign = "left"
+        continue
+      }
+      if (s.rol === "groep") {
+        const rechts = draden.find((d) => d.id === s.id)?.links
+        c.fillStyle = INKT
+        c.font = `600 ${s.h * 0.75}px ${letter}`
+        c.textAlign = rechts ? "right" : "left"
+        c.fillText(s.tekst, rechts ? s.x + s.b : s.x, s.y + s.h / 2)
+        c.textAlign = "left"
         continue
       }
       c.font = `500 ${NOTITIE.letter}px ${letter}`

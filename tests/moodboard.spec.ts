@@ -4,6 +4,7 @@ import { expect, test, type Page } from "./fixtures"
 import { KOEKJE, maakKoekje } from "../src/lib/eigenaar"
 import { isHoop, isRaster, raster } from "../src/components/moodboard/raster"
 import type { Stuk } from "../src/components/moodboard/bewaar"
+import { lijnen, schik } from "../src/components/moodboard/hart"
 import { alsTekst, schoneAntwoorden } from "../src/lib/data/moodboard-vragen"
 
 // /moodboard: foto's en notities op een canvas, bewaard in de browser, en als één JPG verstuurd.
@@ -68,6 +69,48 @@ test("raster: wat iemand netjes neerlegde blijft liggen, en een notitie gaat met
   const [op, n] = [net[2], net[3]]
   expect(n.x > op.x && n.x < op.x + op.b && n.y > op.y && n.y < op.y + op.h).toBe(true)
   expect(raster([notitie], VLAK)).toEqual([notitie])
+})
+
+test("kernwoord: elke foto bij haar groep, niets over elkaar, ook op een smal scherm", () => {
+  const rol = (id: string, rol: "hart" | "groep"): Stuk => ({ id, soort: "notitie", rol, x: 0, y: 0, b: 400, h: 48, tekst: id })
+  const bord: Stuk[] = [...Array.from({ length: 11 }, (_, i) => ({ ...foto(i, 0, 0, [1.6, 0.6, 1.3][i % 3]), ...(i < 9 ? { groep: `g${i % 3}` } : {}) }) as Stuk), rol("hart", "hart"), ...["g0", "g1", "g2", "g3"].map((g) => rol(g, "groep"))]
+  for (const v of [VLAK, { b: 310, h: 300 }]) {
+    const l = schik(bord, v)
+    expect(l.map((s) => s.id)).toEqual(bord.map((s) => s.id))
+    for (const a of l) for (const b of l) if (a.id !== b.id) expect(a.x + a.b <= b.x + 0.01 || b.x + b.b <= a.x + 0.01 || a.y + a.h <= b.y + 0.01 || b.y + b.h <= a.y + 0.01, `${a.id} en ${b.id}`).toBe(true)
+    const plek = (r: Stuk[]) => r.map((s) => [s.x, s.y, s.b, s.h].map((n) => Math.round(n * 100) / 100 + 0))
+    expect(plek(schik(l, v))).toEqual(plek(l)) // nog eens ordenen verandert niets
+    expect(lijnen(l).filter((d) => d.d)).toHaveLength(v === VLAK ? 4 : 0)
+  }
+})
+
+test("moodboard: een kernwoord in het midden, een foto in een groep, bewaard na herladen, en weer weg", async ({ page }) => {
+  await metTweeFotos(page)
+  await page.getByRole("button", { name: "Kernwoord", exact: true }).click()
+  await page.keyboard.type("Rust")
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("group", { name: "Kernwoord: Rust" })).toBeVisible()
+  await page.locator(".mb-foto").first().focus()
+  const water = page.getByRole("group", { name: "Groep van deze foto" }).getByRole("button", { name: "Water" })
+  await water.click()
+  await expect(water).toHaveAttribute("aria-pressed", "true")
+  // slepen naar een andere groep
+  const van = (await page.locator(".mb-foto").first().boundingBox())!
+  const naar = (await page.getByRole("group", { name: "Groep: Sfeer" }).boundingBox())!
+  await page.mouse.move(van.x + van.width / 2, van.y + van.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(naar.x + naar.width / 2, naar.y + naar.height + 10, { steps: 5 })
+  await page.mouse.up()
+  await page.waitForTimeout(800)
+  await page.reload()
+  await page.locator(".mb-foto").first().focus()
+  await expect(page.getByRole("group", { name: "Groep van deze foto" }).getByRole("button", { name: "Sfeer" })).toHaveAttribute("aria-pressed", "true")
+  await page.locator(".mb-hart").focus()
+  await page.keyboard.press("Delete")
+  await expect(page.locator(".mb-kopje")).toHaveCount(0)
+  await expect(page.locator(".mb-foto")).toHaveCount(2)
+  await page.getByRole("button", { name: "Zet terug" }).click()
+  await expect(page.locator(".mb-kopje")).toHaveCount(4)
 })
 
 test("moodboard: foto's die één voor één komen vormen een raster, en Ordenen legt een hoop recht", async ({ page }) => {
