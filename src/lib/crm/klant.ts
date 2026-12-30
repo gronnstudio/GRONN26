@@ -145,6 +145,22 @@ export type Gebeurtenis = {
   tekst: string
 }
 
+const UUID = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+/**
+ * Het moodboard waar een aanvraag naar verwijst, als eigen pad op deze site. De tekst komt van het openbare
+ * formulier, dus alleen de sleutel telt, nooit het adres dat erbij staat.
+ */
+export function moodboardIn(tekst: string): string | undefined {
+  const beeld = tekst.match(new RegExp(`/api/moodboard\\?id=(${UUID})`))?.[1]
+  if (beeld) return `/api/moodboard?id=${beeld}`
+  const bord = tekst.match(new RegExp(`/moodboard#(${UUID})`))?.[1]
+  return bord && `/moodboard#${bord}`
+}
+/** Het nieuwste moodboard van een klant. */
+export const moodboardVan = (k: { activiteit: Gebeurtenis[] }) => k.activiteit.reduce<string | undefined>((uit, g) => uit ?? moodboardIn(g.tekst), undefined)
+/** Dezelfde tekst zonder de kale links, voor waar er een knop bij staat. */
+export const zonderMoodboardlink = (tekst: string) => tekst.replace(/^(Bekijken|Op het canvas): https:\/\/\S*moodboard\S*\n?/gm, "").trim()
+
 export const DIENSTEN = ["Ontwerp", "Aanleg", "Onderhoud"] as const
 export type Dienst = (typeof DIENSTEN)[number]
 export const BEELDSOORTEN = ["Echt werk", "Sfeerbeeld", "AI-visualisatie"] as const

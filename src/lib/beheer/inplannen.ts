@@ -41,3 +41,18 @@ export function voorstel(datum: string, nu: string, tijden: { dag: string; tijd:
   const komend = Array.from({ length: 9 }, (_, i) => plusMinuten(`${nu.slice(0, 10)}T12:00`, i * 1440).slice(0, 10))
   return komend.map((d) => `${d}T${vast(d)}`).find((t) => !t.endsWith("undefined") && t >= eerst) ?? eerst
 }
+
+/** Een open vraag van Claude aan Nick in de tekst: [vul in: hoeveel jaar]. */
+export const VRAAG = /\[vul in:?\s*([^\]]*)\]/gi
+export const heeftVraag = (t: string) => t.search(VRAAG) >= 0
+/** De tekst zonder de zinnen waar nog een open vraag in staat (Nick, 30 dec 2026: inplannen moet ook dan lukken). */
+export function zonderVragen(t: string): string {
+  if (!heeftVraag(t)) return t
+  return t
+    .replace(VRAAG, "\uE000")
+    .split("\n")
+    .map((r) => (r.includes("\uE000") ? r.split(/(?<=[.!?])\s+/).filter((z) => !z.includes("\uE000")).join(" ") : r))
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+}

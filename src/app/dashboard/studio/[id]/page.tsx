@@ -4,7 +4,7 @@ import { notFound } from "next/navigation"
 import { Deel, Kop, hoofd, kort } from "@/components/crm/schil/delen"
 import { TekstKopieren } from "@/components/crm/schil/slide"
 import { Doe, Knop, Verwijder, Vorm } from "@/components/crm/schil/venster"
-import { gemist, nuNL, volgendeRonde, voorstel } from "@/lib/beheer/inplannen"
+import { gemist, nuNL, volgendeRonde, voorstel, zonderVragen } from "@/lib/beheer/inplannen"
 import { POSTTIJDEN } from "@/lib/beheer/social"
 import { FASEN, controle, faseNaam, kanInplannen, leesStudio, vragenVan } from "@/lib/beheer/studio"
 import { legeMontage } from "@/lib/beheer/montage"
@@ -53,6 +53,9 @@ export default async function Post({ params }: { params: Promise<{ id: string }>
         <>
           {mis && <p role="alert" className="rood fout">Hij is niet in Metricool gekomen{p.plan?.melding ? `: ${p.plan.melding}` : ""}. Kies een nieuwe tijd.</p>}
           <ul className="nakijken">{controle(p).map((c) => <li key={c.wat} data-goed={c.goed || undefined}><span className="weg-uit-beeld">{c.goed ? "Klaar: " : "Nog te doen: "}</span>{c.wat}</li>)}</ul>
+          {kanInplannen(p) && zonderVragen(p.caption) !== p.caption && (
+            <p className="dim zoonline"><b>Zo gaat hij online</b>{zonderVragen(p.caption)}</p>
+          )}
           {kanInplannen(p) && (
             <Vorm key={voor} actie={planIn.bind(null, p.id)} bewaar="Inplannen" klaar="Ingepland">
               <label>Dag<input type="date" name="datum" required min={dag} defaultValue={voor.slice(0, 10)} /></label>
@@ -103,7 +106,7 @@ export default async function Post({ params }: { params: Promise<{ id: string }>
           {!geschreven && schrijf}
           {vragen.length > 0 && (
             <Deel titel="Dit weet alleen jij">
-              <p className="dim">Je antwoord komt vanzelf op de goede plek in je tekst.</p>
+              <p className="dim">Je antwoord komt vanzelf op de goede plek in je tekst. Weet je het niet, laat het leeg: die zin gaat dan niet mee.</p>
               <Vorm key={vragen.join("|")} actie={beantwoord.bind(null, p.id)} bewaar="Zet in mijn tekst" klaar="Je tekst is bijgewerkt">
                 {vragen.map((v) => <label key={v}>{hoofd(v)}<input name={v} maxLength={200} /></label>)}
               </Vorm>

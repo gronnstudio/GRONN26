@@ -4,7 +4,7 @@ import { stapGedaan, zetStap } from "@/app/dashboard/klanten/acties"
 import { PLANTGROEP_ICONEN, PLANTGROEP_VOLGORDE } from "@/lib/iconen"
 import { DOORLICHTING_PRIJS, STRAAL, VERREKEN_VANAF, dienstVan, groepNaam, kmVan, letOp, plek, seizoenVan, seizoenen, teVerrekenen, vastePrijs } from "@/lib/crm/dossier"
 import { reken } from "@/lib/crm/calculatie"
-import { BEELDSOORTEN, DIENSTEN, laatsteCalculatie, type Klant } from "@/lib/crm/klant"
+import { moodboardVan, BEELDSOORTEN, DIENSTEN, laatsteCalculatie, type Klant } from "@/lib/crm/klant"
 import { contactKnoppen, plusDagen } from "@/lib/crm/overzicht"
 import { euro } from "@/lib/format"
 import { Feiten, hoofd, kort } from "./delen"
@@ -52,6 +52,7 @@ export function DossierLade({ id, klanten, nu }: { id?: string; klanten: Klant[]
         <div className="rij">
           <Link href={pad} className="knop vol">Open klantpagina</Link>
           {contactKnoppen(k).map((c) => <a key={c.label} href={c.href} className="knop" {...(c.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>{c.label}</a>)}
+          {moodboardVan(k) && <a href={moodboardVan(k)} target="_blank" rel="noreferrer" className="knop">Bekijk moodboard</a>}
         </div>
       </header>
       {punten.length > 0 && (

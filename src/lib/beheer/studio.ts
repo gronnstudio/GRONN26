@@ -3,7 +3,7 @@ import { zonderContact } from "@/lib/crm/agenda"
 import { leesJson, wijzigJson } from "@/lib/crm/opslag"
 import { deelLink } from "@/lib/crm/deel-link"
 import { plusDagen } from "@/lib/crm/overzicht"
-import { nuNL, type Plan } from "./inplannen"
+import { VRAAG, heeftVraag, nuNL, zonderVragen, type Plan } from "./inplannen"
 import { FILMEN, LESSEN, keerTekst, uitschieters, type Soort } from "./instagram-cijfers"
 import { MAX_BEELDEN, STIL, passend, schoonBeelden, type Beeld, type Bestand, type Kijk, type Montage, type Gezicht } from "./montage"
 
@@ -118,7 +118,6 @@ export function volgendeStap(posts: StudioPost[], nu: string): { wat: string; wa
 }
 
 /** Wat Claude niet kan weten zette hij als [vul in: …] in de tekst. Hier als losse vragen, elke vraag één keer. */
-const VRAAG = /\[vul in:?\s*([^\]]*)\]/gi
 const vraagUit = (t: string) => t.trim() || "Wat hoort hier?"
 const VELDEN = ["hook", "script", "opnames", "caption"] as const
 export const vragenVan = (p: StudioPost) => [...new Set([...p.hooks, ...VELDEN.map((v) => p[v])].flatMap((t) => [...t.matchAll(VRAAG)].map((m) => vraagUit(m[1]))))]
@@ -127,17 +126,25 @@ export function vulIn(p: StudioPost, antwoorden: Map<string, string>) {
   for (const v of VELDEN) p[v] = f(p[v])
   p.hooks = p.hooks.map(f)
   if (p.elders) p.elders = { linkedin: f(p.elders.linkedin), story: f(p.elders.story) }
-  if (p.montage) p.montage.beelden = p.montage.beelden.map((b) => ({ ...b, tekst: f(b.tekst) }))
+  if (p.montage) {
+    // Staat er een antwoord op het beeld zelf, dan moet dat opnieuw gemaakt worden.
+    if (p.montage.beelden.some((b) => f(b.tekst) !== b.tekst)) p.montage.klaar = []
+    p.montage.beelden = p.montage.beelden.map((b) => ({ ...b, tekst: f(b.tekst) }))
+  }
 }
 
 /** De laatste controle voor het plaatsen: vaste regels van Nick, dus zonder Claude. */
 export function controle(p: StudioPost): { goed: boolean; wat: string }[] {
   const tekst = `${p.hook}\n${p.caption}`
+  // Alleen wat online komt telt: vragen in het script of bij het filmen houden niets tegen.
+  const opBeeld = heeftVraag(p.hook) || Boolean(p.montage?.beelden.some((b) => heeftVraag(b.tekst)))
+  const eronder = heeftVraag(p.caption)
   const emoji = tekst.match(/\p{Extended_Pictographic}/gu) ?? []
   return [
     { goed: Boolean(p.hook), wat: p.hook ? "Opening gekozen" : "Kies een opening" },
     { goed: Boolean(p.caption), wat: p.caption ? "Tekst onder de post staat er" : "Er is nog geen tekst onder de post" },
-    { goed: !vragenVan(p).length, wat: vragenVan(p).length ? "Er staan nog vragen open" : "Niets meer in te vullen" },
+    { goed: !p.caption || Boolean(zonderVragen(p.caption)), wat: !eronder ? "Niets meer in te vullen" : zonderVragen(p.caption) ? "Zinnen met een open vraag laat ik weg" : "In elke zin staat nog een open vraag" },
+    ...(opBeeld ? [{ goed: false, wat: "Op je beeld staat nog een open vraag" }] : []),
     { goed: !/(^|\s)#\p{L}/u.test(tekst), wat: /(^|\s)#\p{L}/u.test(tekst) ? "Haal de hashtags weg" : "Geen hashtags" },
     { goed: new Set(emoji).size === emoji.length, wat: new Set(emoji).size === emoji.length ? "Geen emoji dubbel" : "Er staat een emoji dubbel in" },
     { goed: Boolean(p.montage?.klaar.length), wat: p.montage?.klaar.length ? "Beeld is gemaakt" : p.vorm === "Reel" ? "Maak de video" : p.vorm === "Foto" ? "Maak de foto met tekst" : "Maak de beelden" },
@@ -152,7 +159,7 @@ export async function inTePlannen(site: string) {
     if (p.plan?.stand !== "wacht" || p.plan.om <= nu || !kanInplannen(p)) return []
     // Metricool mag het beeld ophalen tot twee dagen na het plaatsen.
     const tot = Date.parse(`${p.plan.om}:00Z`) + 2 * 86_400_000
-    return [{ id: p.id, om: p.plan.om, tijdzone: "Europe/Amsterdam", soort: p.vorm === "Reel" ? "REEL" : "POST", instagram: p.caption, linkedin: p.plan.linkedin ? (p.elders?.linkedin ?? "") : "", media: p.montage!.klaar.map((pad) => site + deelLink(pad, tot)) }]
+    return [{ id: p.id, om: p.plan.om, tijdzone: "Europe/Amsterdam", soort: p.vorm === "Reel" ? "REEL" : "POST", instagram: zonderVragen(p.caption), linkedin: p.plan.linkedin ? zonderVragen(p.elders?.linkedin ?? "") : "", media: p.montage!.klaar.map((pad) => site + deelLink(pad, tot)) }]
   })
 }
 

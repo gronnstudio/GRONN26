@@ -7,6 +7,10 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Nog niet uitgebracht
 
+- **30 dec 2026 · Slepen, moodboard en inplannen**:
+  - In de pipeline sleep je de hele kaart, met de muis of met je vinger (even vasthouden). De keuzelijst is weg.
+  - Heeft een klant een moodboard gemaakt, dan staat er een knop "Bekijk moodboard" op de kaart en bij de klant.
+  - Een post inplannen lukt ook met open vragen: alleen de zin met de vraag valt weg, en je ziet vooraf wat er online komt.
 - **30 dec 2026 · Pipeline en nieuw Overzicht** (Nick: "ik wil een gehele pipeline!"):
   - Eén blad van het eerste bericht tot betaald, nazorg en onderhoud, met geld per stap. Slepen of kiezen op de kaart. Het bord op Projecten is daarheen verhuisd.
   - Het Overzicht toont werk, geld en de Studio samen. De klantentabel staat bij Alle klanten.

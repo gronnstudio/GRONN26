@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs"
 import { expect, test, type Page } from "./fixtures"
 import { montageVoor, passend, uitsnede } from "../src/lib/beheer/montage"
-import { gemist, volgendeRonde, vroegst, voorstel } from "../src/lib/beheer/inplannen"
+import { gemist, volgendeRonde, vroegst, voorstel, zonderVragen } from "../src/lib/beheer/inplannen"
 import { KOEKJE, maakKoekje } from "../src/lib/eigenaar"
 
 // De Studio in het dashboard: idee, script, dag en geplaatst. De server heeft in de test geen
@@ -114,6 +114,12 @@ test("van idee tot geplaatst, en daarna weg", async ({ page }) => {
   await expect(page.getByText("Dit doek lag er twintig jaar.")).toHaveCount(0)
 })
 
+test("een open vraag gaat nooit mee online: alleen die zin valt weg", () => {
+  expect(zonderVragen("Eerste zin. Dit kostte [vul in: hoeveel]. Laatste zin!\n\n[vul in: wat was er. En waarom?]\n\nTot snel.")).toBe("Eerste zin. Laatste zin!\n\nTot snel.")
+  expect(zonderVragen("Niets  open.\n\n\nBlijft zo. ")).toBe("Niets  open.\n\n\nBlijft zo. ")
+  expect(zonderVragen("Alleen [vul in: wat]")).toBe("")
+})
+
 test("de week, de vragen die alleen Nick kan beantwoorden en de laatste controle", async ({ page }) => {
   await log(page)
   await page.goto("/dashboard/studio")
@@ -130,7 +136,8 @@ test("de week, de vragen die alleen Nick kan beantwoorden en de laatste controle
   await page.getByLabel("Online op").fill(morgen)
   await page.getByRole("button", { name: "Opslaan" }).click()
   const lijst = page.locator(".nakijken")
-  await expect(lijst).toContainText("Er staan nog vragen open")
+  await expect(lijst).toContainText("Op je beeld staat nog een open vraag")
+  await expect(lijst).toContainText("In elke zin staat nog een open vraag")
   await expect(lijst).toContainText("Haal de hashtags weg")
   await expect(lijst).toContainText("Er staat een emoji dubbel in")
 
@@ -252,7 +259,7 @@ test("een klare post inplannen: Claude haalt hem op, meldt terug, en het beeld i
   await expect(page).toHaveURL(/[0-9a-f-]{36}$/)
   const id = page.url().split("/").pop()!
   await page.getByLabel("Tekst op de foto").fill("Water dat leeft.")
-  await page.getByLabel("Tekst onder de post").fill("Het verhaal van deze vijver.")
+  await page.getByLabel("Tekst onder de post").fill("Het verhaal van deze vijver. Dat duurde [vul in: hoeveel dagen] dagen.")
   await page.getByRole("button", { name: "Opslaan" }).click()
   const plan = page.locator("#inplannen")
   await expect(plan).toContainText("Maak de foto met tekst")
@@ -264,6 +271,8 @@ test("een klare post inplannen: Claude haalt hem op, meldt terug, en het beeld i
   s.posts.find((p: { id: string }) => p.id === id).montage = { beelden: [], geluid: true, klaar: ["media/test vijver.jpg"] }
   writeFileSync(bestand, JSON.stringify(s))
   await page.reload()
+  await expect(plan).toContainText("Zinnen met een open vraag laat ik weg")
+  await expect(plan.locator(".zoonline")).toHaveText("Zo gaat hij onlineHet verhaal van deze vijver.")
   await plan.getByLabel("Dag").fill(new Date(Date.now() + 5 * 864e5).toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" }))
   await plan.getByLabel("Tijd").fill("12:00")
   await plan.getByRole("button", { name: "Inplannen" }).click()

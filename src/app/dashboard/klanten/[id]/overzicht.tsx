@@ -6,6 +6,7 @@ import { Stukkenlijst } from "@/components/crm/schil/stukken"
 import { Doe, Venster } from "@/components/crm/schil/venster"
 import { leesInkoop } from "@/lib/beheer/inkoop"
 import { geld, leesKlanten } from "@/lib/beheer/klanten"
+import { moodboardIn, moodboardVan, zonderMoodboardlink } from "@/lib/crm/klant"
 import { leesUren } from "@/lib/beheer/uren"
 import { contactKnoppen, plusDagen, vandaagNL, waardeVan } from "@/lib/crm/overzicht"
 import { dienstVan, kmVan, letOp, seizoenVan } from "@/lib/crm/dossier"
@@ -34,6 +35,7 @@ export default async function Overzicht({ params, searchParams }: { params: Prom
   const g = geld(k)
   const waarde = waardeVan(k)
   const km = kmVan(k)
+  const bord = moodboardVan(k)
   const heeftStap = !!(k.volgende || k.opvolgen)
   const stapVelden = (
     <>
@@ -49,6 +51,7 @@ export default async function Overzicht({ params, searchParams }: { params: Prom
         {contactKnoppen(k).map((c, i) => (
           <a key={c.label} href={c.href} className={i ? "knop" : "knop vol"} {...(c.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>{c.label}</a>
         ))}
+        {bord && <a href={bord} target="_blank" rel="noreferrer" className="knop">Bekijk moodboard</a>}
         <Link href={oud("gegevens")} className="knop">Wijzig</Link>
       </Kop>
 
@@ -86,8 +89,8 @@ export default async function Overzicht({ params, searchParams }: { params: Prom
               {(alles ? lijn : lijn.slice(0, EERST)).map((r) => (
                 <li key={r.id}>
                   <span className="dim klein">{hoofd(kort(r.datum, nu))}</span>
-                  <p><span className="dim">{r.wie}: </span>{r.tekst}</p>
-                  <b>{r.rechts}</b>
+                  <p><span className="dim">{r.wie}: </span>{zonderMoodboardlink(r.tekst)}</p>
+                  <b>{r.rechts}{moodboardIn(r.tekst) && <a href={moodboardIn(r.tekst)} target="_blank" rel="noreferrer" className="link">Bekijk moodboard</a>}</b>
                 </li>
               ))}
               {!lijn.length && <li className="leeg" style={{ display: "block" }}>Hier staat nog niets.</li>}
