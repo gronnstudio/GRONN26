@@ -29,7 +29,7 @@ const zichtbaar = () =>
 
 const mb = (b: number) => (b > 1e9 ? `${(b / 1e9).toFixed(2)} GB` : `${(b / 1e6).toFixed(1)} MB`)
 
-export function Uploader() {
+export function Uploader({ titel = "Kies foto's en video's, of sleep ze hierheen", erbij }: { titel?: string; /** na elk gelukt bestand: waar het staat, en het bestand zelf */ erbij?: (pad: string, bestand: File) => void }) {
   const router = useRouter()
   const [items, setItems] = useState<Item[]>([])
   const [over, setOver] = useState(false)
@@ -56,7 +56,7 @@ export function Uploader() {
             await zichtbaar() // op de achtergrond stopt de telefoon het netwerk; wacht tot je terug bent
             // de browser laat het schermslot los zodra de pagina uit beeld gaat: dan opnieuw vragen
             if (!slot || slot.released) slot = (await navigator.wakeLock?.request("screen").catch(() => null)) ?? null
-            await upload(`media/${veilig}`, f, {
+            const { pathname } = await upload(`media/${veilig}`, f, {
               access: "private",
               handleUploadUrl: "/api/media",
               contentType: f.type || undefined,
@@ -64,6 +64,7 @@ export function Uploader() {
               onUploadProgress: ({ percentage }) => zet(item.id, { pct: Math.round(percentage) }),
             })
             zet(item.id, { status: "klaar", pct: 100 })
+            erbij?.(pathname, f)
             break
           } catch (e) {
             if (poging >= POGINGEN) {
@@ -125,7 +126,7 @@ export function Uploader() {
         data-over={over || undefined}
         className="sleepvak"
       >
-        <b>Kies foto&apos;s en video&apos;s, of sleep ze hierheen</b>
+        <b>{titel}</b>
         <span className="dim klein">Tot 1 GB per bestand. Je kunt er bij kiezen terwijl het uploadt.</span>
         <input
           type="file"

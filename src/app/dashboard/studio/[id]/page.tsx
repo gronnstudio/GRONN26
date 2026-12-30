@@ -5,7 +5,9 @@ import { Deel, Kop } from "@/components/crm/schil/delen"
 import { TekstKopieren } from "@/components/crm/schil/slide"
 import { Doe, Knop, Verwijder, Vorm } from "@/components/crm/schil/venster"
 import { FASEN, VORMEN, leesStudio } from "@/lib/beheer/studio"
+import { legeMontage } from "@/lib/beheer/montage"
 import { bewaarPost, laatSchrijven, verwijderPost, zetFase, zetVorigeTerug } from "../acties"
+import { Monteren } from "./monteren"
 
 export const metadata: Metadata = { title: "Post maken" }
 export const dynamic = "force-dynamic"
@@ -70,14 +72,9 @@ export default async function Post({ params }: { params: Promise<{ id: string }>
               </div>
             </Vorm>
           </Deel>
+          <Deel titel="Montage"><Monteren id={p.id} vorm={p.vorm} begin={p.montage ?? legeMontage()} hook={p.hook} script={p.script} /></Deel>
         </div>
-        <aside>
-          {geschreven && schrijf}
-          <Deel titel="Beeld">
-            <p className="dim">Zet je opnames bij Foto&apos;s en video&apos;s. Vraag Claude in de chat om de montage.</p>
-            <Link href="/dashboard/media" className="link">Naar foto&apos;s en video&apos;s</Link>
-          </Deel>
-        </aside>
+        {geschreven && <aside>{schrijf}</aside>}
       </div>
     </main>
   )

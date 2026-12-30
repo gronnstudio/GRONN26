@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk"
 import { zonderContact } from "@/lib/crm/agenda"
 import { leesJson, wijzigJson } from "@/lib/crm/opslag"
 import { LESSEN, keerTekst, uitschieters, type Soort } from "./instagram-cijfers"
+import { MAX_BEELDEN, STIL, schoonBeelden, type Beeld, type Bestand, type Kijk, type Montage } from "./montage"
 
 // De Studio (eigenaar, 30 dec 2026: "Graag wil ik een dashboard zoals" een content hub): van idee
 // tot geplaatste post op één plek. Claude schrijft hooks, script en tekst; Nick kiest, filmt en
@@ -21,6 +22,7 @@ export type StudioPost = Tekst & {
   datum: string
   /** wat er stond voordat Claude opnieuw schreef */
   vorige?: Tekst
+  montage?: Montage
 }
 
 export const BREIN = [
@@ -75,6 +77,7 @@ export function volgendeStap(posts: StudioPost[], nu: string): { wat: string; wa
   const klaar = in_("Ingepland")
   if (klaar?.datum && klaar.datum <= nu) return { wat: klaar.datum === nu ? "Plaats vandaag" : "Is deze al geplaatst?", waarom: "Kopieer de tekst, plaats hem in Instagram en zet hem op Geplaatst.", post: klaar }
   const monteren = in_("Monteren")
+  if (monteren?.montage?.klaar.length) return { wat: "Kies een dag", waarom: "De montage is klaar. Kies wanneer hij online komt en zet hem op Ingepland.", post: monteren }
   if (monteren) return { wat: "Maak de montage af", waarom: "Het beeld is er al. Dit is de kortste weg naar een nieuwe post.", post: monteren }
   const filmen = in_("Filmen")
   if (filmen) return { wat: "Ga filmen", waarom: "Het script staat klaar, met wat je in beeld nodig hebt.", post: filmen }
@@ -111,7 +114,6 @@ Platte tekst: geen markdown, geen hashtags, geen gedachtestreepjes.`
 
 /** Laat Claude hooks, script, opnames en caption schrijven. Geeft een zin terug als het niet lukte. */
 export async function schrijfPost(p: Pick<StudioPost, "vorm" | "idee" | "hook" | "script" | "caption">, brein: Brein, opmerking: string): Promise<Omit<Tekst, "hook"> | string> {
-  if (!process.env.ANTHROPIC_API_KEY) return "Claude is niet ingesteld."
   const beste = uitschieters().slice(0, 6).map((u) => `- ${u.post.soort}, ${keerTekst(u.keer)} zijn gemiddelde: ${u.post.hook}`)
   const opdracht = [
     `Idee: ${p.idee}`,
@@ -121,28 +123,94 @@ export async function schrijfPost(p: Pick<StudioPost, "vorm" | "idee" | "hook" |
     opmerking && p.caption && `Dit stond er al. Opening: ${p.hook}\nScript: ${p.script}\nCaption: ${p.caption}`,
     opmerking && `Wat Nick anders wil: ${opmerking}`,
   ]
+  const d = await vraagClaude(`${REGELS}\n\n${breinTekst(brein)}`, [{ type: "text", text: zonderContact(opdracht.filter(Boolean).join("\n\n")) }], SCHEMA)
+  if (typeof d === "string") return d
+  const regels = (x: unknown) => (Array.isArray(x) ? x.map((y) => String(y).trim()).filter(Boolean) : [])
+  const hooks = regels(d.hooks).slice(0, 3).map((h) => h.slice(0, 200))
+  if (!hooks.length || !String(d.caption ?? "").trim()) return "Er kwam geen bruikbare tekst terug. Probeer het nog eens."
+  return { hooks, script: String(d.script ?? "").trim().slice(0, 5000), opnames: regels(d.opnames).join("\n").slice(0, 3000), caption: String(d.caption).trim().slice(0, 2200) }
+}
+
+const MONTAGE = {
+  type: "object",
+  additionalProperties: false,
+  required: ["stukken"],
+  properties: {
+    stukken: {
+      type: "array",
+      description: "De montage op volgorde.",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["nr", "van", "tot", "tekst"],
+        properties: {
+          nr: { type: "integer", description: "Het nummer van het bestand, of 0 voor een beeld met alleen tekst." },
+          van: { type: "number", description: "Begin in seconden. 0 bij een foto of tekst." },
+          tot: { type: "number", description: "Einde in seconden. Bij een foto of tekst hoe lang hij blijft staan." },
+          tekst: { type: "string", description: "De tekst in beeld, of leeg." },
+        },
+      },
+    },
+  },
+}
+
+const MONTEER: Record<Soort, string> = {
+  Reel: `Maak een reel van 15 tot 35 seconden. Begin met het sterkste beeld en zet de openingszin als tekst op het eerste stuk. Knip strak: een stuk duurt meestal 1,5 tot 5 seconden en je mag hetzelfde bestand vaker gebruiken. Praat hij in beeld, laat dat stuk dan heel en knip alleen in de stiltes. Verdeel daarna het script in korte zinnen over de stukken, in volgorde, hooguit 12 woorden per stuk. Past er geen zin bij een stuk, laat de tekst dan leeg.`,
+  Carrousel: `Maak een carrousel van 5 tot 7 beelden. Elk beeld krijgt één foto, of één moment uit een video (van), met de tekst uit het script eronder, hooguit 15 woorden. Beeld één draagt de openingszin. Zijn er te weinig goede foto's, gebruik dan nr 0 voor een beeld met alleen tekst. Gebruik dezelfde foto niet twee keer.`,
+  Foto: `Kies de ene beste foto, of het beste moment uit een video (van), met de openingszin als tekst. Geef precies één stuk terug.`,
+}
+
+/** Laat Claude de opnames bekijken en een montage voorstellen. Geeft een zin terug als het niet lukte. */
+export async function monteerPost(p: StudioPost, brein: Brein, bestanden: Bestand[], kijk: Kijk[], opmerking: string): Promise<Beeld[] | string> {
+  const lijst = bestanden.map((b) => `Bestand ${b.nr}: ${b.soort}${b.soort === "video" ? `, ${b.duur.toFixed(1)} s, geluid te horen op ${b.geluid.map(([a, z]) => `${a.toFixed(1)}-${z.toFixed(1)}`).join(", ") || "geen moment"}` : ""}`)
+  const tekst = zonderContact([`Idee: ${p.idee}`, `Openingszin: ${p.hook || "nog geen, bedenk er zelf een uit het idee"}`, `Script:\n${p.script || "nog geen, gebruik het idee"}`, lijst.join("\n"), MONTEER[p.vorm], opmerking && `Wat Nick wil: ${opmerking}`].filter(Boolean).join("\n\n"))
+  const d = await vraagClaude(
+    `Je monteert Instagram-posts voor Nick, hovenier. Je ziet stilstaande beelden uit zijn opnames, met het bestandsnummer en de seconde erbij. Je hoort het geluid niet.
+Gebruik alleen tekst die in het idee of het script staat, je mag hem inkorten. Verzin niets. Sla tekst met [vul in: …] over.
+Gebruik nooit een stuk waarop een kind te zien is. Kies scherpe beelden. Platte tekst, geen emoji's, geen hashtags.
+
+${breinTekst(brein)}`,
+    [...kijk.flatMap((k) => [{ type: "text" as const, text: `Bestand ${k.nr}, seconde ${k.tijd.toFixed(1)}` }, { type: "image" as const, source: { type: "base64" as const, media_type: "image/jpeg" as const, data: k.jpg } }]), { type: "text", text: tekst }],
+    MONTAGE,
+  )
+  if (typeof d === "string") return d
+  const stukken = (Array.isArray(d.stukken) ? d.stukken : []) as { nr: number; van: number; tot: number; tekst: string }[]
+  const beelden = schoonBeelden(
+    stukken.slice(0, p.vorm === "Foto" ? 1 : MAX_BEELDEN).flatMap((x): Partial<Beeld>[] => {
+      const b = bestanden.find((y) => y.nr === x.nr)
+      if (!b) return x.nr === 0 && x.tekst ? [{ id: crypto.randomUUID(), soort: "tekst", van: 0, tot: x.tot || STIL, tekst: x.tekst }] : []
+      // Claude mag nooit voorbij het einde van een opname knippen.
+      const van = Math.min(Math.max(0, x.van), Math.max(0, b.duur - 0.3))
+      return [{ id: crypto.randomUUID(), pad: b.pad, van, tot: b.soort === "video" ? Math.min(b.duur, Math.max(x.tot, van + 0.3)) : x.tot || STIL, tekst: x.tekst }]
+    }),
+  )
+  return beelden.length ? beelden : "Claude kon hier geen montage van maken. Probeer andere opnames."
+}
+
+const breinTekst = (brein: Brein) => `Het Brein van Nick:\n${BREIN.map((b) => `${b.naam}: ${brein[b.sleutel]}`).join("\n\n")}`
+
+/** Eén vraag aan Claude met een vast antwoordschema. Geeft een zin voor Nick terug als het niet lukte. */
+async function vraagClaude(systeem: string, inhoud: Anthropic.Beta.BetaContentBlockParam[], schema: Record<string, unknown>): Promise<Record<string, unknown> | string> {
+  if (!process.env.ANTHROPIC_API_KEY) return "Claude is niet ingesteld."
   try {
     const r = await new Anthropic().beta.messages.create({
       model: "claude-opus-5-6",
       max_tokens: 8000,
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
-      output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
-      system: zonderContact(`${REGELS}\n\nHet Brein van Nick:\n${BREIN.map((b) => `${b.naam}: ${brein[b.sleutel]}`).join("\n\n")}`),
-      messages: [{ role: "user", content: zonderContact(opdracht.filter(Boolean).join("\n\n")) }],
+      output_config: { effort: "low", format: { type: "json_schema", schema } },
+      system: zonderContact(systeem),
+      messages: [{ role: "user", content: inhoud }],
     })
-    if (r.stop_reason === "refusal") return "Hier kan Claude geen post van maken. Probeer het idee anders te zeggen."
-    const d = JSON.parse(r.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("")) as Record<string, unknown>
-    const regels = (x: unknown) => (Array.isArray(x) ? x.map((y) => String(y).trim()).filter(Boolean) : [])
-    const hooks = regels(d.hooks).slice(0, 3).map((h) => h.slice(0, 200))
-    if (!hooks.length || !String(d.caption ?? "").trim()) return "Er kwam geen bruikbare tekst terug. Probeer het nog eens."
-    return { hooks, script: String(d.script ?? "").trim().slice(0, 5000), opnames: regels(d.opnames).join("\n").slice(0, 3000), caption: String(d.caption).trim().slice(0, 2200) }
+    if (r.stop_reason === "refusal") return "Hier kan Claude niets van maken. Probeer het idee anders te zeggen."
+    return JSON.parse(r.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("")) as Record<string, unknown>
   } catch (fout) {
     if (fout instanceof Anthropic.RateLimitError) return "Het is even te druk bij Claude. Probeer het zo nog eens."
-    if (fout instanceof SyntaxError) return "De tekst kwam niet goed door. Probeer het nog eens."
+    if (fout instanceof SyntaxError) return "Het antwoord kwam niet goed door. Probeer het nog eens."
     if (!(fout instanceof Anthropic.APIError)) throw fout
     // Alleen de status en het verzoeknummer, geen tekst van Nick in de logs.
     console.error("Studio: Claude gaf een fout", fout.status, fout.requestID)
+    if (fout.status === 401 || fout.status === 403) return "De sleutel van Claude werkt niet meer. Zet een nieuwe in Vercel."
     return "Claude is nu niet bereikbaar. Probeer het zo nog eens."
   }
 }

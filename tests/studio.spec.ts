@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { expect, test, type Page } from "./fixtures"
 import { KOEKJE, maakKoekje } from "../src/lib/eigenaar"
 
@@ -69,4 +70,67 @@ test("een vervolg op een uitschieter komt als idee in de Studio; het Brein wordt
   }
   await page.reload()
   await expect(bewijs).toHaveValue(echt)
+})
+
+/** De opslag bij Vercel, nagebootst: uploaden lukt, en ophalen geeft altijd de testopname terug. */
+async function nepOpslag(page: Page) {
+  const data = readFileSync("tests/media/tuin.webm")
+  const paden: string[] = []
+  await page.route(/\/api\/media/, async (r) => {
+    if (r.request().method() === "POST") return r.fulfill({ json: { type: "blob.generate-client-token", clientToken: "vercel_blob_client_test_eA==" } })
+    const [, a, z] = /bytes=(\d+)-(\d*)/.exec(r.request().headers().range ?? "") ?? []
+    if (!a) return r.fulfill({ contentType: "video/webm", body: data })
+    const eind = Math.min(data.length - 1, z ? +z : data.length - 1)
+    return r.fulfill({ status: 206, contentType: "video/webm", headers: { "content-range": `bytes ${a}-${eind}/${data.length}`, "accept-ranges": "bytes" }, body: data.subarray(+a, eind + 1) })
+  })
+  await page.route("https://vercel.com/api/blob/**", async (r) => {
+    const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" }
+    if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers })
+    const pathname = new URL(r.request().url()).searchParams.get("pathname")!
+    paden.push(pathname)
+    return r.fulfill({ headers, json: { url: `https://x.private.blob.vercel-storage.com/${pathname}`, downloadUrl: "", pathname, contentType: "", contentDisposition: "", etag: "" } })
+  })
+  return paden
+}
+
+test("monteren op het blad: opname erbij, tekst, een video, en daarna een carrousel", async ({ page }) => {
+  test.setTimeout(90_000)
+  await log(page)
+  const paden = await nepOpslag(page)
+  await page.goto("/dashboard/studio")
+  await page.getByLabel("Je idee").fill(`Montage ${Date.now()}`)
+  await page.getByRole("button", { name: "Zet erin" }).click()
+  await page.getByLabel(/^Kies je opnames/).setInputFiles("tests/media/tuin.webm")
+  await expect(page.getByText(/^Samen \d/)).toBeVisible()
+  await page.getByRole("button", { name: "Laat Claude monteren" }).click()
+  await expect(page.locator("main").getByRole("alert")).toHaveText("Claude is niet ingesteld.")
+
+  await page.getByLabel("Tekst in beeld, beeld 1").fill("Dit hoort hier niet.")
+  const eind = page.getByLabel(/^Einde/)
+  await eind.fill("0.6")
+  await page.getByRole("button", { name: "Maak de video" }).click()
+  const video = page.getByLabel("De gemaakte video")
+  await expect(video).toBeVisible({ timeout: 60_000 })
+  expect(await video.evaluate(async (v: HTMLVideoElement) => {
+    if (!v.videoWidth) await new Promise((k) => v.addEventListener("loadedmetadata", k, { once: true }))
+    return [v.videoWidth, v.videoHeight, Math.round(v.duration * 10)]
+  })).toEqual([1080, 1920, 6])
+  expect(paden).toEqual(["media/tuin.webm", "media/gronn-reel.mp4"])
+
+  // Alles staat er nog na opnieuw laden, en de post staat op Monteren.
+  await page.reload()
+  await expect(page.getByLabel("Tekst in beeld, beeld 1")).toHaveValue("Dit hoort hier niet.")
+  await expect(page.getByText("Samen 0,6 s.")).toBeVisible()
+  await expect(video).toBeVisible()
+  await expect(page.getByRole("button", { name: "Monteren", exact: true })).toHaveAttribute("aria-current", "step")
+
+  await page.getByLabel("Vorm").selectOption("Carrousel")
+  await page.getByRole("button", { name: "Opslaan" }).click()
+  await page.getByRole("button", { name: "Beeld met alleen tekst" }).click()
+  await page.getByLabel("Tekst in beeld, beeld 2").fill("Eerst de bodem, dan de planten.")
+  await page.getByRole("button", { name: /^Omhoog.*beeld 2/ }).click()
+  await expect(page.getByLabel("Tekst in beeld, beeld 1")).toHaveValue("Eerst de bodem, dan de planten.")
+  await page.getByRole("button", { name: "Maak de beelden" }).click()
+  await expect(page.getByAltText("Beeld 2")).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByAltText("Beeld 1")).toHaveJSProperty("naturalHeight", 1350)
 })

@@ -2,16 +2,18 @@
 
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
+import { MAX_BEELDEN, MAX_KIJK, isVideo, mediaPad, legeMontage, schoonBeelden, type Beeld, type Bestand, type Kijk } from "@/lib/beheer/montage"
 import { nieuweId } from "@/lib/beheer/stand"
-import { BREIN, FASEN, VORMEN, breinVan, leesStudio, schrijfPost, wijzigStudio, type Fase, type StudioPost } from "@/lib/beheer/studio"
+import { BREIN, FASEN, VORMEN, breinVan, leesStudio, monteerPost, schrijfPost, wijzigStudio, type Fase, type StudioPost } from "@/lib/beheer/studio"
+import { lijstBestanden } from "@/lib/crm/opslag"
 import { vandaagNL } from "@/lib/crm/overzicht"
 import { eisEigenaar } from "@/lib/crm/toegang"
 
 const tekst = (d: FormData, k: string, n: number) => String(d.get(k) ?? "").replace(/\r\n/g, "\n").trim().slice(0, n)
 const WEG = "Deze post bestaat niet meer."
 
-/** Past één post aan. Geeft een zin terug als hij er niet meer is. */
-async function wijzigPost(id: string, f: (p: StudioPost) => void) {
+/** Past één post aan. Geeft een zin terug als hij er niet meer is. `stil` ververst de pagina niet. */
+async function wijzigPost(id: string, f: (p: StudioPost) => void, stil = false) {
   await eisEigenaar()
   let gevonden = false
   await wijzigStudio((s) => {
@@ -19,7 +21,7 @@ async function wijzigPost(id: string, f: (p: StudioPost) => void) {
     gevonden = Boolean(p)
     if (p) f(p)
   })
-  revalidatePath("/dashboard", "layout")
+  if (!stil) revalidatePath("/dashboard", "layout")
   if (!gevonden) return WEG
 }
 
@@ -77,6 +79,40 @@ export async function zetVorigeTerug(id: string) {
     const { hook, hooks, script, opnames, caption } = p
     Object.assign(p, p.vorige, { vorige: { hook, hooks, script, opnames, caption } })
   })
+}
+
+/** Bewaart de lijst beelden terwijl Nick eraan werkt; het scherm heeft hem al. */
+export async function bewaarMontage(id: string, beelden: Beeld[], geluid: boolean) {
+  return wijzigPost(id, (p) => void (p.montage = { ...(p.montage ?? legeMontage()), beelden: schoonBeelden(beelden), geluid: geluid === true }), true)
+}
+
+/** De gemaakte video of carrousel staat in de opslag. */
+export async function bewaarKlaar(id: string, paden: string[]) {
+  const klaar = Array.isArray(paden) ? paden.map(String).filter(mediaPad).slice(0, MAX_BEELDEN) : []
+  return wijzigPost(id, (p) => {
+    p.montage = { ...(p.montage ?? legeMontage()), klaar }
+    if (FASEN.indexOf(p.fase) < FASEN.indexOf("Monteren")) p.fase = "Monteren"
+  })
+}
+
+export async function laatMonteren(id: string, bestanden: Bestand[], kijk: Kijk[], opmerking: string): Promise<Beeld[] | string> {
+  await eisEigenaar()
+  const s = await leesStudio()
+  const p = s.posts.find((x) => x.id === id)
+  if (!p) return WEG
+  const lijst = (Array.isArray(bestanden) ? bestanden : [])
+    .filter((b) => mediaPad(String(b.pad)))
+    .slice(0, MAX_BEELDEN)
+    .map((b) => ({ nr: Number(b.nr), pad: b.pad, soort: isVideo(b.pad) ? ("video" as const) : ("foto" as const), duur: Number(b.duur) || 0, geluid: b.geluid.slice(0, 60).map(([a, z]) => [Number(a), Number(z)] as [number, number]) }))
+  const beelden = (Array.isArray(kijk) ? kijk : []).slice(0, MAX_KIJK).map((k) => ({ nr: Number(k.nr), tijd: Number(k.tijd), jpg: String(k.jpg) }))
+  if (!lijst.length || !beelden.length) return "Zet er eerst een opname bij."
+  return monteerPost(p, breinVan(s), lijst, beelden, String(opmerking).trim().slice(0, 500))
+}
+
+/** De nieuwste foto's en video's uit de opslag, om uit te kiezen. */
+export async function mediaLijst(): Promise<string[]> {
+  await eisEigenaar()
+  return (await lijstBestanden("media/")).sort((a, b) => +b.datum - +a.datum).slice(0, 60).map((b) => b.pad)
 }
 
 export async function verwijderPost(id: string, d: FormData) {
