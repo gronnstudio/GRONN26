@@ -1,12 +1,14 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { Deel, Kop, hoofd } from "@/components/crm/schil/delen"
+import { Deel, Kop, hoofd, kort } from "@/components/crm/schil/delen"
 import { TekstKopieren } from "@/components/crm/schil/slide"
 import { Doe, Knop, Verwijder, Vorm } from "@/components/crm/schil/venster"
-import { FASEN, controle, faseNaam, leesStudio, vragenVan } from "@/lib/beheer/studio"
+import { gemist, nuNL, volgendeRonde, voorstel } from "@/lib/beheer/inplannen"
+import { POSTTIJDEN } from "@/lib/beheer/social"
+import { FASEN, controle, faseNaam, kanInplannen, leesStudio, vragenVan } from "@/lib/beheer/studio"
 import { legeMontage } from "@/lib/beheer/montage"
-import { beantwoord, bewaarPost, laatElders, laatSchrijven, verwijderPost, zetFase, zetVorigeTerug } from "../acties"
+import { beantwoord, bewaarPost, haalUitPlanning, laatElders, laatSchrijven, planIn, verwijderPost, zetFase, zetVorigeTerug } from "../acties"
 import { Monteren } from "./monteren"
 import { VormKeuze } from "./vormkeuze"
 
@@ -25,6 +27,43 @@ export default async function Post({ params }: { params: Promise<{ id: string }>
   const vragen = vragenVan(p)
   const foto = p.vorm === "Foto"
   const reel = p.vorm === "Reel"
+  const nu = nuNL()
+  const dag = nu.slice(0, 10)
+  const wanneer = (t: string) => `${kort(t.slice(0, 10), dag)} om ${t.slice(11)}`
+  const mis = gemist(p.plan, nu) || p.plan?.stand === "fout"
+  const voor = voorstel(p.datum, nu, POSTTIJDEN)
+  const inplannen = (
+    <Deel id="inplannen" titel={p.plan && !mis ? "Ingepland" : "Inplannen"}>
+      {p.plan && !mis ? (
+        <>
+          <p className="stapwat"><b>{hoofd(wanneer(p.plan.om))}</b><br />{p.plan.linkedin ? "Instagram en LinkedIn" : "Instagram"}</p>
+          {p.plan.stand === "klaar" ? (
+            <>
+              <p className="dim">Hij staat in Metricool en {p.plan.om > nu ? "gaat dan vanzelf online. Wil je hem nog wijzigen of weghalen, doe dat dan daar" : "is geplaatst. Kijk even of hij online staat"}.</p>
+              {p.plan.link && <p><a href={p.plan.link} target="_blank" rel="noreferrer" className="link">Bekijk in Metricool</a></p>}
+            </>
+          ) : (
+            <>
+              <p className="dim">Hij gaat {wanneer(volgendeRonde(nu))} naar Metricool. Tot die tijd kun je alles nog aanpassen.</p>
+              <Doe actie={haalUitPlanning.bind(null, p.id)} klaar="Uit de planning" className="link">Haal uit de planning</Doe>
+            </>
+          )}
+        </>
+      ) : (
+        <>
+          {mis && <p role="alert" className="rood fout">Hij is niet in Metricool gekomen{p.plan?.melding ? `: ${p.plan.melding}` : ""}. Kies een nieuwe tijd.</p>}
+          <ul className="nakijken">{controle(p).map((c) => <li key={c.wat} data-goed={c.goed || undefined}><span className="weg-uit-beeld">{c.goed ? "Klaar: " : "Nog te doen: "}</span>{c.wat}</li>)}</ul>
+          {kanInplannen(p) && (
+            <Vorm key={voor} actie={planIn.bind(null, p.id)} bewaar="Inplannen" klaar="Ingepland">
+              <label>Dag<input type="date" name="datum" required min={dag} defaultValue={voor.slice(0, 10)} /></label>
+              <label>Tijd<input type="time" name="tijd" required defaultValue={voor.slice(11)} /></label>
+              {p.elders?.linkedin && <label className="aan"><input type="checkbox" name="linkedin" defaultChecked />Ook op LinkedIn, met de tekst hieronder</label>}
+            </Vorm>
+          )}
+        </>
+      )}
+    </Deel>
+  )
   // Bij een nieuwe post het eerste wat je ziet, daarna ernaast (op de telefoon eronder).
   const schrijf = (
     <Deel titel={geschreven ? "Laat Claude het anders doen" : "Laat Claude schrijven"}>
@@ -86,17 +125,15 @@ export default async function Post({ params }: { params: Promise<{ id: string }>
               {!foto && <label>{reel ? "Wat je zegt" : "Tekst per beeld, elk beeld op een eigen regel"}<textarea name="script" rows={8} maxLength={5000} defaultValue={p.script} /></label>}
               <label>{foto ? "Welke foto je maakt" : reel ? "Wat je filmt" : "Welke foto's je maakt"}<textarea name="opnames" rows={foto ? 2 : 5} maxLength={3000} defaultValue={p.opnames} /></label>
               <label>Tekst onder de post<textarea name="caption" rows={12} maxLength={2200} defaultValue={p.caption} /></label>
-              <label>Online op<input type="date" name="datum" defaultValue={p.datum} /></label>
+              {!p.plan && <label>Online op<input type="date" name="datum" defaultValue={p.datum} /></label>}
             </Vorm>
           </Deel>
           <Deel titel={foto ? "Je foto" : reel ? "Montage" : "Je beelden"}><Monteren key={p.vorm} id={p.id} vorm={p.vorm} begin={p.montage ?? legeMontage()} hook={p.hook} script={p.script} /></Deel>
         </div>
-        {geschreven && (
+        {(geschreven || p.montage?.klaar.length) && (
           <aside>
-            <Deel titel="Klaar om te plaatsen?">
-              <ul className="nakijken">{controle(p).map((c) => <li key={c.wat} data-goed={c.goed || undefined}><span className="weg-uit-beeld">{c.goed ? "Klaar: " : "Nog te doen: "}</span>{c.wat}</li>)}</ul>
-            </Deel>
-            {schrijf}
+            {inplannen}
+            {geschreven && schrijf}
             <Deel titel="Ook voor LinkedIn en je story">
               {p.elders ? (
                 <>

@@ -1,6 +1,7 @@
-import { readFileSync } from "node:fs"
+import { readFileSync, writeFileSync } from "node:fs"
 import { expect, test, type Page } from "./fixtures"
 import { montageVoor, passend, uitsnede } from "../src/lib/beheer/montage"
+import { gemist, volgendeRonde, vroegst, voorstel } from "../src/lib/beheer/inplannen"
 import { KOEKJE, maakKoekje } from "../src/lib/eigenaar"
 
 // De Studio in het dashboard: idee, script, dag en geplaatst. De server heeft in de test geen
@@ -229,4 +230,65 @@ test("monteren op het blad: opname erbij, tekst, een video, en daarna een carrou
   await page.getByRole("button", { name: "Maak de beelden" }).click()
   await expect(page.getByAltText("Beeld 2")).toBeVisible({ timeout: 20_000 })
   await expect(page.getByAltText("Beeld 1")).toHaveJSProperty("naturalHeight", 1350)
+})
+
+test("inplannen kiest een moment dat Metricool nog haalt", () => {
+  expect(volgendeRonde("2026-12-30T15:00")).toBe("2026-12-30T16:20")
+  expect(volgendeRonde("2026-12-31T20:20")).toBe("2027-01-01T07:20")
+  expect(vroegst("2026-12-30T15:00")).toBe("2026-12-30T16:45")
+  const tijden = [{ dag: "Di", tijd: "19:30" }, { dag: "Do", tijd: "12:00" }]
+  expect(voorstel("", "2026-12-30T15:00", tijden)).toBe("2026-12-31T12:00")
+  expect(voorstel("2026-12-30", "2026-12-30T15:00", tijden)).toBe("2026-12-30T19:30")
+  expect(voorstel("2026-12-01", "2026-12-31T12:00", tijden)).toBe("2027-01-05T19:30")
+  expect(gemist({ om: "2026-12-30T12:00", linkedin: false, stand: "wacht" }, "2026-12-30T12:00")).toBe(true)
+})
+
+test("een klare post inplannen: Claude haalt hem op, meldt terug, en het beeld is alleen met de link te zien", async ({ page, request }) => {
+  await log(page)
+  await page.goto("/dashboard/studio")
+  await page.getByLabel("Je idee").fill(`Inplannen ${Date.now()}`)
+  await page.getByRole("radio", { name: "Foto" }).check()
+  await page.getByRole("button", { name: "Zet erin" }).click()
+  await expect(page).toHaveURL(/[0-9a-f-]{36}$/)
+  const id = page.url().split("/").pop()!
+  await page.getByLabel("Tekst op de foto").fill("Water dat leeft.")
+  await page.getByLabel("Tekst onder de post").fill("Het verhaal van deze vijver.")
+  await page.getByRole("button", { name: "Opslaan" }).click()
+  const plan = page.locator("#inplannen")
+  await expect(plan).toContainText("Maak de foto met tekst")
+  await expect(plan.getByRole("button")).toHaveCount(0)
+
+  // Het maken van de foto zelf vraagt de echte opslag; hier zetten we alleen neer dat hij er is.
+  const bestand = ".crm-data/dashboard/studio.json"
+  const s = JSON.parse(readFileSync(bestand, "utf8"))
+  s.posts.find((p: { id: string }) => p.id === id).montage = { beelden: [], geluid: true, klaar: ["media/test vijver.jpg"] }
+  writeFileSync(bestand, JSON.stringify(s))
+  await page.reload()
+  await plan.getByLabel("Dag").fill(new Date(Date.now() + 5 * 864e5).toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" }))
+  await plan.getByLabel("Tijd").fill("12:00")
+  await plan.getByRole("button", { name: "Inplannen" }).click()
+  await expect(plan).toContainText("naar Metricool")
+
+  const api = "/api/crm/claude/planning"
+  const kop = { authorization: "Bearer alleen-voor-tests-alleen-voor-tests" }
+  expect((await request.get(api)).status()).toBe(401)
+  expect((await request.post(api, { data: {} })).status()).toBe(401)
+  const mijn = async () => (await (await request.get(api, { headers: kop })).json()).find((x: { id: string }) => x.id === id)
+  const wacht = await mijn()
+  expect(wacht).toMatchObject({ soort: "POST", instagram: "Het verhaal van deze vijver.", linkedin: "" })
+
+  // De link is niet te veranderen: ander bestand, andere tijd of andere handtekening is dicht.
+  const link = new URL(wacht.media[0]).pathname
+  expect(link).toMatch(/\.jpg$/)
+  expect((await request.get(link)).status()).toBe(404) // mag, alleen staat het testbestand niet in de opslag
+  for (const fout of [link.replace("vijver", "ander"), link.replace(/deel\/(\d)/, "deel/9$1"), link.replace(/.(\/media\/)/, "-$1"), link.replace("/media/", "/media/../dashboard/")])
+    expect((await request.get(fout)).status(), fout).not.toBe(200)
+  expect((await request.get(link.replace("vijver", "ander"))).status()).toBe(403)
+
+  expect((await request.post(api, { headers: kop, data: { id, om: "2020-01-01T12:00", stand: "klaar" } })).status()).toBe(409)
+  expect((await request.post(api, { headers: kop, data: { id, om: wacht.om, stand: "klaar", link: "https://app.metricool.com/planner" } })).status()).toBe(200)
+  expect(await mijn()).toBeUndefined()
+  await page.reload()
+  await expect(plan).toContainText("Hij staat in Metricool")
+  await expect(plan.getByRole("link", { name: "Bekijk in Metricool" })).toHaveAttribute("href", "https://app.metricool.com/planner")
 })

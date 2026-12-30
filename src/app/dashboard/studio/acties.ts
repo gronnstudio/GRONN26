@@ -3,8 +3,9 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { MAX_BEELDEN, MAX_KIJK, isVideo, mediaPad, montageVoor, legeMontage, schoonBeelden, type Beeld, type Bestand, type Gezicht, type Kijk } from "@/lib/beheer/montage"
+import { nuNL, vroegst } from "@/lib/beheer/inplannen"
 import { nieuweId } from "@/lib/beheer/stand"
-import { BREIN, FASEN, VORMEN, bedenkWeek, breinVan, leesStudio, monteerPost, schrijfElders, schrijfPost, vindGezichten, vragenVan, vrijeDagen, vulIn, wijzigStudio, type Fase, type StudioPost } from "@/lib/beheer/studio"
+import { BREIN, FASEN, VORMEN, bedenkWeek, breinVan, kanInplannen, leesStudio, monteerPost, schrijfElders, schrijfPost, vindGezichten, vragenVan, vrijeDagen, vulIn, wijzigStudio, type Fase, type StudioPost } from "@/lib/beheer/studio"
 import { lijstBestanden } from "@/lib/crm/opslag"
 import { vandaagNL } from "@/lib/crm/overzicht"
 import { eisEigenaar } from "@/lib/crm/toegang"
@@ -23,6 +24,35 @@ async function wijzigPost(id: string, f: (p: StudioPost) => void, stil = false) 
   })
   if (!stil) revalidatePath("/dashboard", "layout")
   if (!gevonden) return WEG
+}
+
+/** Andere tekst of een andere vorm: wat nog wacht op Metricool is niet meer wat Nick inplande. */
+function losPlan(p: StudioPost) {
+  if (!p.plan || p.plan.stand === "klaar") return
+  p.plan = undefined
+  if (p.fase === "Ingepland") p.fase = "Monteren"
+}
+
+export async function planIn(id: string, d: FormData) {
+  const om = `${tekst(d, "datum", 10)}T${tekst(d, "tijd", 5)}`
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(om) || Number.isNaN(Date.parse(`${om}Z`))) return "Kies een dag en een tijd."
+  const eerst = vroegst(nuNL())
+  if (om < eerst) return `Dat is te snel. Op zijn vroegst ${eerst.slice(0, 10) === vandaagNL() ? "vandaag" : "morgen"} om ${eerst.slice(11)}.`
+  let fout: string | undefined
+  const mis = await wijzigPost(id, (p) => {
+    fout = undefined
+    if (p.plan?.stand === "klaar" && p.plan.om > nuNL()) return void (fout = "Hij staat al in Metricool.")
+    if (!kanInplannen(p)) return void (fout = "Er ontbreekt nog iets. Kijk in de lijst hierboven.")
+    if (p.montage!.klaar.length > 10) return void (fout = "Meer dan 10 beelden kan niet automatisch. Haal er een paar weg en maak ze opnieuw.")
+    p.plan = { om, linkedin: d.get("linkedin") === "on" && Boolean(p.elders?.linkedin), stand: "wacht" }
+    p.datum = om.slice(0, 10)
+    p.fase = "Ingepland"
+  })
+  return mis ?? fout
+}
+
+export async function haalUitPlanning(id: string) {
+  await wijzigPost(id, losPlan)
 }
 
 export async function nieuwIdee(d: FormData) {
@@ -73,12 +103,13 @@ export async function bewaarPost(id: string, d: FormData) {
     p.script = tekst(d, "script", 5000)
     p.opnames = tekst(d, "opnames", 3000)
     p.caption = tekst(d, "caption", 2200)
-    p.datum = /^\d{4}-\d{2}-\d{2}$/.test(datum) ? datum : ""
+    if (d.has("datum")) p.datum = /^\d{4}-\d{2}-\d{2}$/.test(datum) ? datum : ""
     const vorm = VORMEN.find((v) => v === d.get("vorm"))
     oud = undefined
     if (!vorm || vorm === p.vorm) return
     oud = { ...p }
     p.vorm = vorm
+    losPlan(p)
     p.oudeVorm = p.caption || p.script ? (p.oudeVorm ?? oud.vorm) : undefined
     if (p.oudeVorm === vorm) p.oudeVorm = undefined
     if (p.caption || p.script || p.hook || p.montage?.beelden.length) p.vorige = { vorm: oud.vorm, hook: p.hook, hooks: p.hooks, script: p.script, opnames: p.opnames, caption: p.caption, montage: p.montage }
@@ -123,6 +154,7 @@ export async function laatSchrijven(id: string, d: FormData) {
   const uit = await schrijfPost(p, breinVan(s), opmerking, opening, opening ? undefined : p.oudeVorm)
   if (typeof uit === "string") return uit
   return wijzigPost(id, (nu) => {
+    losPlan(nu)
     if (nu.caption || nu.script || nu.hook) nu.vorige = { hook: nu.hook, hooks: nu.hooks, script: nu.script, opnames: nu.opnames, caption: nu.caption }
     Object.assign(nu, uit, { hook: uit.hooks[0] })
     if (!opening) nu.oudeVorm = undefined
@@ -133,6 +165,7 @@ export async function laatSchrijven(id: string, d: FormData) {
 export async function zetVorigeTerug(id: string) {
   await wijzigPost(id, (p) => {
     if (!p.vorige) return
+    losPlan(p)
     const { hook, hooks, script, opnames, caption, vorm, montage } = p
     const anders = p.vorige.vorm && p.vorige.vorm !== vorm
     Object.assign(p, p.vorige, { vorige: { hook, hooks, script, opnames, caption, ...(anders && { vorm, montage }) } })

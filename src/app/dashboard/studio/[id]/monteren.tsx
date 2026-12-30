@@ -205,11 +205,14 @@ export function Monteren({ id, vorm, begin, hook, script }: { id: string; vorm: 
 
       {klaar.length > 0 && !bezig && (
         <div className="resultaat">
-          <h3>Klaar om te plaatsen</h3>
+          <h3>{reel ? "Je video is klaar" : enkel ? "Je foto is klaar" : "Je beelden zijn klaar"}</h3>
           <ul className="slides">
             {klaar.map((k, i) => <li key={k.adres}>{isVideo(k.naam) ? <video src={k.adres} controls playsInline preload="metadata" aria-label="De gemaakte video" /> : <Foto src={k.adres} alt={enkel ? "De gemaakte foto" : `Beeld ${i + 1}`} />}</li>)}
           </ul>
-          <button type="button" className="knop" onClick={deel}>Bewaar of deel</button>
+          <div className="rij">
+            <a href="#inplannen" className="knop vol">Inplannen</a>
+            <button type="button" className="link" onClick={deel}>Bewaar op dit toestel</button>
+          </div>
         </div>
       )}
     </div>

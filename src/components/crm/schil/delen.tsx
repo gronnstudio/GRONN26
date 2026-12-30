@@ -27,9 +27,9 @@ export function Kop({ titel, sub, children }: { titel: string; sub?: React.React
   )
 }
 
-export function Deel({ titel, rechts, children }: { titel: string; rechts?: React.ReactNode; children: React.ReactNode }) {
+export function Deel({ id, titel, rechts, children }: { id?: string; titel: string; rechts?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section>
+    <section id={id}>
       <div className="kop">
         <h2>{titel}</h2>
         {rechts}
