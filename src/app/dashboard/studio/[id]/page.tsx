@@ -1,12 +1,13 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { Omslag } from "@/components/beheer/omslag"
 import { Deel, Kop, hoofd, kort } from "@/components/crm/schil/delen"
 import { TekstKopieren } from "@/components/crm/schil/slide"
 import { Doe, Knop, Verwijder, Vorm } from "@/components/crm/schil/venster"
 import { gemist, nuNL, volgendeRonde, voorstel, zonderVragen } from "@/lib/beheer/inplannen"
 import { POSTTIJDEN } from "@/lib/beheer/social"
-import { FASEN, controle, faseNaam, kanInplannen, leesStudio, vragenVan } from "@/lib/beheer/studio"
+import { FASEN, FASE_KLEUR, controle, faseNaam, kanInplannen, leesStudio, vragenVan } from "@/lib/beheer/studio"
 import { legeMontage } from "@/lib/beheer/montage"
 import { beantwoord, bewaarPost, haalUitPlanning, laatElders, laatSchrijven, planIn, verwijderPost, zetFase, zetVorigeTerug } from "../acties"
 import { Monteren } from "./monteren"
@@ -86,7 +87,7 @@ export default async function Post({ params }: { params: Promise<{ id: string }>
     </Deel>
   )
   return (
-    <main className="nc">
+    <main className="nc studio">
       <p><Link href="/dashboard/studio" className="link">Terug naar Studio</Link></p>
       <Kop titel={p.hook || (p.idee.length > 70 ? "Nieuw idee" : p.idee)} sub={p.vorm}>
         {p.caption && <TekstKopieren tekst={p.caption}>Kopieer de tekst</TekstKopieren>}
@@ -94,7 +95,7 @@ export default async function Post({ params }: { params: Promise<{ id: string }>
       </Kop>
       <ol className="faselijn zes" aria-label="Waar deze post staat">
         {FASEN.map((f, i) => (
-          <li key={f}>
+          <li key={f} style={{ "--kleur": FASE_KLEUR[f] } as React.CSSProperties}>
             <form action={zetFase.bind(null, p.id, f)}>
               <Knop className={i < plek ? "was" : ""} aria-current={i === plek ? "step" : undefined}>{faseNaam(p.vorm, f)}</Knop>
             </form>
@@ -135,6 +136,13 @@ export default async function Post({ params }: { params: Promise<{ id: string }>
         </div>
         {(geschreven || p.montage?.klaar.length) && (
           <aside>
+            <Deel titel="Zo ziet hij eruit">
+              <div className="insta" role="group" aria-label="Voorbeeld op Instagram">
+                <p><i aria-hidden>Ø</i><b>gronn.studio</b></p>
+                <Omslag p={p} groot />
+                {p.caption && <p className="onderschrift"><b>gronn.studio</b> {zonderVragen(p.caption)}</p>}
+              </div>
+            </Deel>
             {inplannen}
             {geschreven && schrijf}
             <Deel titel="Ook voor LinkedIn en je story">

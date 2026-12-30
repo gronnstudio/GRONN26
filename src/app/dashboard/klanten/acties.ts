@@ -6,6 +6,8 @@ import { eisEigenaar } from "@/lib/crm/toegang"
 import { magInArchief } from "@/lib/crm/documenten"
 import { leesCenten } from "@/lib/crm/geld"
 import { isOnderhoud } from "@/lib/crm/agenda"
+import { ontwerpBestand } from "@/lib/crm/ontwerpen"
+import { verwijderBestand } from "@/lib/crm/opslag"
 import { metFase } from "@/lib/crm/werkdag"
 import {
   BRONNEN,
@@ -200,7 +202,12 @@ export async function stukWeg(id: string, stuk: string) {
 
 export async function klantWeg(id: string) {
   // Een klant met een uitgegeven factuur blijft: anders wordt die factuurlink een 404 en verdwijnt het openstaande bedrag (Codex, PR #215).
-  await wijzig((k) => k.filter((x) => x.id !== id || x.stukken.some((s) => s.factuur)))
+  let weg: Klant | undefined
+  await wijzig((lijst) => {
+    weg = lijst.find((x) => x.id === id && !x.stukken.some((s) => s.factuur))
+    return lijst.filter((x) => x !== weg)
+  })
+  await Promise.all((weg?.ontwerpen ?? []).map((o) => o.ext && verwijderBestand(ontwerpBestand(o.id, o.ext))))
   redirect("/dashboard/klanten")
 }
 

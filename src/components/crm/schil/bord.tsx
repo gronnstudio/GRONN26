@@ -138,7 +138,7 @@ export function Bord({ kaarten, nieuw }: { kaarten: Bordkaart[]; nieuw: Nieuweli
         <div key={deel} className="pijp">
           <h2>{deel}</h2>
           <div className="bord">
-            {KOLOMMEN.filter((c) => c.deel === deel).map(({ naam }) => {
+            {KOLOMMEN.filter((c) => c.deel === deel).map(({ naam, kleur }) => {
               const hier = lijst.filter((k) => k.kolom === naam)
               const bedrag = Math.round(hier.reduce((t, k) => t + k.bedrag, 0))
               const n = naam === "Nieuw" ? nieuw.length : hier.length
@@ -146,6 +146,7 @@ export function Bord({ kaarten, nieuw }: { kaarten: Bordkaart[]; nieuw: Nieuweli
                 <section
                   key={naam}
                   aria-label={naam}
+                  style={{ "--kleur": kleur } as React.CSSProperties}
                   data-op={(boven === naam && sleept?.kolom !== naam) || undefined}
                   data-doel={naam === "Nieuw" ? undefined : naam}
                 >
@@ -178,13 +179,14 @@ export function Bord({ kaarten, nieuw }: { kaarten: Bordkaart[]; nieuw: Nieuweli
       ))}
       {sleept && (
         <div className="sleepbalk" aria-hidden>
-          {doelen(sleept).map((d) => <span key={d} data-doel={d} data-op={boven === d || undefined}>{d}</span>)}
+          {doelen(sleept).map((d) => <span key={d} style={{ "--kleur": kleurVan(d) } as React.CSSProperties} data-doel={d} data-op={boven === d || undefined}>{d}</span>)}
         </div>
       )}
     </div>
   )
 }
 
+const kleurVan = (doel: string) => KOLOMMEN.find((c) => c.naam === (doel === "Opgeleverd" ? "Nazorg" : doel))?.kleur ?? "var(--rand)"
 const fase = (kolom: string) => {
   const c = KOLOMMEN.find((x) => x.naam === kolom)
   return c && "fase" in c ? c.fase : ""

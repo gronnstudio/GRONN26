@@ -6,19 +6,20 @@ import { LEADS, LOPEND, waardeVan } from "./overzicht"
 // bericht tot betaald, nazorg en onderhoud. Waar iemand staat volgt uit de klantkaart; er wordt
 // niets extra's bewaard. Puur, zonder opslag.
 
-/** `fase`: wat er op de klantkaart komt te staan als je een kaart hier neerzet. Zonder fase kun je er niets neerzetten. */
+/** `fase`: wat er op de klantkaart komt te staan als je een kaart hier neerzet. Zonder fase kun je er niets neerzetten.
+ *  `kleur`: elke stap zijn eigen (Nick, 30 dec 2026); de naam staat er altijd bij. */
 export const KOLOMMEN = [
-  { deel: "Binnenhalen", naam: "Nieuw" },
-  { deel: "Binnenhalen", naam: "Kennismaken", fase: "Aanvraag" },
-  { deel: "Binnenhalen", naam: "Doorlichting", fase: "Opname" },
-  { deel: "Binnenhalen", naam: "Offerte", fase: "Offerte" },
-  { deel: "Maken", naam: "Akkoord", fase: "Akkoord" },
-  { deel: "Maken", naam: "Gepland", fase: "Gepland" },
-  { deel: "Maken", naam: "Uitvoering", fase: "Uitvoering" },
-  { deel: "Afronden", naam: "Betalen", fase: "Opgeleverd" },
-  { deel: "Afronden", naam: "Nazorg", fase: "Opgeleverd" },
-  { deel: "Afronden", naam: "Onderhoud" },
-] as const satisfies { deel: string; naam: string; fase?: KlantFase }[]
+  { deel: "Binnenhalen", naam: "Nieuw", kleur: "#ff5b04" },
+  { deel: "Binnenhalen", naam: "Kennismaken", kleur: "#e3a008", fase: "Aanvraag" },
+  { deel: "Binnenhalen", naam: "Doorlichting", kleur: "#1f8fb3", fase: "Opname" },
+  { deel: "Binnenhalen", naam: "Offerte", kleur: "#7c5cc4", fase: "Offerte" },
+  { deel: "Maken", naam: "Akkoord", kleur: "#4f9d4a", fase: "Akkoord" },
+  { deel: "Maken", naam: "Gepland", kleur: "#17917f", fase: "Gepland" },
+  { deel: "Maken", naam: "Uitvoering", kleur: "#3b6fd1", fase: "Uitvoering" },
+  { deel: "Afronden", naam: "Betalen", kleur: "#d6455d", fase: "Opgeleverd" },
+  { deel: "Afronden", naam: "Nazorg", kleur: "#b85a9e", fase: "Opgeleverd" },
+  { deel: "Afronden", naam: "Onderhoud", kleur: "#5f7a3a" },
+] as const satisfies { deel: string; naam: string; kleur: string; fase?: KlantFase }[]
 export type Kolom = (typeof KOLOMMEN)[number]["naam"]
 
 /** Na de oplevering eerst het geld, dan onderhoud of nazorg. Niets meer te doen: van het bord af. */

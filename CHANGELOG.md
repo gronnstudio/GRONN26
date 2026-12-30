@@ -8,6 +8,13 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 ## Nog niet uitgebracht
 
 - **30 dec 2026 · Moodboard ligt vanzelf netjes** (Nick: "ook als klant alles op een hoop gooit"): foto's komen in een raster dat het canvas vult. Een oud bord dat een hoop of een lange sliert is, wordt bij het openen rechtgelegd. Wat iemand zelf neerlegde blijft liggen; de knop Ordenen legt alles recht, en terugzetten kan. Nieuw: het moodboard op volledig scherm.
+- **30 dec 2026 · Studio verfijnd en kleur in de pipeline** (Nick: "maak studio veel verfijnder"):
+  - De Studio opent met wat nu aan de beurt is, met het beeld erbij. Daaronder je week in zeven dagen met plaatjes, en alle posts per stap.
+  - Op het blad van een post zie je hoe hij er op Instagram uitziet.
+  - Elke fase heeft een eigen kleur, op de kaarten in de pipeline en in de Studio.
+- **30 dec 2026 · Ontwerpen bij de klant** (Nick: "dan kunnen we alles ook aan klant koppelen"):
+  - Nieuw in de zijbalk: Ontwerpen. Tekeningen, PDF's en links, elk bij een klant; moodboards van klanten staan er vanzelf bij. Bij de klant zelf een eigen tabblad.
+  - Agenda en Geld hebben een eigen plek in de zijbalk. Doorlichtingen staat onder Aanvragen, Drafts en log onder Overzicht.
 - **30 dec 2026 · Niets blijft liggen**:
   - Klus klaar maar nog geen factuur, en akkoord maar nog geen dag: allebei staan ze nu vanzelf in je takenlijst.
   - Bij een offerte met een link zie je of en wanneer de klant hem voor het eerst opende. Als je zelf kijkt, telt dat niet.

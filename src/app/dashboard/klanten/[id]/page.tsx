@@ -2,14 +2,14 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { KLANTDELEN } from "@/components/crm/schil/klantdelen"
 import { leesKlanten } from "@/lib/beheer/klanten"
-import { Calculaties, Gegevens, Stukken, Tuinen, Uren } from "./delen"
+import { Calculaties, Gegevens, Ontwerpen, Stukken, Tuinen, Uren } from "./delen"
 import Overzicht from "./overzicht"
 
 // De klantpagina. Zonder ?tab= het overzicht; elk onderdeel heeft een eigen pagina in delen.tsx.
 export const metadata: Metadata = { title: "Klant" }
 export const dynamic = "force-dynamic"
 
-const DELEN = { stukken: Stukken, calculaties: Calculaties, tuinen: Tuinen, uren: Uren, gegevens: Gegevens }
+const DELEN = { ontwerpen: Ontwerpen, stukken: Stukken, calculaties: Calculaties, tuinen: Tuinen, uren: Uren, gegevens: Gegevens }
 
 export default async function Klantpagina({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; toon?: string; alles?: string; bestond?: string }> }) {
   const [{ id }, { tab }] = await Promise.all([params, searchParams])

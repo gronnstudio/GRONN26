@@ -2,6 +2,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Chips, Deel, Feiten, Kop, hoofd, kort } from "@/components/crm/schil/delen"
 import { DossierAanpassen } from "@/components/crm/schil/dossier"
+import { OntwerpBeeld } from "@/components/crm/schil/ontwerpen"
 import { Stukkenlijst } from "@/components/crm/schil/stukken"
 import { Doe, Venster } from "@/components/crm/schil/venster"
 import { leesInkoop } from "@/lib/beheer/inkoop"
@@ -10,6 +11,7 @@ import { moodboardIn, moodboardVan, zonderMoodboardlink } from "@/lib/crm/klant"
 import { leesUren } from "@/lib/beheer/uren"
 import { contactKnoppen, plusDagen, vandaagNL, waardeVan } from "@/lib/crm/overzicht"
 import { dienstVan, kmVan, letOp, seizoenVan } from "@/lib/crm/dossier"
+import { ontwerpenVan } from "@/lib/crm/ontwerpen"
 import { klantlijn } from "@/lib/crm/werkdag"
 import { euro } from "@/lib/format"
 import { nieuweNotitie, stapGedaan, zetStap } from "../acties"
@@ -36,6 +38,7 @@ export default async function Overzicht({ params, searchParams }: { params: Prom
   const waarde = waardeVan(k)
   const km = kmVan(k)
   const bord = moodboardVan(k)
+  const ontwerpen = ontwerpenVan([k])
   const heeftStap = !!(k.volgende || k.opvolgen)
   const stapVelden = (
     <>
@@ -106,6 +109,9 @@ export default async function Overzicht({ params, searchParams }: { params: Prom
           <Deel titel="Dossier" rechts={<DossierAanpassen k={k} nu={nu} className="link" />}>
             <Feiten lijst={[["Dienst", dienstVan(k)], ["Seizoen", seizoenVan(k)], ["Afstand", km !== undefined && `${km} km`], ["Doorlichting", k.dossier.doorlichting > 0 && `${euro(k.dossier.doorlichting / 100)}, ${k.dossier.verreken ? "te verrekenen" : "verrekend"}`], ["Beeld", k.dossier.beeld]]} />
             {letOp(k, nu).map((x) => <p key={x} className="rood klein" style={{ marginTop: 6 }}>{x}</p>)}
+          </Deel>
+          <Deel titel="Ontwerpen" rechts={<Link href={oud("ontwerpen")} className="link">{ontwerpen.length ? "Alle ontwerpen" : "Ontwerp erbij"}</Link>}>
+            {ontwerpen.length ? <ul className="media klein3">{ontwerpen.slice(0, 3).map((o) => <li key={o.id}><OntwerpBeeld o={o} /></li>)}</ul> : <p className="leeg">Nog geen ontwerp.</p>}
           </Deel>
           <Deel titel="Offertes en facturen" rechts={<Link href={oud("stukken")} className="link">Beheren</Link>}>
             <Stukkenlijst k={k} nu={nu} />
