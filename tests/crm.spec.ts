@@ -740,6 +740,8 @@ test("telefoon: offerte naar links vegen geeft archief en verwijderen, ver doort
     const b = (await rij.boundingBox())!, x = b.x + b.width - 20, y = b.y + b.height / 2
     await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] })
     for (let i = 1; i <= 8; i++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x - (px * i) / 8, y }] })
+    // Een vinger ligt even stil voor hij loslaat. Zonder die rust ziet Chromium een zwiep en slikt hij de tik erna in.
+    await page.waitForTimeout(150)
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
   }
   const archiveer = rij.locator(".veeg").getByRole("button", { name: /^Archiveren/ })

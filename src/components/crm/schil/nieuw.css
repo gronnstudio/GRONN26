@@ -387,6 +387,29 @@
   .uitschieter { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 4px 18px; padding: 14px 0; }
   .uitschieter .cijfer { font-size: 24px; }
 
+  /* Monteren op het blad van de post. */
+  .montage { display: grid; gap: 14px; justify-items: start; margin-top: 14px; }
+  .montage > :is(.erbij, .vorm, .stukken, .resultaat, [role="status"]) { width: 100%; margin-top: 0; }
+  .montage .rij { gap: 0 20px; }
+  .montage label.aan { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; cursor: pointer; }
+  .montage button:disabled { opacity: 0.45; cursor: default; }
+  .stukken > li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 6px 20px; padding: 18px 0; border-top: 1px solid var(--lijn); }
+  .stukbeeld > :is(video, img, p) { display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 10px; background: var(--lijn); object-fit: cover; }
+  .stukbeeld > p { display: grid; align-content: center; padding: 12px; font-family: var(--font-syne), sans-serif; font-weight: 700; line-height: 1.2; overflow: hidden; overflow-wrap: anywhere; }
+  .stukken .vorm label:first-of-type { margin-top: 0; }
+  .stukken .rij { gap: 0 14px; font-size: 14.5px; }
+  .stukken .vorm textarea { min-height: 72px; }
+  .vorm input[type="range"]:not([type="checkbox"], [type="radio"], [type="file"]) { min-height: 32px; padding: 0; border: 0; background: none; accent-color: var(--inkt); }
+  .resultaat { padding-top: 18px; border-top: 1px solid var(--lijn); }
+  .resultaat h3 { font-size: 17px; font-weight: 700; }
+  .resultaat video { display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 6px; background: #202020; }
+  .resultaat .slides { margin: 12px 0; }
+  .resultaat .slides li:only-child { width: min(270px, 100%); }
+  .voorraad { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px; }
+  .voorraad :is(img, video) { display: block; width: 100%; aspect-ratio: 1; border-radius: 6px; background: var(--lijn); object-fit: cover; }
+  .voorraad span { display: flex; gap: 8px; align-items: flex-start; min-width: 0; font-size: 13.5px; overflow-wrap: anywhere; }
+  .voorraad input { flex: none; width: 20px; height: 20px; accent-color: var(--inkt); }
+
   .inzin { text-decoration: underline; text-underline-offset: 3px; }
   .keuze { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
   .keuze button { min-height: 44px; padding: 0 8px; border: 1.5px solid var(--rand); border-radius: 10px; background: var(--veld); font-size: 14px; font-weight: 600; cursor: pointer; }
@@ -570,6 +593,7 @@
     .bord section { min-height: 200px; scroll-snap-align: start; }
     .faselijn { grid-template-columns: repeat(4, 1fr); row-gap: 10px; }
     .faselijn.zes { grid-template-columns: repeat(3, 1fr); }
+    .stukken > li { grid-template-columns: 104px minmax(0, 1fr); column-gap: 14px; }
     .uitschieter { grid-template-columns: minmax(0, 1fr); }
     dialog { padding: 22px 20px; }
     .aanvragen > li { grid-template-columns: minmax(0, 1fr); }
