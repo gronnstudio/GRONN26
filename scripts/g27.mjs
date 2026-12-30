@@ -56,7 +56,7 @@ for (const f of paginas) {
     `<meta property="og:image" content="${SITE}${beeld}">`,
     `<meta property="og:type" content="website"><meta property="og:locale" content="${{ nl: "nl_NL", en: "en_GB", de: "de_DE" }[taal]}"><meta property="og:site_name" content="GRØNN Studio">`,
     '<meta name="twitter:card" content="summary_large_image">',
-    '<link rel="icon" href="/icon.png?v=2" type="image/png"><link rel="apple-touch-icon" href="/apple-icon.png?v=2"><link rel="manifest" href="/manifest.webmanifest">',
+    '<link rel="icon" href="/icon.png?v=3" type="image/png"><link rel="apple-touch-icon" href="/apple-icon.png?v=3"><link rel="manifest" href="/manifest.webmanifest">',
     ...ld,
     // Bezoeken en laadsnelheid, zoals op de rest van de site (zonder cookies); niet in het voorproefje van de volgende pagina.
     `<script>if(self===top)for(const s of["insights","speed-insights"])document.head.append(Object.assign(document.createElement("script"),{src:"/_vercel/"+s+"/script.js"}))</script>`,
