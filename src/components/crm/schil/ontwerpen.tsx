@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ontwerpWeg, wijzigOntwerp } from "@/app/dashboard/ontwerpen/acties"
 import { ONTWERP_TYPES } from "@/lib/crm/klant"
-import type { Ontwerprij } from "@/lib/crm/ontwerpen"
+import { stapelsVan, type Ontwerprij } from "@/lib/crm/ontwerpen"
 import { Venster } from "./venster"
 
 const datumNL = (d: string) => new Date(`${d}T12:00Z`).toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })
@@ -78,24 +78,51 @@ export function OntwerpBeeld({ o }: { o: Ontwerprij }) {
   )
 }
 
-/** De ontwerpen als beelden. `klanten` is waar je een ontwerp naartoe kunt zetten. */
+const aantal = (n: number, een: string, meer: string) => (n ? [`${n} ${n === 1 ? een : meer}`] : [])
+const inhoud = (s: Ontwerprij[]) => {
+  const beelden = s.filter((o) => o.beeld).length
+  const pdf = s.filter((o) => o.vlak === "PDF" && !o.beeld).length
+  return [...aantal(beelden, "beeld", "beelden"), ...aantal(pdf, "PDF", "PDF's"), ...aantal(s.length - beelden - pdf, "link", "links")].join(", ")
+}
+
+/** Eén kader per dag en klant, met de ontwerpen op een stapel. Openklikken legt de stapel uit. */
 export function Ontwerplijst({ rijen, klanten, metKlant, leeg }: { rijen: Ontwerprij[]; klanten: Keuze[]; metKlant?: boolean; leeg: string }) {
   if (!rijen.length) return <p className="leeg" style={{ marginTop: 28 }}>{leeg}</p>
+  const naarKlant = (o: Ontwerprij) => metKlant && <Link href={`/dashboard/klanten/${o.klant.id}?tab=ontwerpen`} className="link">{o.klant.naam}</Link>
+  const stuk = (o: Ontwerprij, los?: boolean) => (
+    <>
+      <OntwerpBeeld o={o} />
+      <p className="naam">{o.naam}</p>
+      {los && <p className="dim klein">{naarKlant(o)}{metKlant && ", "}<span className="heeldatum">{datumNL(o.datum)}</span></p>}
+      {o.soort === "Ontwerp" && (
+        <div className="rij">
+          <Venster knop={<>Wijzig<span className="weg-uit-beeld">: {o.naam}</span></>} className="link" titel="Ontwerp wijzigen" actie={wijzigOntwerp.bind(null, o.klant.id, o.id)}>
+            <label className="heel">Naam<input name="naam" required maxLength={80} defaultValue={o.naam} /></label>
+            {klanten.length > 1 && <KlantVeld klanten={klanten} nu={o.klant.id} />}
+          </Venster>
+          <Venster knop={<>Weg<span className="weg-uit-beeld">: {o.naam}</span></>} className="link" titel="Ontwerp weggooien?" uitleg={`${o.naam} kun je daarna niet meer terughalen.`} bewaar="Weggooien" klaar="Weggegooid" actie={ontwerpWeg.bind(null, o.klant.id, o.id)}>{null}</Venster>
+        </div>
+      )}
+    </>
+  )
   return (
-    <ul className="media">
-      {rijen.map((o) => (
-        <li key={`${o.klant.id}-${o.id}`}>
-          <OntwerpBeeld o={o} />
-          <p className="naam" title={o.naam}>{o.naam}</p>
-          <p className="dim klein">{metKlant && <><Link href={`/dashboard/klanten/${o.klant.id}?tab=ontwerpen`} className="link">{o.klant.naam}</Link>, </>}<span className="heeldatum">{datumNL(o.datum)}</span></p>
-          {o.soort === "Ontwerp" && (
-            <div className="rij">
-              <Venster knop={<>Wijzig<span className="weg-uit-beeld">: {o.naam}</span></>} className="link" titel="Ontwerp wijzigen" actie={wijzigOntwerp.bind(null, o.klant.id, o.id)}>
-                <label className="heel">Naam<input name="naam" required maxLength={80} defaultValue={o.naam} /></label>
-                {klanten.length > 1 && <KlantVeld klanten={klanten} nu={o.klant.id} />}
-              </Venster>
-              <Venster knop={<>Weg<span className="weg-uit-beeld">: {o.naam}</span></>} className="link" titel="Ontwerp weggooien?" uitleg={`${o.naam} kun je daarna niet meer terughalen.`} bewaar="Weggooien" klaar="Weggegooid" actie={ontwerpWeg.bind(null, o.klant.id, o.id)}>{null}</Venster>
-            </div>
+    <ul className="stapels">
+      {stapelsVan(rijen).map((s) => (
+        <li key={`${s[0].klant.id}-${s[0].datum}`} className={s.length === 1 ? "media" : undefined}>
+          {s.length === 1 ? stuk(s[0], true) : (
+            <details>
+              <summary>
+                <span className="hoop" aria-hidden="true">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- privé beeld achter de inlog */}
+                  {[...s].sort((a, b) => +b.beeld - +a.beeld).slice(0, 3).map((o) => (o.beeld ? <img key={o.id} src={o.href} alt="" loading="lazy" /> : <span key={o.id} className="blad">{o.vlak}</span>))}
+                </span>
+                <span className="naam">{metKlant && <>{s[0].klant.naam}, </>}<span className="heeldatum">{datumNL(s[0].datum)}</span></span>
+                <span className="dim klein">{inhoud(s)}</span>
+                <span className="open">Stapel</span>
+              </summary>
+              {metKlant && <p>{naarKlant(s[0])}</p>}
+              <ul className="media">{s.map((o) => <li key={o.id}>{stuk(o)}</li>)}</ul>
+            </details>
           )}
         </li>
       ))}
