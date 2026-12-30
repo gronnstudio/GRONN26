@@ -953,3 +953,21 @@ test("overzicht: filter, dossier, concept pas na goedkeuren, sneltoetsen, licht 
   await page.keyboard.press("p")
   await expect(page).toHaveURL(/\/dashboard\/offertes$/)
 })
+
+test("twee kaarten van dezelfde persoon worden er één", async ({ page }) => {
+  await log(page)
+  const naam = `Zwaluw${Date.now()}`
+  for (const [n, telefoon] of [[`${naam} Otten`, ""], [naam, `06${String(Date.now()).slice(-8)}`]]) {
+    await page.goto("/dashboard/klanten?nieuw=1")
+    await page.getByLabel("Naam", { exact: true }).fill(n)
+    await page.getByLabel("Telefoon", { exact: true }).fill(telefoon)
+    await page.getByRole("button", { name: "Opslaan" }).click()
+    await page.waitForURL(/\/dashboard\/klanten\/[0-9a-f-]{36}$/)
+  }
+  await page.goto("/dashboard/projecten")
+  const kaarten = page.locator(".bord .kaart", { hasText: naam })
+  await expect(kaarten).toHaveCount(2)
+  await page.getByRole("button", { name: new RegExp(`^Voeg samen.*${naam} Otten en ${naam}$`) }).click()
+  await expect(kaarten).toHaveCount(1)
+  await expect(kaarten).toContainText(`${naam} Otten`)
+})

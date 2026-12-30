@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
-import { MAX_BEELDEN, MAX_KIJK, isVideo, mediaPad, legeMontage, schoonBeelden, type Beeld, type Bestand, type Kijk } from "@/lib/beheer/montage"
+import { MAX_BEELDEN, MAX_KIJK, isVideo, mediaPad, legeMontage, schoonBeelden, type Beeld, type Bestand, type Gezicht, type Kijk } from "@/lib/beheer/montage"
 import { nieuweId } from "@/lib/beheer/stand"
-import { BREIN, FASEN, VORMEN, breinVan, leesStudio, monteerPost, schrijfPost, wijzigStudio, type Fase, type StudioPost } from "@/lib/beheer/studio"
+import { BREIN, FASEN, VORMEN, bedenkWeek, breinVan, leesStudio, monteerPost, schrijfElders, schrijfPost, vindGezichten, vragenVan, vrijeDagen, vulIn, wijzigStudio, type Fase, type StudioPost } from "@/lib/beheer/studio"
 import { lijstBestanden } from "@/lib/crm/opslag"
 import { vandaagNL } from "@/lib/crm/overzicht"
 import { eisEigenaar } from "@/lib/crm/toegang"
@@ -34,6 +34,32 @@ export async function nieuwIdee(d: FormData) {
   await wijzigStudio((s) => void s.posts.unshift({ id, vorm, fase: "Idee", idee, hook: "", hooks: [], script: "", opnames: "", caption: "", datum: "" }))
   revalidatePath("/dashboard", "layout")
   redirect(`/dashboard/studio/${id}`)
+}
+
+/** Claude vult de vrije dagen van de komende week met posts die klaar zijn om te filmen. */
+export async function vulWeek(d: FormData) {
+  await eisEigenaar()
+  const s = await leesStudio()
+  const dagen = vrijeDagen(s.posts, vandaagNL())
+  if (!dagen.length) return "Je week staat al vol."
+  const uit = await bedenkWeek(s.posts, breinVan(s), dagen, tekst(d, "speelt", 1000))
+  if (typeof uit === "string") return uit
+  await wijzigStudio((nu) => void nu.posts.unshift(...uit.map((p) => ({ ...p, id: nieuweId() }))))
+  revalidatePath("/dashboard", "layout")
+}
+
+export async function beantwoord(id: string, d: FormData) {
+  return wijzigPost(id, (p) => vulIn(p, new Map(vragenVan(p).map((v) => [v, tekst(d, v, 200)]))))
+}
+
+export async function laatElders(id: string) {
+  await eisEigenaar()
+  const s = await leesStudio()
+  const p = s.posts.find((x) => x.id === id)
+  if (!p) return WEG
+  const uit = await schrijfElders(p, breinVan(s))
+  if (typeof uit === "string") return uit
+  return wijzigPost(id, (nu) => void (nu.elders = uit))
 }
 
 export async function bewaarPost(id: string, d: FormData) {
@@ -134,4 +160,11 @@ export async function bewaarBrein(d: FormData) {
   await eisEigenaar()
   await wijzigStudio((s) => void (s.brein = Object.fromEntries(BREIN.map((b) => [b.sleutel, tekst(d, b.sleutel, 4000)]))))
   revalidatePath("/dashboard", "layout")
+}
+
+/** Waar het gezicht zit op elk stilstaand beeld, zodat het overal op dezelfde hoogte komt. */
+export async function zoekGezichten(beelden: string[]): Promise<(Gezicht | null)[] | string> {
+  await eisEigenaar()
+  const lijst = (Array.isArray(beelden) ? beelden : []).slice(0, MAX_BEELDEN).map(String)
+  return lijst.length ? vindGezichten(lijst) : []
 }

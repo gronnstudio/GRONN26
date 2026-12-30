@@ -17,7 +17,9 @@ import {
   leesKlanten,
   normaliseer,
   wijzigKlanten,
+  voegSamen,
   zoekDubbel,
+  zoekParen,
   type Gebeurtenis,
   type Klant,
   type KlantFase,
@@ -67,6 +69,16 @@ export async function nieuweKlant(d: FormData) {
   })
   await wijzig((k) => [klant, ...k])
   redirect(`/dashboard/klanten/${id}`)
+}
+
+/** Twee kaarten van dezelfde persoon worden er één. Alleen een paar dat nu nog als dubbel geldt. */
+export async function voegKlantenSamen(blijft: string, weg: string) {
+  await wijzig((lijst) => {
+    const paar = zoekParen(lijst).find(([a, b]) => a.id === blijft && b.id === weg)
+    if (!paar) return lijst
+    const een = log(voegSamen(...paar), gebeurtenis("Klant", `Samengevoegd met de kaart ${paar[1].naam}`))
+    return lijst.filter((k) => k.id !== weg).map((k) => (k.id === blijft ? een : k))
+  })
 }
 
 export async function zetFase(id: string, nieuw: string) {

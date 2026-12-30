@@ -3,6 +3,7 @@ import Link from "next/link"
 import { STAPPEN } from "@/lib/crm/klant"
 import { Bord } from "@/components/crm/schil/bord"
 import { Chips, Kop, Tabel } from "@/components/crm/schil/delen"
+import { Dubbelen } from "@/components/crm/schil/dubbel"
 import { leesInkoop } from "@/lib/beheer/inkoop"
 import { geld, hoortBij, leesKlanten } from "@/lib/beheer/klanten"
 import { leesUren } from "@/lib/beheer/uren"
@@ -17,12 +18,13 @@ export const dynamic = "force-dynamic"
 export default async function Projecten({ searchParams }: { searchParams: Promise<{ toon?: string }> }) {
   const [{ toon }, klanten, uren, inkoop] = await Promise.all([searchParams, leesKlanten(), leesUren(), leesInkoop()])
   const lijst = toon === "Lijst"
-  const bezig = klanten.filter((k) => k.fase !== "Verloren")
+  const bezig = klanten.filter((k) => k.fase !== "Verloren").sort((a, b) => a.naam.localeCompare(b.naam, "nl"))
   return (
     <main className="nc">
       <Kop titel="Projecten" sub={lijst ? "Van aanvraag tot opgeleverd." : "Sleep een kaart naar de volgende fase, of open hem."}>
         <Chips label="Weergave" keuzes={["Bord", "Lijst"]} nu={lijst ? "Lijst" : "Bord"} href={(k) => (k === "Bord" ? "/dashboard/projecten" : "/dashboard/projecten?toon=Lijst")} />
       </Kop>
+      <Dubbelen klanten={klanten} inkoop={inkoop} />
       {lijst ? (
         <Tabel
           kop={["Klant", "Fase", "Uren", "Inkoop", "Gefactureerd", "Waarde"]}

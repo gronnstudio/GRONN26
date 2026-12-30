@@ -24,6 +24,28 @@ export const mediaPad = (pad: string) => pad.startsWith("media/") && !pad.includ
 
 /** Eén bekeken beeld voor Claude: van welk bestand, op welke seconde, als JPG in base64. */
 export type Kijk = { nr: number; tijd: number; jpg: string }
+/** Waar het midden van Nicks gezicht zit, als deel van de breedte en de hoogte. */
+export type Gezicht = { x: number; y: number }
+/** Op dit deel van de hoogte staat zijn gezicht, op elk beeld (eigenaar, 30 dec 2026). De tekst komt eronder. */
+const GEZICHT_OP = 0.3
+
+/** Welk stuk van het beeld het vak vult: gezicht op vaste hoogte, zo nodig iets ingezoomd, nooit buiten het beeld. */
+export function uitsnede(breed: number, hoog: number, b: number, h: number, g?: Gezicht | null) {
+  const vul = Math.max(b / breed, h / hoog)
+  // Zit het gezicht te dicht op een rand om te schuiven, dan helpt inzoomen, tot 1,8 keer.
+  const s = g ? Math.min(vul * 1.8, Math.max(vul, (GEZICHT_OP * h) / (g.y * hoog || 1), ((1 - GEZICHT_OP) * h) / ((1 - g.y) * hoog || 1))) : vul
+  const width = b / s
+  const height = h / s
+  const klem = (n: number, max: number) => Math.min(Math.max(0, n), Math.max(0, max))
+  return {
+    left: klem(g ? g.x * breed - width / 2 : (breed - width) / 2, breed - width),
+    // Zonder gezicht blijft er boven meer staan dan onder: hoofden zitten bijna altijd boven.
+    top: klem(g ? g.y * hoog - GEZICHT_OP * height : (hoog - height) / 4, hoog - height),
+    width,
+    height,
+  }
+}
+
 /** Wat Claude van een bestand weet: hoe lang het duurt en wanneer er iets te horen is. */
 export type Bestand = { nr: number; soort: "video" | "foto"; pad: string; duur: number; geluid: [number, number][] }
 
