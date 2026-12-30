@@ -167,9 +167,10 @@
 
   .wachtrij > li { display: grid; gap: 8px; padding: 14px 0; }
   .wachtrij p { overflow-wrap: anywhere; }
-  .concepten > li { display: grid; gap: 10px; padding: 16px 0; scroll-margin-top: 90px; }
-  .concepten > li:target textarea { border-color: var(--inkt); }
-  .concepten textarea { width: 100%; padding: 12px 14px; border: 1.5px solid var(--lijn-sterk); border-radius: 12px; background: var(--grond); font-size: 15px; line-height: 1.5; resize: vertical; }
+  .bericht { display: grid; gap: 10px; scroll-margin-top: 90px; }
+  .concepten > li { padding: 16px 0; }
+  .bericht:target textarea { border-color: var(--inkt); }
+  .bericht textarea { width: 100%; padding: 12px 14px; border: 1.5px solid var(--lijn-sterk); border-radius: 12px; background: var(--grond); font-size: 15px; line-height: 1.5; resize: vertical; }
 
   .balken { margin-top: 12px; }
   .balken > li > a, .balken > li:not(:has(a)) { display: grid; grid-template-columns: 116px minmax(0, 1fr) minmax(24px, auto); gap: 14px; align-items: center; min-height: 44px; }
@@ -177,6 +178,15 @@
   .balken i { display: block; height: 16px; border-radius: 8px; background: var(--spoor); overflow: hidden; }
   .balken i > i { border-radius: 8px; background: var(--inkt); }
   .balken [data-vol] > i { background: var(--let); }
+  .geldmaand > li:not(:has(a)) { grid-template-columns: 92px minmax(0, 1fr) 84px; padding: 8px 0; }
+  .geldmaand > li > span:nth-child(2) { display: grid; gap: 4px; }
+  .geldmaand > li > span > span { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 10px; align-items: center; }
+  .geldmaand .klein { text-align: right; white-space: nowrap; }
+  .geldmaand i { height: 12px; }
+  .geldmaand > li > span > span:last-child i > i, .legenda span + span::before { background: var(--rand); }
+  .legenda { display: flex; gap: 18px; margin-top: 12px; }
+  .legenda span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 4px; background: var(--inkt); vertical-align: -1px; }
+  .legenda b { margin-left: auto; font-weight: 600; }
   .balken b { font-weight: 600; text-align: right; white-space: nowrap; }
 
   .afstand { position: relative; height: 62px; margin: 14px 18px 10px 8px; }
@@ -260,6 +270,9 @@
   .kaart:hover { border-color: var(--inkt); }
   .kaart b { display: block; font-weight: 650; }
   .kaart span { display: block; font-size: 13.5px; overflow-wrap: anywhere; hyphens: auto; }
+
+  .kaart .vergeten { display: flex; gap: 8px; align-items: center; margin-top: 6px; font-weight: 600; }
+  .vergeten i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #202020; font-style: normal; font-weight: 700; font-size: 12px; line-height: 1; }
 
   .faselijn { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 22px; }
   .faselijn button { width: 100%; min-height: 44px; padding-top: 10px; border-top: 5px solid var(--lijn-sterk); font-size: 14px; font-weight: 600; text-align: left; color: var(--gedempt); cursor: pointer; }

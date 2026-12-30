@@ -165,6 +165,7 @@ export function Bord({ kaarten, nieuw }: { kaarten: Bordkaart[]; nieuw: Nieuweli
                         {k.wat && <span className="dim">{k.wat}</span>}
                         {k.bedrag > 0 && <span>{euro(k.bedrag)}{naam === "Betalen" && " open"}</span>}
                         {(k.stap || k.wanneer) && <span className={k.laat ? "rood" : undefined}>{[k.stap, k.wanneer].filter(Boolean).join(", ")}</span>}
+                        {k.vergeten && <span className="vergeten"><i aria-hidden>!</i>Geen volgende stap</span>}
                       </Link>
                       {k.moodboard && <a href={k.moodboard} target="_blank" rel="noreferrer" className="knop">Bekijk moodboard<span className="weg-uit-beeld"> van {k.naam}</span></a>}
                     </div>

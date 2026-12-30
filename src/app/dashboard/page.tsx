@@ -6,13 +6,14 @@ import { GreunRegel } from "@/components/crm/greun/greun"
 import { Concept } from "@/components/crm/schil/concept"
 import { Agenda, Deel, Kop, hoofd } from "@/components/crm/schil/delen"
 import { Doe, Venster } from "@/components/crm/schil/venster"
+import { leesInkoop } from "@/lib/beheer/inkoop"
 import { DIENSTEN, leesKlanten } from "@/lib/beheer/klanten"
 import { VOLGERS } from "@/lib/beheer/instagram-cijfers"
 import { leesStand } from "@/lib/beheer/stand"
 import { leesStudio, volgendeStap } from "@/lib/beheer/studio"
 import { leesTeksten } from "@/lib/beheer/teksten"
 import { PLEKKEN, gekozenSeizoen, plekVanKlant, seizoenen, urenIn } from "@/lib/crm/dossier"
-import { geldOverzicht, plusDagen, vandaagNL } from "@/lib/crm/overzicht"
+import { geldOverzicht, geldPerMaand, plusDagen, vandaagNL } from "@/lib/crm/overzicht"
 import { agendaVan, bundelFacturen, conceptenVan, dagtaken, type Dagtaak } from "@/lib/crm/werkdag"
 import { aanvraagKlaar, aanvraagNaarKlant } from "./acties"
 import { stapGedaan, stukHerinnerd, zetFase, zetStap } from "./klanten/acties"
@@ -35,7 +36,6 @@ function Knoppen({ t }: { t: Dagtaak }) {
   return (
     <>
       {t.telefoon && <a href={`tel:${t.telefoon.replace(/[^\d+]/g, "")}`} className="knop">Bel<span className="weg-uit-beeld"> {t.naam}</span></a>}
-      {t.bericht && <a href={`#bericht-${t.id}`} className="knop">Bericht<span className="weg-uit-beeld"> voor {t.naam} nakijken</span></a>}
       {t.soort === "stil" && (
         <Venster knop="Stap erbij" titel={`Volgende stap voor ${t.naam}`} uitleg="Op die dag staat hij vanzelf weer hier." actie={zetStap.bind(null, id)}>
           <label className="heel">Wat ga je doen?<input name="volgende" required maxLength={300} /></label>
@@ -59,12 +59,20 @@ export default async function Overzicht({ searchParams }: { searchParams: Promis
   const { tab } = await searchParams
   if (tab && OUD[tab]) redirect(OUD[tab])
 
-  const [klanten, stand, teksten, studio, koek] = await Promise.all([leesKlanten(), leesStand(), leesTeksten(), leesStudio(), cookies()])
+  const [klanten, stand, teksten, studio, inkoop, koek] = await Promise.all([leesKlanten(), leesStand(), leesTeksten(), leesStudio(), leesInkoop(), cookies()])
   const nu = vandaagNL()
   const seizoen = gekozenSeizoen(seizoenen(nu), koek.get("crm-seizoen")?.value)
   const alle = dagtaken(klanten, stand, nu, teksten.review)
   const taken = bundelFacturen(alle)
-  const concepten = conceptenVan(klanten, alle)
+  // Elk bericht staat onder zijn taak. Wat Nick zelf schreef zonder taak erbij, is een eigen regel.
+  const over = conceptenVan(klanten, alle)
+  const lijst = taken.map((t) => {
+    const i = over.findIndex((c) => c.id === `bericht-${t.id}` || (!t.bericht && c.bewaard && c.klantId === t.klantId))
+    return { t, c: i < 0 ? undefined : over.splice(i, 1)[0] }
+  })
+  const aantal = lijst.length + over.length
+  const maanden = geldPerMaand(klanten, inkoop, nu)
+  const hoogst = Math.max(1, ...maanden.flatMap((m) => [m.gefactureerd, m.inkoop]))
   const agenda = agendaVan(klanten, stand, plusDagen(nu, 1), plusDagen(nu, 60)).slice(0, 5)
   const geld = geldOverzicht(klanten, nu)
   const nieuw = stand.aanvragen.filter((a) => !a.klaar).length
@@ -87,7 +95,7 @@ export default async function Overzicht({ searchParams }: { searchParams: Promis
   return (
     <main className="nc">
       <Kop
-        titel={taken.length ? `${taken.length} ${taken.length === 1 ? "ding wacht" : "dingen wachten"} op mij` : "Vandaag is rustig"}
+        titel={aantal ? `${aantal} ${aantal === 1 ? "ding wacht" : "dingen wachten"} op mij` : "Vandaag is rustig"}
         sub={hoofd(new Date(`${nu}T12:00Z`).toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }))}
       />
       <GreunRegel />
@@ -102,33 +110,44 @@ export default async function Overzicht({ searchParams }: { searchParams: Promis
         <div>
           <Deel titel="Wacht op mij">
             <ul className="lijst wachtrij">
-              {taken.map((t) => (
+              {lijst.map(({ t, c }) => (
                 <li key={t.id}>
                   <div>
                     <Link href={t.href}><b>{t.kop}</b></Link>
                     <p><span className={`klein ${t.laat > 0 && t.soort !== "offerte" ? "rood" : "dim"}`}>{wanneer(t)}.</span> {hoofd(t.wat)}</p>
                   </div>
+                  {c && <Concept key={c.id + c.tekst} c={c} bij />}
                   <div className="rij"><Knoppen t={t} /></div>
                 </li>
               ))}
-              {!taken.length && <li className="leeg">Niemand wacht op je. Zet bij een klant een volgende stap met een datum, dan staat hij hier op die dag.</li>}
-            </ul>
-          </Deel>
-          <Deel titel="Waar iedereen staat" rechts={<Link href="/dashboard/pipeline" className="link">Hele pipeline</Link>}>
-            <ul className="balken">
-              {perPlek.map((p) => (
-                <li key={p.naam}><Link href={p.href}><span>{p.naam}</span><i><i style={{ width: `${(p.n / meest) * 100}%` }} /></i><b>{p.n}</b></Link></li>
+              {over.map((c) => (
+                <li key={c.id + c.tekst}>
+                  <div><Link href={`/dashboard/klanten/${c.klantId}`}><b>Bericht voor {c.naam}</b></Link><p className="dim klein">{c.waarom}</p></div>
+                  <Concept c={c} bij />
+                </li>
               ))}
+              {!aantal && <li className="leeg">Niemand wacht op je. Zet bij een klant een volgende stap met een datum, dan staat hij hier op die dag.</li>}
             </ul>
           </Deel>
         </div>
         <div>
-          {concepten.length > 0 && (
-            <Deel titel="Concepten ter goedkeuring" rechts={<Link href="/dashboard/log" className="link">Drafts en log</Link>}>
-              <p className="dim klein">Er gaat niets vanzelf weg. Keur een bericht goed, dan kun je het kopiëren of openen.</p>
-              <ul className="lijst concepten">
-                {concepten.map((c) => <Concept key={c.id + c.tekst} c={c} />)}
+          {maanden.length > 0 && (
+            <Deel titel="Geld per maand" rechts={<Link href="/dashboard/geld" className="link">Alles over geld</Link>}>
+              <p className="legenda klein"><span>Gefactureerd</span><span>Inkoop</span><b>Over</b></p>
+              <ul className="balken geldmaand">
+                {maanden.map((m) => (
+                  <li key={m.maand}>
+                    <span>{hoofd(new Date(`${m.maand}-15T12:00Z`).toLocaleDateString("nl-NL", { month: "long" }))}</span>
+                    <span>
+                      {([["Gefactureerd", m.gefactureerd], ["Inkoop", m.inkoop]] as const).map(([naam, n]) => (
+                        <span key={naam}><i><i style={{ width: `${(n / hoogst) * 100}%` }} /></i><span className="klein"><span className="weg-uit-beeld">{naam} </span>{euro(n)}</span></span>
+                      ))}
+                    </span>
+                    <b className={m.over < 0 ? "rood" : undefined}><span className="weg-uit-beeld">Over </span>{euro(m.over)}</b>
+                  </li>
+                ))}
               </ul>
+              <p className="dim klein">Zonder btw, op de datum van de factuur. Over is wat er na inkoop overblijft voor je uren en de rest.</p>
             </Deel>
           )}
           <Deel titel="Studio" rechts={<Link href="/dashboard/studio" className="link">Hele week</Link>}>
@@ -140,17 +159,26 @@ export default async function Overzicht({ searchParams }: { searchParams: Promis
           <Deel titel="Binnenkort" rechts={<Link href="/dashboard/planning" className="link">Hele agenda</Link>}>
             <Agenda regels={agenda} nu={nu} leeg="Nog niets gepland." />
           </Deel>
-          <Deel titel={`Ruimte in ${seizoen.toLowerCase()}`} rechts={<Link href="/dashboard/instellingen#ruimte" className="link">Uren instellen</Link>}>
+          <Deel titel="Waar iedereen staat" rechts={<Link href="/dashboard/pipeline" className="link">Hele pipeline</Link>}>
             <ul className="balken">
-              {DIENSTEN.map((d) => {
-                const heb = teksten.capaciteit[d]
-                return (
-                  <li key={d}><span>{d}</span><i data-vol={(heb > 0 && uren[d] > heb) || undefined}><i style={{ width: `${heb ? Math.min(100, (uren[d] / heb) * 100) : 0}%` }} /></i><b>{uur(uren[d])}{heb > 0 && ` van ${heb}`}</b></li>
-                )
-              })}
+              {perPlek.map((p) => (
+                <li key={p.naam}><Link href={p.href}><span>{p.naam}</span><i><i style={{ width: `${(p.n / meest) * 100}%` }} /></i><b>{p.n}</b></Link></li>
+              ))}
             </ul>
-            <p className="dim klein">Alleen afgesproken werk met een dienst en een seizoen telt mee.{!DIENSTEN.some((d) => teksten.capaciteit[d]) && " Vul in hoeveel uur je per seizoen hebt, dan zie je wat er nog past."}</p>
           </Deel>
+          {DIENSTEN.some((d) => teksten.capaciteit[d] || uren[d]) && (
+            <Deel titel={`Ruimte in ${seizoen.toLowerCase()}`} rechts={<Link href="/dashboard/instellingen#ruimte" className="link">Uren instellen</Link>}>
+              <ul className="balken">
+                {DIENSTEN.map((d) => {
+                  const heb = teksten.capaciteit[d]
+                  return (
+                    <li key={d}><span>{d}</span><i data-vol={(heb > 0 && uren[d] > heb) || undefined}><i style={{ width: `${heb ? Math.min(100, (uren[d] / heb) * 100) : 0}%` }} /></i><b>{uur(uren[d])}{heb > 0 && ` van ${heb}`}</b></li>
+                  )
+                })}
+              </ul>
+              <p className="dim klein">Alleen afgesproken werk met een dienst en een seizoen telt mee.{!DIENSTEN.some((d) => teksten.capaciteit[d]) && " Vul in hoeveel uur je per seizoen hebt, dan zie je wat er nog past."}</p>
+            </Deel>
+          )}
         </div>
       </div>
     </main>

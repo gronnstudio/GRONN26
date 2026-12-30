@@ -68,6 +68,23 @@ export function geldOverzicht(klanten: Klant[], nu: string) {
   }
 }
 
+export type GeldMaand = { maand: string; gefactureerd: number; inkoop: number; over: number }
+
+/**
+ * De laatste maanden in hele euro's zonder btw (Nick, 30 dec 2026): wat je factureerde, wat je inkocht
+ * en wat er overblijft voor je uren. Op factuurdatum; lege maanden vóór de eerste met geld vallen weg.
+ */
+export function geldPerMaand(klanten: Klant[], inkoop: { datum: string; bedrag: number }[], nu: string, aantal = 6): GeldMaand[] {
+  const facturen = klanten.flatMap((k) => k.stukken.filter((s) => s.soort === "Factuur"))
+  const [jaar, maand] = nu.split("-").map(Number)
+  return Array.from({ length: aantal }, (_, i) => {
+    const m = new Date(Date.UTC(jaar, maand - aantal + i, 1)).toISOString().slice(0, 7)
+    const gefactureerd = Math.round(facturen.filter((s) => s.datum.startsWith(m)).reduce((t, s) => t + s.bedrag, 0) / 1.21)
+    const uit = Math.round(inkoop.filter((r) => r.datum.startsWith(m)).reduce((t, r) => t + r.bedrag, 0) / 100)
+    return { maand: m, gefactureerd, inkoop: uit, over: gefactureerd - uit }
+  }).filter((_, i, l) => l.slice(0, i + 1).some((x) => x.gefactureerd || x.inkoop))
+}
+
 export type JaarMaand = { maand: string; gefactureerd: number; ontvangen: number; uren: number; perUur?: number }
 
 /**

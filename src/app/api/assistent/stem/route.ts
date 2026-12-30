@@ -6,8 +6,8 @@ import { KOEKJE, isEigenaar } from "@/lib/eigenaar"
 // Het antwoord van Greun hardop, met een Nederlandse stem van ElevenLabs. Staat spraak uit, dan
 // geeft dit 503 en leest het apparaat zelf voor.
 export const maxDuration = 30
-/** Thijs, een gewone Nederlandse gespreksstem. Alexander, warmer en meer verteller, is g5MYumTmZlFU9tYSmTp9. */
-const STEM = "DYfqtQfWhbc1Z0SLiCWw"
+/** Alexander, een warme Nederlandse mannenstem (Nick, 30 dec 2026). */
+const STEM = "g5MYumTmZlFU9tYSmTp9"
 
 export async function POST(request: NextRequest) {
   if (!(await isEigenaar(request.cookies.get(KOEKJE)?.value))) return new NextResponse("Niet ingelogd", { status: 401 })

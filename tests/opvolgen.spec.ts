@@ -1,6 +1,6 @@
 import { expect, test } from "./fixtures"
 import { moodboardIn, normaliseer, zonderMoodboardlink, type Klant } from "../src/lib/crm/klant"
-import { berichtLink } from "../src/lib/crm/overzicht"
+import { berichtLink, geldPerMaand } from "../src/lib/crm/overzicht"
 import { kolomVan, perBron, pijpcijfers, pijpkaarten } from "../src/lib/crm/pijplijn"
 import { NAZORG, dagtaken, metFase } from "../src/lib/crm/werkdag"
 import { KOEKJE, maakKoekje } from "../src/lib/eigenaar"
@@ -115,4 +115,26 @@ test("het moodboard uit een aanvraag wordt een knop, en alleen naar deze site", 
   expect(moodboardIn(`https://elders.nl/moodboard#${id}`)).toBe(`/moodboard#${id}`)
   expect(moodboardIn("Bekijken: https://elders.nl/api/moodboard?id=x")).toBeUndefined()
   expect(zonderMoodboardlink(tekst)).toBe("Aanvraag via formulier (2026-12-24): Moodboard\n\nWaar ligt de tuin?")
+})
+
+test("de pijplijn: wie geen volgende stap heeft valt op, behalve bij een open offerte", () => {
+  const l = [
+    klant("a", "Anna"),
+    klant("b", "Bert", { volgende: "Bellen" }),
+    klant("c", "Cor", { fase: "Offerte", stukken: offerte(NU) }),
+    klant("d", "Dik", { fase: "Offerte" }),
+    klant("e", "Eef", { fase: "Uitvoering" }),
+  ]
+  expect(pijpkaarten(l).filter((k) => k.vergeten).map((k) => k.naam)).toEqual(["Anna", "Dik"])
+})
+
+test("geld per maand: zonder btw, ook over de jaarwisseling, en lege maanden vooraf vallen weg", () => {
+  const f = (id: string, bedrag: number, datum: string) => ({ id, soort: "Factuur" as const, nummer: id, bedrag, datum })
+  const l = [klant("a", "Anna", { stukken: [f("1", 1210, "2026-12-05"), f("2", 121, "2026-12-31"), f("3", 605, "2027-01-02"), f("4", 999, "2026-01-01")] })]
+  expect(geldPerMaand(l, [{ datum: "2026-11-30", bedrag: 25_000 }, { datum: "2027-01-10", bedrag: 60_000 }], "2027-01-15")).toEqual([
+    { maand: "2026-11", gefactureerd: 0, inkoop: 250, over: -250 },
+    { maand: "2026-12", gefactureerd: 1100, inkoop: 0, over: 1100 },
+    { maand: "2027-01", gefactureerd: 500, inkoop: 600, over: -100 },
+  ])
+  expect(geldPerMaand([], [], "2027-01-15")).toEqual([])
 })
