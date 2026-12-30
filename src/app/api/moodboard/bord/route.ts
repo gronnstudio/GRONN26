@@ -57,11 +57,12 @@ function controleer(invoer: unknown): Stuk[] | null {
     if (!maten.every((m) => typeof m === "number" && Number.isFinite(m) && Math.abs(m) < 1e6)) return null
     const [x, y, b, h] = maten as number[]
     if (b <= 0 || h <= 0) return null
-    if (s.soort === "foto") uit.push({ id: s.id, soort: "foto", x, y, b, h, naam: String(s.naam ?? "").slice(0, 120) })
+    const groep = typeof s.groep === "string" && UUID.test(s.groep) ? { groep: s.groep } : {}
+    if (s.soort === "foto") uit.push({ id: s.id, soort: "foto", x, y, b, h, naam: String(s.naam ?? "").slice(0, 120), ...groep })
     else if (s.soort === "video") {
       if (!Number.isInteger(s.delen) || (s.delen as number) < 1 || (s.delen as number) > MAX_DELEN) return null
-      uit.push({ id: s.id, soort: "video", x, y, b, h, naam: String(s.naam ?? "").slice(0, 120), delen: s.delen as number })
-    } else if (s.soort === "notitie") uit.push({ id: s.id, soort: "notitie", x, y, b, h, tekst: String(s.tekst ?? "").slice(0, 600) })
+      uit.push({ id: s.id, soort: "video", x, y, b, h, naam: String(s.naam ?? "").slice(0, 120), delen: s.delen as number, ...groep })
+    } else if (s.soort === "notitie") uit.push({ id: s.id, soort: "notitie", x, y, b, h, tekst: String(s.tekst ?? "").slice(0, 600), ...(s.rol === "hart" || s.rol === "groep" ? { rol: s.rol } : {}) })
     else return null
   }
   return uit.filter((s) => s.soort === "video").length > MAX_VIDEOS ? null : uit

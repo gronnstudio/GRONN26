@@ -7,10 +7,11 @@
 
 import type { Antwoorden } from "@/lib/data/moodboard-vragen"
 
-export type Foto = { id: string; soort: "foto"; x: number; y: number; b: number; h: number; naam: string; beeld: Blob }
+export type Foto = { id: string; soort: "foto"; x: number; y: number; b: number; h: number; naam: string; beeld: Blob; groep?: string }
 /** `beeld` is het stilstaande beeld. De film zelf staat apart, want het bord wordt bij elke verschuiving opnieuw bewaard. */
-export type Video = { id: string; soort: "video"; x: number; y: number; b: number; h: number; naam: string; beeld: Blob; delen: number }
-export type Notitie = { id: string; soort: "notitie"; x: number; y: number; b: number; h: number; tekst: string }
+export type Video = { id: string; soort: "video"; x: number; y: number; b: number; h: number; naam: string; beeld: Blob; delen: number; groep?: string }
+/** `rol`: het kernwoord in het midden, of de naam van een groep eromheen. Een foto wijst met `groep` naar het id van die naam. */
+export type Notitie = { id: string; soort: "notitie"; x: number; y: number; b: number; h: number; tekst: string; rol?: "hart" | "groep" }
 export type Stuk = Foto | Video | Notitie
 
 const NAAM = "gronn-moodboard"

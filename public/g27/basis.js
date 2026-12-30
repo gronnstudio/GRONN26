@@ -159,10 +159,10 @@ if (!RUST) {
 }
 document.querySelectorAll('.op,.regels:not(.rg)').forEach(e => io.observe(e))
 
-  // Escape haalt een label bij de knoppen linksonder weg, tot je er opnieuw op gaat staan
-  const zij = document.querySelector('.zij')
+  // Escape haalt een label bij de knoppen onderin weg, tot je er opnieuw op gaat staan
+  const zij = document.querySelectorAll('.zij,.knopjes')
   document.addEventListener('keydown', e => { if (e.key === 'Escape') document.documentElement.classList.add('tipweg') })
-  for (const e of ['pointerover', 'focusin']) zij?.addEventListener(e, ev => { if (ev.target.localName !== 'span') document.documentElement.classList.remove('tipweg') })
+  for (const e of ['pointerover', 'focusin']) zij.forEach(z => z.addEventListener(e, ev => { if (ev.target.localName !== 'span') document.documentElement.classList.remove('tipweg') }))
 
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]')
@@ -305,7 +305,7 @@ if (HOOFD) {
     }
   }
   if (!KADER) {
-    document.body.insertAdjacentHTML('beforeend', `<button type="button" class="volsluit"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 3v4.5H3M17 7.5h-4.5V3M12.5 17v-4.5H17M3 12.5h4.5V17"/></svg>${T('Sluit volledig scherm')}</button>`)
+    document.body.insertAdjacentHTML('beforeend', `<button type="button" class="volsluit"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 3v4.5H3M17 7.5h-4.5V3M12.5 17v-4.5H17M3 12.5h4.5V17"/></svg><span>${T('Sluit volledig scherm')}</span></button>`)
     document.querySelector('.volsluit').addEventListener('click', sluit)
   }
   kan?.addEventListener('click', () => { if (!f11.matches) d.documentElement.requestFullscreen().catch(() => {}) })

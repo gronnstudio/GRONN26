@@ -57,6 +57,20 @@ h3{font-size:calc(clamp(22px,1.9vw,28px)*var(--t,1));letter-spacing:-.02em;font-
 .knopjes svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .dim::before{content:"";position:absolute;inset:0;background:#141412;opacity:var(--vlak,0)}
 .dim{position:absolute;inset:0;opacity:0;background:linear-gradient(#14141200 25%,#141412cc 85%)}
+/* Zo spreek je het uit, klein aan het eind van de naam, zoals in een woordenboek */
+.merk .zeg{position:absolute;right:.6%;bottom:calc(100% + 10px);color:#fff;font-size:calc(clamp(14px,1.15vw,18px)*var(--t,1));font-weight:500;letter-spacing:.02em;line-height:1;text-shadow:0 0 14px #141412}
+/* Op een groot scherm staat alles op één lijn: links de weergave, midden het menu, rechts geluid en volledig scherm */
+@media(min-width:1024px){
+.knopjes{top:auto;right:24px;bottom:20px;gap:2px;height:56px;padding:6px;border-radius:99px;background:var(--zwart);color:var(--creme);box-shadow:0 0 0 1px #ffffff26;transition:opacity .3s,visibility .3s}
+.gescrold .knopjes{opacity:0;visibility:hidden}
+.knopjes button{position:relative;justify-content:center;width:44px;padding:0;background:none}
+.knopjes button:hover{background:#ffffff24}
+.knopjes svg{width:20px;height:20px}
+.knopjes span{position:absolute;right:0;bottom:calc(100% + 14px);padding:7px 12px;border-radius:99px;background:var(--zwart);font-size:13px;line-height:1.2;white-space:nowrap;box-shadow:0 0 0 1px #ffffff26;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.knopjes span::after{content:"";position:absolute;inset:100% 0 -14px}
+.knopjes button:is(:hover,:focus-visible) span{opacity:1;visibility:visible}
+.tipweg .knopjes button span{opacity:0;visibility:hidden}
+}
 .voorbij .groen,.voorbij .merk{visibility:hidden}
 .zonder-groen .groen{display:none}
 @media(prefers-reduced-motion:no-preference){.merk .vlieg{animation:naam 1.5s cubic-bezier(.16,.8,.24,1) .15s both}}
@@ -157,7 +171,7 @@ html[lang=de] .haak{font-size:calc(min(7.8vw,17svh)*var(--tk,1))}
       <canvas class="film" aria-hidden="true"></canvas>
     </div>
     <div class="groen achter" aria-hidden="true"><img class="g1" src="/g27/img/groen-1.webp" alt=""><img class="g2" src="/g27/img/groen-2.webp" alt=""></div>
-    <div class="merk"><span class="scroll" aria-hidden="true">Scroll<i></i></span><div class="vlieg"><img src="/g27/img/wit.svg" alt="GRØNN Studio" width="784" height="167"></div></div>
+    <div class="merk"><span class="scroll" aria-hidden="true">Scroll<i></i></span><div class="vlieg"><img src="/g27/img/wit.svg" alt="GRØNN Studio" width="784" height="167"><span class="zeg" lang="nl"><span class="vh">You say: </span>[greun]</span></div></div>
     <div class="groen voor" aria-hidden="true"><img class="g3" src="/g27/img/groen-3.webp" alt=""></div>
   </div>
   <div class="dim" aria-hidden="true"></div>

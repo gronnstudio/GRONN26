@@ -51,6 +51,24 @@
 .mb-speel:focus-visible { outline: 3px solid var(--papier); outline-offset: -6px; }
 .mb-foto img { display: block; width: 100%; height: 100%; }
 .mb-notitie { background: var(--papier-inkt); color: var(--papier); }
+/* Kernwoord in het midden, groepen eromheen (Nick, 30 dec 2026) */
+.mb-draden { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+.mb-draden path { fill: none; stroke: var(--papier-inkt); stroke-width: 3; }
+.mb-hart { display: grid; align-items: center; aspect-ratio: 1; border-radius: 50%; background: var(--oranje); color: #212529; text-align: center; }
+.mb-hart .mb-groei { font: 700 var(--letter)/1.05 var(--font-syne), sans-serif; letter-spacing: -.035em; }
+.mb-hart .mb-groei::after, .mb-hart .mb-groei textarea { padding: 0 24px; text-align: center; font: inherit; letter-spacing: inherit; overflow-wrap: normal; }
+.mb-hart .mb-groei textarea::placeholder { color: #212529; opacity: 1; }
+.mb-hart .mb-groei:has(textarea) { min-height: 0; }
+.mb-kopje .mb-groei { min-height: 0; font: 600 var(--letter)/1.3333 var(--font-montserrat), sans-serif; }
+.mb-kopje .mb-groei::after, .mb-kopje .mb-groei textarea { padding: 0; overflow-wrap: normal; white-space: nowrap; }
+.mb-kopje .mb-groei textarea::placeholder { color: var(--papier-inkt); opacity: .75; }
+.mb-kopje[data-rechts] { text-align: right; }
+.mb-kopje .mb-groei textarea { text-align: inherit; }
+.mb-stuk.mb-hart:focus-visible, .mb-hart[data-gekozen] { border-radius: 50%; outline-color: var(--papier-inkt); outline-offset: calc(4px / var(--z)); }
+.mb-doe.mb-kies { top: 64px; }
+.mb-doe.mb-kies button { padding-inline: 14px; }
+@media (min-width: 768px) { .mb-doe.mb-kies { top: auto; bottom: 12px; left: 12px; translate: none; } }
+.mb-doe.mb-kies button[aria-pressed="true"] { background: var(--papier); color: var(--papier-inkt); border-radius: 9999px; margin: 5px 4px; min-height: 34px; }
 /* een onzichtbare kopie van de tekst laat het typvak meegroeien */
 .mb-groei { display: grid; min-height: 58px; font: 500 18px/26px var(--font-montserrat), sans-serif; }
 .mb-groei::after { content: attr(data-tekst); grid-area: 1 / 1; padding: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }

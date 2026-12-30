@@ -12,6 +12,8 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
   - Een idee dat tien dagen geel blijft, wordt rood en gaat naar het archief. Er gaat niets weg en terugzetten kan altijd.
   - Kaarten sleep je naar een andere stap, naar een dag in je week of naar het archief.
 - **30 dec 2026 · Overzicht laat alles zien**: elk onderdeel van het bedrijf heeft een tegel, van aanvragen tot winkel. De schermen binnen een onderdeel zijn nu duidelijke tabjes.
+- **30 dec 2026 · Voorpagina op één lijn** (Nick: "knoppen en dock zitten her en der"): op een groot scherm staan weergave, menu, geluid en volledig scherm naast elkaar onderin, even hoog. Bij de naam staat [greun], zoals je het uitspreekt.
+- **30 dec 2026 · Moodboard met een kernwoord** (Nick: "maak in midden een soort brein, codewoord"): een kernwoord in het midden met de foto's in groepen eromheen. Een foto sleep je naar een groep of je kiest de groep in de balk; bij een groep brengt Dichterbij je er naartoe. Ook op de afbeelding en online.
 - **30 dec 2026 · Winst per klus**: op Projecten zie je per klus wat er na inkoop overblijft en wat je per uur overhoudt, naast wat je vooraf had gerekend. Loopt een klus nog, dan staat er wat het wordt; bij een klus die uitloopt zakt dat bedrag mee.
 - **30 dec 2026 · Moodboard ligt vanzelf netjes** (Nick: "ook als klant alles op een hoop gooit"): foto's komen in een raster dat het canvas vult. Een oud bord dat een hoop of een lange sliert is, wordt bij het openen rechtgelegd. Wat iemand zelf neerlegde blijft liggen; de knop Ordenen legt alles recht, en terugzetten kan. Nieuw: het moodboard op volledig scherm.
 - **30 dec 2026 · Studio verfijnd en kleur in de pipeline** (Nick: "maak studio veel verfijnder"):
