@@ -4,16 +4,19 @@ import Link from "next/link"
 import { redirect } from "next/navigation"
 import { GreunRegel } from "@/components/crm/greun/greun"
 import { Concept } from "@/components/crm/schil/concept"
-import { Agenda, Deel, Kop, hoofd } from "@/components/crm/schil/delen"
+import { Agenda, Deel, Kop, hoofd, kort } from "@/components/crm/schil/delen"
 import { Doe, Venster } from "@/components/crm/schil/venster"
 import { leesInkoop } from "@/lib/beheer/inkoop"
 import { DIENSTEN, leesKlanten } from "@/lib/beheer/klanten"
 import { VOLGERS } from "@/lib/beheer/instagram-cijfers"
 import { leesStand } from "@/lib/beheer/stand"
-import { leesStudio, volgendeStap } from "@/lib/beheer/studio"
+import { actief, leesStudio, volgendeStap } from "@/lib/beheer/studio"
 import { leesTeksten } from "@/lib/beheer/teksten"
+import { leesUren, weekVan } from "@/lib/beheer/uren"
+import { isOnderhoud } from "@/lib/crm/agenda"
 import { PLEKKEN, gekozenSeizoen, plekVanKlant, seizoenen, urenIn } from "@/lib/crm/dossier"
-import { geldOverzicht, geldPerMaand, plusDagen, vandaagNL } from "@/lib/crm/overzicht"
+import { ontwerpenVan } from "@/lib/crm/ontwerpen"
+import { LOPEND, geldOverzicht, geldPerMaand, plusDagen, vandaagNL, waardeVan } from "@/lib/crm/overzicht"
 import { agendaVan, bundelFacturen, conceptenVan, dagtaken, type Dagtaak } from "@/lib/crm/werkdag"
 import { aanvraagKlaar, aanvraagNaarKlant } from "./acties"
 import { stapGedaan, stukHerinnerd, zetFase, zetStap } from "./klanten/acties"
@@ -67,7 +70,7 @@ export default async function Overzicht({ searchParams }: { searchParams: Promis
   const { tab } = await searchParams
   if (tab && OUD[tab]) redirect(OUD[tab])
 
-  const [klanten, stand, teksten, studio, inkoop, koek] = await Promise.all([leesKlanten(), leesStand(), leesTeksten(), leesStudio(), leesInkoop(), cookies()])
+  const [klanten, stand, teksten, studio, inkoop, uren, koek] = await Promise.all([leesKlanten(), leesStand(), leesTeksten(), leesStudio(), leesInkoop(), leesUren(), cookies()])
   const nu = vandaagNL()
   const seizoen = gekozenSeizoen(seizoenen(nu), koek.get("crm-seizoen")?.value)
   const alle = dagtaken(klanten, stand, nu, teksten.review)
@@ -89,16 +92,35 @@ export default async function Overzicht({ searchParams }: { searchParams: Promis
   const meest = Math.max(1, ...perPlek.map((p) => p.n))
   const volgers = VOLGERS.at(-1)!
   const erbij = volgers.aantal - (VOLGERS.findLast((v) => v.datum <= plusDagen(volgers.datum, -28)) ?? VOLGERS[0]).aantal
+  // Het hele bedrijf in één blik (Nick, 30 dec 2026: "ik wil in overzicht een overzicht van alles"): elk onderdeel één tegel.
+  const lopend = klanten.filter((k) => LOPEND.includes(k.fase))
+  const vast = klanten.filter(isOnderhoud).length
+  const week = agendaVan(klanten, stand, nu, plusDagen(nu, 7))
+  const ontwerpen = ontwerpenVan(klanten)
+  const maand = maanden.find((m) => m.maand === nu.slice(0, 7))
+  const gewerkt = uren.filter((r) => weekVan(r.datum).maandag === weekVan(nu).maandag).reduce((t, r) => t + r.uren, 0)
+  const verkocht = [...stand.bestellingen, ...stand.bonnen].filter((x) => x.status === "betaald")
+  const klaarzetten = stand.bestellingen.filter((x) => x.status === "betaald" && !x.klaar).length + stand.bonnen.filter((x) => x.status === "betaald" && x.adres && !x.verstuurd).length
+  const doet = actief(studio.posts, nu)
+  const inPlanning = doet.filter((p) => p.fase === "Ingepland").length
   const cijfers: [string, string, string, string][] = [
-    ["Nog te ontvangen", euro(geld.teOntvangenSom), geld.teLaat.length ? `${euro(geld.teLaatSom)} is te laat` : "Niets te laat", "/dashboard/geld"],
+    ["Aanvragen", String(perPlek[0].n), nieuw ? `${nieuw} nog niet bekeken` : "Allemaal bekeken", "/dashboard/aanvragen"],
     ["Offertes open", euro(geld.offertesOpenSom), `${geld.offertesOpen.length} ${geld.offertesOpen.length === 1 ? "wacht" : "wachten"} op antwoord`, "/dashboard/offertes"],
-    ["Open aanvragen", String(perPlek[0].n), nieuw ? `${nieuw} nog niet bekeken` : "Allemaal bekeken", "/dashboard/aanvragen"],
+    ["Projecten", String(lopend.length), lopend.length ? `Samen ${euro(lopend.reduce((t, k) => t + (waardeVan(k) ?? 0), 0))}` : "Niets loopt nu", "/dashboard/projecten"],
+    ["Komende week", String(week.length), week[0] ? `${hoofd(kort(week[0].datum, nu)).replace(/ \d{4}$/, "")}: ${week[0].wat}` : "Niets in je agenda", "/dashboard/planning"],
+    ["Ontwerpen", String(ontwerpen.length), ontwerpen[0] ? `Laatste: ${ontwerpen[0].klant.naam}` : "Nog geen tekeningen", "/dashboard/ontwerpen"],
+    ["Onderhoud", String(vast), vast === 1 ? "Vaste klant" : "Vaste klanten", "/dashboard/onderhoud"],
+    ["Nog te ontvangen", euro(geld.teOntvangenSom), geld.teLaat.length ? `${euro(geld.teLaatSom)} is te laat` : "Niets te laat", "/dashboard/geld"],
+    ["Deze maand", euro(maand?.gefactureerd ?? 0), `${euro(maand?.over ?? 0)} over na inkoop`, "/dashboard/facturen"],
+    ["Uren deze week", gewerkt.toLocaleString("nl-NL", { maximumFractionDigits: 1 }), gewerkt ? "Ingevuld" : "Nog niets ingevuld", "/dashboard/uren"],
+    ["Studio", String(doet.filter((p) => p.fase !== "Geplaatst").length - inPlanning), `Posts in de maak, ${inPlanning} ingepland`, "/dashboard/studio"],
     ["Volgers", String(volgers.aantal), `${erbij} erbij in vier weken`, "/dashboard/instagram"],
+    ["Winkel", euro(verkocht.reduce((t, x) => t + x.bedrag, 0)), klaarzetten ? `${klaarzetten} nog klaarzetten` : verkocht.length ? "Alles is geregeld" : "Nog niets verkocht", "/dashboard/aanvragen"],
   ]
-  const stap = volgendeStap(studio.posts, nu)
-  const posts = studio.posts.filter((p) => p.fase !== "Geplaatst" && p.datum >= nu && p.datum <= plusDagen(nu, 7)).sort((a, b) => a.datum.localeCompare(b.datum))
+  const stap = volgendeStap(doet, nu)
+  const posts = doet.filter((p) => p.fase !== "Geplaatst" && p.datum >= nu && p.datum <= plusDagen(nu, 7)).sort((a, b) => a.datum.localeCompare(b.datum))
 
-  const uren = urenIn(klanten, seizoen)
+  const ruimte = urenIn(klanten, seizoen)
 
   return (
     <main className="nc">
@@ -108,7 +130,7 @@ export default async function Overzicht({ searchParams }: { searchParams: Promis
       />
       <GreunRegel />
 
-      <ul className="kpi">
+      <ul className="kpi alles">
         {cijfers.map(([naam, getal, uitleg, href]) => (
           <li key={naam}><Link href={href}><b>{naam}</b><span className="cijfer">{getal}</span><span className="dim klein">{uitleg}</span></Link></li>
         ))}
@@ -174,13 +196,13 @@ export default async function Overzicht({ searchParams }: { searchParams: Promis
               ))}
             </ul>
           </Deel>
-          {DIENSTEN.some((d) => teksten.capaciteit[d] || uren[d]) && (
+          {DIENSTEN.some((d) => teksten.capaciteit[d] || ruimte[d]) && (
             <Deel titel={`Ruimte in ${seizoen.toLowerCase()}`} rechts={<Link href="/dashboard/instellingen#ruimte" className="link">Uren instellen</Link>}>
               <ul className="balken">
                 {DIENSTEN.map((d) => {
                   const heb = teksten.capaciteit[d]
                   return (
-                    <li key={d}><span>{d}</span><i data-vol={(heb > 0 && uren[d] > heb) || undefined}><i style={{ width: `${heb ? Math.min(100, (uren[d] / heb) * 100) : 0}%` }} /></i><b>{uur(uren[d])}{heb > 0 && ` van ${heb}`}</b></li>
+                    <li key={d}><span>{d}</span><i data-vol={(heb > 0 && ruimte[d] > heb) || undefined}><i style={{ width: `${heb ? Math.min(100, (ruimte[d] / heb) * 100) : 0}%` }} /></i><b>{uur(ruimte[d])}{heb > 0 && ` van ${heb}`}</b></li>
                   )
                 })}
               </ul>

@@ -4,12 +4,13 @@ import { notFound } from "next/navigation"
 import { Omslag } from "@/components/beheer/omslag"
 import { Deel, Kop, hoofd, kort } from "@/components/crm/schil/delen"
 import { TekstKopieren } from "@/components/crm/schil/slide"
-import { Doe, Knop, Verwijder, Vorm } from "@/components/crm/schil/venster"
+import { Doe, Verwijder, Vorm } from "@/components/crm/schil/venster"
 import { gemist, nuNL, volgendeRonde, voorstel, zonderVragen } from "@/lib/beheer/inplannen"
 import { POSTTIJDEN } from "@/lib/beheer/social"
 import { FASEN, FASE_KLEUR, controle, faseNaam, kanInplannen, leesStudio, vragenVan } from "@/lib/beheer/studio"
+import { ARCHIEF_KLEUR, dagenGeel, inArchief } from "@/lib/beheer/fasen"
 import { legeMontage } from "@/lib/beheer/montage"
-import { beantwoord, bewaarPost, haalUitPlanning, laatElders, laatSchrijven, planIn, verwijderPost, zetFase, zetVorigeTerug } from "../acties"
+import { beantwoord, bewaarPost, haalTerug, haalUitPlanning, laatElders, laatSchrijven, planIn, verwijderPost, zetFase, zetVorigeTerug } from "../acties"
 import { Monteren } from "./monteren"
 import { VormKeuze } from "./vormkeuze"
 
@@ -93,12 +94,17 @@ export default async function Post({ params }: { params: Promise<{ id: string }>
         {p.caption && <TekstKopieren tekst={p.caption}>Kopieer de tekst</TekstKopieren>}
         <Verwijder wat="Post" actie={verwijderPost.bind(null, p.id)} />
       </Kop>
+      {inArchief(p, dag) && (
+        <div className="inarchief" style={{ "--kleur": ARCHIEF_KLEUR } as React.CSSProperties}>
+          <span className="stip">Archief</span>
+          <span>{p.archief ? "Je hebt deze weggelegd." : `Dit idee lag ${dagenGeel(p, dag)} dagen stil.`} Er is niets weg.</span>
+          <Doe actie={haalTerug.bind(null, p.id)} klaar="Hij doet weer mee">Zet terug</Doe>
+        </div>
+      )}
       <ol className="faselijn zes" aria-label="Waar deze post staat">
         {FASEN.map((f, i) => (
           <li key={f} style={{ "--kleur": FASE_KLEUR[f] } as React.CSSProperties}>
-            <form action={zetFase.bind(null, p.id, f)}>
-              <Knop className={i < plek ? "was" : ""} aria-current={i === plek ? "step" : undefined}>{faseNaam(p.vorm, f)}</Knop>
-            </form>
+            <Doe actie={zetFase.bind(null, p.id, f)} className={i < plek ? "was" : ""} aria-current={i === plek ? "step" : undefined}>{faseNaam(p.vorm, f)}</Doe>
           </li>
         ))}
       </ol>

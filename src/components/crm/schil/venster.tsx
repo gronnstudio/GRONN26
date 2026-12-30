@@ -12,16 +12,16 @@ export function Knop({ children, className = "knop", bezig, ...rest }: React.Com
   )
 }
 
-/** Eén knop die één ding doet, met daarna een korte melding dat het gebeurd is. */
-export function Doe({ actie, klaar, className, children }: { actie: () => Promise<void>; klaar?: string; className?: string; children: React.ReactNode }) {
+/** Eén knop die één ding doet, met daarna een korte melding dat het gebeurd is, of waarom het niet kon. */
+export function Doe({ actie, klaar, children, ...knop }: { actie: () => Promise<string | void>; klaar?: string; children: React.ReactNode } & Omit<React.ComponentProps<"button">, "onClick">) {
   return (
     <form
       action={async () => {
-        await actie()
-        if (klaar) meld(klaar)
+        const mis = await actie()
+        if (mis || klaar) meld((mis || klaar)!)
       }}
     >
-      <Knop className={className}>{children}</Knop>
+      <Knop {...knop}>{children}</Knop>
     </form>
   )
 }

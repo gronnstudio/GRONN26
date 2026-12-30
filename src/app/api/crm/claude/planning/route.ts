@@ -1,15 +1,22 @@
 import { revalidatePath } from "next/cache"
-import { inTePlannen, zetGepland } from "@/lib/beheer/studio"
+import { after } from "next/server"
+import { inTePlannen, vulIdeeenAan, zetGepland } from "@/lib/beheer/studio"
 import { claudeMag } from "@/lib/crm/claude-sleutel"
 
 // Claude haalt hier op wat Nick in de Studio op Inplannen zette, zet het in Metricool en meldt
 // terug hoe het ging. Alleen met CRM_CLAUDE_TOKEN; er staat niets van klanten in.
 
 export const dynamic = "force-dynamic"
+export const maxDuration = 120
 const nee = () => Response.json({ fout: "Geen toegang" }, { status: 401 })
 
 export async function GET(req: Request) {
   if (!claudeMag(req)) return nee()
+  // Deze ronde komt vier keer per dag langs, ook als Nick de Studio niet opent: meteen de ideeën aanvullen.
+  after(async () => {
+    await vulIdeeenAan()
+    revalidatePath("/dashboard", "layout")
+  })
   return Response.json(await inTePlannen(new URL(req.url).origin))
 }
 

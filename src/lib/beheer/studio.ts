@@ -2,8 +2,9 @@ import Anthropic from "@anthropic-ai/sdk"
 import { zonderContact } from "@/lib/crm/agenda"
 import { leesJson, wijzigJson } from "@/lib/crm/opslag"
 import { deelLink } from "@/lib/crm/deel-link"
-import { plusDagen } from "@/lib/crm/overzicht"
+import { plusDagen, vandaagNL } from "@/lib/crm/overzicht"
 import { VRAAG, heeftVraag, nuNL, zonderVragen, type Plan } from "./inplannen"
+import { inArchief, type Fase } from "./fasen"
 import { FILMEN, LESSEN, keerTekst, uitschieters, type Soort } from "./instagram-cijfers"
 import { MAX_BEELDEN, STIL, passend, schoonBeelden, type Beeld, type Bestand, type Kijk, type Montage, type Gezicht } from "./montage"
 
@@ -12,10 +13,7 @@ import { MAX_BEELDEN, STIL, passend, schoonBeelden, type Beeld, type Bestand, ty
 // plaatst zelf. Alles in één JSON-document, naast de rest van het dashboard.
 
 export const VORMEN: Soort[] = ["Reel", "Carrousel", "Foto"]
-export const FASEN = ["Idee", "Script", "Filmen", "Monteren", "Ingepland", "Geplaatst"] as const
-export type Fase = (typeof FASEN)[number]
-/** Elke stap zijn kleur, zoals op de Pipeline. De naam staat er altijd bij. */
-export const FASE_KLEUR: Record<Fase, string> = { Idee: "#e3a008", Script: "#7c5cc4", Filmen: "#1f8fb3", Monteren: "#3b6fd1", Ingepland: "#17917f", Geplaatst: "#4f9d4a" }
+export { FASEN, FASE_KLEUR, type Fase } from "./fasen"
 
 type Tekst = { hook: string; hooks: string[]; script: string; opnames: string; caption: string }
 export type StudioPost = Tekst & {
@@ -25,6 +23,10 @@ export type StudioPost = Tekst & {
   idee: string
   /** de dag waarop hij online komt, JJJJ-MM-DD */
   datum: string
+  /** sinds welke dag het een idee is; na tien dagen gaat het naar het archief */
+  sinds?: string
+  /** zelf in het archief gelegd */
+  archief?: boolean
   /** wat er stond voordat Claude opnieuw schreef; na een andere vorm ook die vorm en de montage */
   vorige?: Tekst & { vorm?: Soort; montage?: Montage }
   montage?: Montage
@@ -77,7 +79,12 @@ export const BREIN = [
 export type BreinVak = (typeof BREIN)[number]["sleutel"]
 export type Brein = Record<BreinVak, string>
 
-type Studio = { posts: StudioPost[]; brein?: Partial<Brein> }
+type Studio = {
+  posts: StudioPost[]
+  brein?: Partial<Brein>
+  /** de dag waarop Claude de ideeën voor het laatst zelf aanvulde */
+  aangevuld?: string
+}
 const PAD = "dashboard/studio.json"
 const start = (): Studio => ({ posts: [] })
 
@@ -86,6 +93,9 @@ export async function leesStudio(): Promise<Studio> {
   return { ...s, posts: s.posts.map((p) => ({ ...p, ...passend(p.vorm, p) })) }
 }
 export const wijzigStudio = (f: (s: Studio) => void) => wijzigJson<Studio>(PAD, start, f)
+
+/** Waar Nick nu mee werkt: alles buiten het archief. */
+export const actief = (posts: StudioPost[], nu: string) => posts.filter((p) => !inArchief(p, nu))
 
 /** De stappen heten naar wat je echt doet: een foto film je niet. */
 export const faseNaam = (vorm: Soort, f: Fase) =>
@@ -122,7 +132,7 @@ export function volgendeStap(posts: StudioPost[], nu: string): { wat: string; wa
   const script = in_("Script")
   if (script) return { wat: "Kies je opening", waarom: script.vorm === "Reel" ? "Kies de eerste zin, lees het script na en ga filmen." : "Kies de eerste zin en lees de tekst na.", post: script }
   const idee = in_("Idee")
-  if (idee) return { wat: "Laat Claude hem schrijven", waarom: "Het idee staat er al.", post: idee }
+  if (idee) return { wat: "Laat Claude hem schrijven", waarom: "Het idee staat er al. Eén tik en je hebt de hele tekst.", post: idee }
   return { wat: "Begin met een idee", waarom: "Er staat niets klaar. Laat Claude je week bedenken, of typ zelf een idee." }
 }
 
@@ -225,6 +235,7 @@ export async function schrijfPost(p: Pick<StudioPost, "vorm" | "idee" | "hook" |
     VORMREGEL[p.vorm],
     watWerkt(),
     (opmerking || alleenOpening || was) && (p.caption || p.script) && `Dit stond er al. Opening: ${p.hook}\nScript: ${p.script}\nCaption: ${p.caption}`,
+    p.hook && !p.caption && !p.script && `Deze opening koos Nick al, zet hem als eerste van de drie: ${p.hook}`,
     alleenOpening && `Schrijf alleen drie nieuwe openingen die bij dit script passen, anders dan deze:\n${[p.hook, ...p.hooks].filter(Boolean).join("\n")}`,
     was && `Dit was een ${was.toLowerCase()} en Nick maakt er nu een ${p.vorm.toLowerCase()} van. Houd het onderwerp, de feiten en de toon. Schrijf script, opnames en caption opnieuw voor deze vorm, zodat niets meer naar een ${was.toLowerCase()} verwijst.`,
     opmerking && `Wat Nick anders wil: ${opmerking}`,
@@ -291,6 +302,65 @@ export async function bedenkWeek(posts: StudioPost[], brein: Brein, dagen: strin
     return t && idee ? [{ ...t, idee, hook: t.hooks[0], vorm, fase: "Script" as const, datum: dagen[i] }] : []
   })
   return uit.length ? uit : LEEG
+}
+
+const IDEEEN = {
+  type: "object",
+  additionalProperties: false,
+  required: ["ideeen"],
+  properties: {
+    ideeen: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["opening", "idee", "vorm"],
+        properties: {
+          opening: { type: "string", description: "De eerste zin van de post, hooguit twaalf woorden." },
+          idee: { type: "string", description: "Wat Nick laat zien of vertelt, en waarom dit nu past. Twee of drie korte zinnen." },
+          vorm: { type: "string", enum: VORMEN },
+        },
+      },
+    },
+  },
+}
+
+/** Losse ideeën voor op de plank, zonder dag. De rest schrijft Claude pas als Nick er een kiest. */
+export async function bedenkIdeeen(posts: StudioPost[], brein: Brein, aantal: number, nu: string): Promise<Omit<StudioPost, "id">[] | string> {
+  const opdracht = [
+    `Bedenk ${aantal} ideeën voor posts. Schrijf ze nog niet uit. Het is ${new Date(nu).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}.`,
+    "Kies wat past bij de tijd van het jaar in Zuid-Limburg en wat Nick alleen, met zijn telefoon, in een kwartier kan maken. Hij heeft niet elke dag een klus: iets dat thuis of recht in de camera kan is ook goed. Wissel af tussen vijvers, tuinen, bestrating en Nick zelf, en tussen reel, carrousel en foto. Minstens de helft reels.",
+    "Elk idee is concreet: één fout, één vraag van een klant, één moment of één stap. Geen algemene tips. Geen [vul in: …] in de opening. Een gebeurtenis die niet in het Brein staat, verzin je niet.",
+    watWerkt(),
+    posts.length > 0 && `Dit was er al, ook wat Nick liet liggen. Kies iets anders:\n${posts.slice(0, 80).map((p) => `- ${p.hook || p.idee}`).join("\n")}`,
+  ]
+  const d = await vraagClaude(`${REGELS}\n\n${breinTekst(brein)}`, [{ type: "text", text: zonderContact(opdracht.filter(Boolean).join("\n\n")) }], IDEEEN)
+  if (typeof d === "string") return d
+  const uit = (Array.isArray(d.ideeen) ? (d.ideeen as Record<string, unknown>[]) : []).slice(0, aantal).flatMap((x) => {
+    const [hook, idee] = [String(x.opening ?? "").trim().slice(0, 200), String(x.idee ?? "").trim().slice(0, 1000)]
+    return hook && idee ? [{ idee, hook, hooks: [], script: "", opnames: "", caption: "", datum: "", vorm: VORMEN.find((v) => v === x.vorm) ?? "Reel", fase: "Idee" as const, sinds: nu }] : []
+  })
+  return uit.length ? uit : LEEG
+}
+
+/** Zoveel ideeën liggen er klaar; zakt het onder de ondergrens, dan vult Claude ze zelf aan, hooguit één keer per dag. */
+const PLANK = { vol: 8, onder: 5 }
+export async function vulIdeeenAan() {
+  const nu = vandaagNL()
+  const tekort = (s: Studio) => {
+    const n = actief(s.posts, nu).filter((p) => p.fase === "Idee").length
+    return n < PLANK.onder && s.aangevuld !== nu ? PLANK.vol - n : 0
+  }
+  if (!process.env.ANTHROPIC_API_KEY || !tekort(await leesStudio())) return
+  // Eerst de dag opschrijven: twee rondes tegelijk vragen het dan niet allebei.
+  let aantal = 0
+  const s = await wijzigStudio((x) => {
+    aantal = tekort(x)
+    if (aantal) x.aangevuld = nu
+  })
+  if (!aantal) return
+  const uit = await bedenkIdeeen(s.posts, breinVan(s), aantal, nu)
+  if (typeof uit !== "string") await wijzigStudio((x) => void x.posts.unshift(...uit.map((p) => ({ ...p, id: crypto.randomUUID() }))))
 }
 
 const ELDERS = {
