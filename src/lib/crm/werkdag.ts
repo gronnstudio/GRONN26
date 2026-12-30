@@ -43,6 +43,8 @@ export type Dagtaak = {
   doel?: string
   /** Bericht dat al geschreven is; opent WhatsApp of de mail. */
   bericht?: { label: string; href: string; tekst: string }
+  /** Euro's van de factuur. */
+  bedrag?: number
 }
 
 type Bakje = {
@@ -85,7 +87,7 @@ export function dagtaken(klanten: Klant[], stand: Bakje, nu: string, review = ""
       if (s.soort !== "Factuur") return []
       const b = betaalstand(s, nu)
       if (b.stand !== "te laat") return []
-      return [{ id: `factuur-${s.id}`, soort: "factuur" as const, kop: `Herinner ${k.naam} aan de factuur`, naam: k.naam, wat: `${euro(s.bedrag)} staat nog open`, laat: b.dagen, href: `/dashboard/klanten/${k.id}?tab=stukken`, klantId: k.id, doel: s.id }]
+      return [{ id: `factuur-${s.id}`, soort: "factuur" as const, kop: `Herinner ${k.naam} aan de factuur`, naam: k.naam, wat: `${euro(s.bedrag)} staat nog open`, laat: b.dagen, href: `/dashboard/klanten/${k.id}?tab=stukken`, klantId: k.id, doel: s.id, bedrag: s.bedrag }]
     }),
   )
   const aanvragen: Dagtaak[] = stand.aanvragen.filter((a) => !a.klaar).map((a) => ({
@@ -102,6 +104,17 @@ export function dagtaken(klanten: Klant[], stand: Bakje, nu: string, review = ""
   const agenda: Dagtaak[] = agendaVan(klanten, stand, nu, nu).map((a) => ({ id: `agenda-${a.id}`, soort: "agenda", kop: a.wat, naam: a.wat, wat: "Staat vandaag in de agenda", laat: 0, href: a.href }))
   const opLaat = (a: Dagtaak, b: Dagtaak) => b.laat - a.laat
   return [...aanvragen.sort(opLaat), ...[...stappen, ...offertes, ...facturen].sort(opLaat), ...agenda, ...stil]
+}
+
+/** Heeft iemand meer facturen open, dan is dat één ding om te doen: één herinnering voor alles samen. */
+export function bundelFacturen(taken: Dagtaak[]): Dagtaak[] {
+  const van = (t: Dagtaak) => taken.filter((x) => x.soort === "factuur" && x.klantId === t.klantId)
+  return taken.flatMap((t) => {
+    const samen = t.soort === "factuur" ? van(t) : []
+    if (samen.length < 2) return [t]
+    if (samen[0] !== t) return []
+    return [{ ...t, id: `facturen-${t.klantId}`, kop: `Herinner ${t.naam} aan ${samen.length} facturen`, wat: `Samen ${euro(samen.reduce((n, x) => n + (x.bedrag ?? 0), 0))}`, doel: undefined }]
+  })
 }
 
 export type Agendaregel = { id: string; datum: string; wat: string; href: string }
@@ -147,10 +160,5 @@ export const eersteStap = (k: Klant) => k.projecten.find((p) => !p.opgeleverd)?.
 
 /** Moet er nog een KLIC-stap in de lijst? Alleen als het werk eraan komt en er nog niets over staat. */
 export const mistKlic = (k: Klant) => (["Akkoord", "Gepland"] as KlantFase[]).includes(k.fase) && !k.projecten.some((p) => p.taken.some((t) => /klic/i.test(t.naam)))
-
-/** Wat er in de tabel met klanten te kiezen valt. */
-export const KLANTKEUZES = ["Iedereen", "Lopend werk", "Onderhoud", "Zakelijk"] as const
-export const kiesKlanten = (klanten: Klant[], keuze: string) =>
-  klanten.filter((k) => (keuze === "Lopend werk" ? isOpen(k.fase) : keuze === "Onderhoud" ? k.tags.some((t) => t.trim().toLowerCase() === "onderhoud") : keuze === "Zakelijk" ? k.soort === "Zakelijk" || !!k.bedrijf : true))
 
 export const openBedrag = (k: Klant) => geld(k).open
