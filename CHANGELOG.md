@@ -7,6 +7,9 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Nog niet uitgebracht
 
+- **30 dec 2026 · Niets blijft liggen**:
+  - Klus klaar maar nog geen factuur, en akkoord maar nog geen dag: allebei staan ze nu vanzelf in je takenlijst.
+  - Bij een offerte met een link zie je of en wanneer de klant hem voor het eerst opende. Als je zelf kijkt, telt dat niet.
 - **30 dec 2026 · Overzicht met één lijst**:
   - Het bericht dat klaarstaat, zit bij de taak zelf. Geld per maand laat zien wat er gefactureerd is, wat inkoop was en wat overblijft.
   - In de pipeline krijgt een klant zonder volgende stap een oranje uitroepteken.

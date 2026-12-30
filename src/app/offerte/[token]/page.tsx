@@ -12,6 +12,7 @@ import { BUSINESS } from "@/lib/business"
 import { toonEuro } from "@/lib/crm/geld"
 import { leesOfferte, verlopen, type OffertePost } from "@/lib/crm/offerte"
 import { geefAkkoord } from "./acties"
+import { Geopend } from "./geopend"
 
 // De offerte zoals de klant hem via de privélink ziet. Geen inlog: de sleutel
 // in het adres is de toegang. Niet in zoekmachines, niet in de sitemap.
@@ -138,6 +139,8 @@ export default async function OffertePagina({ params, searchParams }: { params: 
             <div>
               <BewaarKnop className="knop bg-oranje text-antraciet">Akkoord geven</BewaarKnop>
             </div>
+            <Geopend token={o.token} />
+            <p className="m-0 text-[13px] text-gedempt">Nick ziet wanneer deze offerte voor het eerst is geopend.</p>
           </form>
         )}
       </section>

@@ -2,7 +2,7 @@ import { expect, test } from "./fixtures"
 import { moodboardIn, normaliseer, zonderMoodboardlink, type Klant } from "../src/lib/crm/klant"
 import { berichtLink, geldPerMaand } from "../src/lib/crm/overzicht"
 import { kolomVan, perBron, pijpcijfers, pijpkaarten } from "../src/lib/crm/pijplijn"
-import { NAZORG, dagtaken, metFase } from "../src/lib/crm/werkdag"
+import { NAZORG, dagtaken, geopend, metFase } from "../src/lib/crm/werkdag"
 import { KOEKJE, maakKoekje } from "../src/lib/eigenaar"
 
 // Niemand valt stil: aanvragen eerst, offertes na drie dagen, klanten zonder stap, en nazorg.
@@ -49,6 +49,31 @@ test("opgeleverd zet nazorg klaar, terug haalt hem weg, een eigen stap blijft st
   const [t] = dagtaken([klaar], LEEG, "2027-01-06", "https://g.page/r/test/review")
   expect(t.kop).toBe("Vraag Test Klant hoe het bevalt")
   expect(decodeURIComponent(t.bericht!.href)).toContain("https://g.page/r/test/review")
+})
+
+test("klaar zonder factuur en akkoord zonder dag staan op de lijst", () => {
+  const ja = { ...offerte("2026-12-01")[0], rond: true }
+  const factuur = { id: "f", soort: "Factuur" as const, nummer: "F-1", bedrag: 2000, datum: "2026-12-20" }
+  const klaar = (meer: Partial<Klant>) => dagtaken([klant("a", "Test Klant", { fase: "Opgeleverd", ...meer })], LEEG, NU)
+  expect(klaar({ stukken: [ja, factuur] })).toMatchObject([{ soort: "klaar", wat: "€ 3.000 staat nog niet op een factuur" }])
+  expect(klaar({ stukken: [ja, { ...factuur, bedrag: 5000 }] })).toEqual([])
+  expect(klaar({ stukken: [{ ...ja, archief: true }] })).toEqual([])
+  expect(klaar({ fase: "Uitvoering", stukken: [ja] })).toEqual([])
+
+  const akkoord = klant("b", "Test Akkoord", { fase: "Akkoord", stukken: [ja] })
+  expect(dagtaken([akkoord], LEEG, NU).map((t) => t.soort)).toEqual(["plannen"])
+  expect(dagtaken([akkoord], { aanvragen: [], planning: [{ id: "p", datum: "2027-01-11", wat: "Test Akkoord: start klus" }] }, NU)).toEqual([])
+  expect(dagtaken([{ ...akkoord, volgende: "Bellen", opvolgen: "2027-01-04" }], LEEG, NU)).toEqual([])
+})
+
+test("een offerte laat zien of de klant hem opende", () => {
+  const s = { link: "x", datum: "2027-01-02" }
+  expect(geopend(s, "2027-01-05")).toBe("nog niet geopend")
+  expect(geopend({ ...s, bekeken: "2027-01-05T09:00:00Z" }, "2027-01-05")).toBe("vandaag geopend")
+  expect(geopend({ ...s, bekeken: "2027-01-03T23:30:00Z" }, "2027-01-05")).toBe("geopend op 4 januari")
+  // Van oudere offertes en offertes zonder link weten we het niet.
+  expect(geopend({ ...s, datum: "2026-12-20" }, "2027-01-05")).toBe("")
+  expect(geopend({ datum: "2027-01-02" }, "2027-01-05")).toBe("")
 })
 
 test("bericht: mobiel via WhatsApp, vast nummer via mail, anders niets", () => {

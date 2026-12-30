@@ -17,7 +17,7 @@ import { geldOverzicht, geldPerMaand, plusDagen, vandaagNL } from "@/lib/crm/ove
 import { agendaVan, bundelFacturen, conceptenVan, dagtaken, type Dagtaak } from "@/lib/crm/werkdag"
 import { aanvraagKlaar, aanvraagNaarKlant } from "./acties"
 import { stapGedaan, stukHerinnerd, zetFase, zetStap } from "./klanten/acties"
-import { offerteGevraagd, stapMorgen } from "./werk-acties"
+import { alGefactureerd, offerteGevraagd, planKlus, stapMorgen } from "./werk-acties"
 
 // Het overzicht naar Nicks Master UI Prompt (24 dec 2026): wat op hem wacht, wat klaarligt om te
 // versturen, en hoe het werk ervoor staat. Elk getal wordt uitgerekend uit de klantkaarten.
@@ -27,7 +27,7 @@ export const dynamic = "force-dynamic"
 // De oude tabbladen van het dashboard (?tab=) zijn eigen onderdelen geworden.
 const OUD: Record<string, string> = { klanten: "/dashboard/aanvragen", geld: "/dashboard/geld", social: "/dashboard/social", links: "/dashboard/links" }
 
-const wanneer = (t: Dagtaak) => (t.soort === "offerte" ? "Geen antwoord" : t.soort === "stil" ? "Stil" : t.laat > 0 ? `${t.laat} ${t.laat === 1 ? "dag" : "dagen"} te laat` : t.soort === "aanvraag" ? "Nieuw" : "Vandaag")
+const wanneer = (t: Dagtaak) => (t.soort === "offerte" ? "Geen antwoord" : t.soort === "stil" ? "Stil" : t.soort === "klaar" ? "Klus klaar" : t.soort === "plannen" ? "Akkoord" : t.laat > 0 ? `${t.laat} ${t.laat === 1 ? "dag" : "dagen"} te laat` : t.soort === "aanvraag" ? "Nieuw" : "Vandaag")
 /** Hele euro's: hier gaat het om de grote lijn, de centen staan bij de offerte. */
 const euro = (n: number) => `€\u00a0${Math.round(n).toLocaleString("nl-NL")}`
 const uur = (n: number) => `${n.toLocaleString("nl-NL", { maximumFractionDigits: 1 })} uur`
@@ -49,6 +49,14 @@ function Knoppen({ t }: { t: Dagtaak }) {
       {t.soort === "offerte" && <Doe actie={offerteGevraagd.bind(null, id, 1)} klaar="Staat morgen weer klaar" className="link">Morgen</Doe>}
       {t.soort === "aanvraag" && <Doe actie={aanvraagNaarKlant.bind(null, t.doel!)}>Maak klant</Doe>}
       {t.soort === "aanvraag" && <Doe actie={aanvraagKlaar.bind(null, t.doel!, true)} klaar="Aanvraag afgehandeld" className="link">Wordt niets</Doe>}
+      {t.soort === "klaar" && <Link href={t.href} className="knop">Factuur maken</Link>}
+      {t.soort === "klaar" && <Doe actie={alGefactureerd.bind(null, id)} klaar="Van de lijst. De offerte staat in het archief" className="link">Al gefactureerd</Doe>}
+      {t.soort === "plannen" && (
+        <Venster knop="Dag kiezen" titel={`Klus van ${t.naam} inplannen`} uitleg="Hij komt in je agenda en de klant staat op Gepland." actie={planKlus.bind(null, id)}>
+          <label className="heel">Eerste werkdag<input name="datum" type="date" required defaultValue={plusDagen(vandaagNL(), 7)} /></label>
+        </Venster>
+      )}
+      {t.soort === "plannen" && <Doe actie={zetFase.bind(null, id, "Gepland")} klaar="Staat op gepland" className="link">Is al gepland</Doe>}
       {t.soort === "factuur" && <Link href={t.href} className="knop">Herinnering maken</Link>}
       {t.soort === "factuur" && t.doel && <Doe actie={stukHerinnerd.bind(null, id, t.doel!, true)} klaar="Genoteerd als herinnerd" className="link">Al herinnerd</Doe>}
     </>
