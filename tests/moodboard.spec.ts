@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs"
 import { jsPDF } from "jspdf"
 import { expect, test, type Page } from "./fixtures"
 import { KOEKJE, maakKoekje } from "../src/lib/eigenaar"
+import { isHoop, isRaster, raster } from "../src/components/moodboard/raster"
+import type { Stuk } from "../src/components/moodboard/bewaar"
 import { alsTekst, schoneAntwoorden } from "../src/lib/data/moodboard-vragen"
 
 // /moodboard: foto's en notities op een canvas, bewaard in de browser, en als één JPG verstuurd.
@@ -37,6 +39,75 @@ test("moodboard: verslepen en notitie blijven bewaard na herladen", async ({ pag
   await page.reload()
   await expect(page.locator(".mb-foto")).toHaveCount(2)
   await expect(page.getByRole("group", { name: "Notitie: Poort zonder kier" })).toBeVisible()
+})
+
+const foto = (i: number, x: number, y: number, a = 1.6): Stuk => ({ id: `f${i}`, soort: "foto", x, y, b: 240 * a, h: 240, naam: "", beeld: new Blob() })
+const VLAK = { b: 1150, h: 520 }
+
+test("raster: een hoop of een lange sliert wordt een vlak zonder overlap, met de foto's in hun eigen vorm", () => {
+  const vormen = [1.6, 1.6, 0.56, 1.33, 0.75, 1.78, 1.6, 1.5, 1.6, 0.6, 1.33, 1.6, 1.6, 0.5, 2.4]
+  for (const bord of [vormen.map((a, i) => foto(i, 0, i * 260, a)), vormen.map((a, i) => foto(i, i * 6, i * 4, a))]) {
+    expect(isHoop(bord, VLAK)).toBe(true)
+    const net = raster(bord, VLAK)
+    expect(isHoop(net, VLAK)).toBe(false)
+    expect(isRaster(net)).toBe(true)
+    net.forEach((s, i) => expect(s.b / s.h).toBeCloseTo(vormen[i], 5))
+    for (const a of net) for (const b of net) if (a.id !== b.id) expect(a.x + a.b <= b.x + 0.01 || b.x + b.b <= a.x + 0.01 || a.y + a.h <= b.y + 0.01 || b.y + b.h <= a.y + 0.01).toBe(true)
+    // elke rij even breed
+    const rand = Math.max(...net.map((s) => s.x + s.b))
+    for (const y of new Set(net.map((s) => s.y))) expect(Math.max(...net.filter((s) => s.y === y).map((s) => s.x + s.b))).toBeCloseTo(rand, 3)
+  }
+})
+
+test("raster: wat iemand netjes neerlegde blijft liggen, en een notitie gaat met haar foto mee", () => {
+  const collage = [foto(1, 0, 0), foto(2, 350, 40), foto(3, 100, 220)] // een beetje over elkaar mag
+  expect(isHoop(collage, VLAK)).toBe(false)
+  expect(isRaster(collage)).toBe(false)
+  const notitie: Stuk = { id: "n", soort: "notitie", x: 20, y: 540, b: 200, h: 58, tekst: "Deze!" }
+  const net = raster([foto(1, 0, 0), foto(2, 0, 260), foto(3, 0, 520), notitie], VLAK)
+  const [op, n] = [net[2], net[3]]
+  expect(n.x > op.x && n.x < op.x + op.b && n.y > op.y && n.y < op.y + op.h).toBe(true)
+  expect(raster([notitie], VLAK)).toEqual([notitie])
+})
+
+test("moodboard: foto's die één voor één komen vormen een raster, en Ordenen legt een hoop recht", async ({ page }) => {
+  await page.goto("/moodboard")
+  await expect(page.locator(".mb-leeg")).toBeVisible()
+  for (let i = 1; i <= 6; i++) {
+    await page.locator('.mb-balk input[type="file"]').setInputFiles({ name: `${i}.png`, mimeType: "image/png", buffer: PNG })
+    await expect(page.locator(".mb-foto")).toHaveCount(i)
+  }
+  const plekken = () => page.locator(".mb-foto").evaluateAll((l) => l.map((e) => [e.getBoundingClientRect(), e.closest(".mb-bord")!.getBoundingClientRect()]).map(([r, b]) => [Math.round(r.x - b.x), Math.round(r.y - b.y)]))
+  const net = await plekken()
+  expect(new Set(net.map((p) => p[0])).size).toBeGreaterThan(1)
+  const eerste = page.locator(".mb-foto").first()
+  await eerste.focus()
+  for (let i = 0; i < 5; i++) await page.keyboard.press("Shift+ArrowRight")
+  const scheef = await plekken()
+  expect(scheef).not.toEqual(net)
+  await page.getByRole("button", { name: "Ordenen" }).click()
+  expect(await plekken()).toEqual(net)
+  await page.getByRole("button", { name: "Leg terug zoals het lag" }).click()
+  await expect(page.getByRole("button", { name: "Leg terug zoals het lag" })).toHaveCount(0)
+  expect(await plekken()).not.toEqual(net)
+})
+
+test("moodboard: volledig scherm vult het venster, je kunt er verder werken, en Escape of Sluiten sluit het", async ({ page }) => {
+  await metTweeFotos(page)
+  const klein = (await page.locator(".mb-bord").boundingBox())!
+  const dicht = () => page.evaluate(() => [document.querySelectorAll("[inert]").length, document.documentElement.style.overflow])
+  const vooraf = await dicht()
+  for (const sluit of [() => page.keyboard.press("Escape"), () => page.getByRole("button", { name: "Sluiten", exact: true }).click()]) {
+    await page.getByRole("button", { name: "Volledig scherm" }).click()
+    await expect.poll(async () => (await page.locator(".mb-werk").boundingBox())!.height).toBeGreaterThanOrEqual(await page.evaluate(() => innerHeight))
+    expect((await page.locator(".mb-bord").boundingBox())!.width).toBeGreaterThan(klein.width)
+    await page.locator(".mb-foto").first().focus()
+    await page.keyboard.press("ArrowRight")
+    await sluit()
+    await expect.poll(async () => (await page.locator(".mb-bord").boundingBox())!.width).toBe(klein.width)
+    expect(await dicht()).toEqual(vooraf)
+  }
+  await expect(page.locator(".mb-foto")).toHaveCount(2)
 })
 
 test("moodboard: weghalen met het toetsenbord en terugzetten", async ({ page }) => {

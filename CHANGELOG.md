@@ -7,6 +7,7 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Nog niet uitgebracht
 
+- **30 dec 2026 · Moodboard ligt vanzelf netjes** (Nick: "ook als klant alles op een hoop gooit"): foto's komen in een raster dat het canvas vult. Een oud bord dat een hoop of een lange sliert is, wordt bij het openen rechtgelegd. Wat iemand zelf neerlegde blijft liggen; de knop Ordenen legt alles recht, en terugzetten kan. Nieuw: het moodboard op volledig scherm.
 - **30 dec 2026 · Niets blijft liggen**:
   - Klus klaar maar nog geen factuur, en akkoord maar nog geen dag: allebei staan ze nu vanzelf in je takenlijst.
   - Bij een offerte met een link zie je of en wanneer de klant hem voor het eerst opende. Als je zelf kijkt, telt dat niet.

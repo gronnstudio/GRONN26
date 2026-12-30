@@ -113,7 +113,21 @@
   .mb-kop { grid-template-columns: 1fr 1fr; align-items: end; }
   .mb-stuur { grid-template-columns: 1fr 1fr; }
 }
-@media (min-width: 768px) { .mb-online { margin-left: auto; } }
-/* drie knoppen naast elkaar op de telefoon */
+@media (min-width: 768px) { .mb-volknop { margin-left: auto; } }
+/* de knoppen passen op de telefoon in twee rijen */
 @media (max-width: 479px) { .mb-balk { gap: 8px; } .mb-balk .ls-knop { padding-inline: 13px; font-size: 13px; } .mb-woord { display: none; } }
 .mb-woord { white-space: pre; }
+
+/* Volledig scherm (Nick, 30 dec 2026): alleen de knoppen, het canvas en de meldingen. */
+.mb-werk[data-vol] {
+  --papier: #f8f9fa; --papier-inkt: #212529;
+  position: fixed; inset: 0; z-index: 2147483000; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; height: 100dvh;
+  padding: calc(12px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px, env(safe-area-inset-left)); background: var(--grond);
+  .mb-balk { margin-top: 0; }
+  .mb-vak { flex: 1; min-height: 0; width: 100% !important; max-width: 100%; margin-top: 12px; }
+  .mb-bord { height: 100% !important; }
+  .mb-hoek { display: none; }
+  .mb-zoom { right: 12px; }
+  .mb-stand { margin-top: 0; }
+}
+@media (max-width: 479px) { .mb-werk[data-vol] .mb-balk { gap: 6px; } .mb-werk[data-vol] .mb-balk .ls-knop { padding-inline: 11px; } }

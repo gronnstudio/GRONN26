@@ -11,6 +11,7 @@ import { bewaarFilm, leesBord, leesLaatste, ruimFilmsOp, schrijfBord, wordtOnlin
 import { isPdf, MAX_PAGINAS, pdfPaginas } from "./pdf"
 import type { Antwoorden } from "@/lib/data/moodboard-vragen"
 import { Vragen } from "./vragen"
+import { isHoop, isRaster, raster } from "./raster"
 import { DEEL, isVideo, MAX_MINUTEN, MAX_VIDEOS, maakVideo, NietGelukt } from "./video"
 import { adresVan, haalFilm, haalOp, sleutelUitAdres, zetOnline } from "./online"
 import "./moodboard.css"
@@ -24,6 +25,10 @@ const STAPPEN = [
 
 const MAX_STUKKEN = 60
 const MIN_B = 80
+/** Rand om het canvas, en boven en onder ruimte voor de knoppen die erop liggen. */
+const RAND = 24
+const BALK = 64
+const vlakVan = (el: HTMLElement) => ({ b: el.clientWidth - RAND * 2, h: el.clientHeight - BALK * 2 })
 const klem = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
 const nieuw = () => crypto.randomUUID()
 
@@ -51,6 +56,7 @@ export function Moodboard() {
   const [zicht, setZicht] = useState<Zicht>({ x: 0, y: 0, z: 1 })
   const [melding, setMelding] = useState<L | null>(null)
   const [weg, setWeg] = useState<{ stuk: Stuk; plek: number } | null>(null)
+  const [verlegd, setVerlegd] = useState<Stuk[] | null>(null) // hoe het lag voor het raster
   const [bezig, setBezig] = useState(false)
   const [link, setLink] = useState<OnlineLink | null>(null)
   const [antwoorden, setAntwoorden] = useState<Antwoorden>({})
@@ -61,6 +67,8 @@ export function Moodboard() {
   const [sleept, setSleept] = useState(false)
   const bord = useRef<HTMLDivElement>(null)
   const vak = useRef<HTMLDivElement>(null)
+  const werk = useRef<HTMLDivElement>(null)
+  const [vol, setVol] = useState(false)
   const linkVak = useRef<HTMLDivElement>(null)
   const kiezer = useRef<HTMLInputElement>(null)
   const wijzers = useRef(new Map<number, { x: number; y: number }>())
@@ -77,9 +85,8 @@ export function Moodboard() {
     const el = bord.current
     if (!el || !lijst.length) return
     const o = omvang(lijst)
-    const rand = 24
-    const balk = 64 // boven en onder ruimte voor de knoppen die op het canvas liggen
-    const z = klem(Math.min((el.clientWidth - rand * 2) / o.b, (el.clientHeight - balk * 2) / o.h), 0.1, 1.2)
+    const v = vlakVan(el)
+    const z = klem(Math.min(v.b / o.b, v.h / o.h), 0.1, 1.2)
     setZicht({ z, x: (el.clientWidth - o.b * z) / 2 - o.x * z, y: (el.clientHeight - o.h * z) / 2 - o.y * z })
   }, [])
 
@@ -94,6 +101,33 @@ export function Moodboard() {
     })
   }, [])
 
+  /** Een hoop komt vanzelf in het raster; wat iemand met zorg neerlegde blijft liggen. */
+  const nietOpEenHoop = useCallback((l: Stuk[]) => {
+    const v = vlakVan(bord.current!)
+    const hoop = isHoop(l, v)
+    setVerlegd(hoop ? l : null)
+    return hoop ? raster(l, v) : l
+  }, [])
+  function ordenen() {
+    const l = raster(stukken, vlakVan(bord.current!))
+    setVerlegd(stukken)
+    setMelding(null)
+    setWeg(null)
+    setStukken(l)
+    setGekozen(null)
+    allesTonen(l)
+  }
+  function legTerug() {
+    const oud = new Map(verlegd?.map((s) => [s.id, s]))
+    const l = stukken.map((s) => {
+      const o = oud.get(s.id)
+      return o ? { ...s, x: o.x, y: o.y, b: o.b, h: o.h } : s
+    })
+    setStukken(l)
+    setVerlegd(null)
+    allesTonen(l)
+  }
+
   /* ---------- bewaren in de browser ---------- */
   useEffect(() => {
     async function begin() {
@@ -101,7 +135,8 @@ export function Moodboard() {
       const los = await leesBord("los").catch(() => undefined)
       const sleutel = uitAdres ?? (los?.stukken.length || Object.values(los?.antwoorden ?? {}).some(Boolean) ? null : await leesLaatste().catch(() => undefined))
       const hier = sleutel ? await leesBord(sleutel).catch(() => undefined) : undefined
-      const toon = (l: Stuk[], a: Antwoorden = {}, bij: OnlineLink | null, vuil: boolean) => {
+      const toon = (ruw: Stuk[], a: Antwoorden = {}, bij: OnlineLink | null, vuil: boolean) => {
+        const l = nietOpEenHoop(ruw)
         setAntwoorden(a)
         setStukken(l) // tot hier is het bord nog niet te bewerken, dus er gaat niets verloren
         setLink(bij)
@@ -126,7 +161,7 @@ export function Moodboard() {
     const anders = () => sleutelUitAdres() && location.reload()
     window.addEventListener("hashchange", anders)
     return () => window.removeEventListener("hashchange", anders)
-  }, [allesTonen])
+  }, [allesTonen, nietOpEenHoop])
 
   const vuil = link !== null && (stukken !== schoon?.stukken || antwoorden !== schoon.antwoorden)
 
@@ -178,13 +213,14 @@ export function Moodboard() {
     setOnline("bezig")
     const daar = await haalOp(link.sleutel, stukken).catch(() => null)
     if (!daar || daar === "weg") return setOnline("botst")
-    setStukken(daar.stukken)
+    const l = nietOpEenHoop(daar.stukken)
+    setStukken(l)
     setAntwoorden(daar.antwoorden)
-    setSchoon(daar)
+    setSchoon({ stukken: l, antwoorden: daar.antwoorden })
     setLink(daar.link)
     setGekozen(null)
     setOnline("rust")
-    allesTonen(daar.stukken)
+    allesTonen(l)
   }
 
   async function kopieer() {
@@ -263,8 +299,14 @@ export function Moodboard() {
           x += b + tussen
           return s
         })
-        const samen = [...oud, ...erbij]
-        setStukken((l) => [...l, ...erbij])
+        // Heeft niemand iets verschoven, dan verdeelt het raster alles opnieuw.
+        const los = [...oud, ...erbij]
+        const net = !oud.some((s) => s.soort !== "notitie") || isRaster(oud)
+        if (net) setVerlegd(null)
+        const samen = net ? raster(los, vlakVan(el)) : nietOpEenHoop(los)
+        const plek = new Map(samen.map((s) => [s.id, s]))
+        // Wat er tijdens het laden bij kwam (een notitie) blijft staan.
+        setStukken((l) => [...l.map((s) => ({ ...s, ...(({ x, y, b, h }) => ({ x, y, b, h }))(plek.get(s.id) ?? s) })), ...samen.slice(oud.length)])
         setGekozen(null)
         allesTonen(samen)
       }
@@ -273,7 +315,7 @@ export function Moodboard() {
       else if (mis) setMelding({ nl: "Niet elk bestand kon worden geopend. Gebruik een foto, schermafbeelding, video of pdf zonder wachtwoord.", en: "Not every file could be opened. Use a photo, a screenshot, a video or a PDF without a password." })
       else if (langePdf) setMelding({ nl: `Van een pdf komen de eerste ${MAX_PAGINAS} pagina's op het bord. Heb je een latere pagina nodig, maak daar dan een schermafbeelding van.`, en: `The first ${MAX_PAGINAS} pages of a PDF are placed on the board. If you need a later page, take a screenshot of it.` })
     },
-    [allesTonen],
+    [allesTonen, nietOpEenHoop],
   )
 
   function voegNotitieToe() {
@@ -447,6 +489,44 @@ export function Moodboard() {
     bewaarMaat()
   }
 
+  /* ---------- volledig scherm ---------- */
+  // Het werkblad ligt over de hele pagina; waar het kan gaat ook de balk van de browser weg (niet op een iPhone).
+  useEffect(() => {
+    const el = werk.current
+    if (!vol || !el) return
+    const ernaast: HTMLElement[] = []
+    for (let e: HTMLElement = el; e !== document.body && e.parentElement; e = e.parentElement)
+      for (const b of e.parentElement.children) if (b !== e && b instanceof HTMLElement && !b.inert) ernaast.push(b)
+    ernaast.forEach((b) => (b.inert = true))
+    const root = document.documentElement
+    const rol = root.style.overflow
+    root.style.overflow = "hidden"
+    const uit = () => !document.fullscreenElement && setVol(false)
+    const esc = (e: globalThis.KeyboardEvent) => e.key === "Escape" && !(e.target as Element).closest?.("textarea") && setVol(false)
+    void el.requestFullscreen?.().catch(() => {})
+    document.addEventListener("fullscreenchange", uit)
+    document.addEventListener("keydown", esc)
+    return () => {
+      document.removeEventListener("fullscreenchange", uit)
+      document.removeEventListener("keydown", esc)
+      ernaast.forEach((b) => (b.inert = false))
+      root.style.overflow = rol
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
+    }
+  }, [vol])
+  // Bij openen en sluiten verandert het canvas van maat: dan weer alles in beeld.
+  useEffect(() => {
+    const el = bord.current
+    if (!vol || !el) return
+    const pas = () => allesTonen(nu.current.stukken)
+    const kijk = new ResizeObserver(pas)
+    kijk.observe(el)
+    return () => {
+      kijk.disconnect()
+      requestAnimationFrame(pas)
+    }
+  }, [vol, allesTonen])
+
   /* ---------- een gekozen stuk ---------- */
   const stuk = stukken.find((s) => s.id === gekozen)
 
@@ -503,10 +583,12 @@ export function Moodboard() {
 
   const maakBeeld = useCallback(() => {
     // de notitie op het scherm bepaalt haar hoogte, dus die lezen we daar
+    const el = bord.current!
     const lijst = nu.current.stukken
       .filter((s) => s.soort !== "notitie" || s.tekst.trim())
-      .map((s) => (s.soort === "notitie" ? { ...s, h: bord.current?.querySelector<HTMLElement>(`[data-stuk="${s.id}"]`)?.offsetHeight ?? s.h } : s))
-    return tekenBord(lijst, getComputedStyle(bord.current!).fontFamily)
+      .map((s) => (s.soort === "notitie" ? { ...s, h: el.querySelector<HTMLElement>(`[data-stuk="${s.id}"]`)?.offsetHeight ?? s.h } : s))
+    const v = { b: 1500, h: 1000 }
+    return tekenBord(isHoop(lijst, v) ? raster(lijst, v) : lijst, getComputedStyle(el).fontFamily)
   }, [])
 
   const leeg = geladen && !stukken.length
@@ -527,12 +609,16 @@ export function Moodboard() {
         </p>
       </header>
 
+      <div className="mb-werk" ref={werk} data-vol={vol || undefined}>
       <div className="mb-balk" role="toolbar" aria-label={t({ nl: "Moodboard maken", en: "Make a moodboard" })}>
         <button type="button" className="ls-knop ls-knop-actie" onClick={() => kiezer.current?.click()} disabled={bezig || !geladen}>
           <T t={bezig ? { nl: "Laden", en: "Loading" } : { nl: "Foto, video of pdf", en: "Photo, video or PDF" }} />
         </button>
         <button type="button" className="ls-knop ls-knop-lijn" onClick={voegNotitieToe} disabled={!geladen}>
           <T t={{ nl: "Notitie", en: "Note" }} />
+        </button>
+        <button type="button" className="ls-knop ls-knop-lijn mb-volknop" onClick={() => setVol(!vol)}>
+          <T t={vol ? { nl: "Sluiten", en: "Close" } : { nl: "Volledig scherm", en: "Full screen" }} />
         </button>
         <button type="button" className="ls-knop ls-knop-lijn mb-online" onClick={() => void bewaarOnline()} disabled={online === "bezig" || !geladen || (!stukken.length && !Object.values(antwoorden).some((a) => a.trim()))}>
           <span>
@@ -658,6 +744,9 @@ export function Moodboard() {
             <button type="button" className="mb-tekstknop" onClick={() => allesTonen(stukken)}>
               <T t={{ nl: "Alles tonen", en: "Show all" }} />
             </button>
+            <button type="button" className="mb-tekstknop" onClick={ordenen}>
+              <T t={{ nl: "Ordenen", en: "Tidy up" }} />
+            </button>
           </div>
         ) : null}
 
@@ -698,6 +787,11 @@ export function Moodboard() {
             <T t={weg.stuk.soort === "video" ? { nl: "Video weggehaald.", en: "Video removed." } : weg.stuk.soort === "foto" ? { nl: "Foto weggehaald.", en: "Photo removed." } : { nl: "Notitie weggehaald.", en: "Note removed." }} />{" "}
             <button type="button" onClick={zetTerug}><T t={{ nl: "Zet terug", en: "Put back" }} /></button>
           </>
+        ) : verlegd ? (
+          <>
+            <T t={{ nl: "Alles ligt netjes naast elkaar.", en: "Everything is laid out side by side." }} />{" "}
+            <button type="button" onClick={legTerug}><T t={{ nl: "Leg terug zoals het lag", en: "Put it back as it was" }} /></button>
+          </>
         ) : !geladen ? (
           <T t={{ nl: "Moodboard openen", en: "Opening moodboard" }} />
         ) : !link ? (
@@ -707,6 +801,7 @@ export function Moodboard() {
         ) : (
           <T t={{ nl: "Je moodboard staat online.", en: "Your moodboard is online." }} />
         )}
+      </div>
       </div>
       {link ? (
         <div className="mb-link" ref={linkVak}>
