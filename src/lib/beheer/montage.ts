@@ -2,6 +2,8 @@
 // doen"): een lijst beelden op volgorde. De browser maakt er de video of de carrousel van
 // (src/app/dashboard/studio/[id]/maken.ts). Dit bestand werkt in de browser en op de server.
 
+import type { Soort } from "./instagram-cijfers"
+
 export type Beeld = {
   id: string
   /** een beeld met alleen tekst heeft geen bestand */
@@ -63,4 +65,17 @@ export function schoonBeelden(ruw: unknown): Beeld[] {
     const tot = getal(x.tot)
     return [{ id: String(x.id ?? "").slice(0, 40), soort, pad: soort === "tekst" ? "" : pad, van, tot: tot > van ? tot : soort === "video" ? 0 : STIL, tekst: String(x.tekst ?? "").trim().slice(0, 300) }]
   })
+}
+
+/** Eén foto heeft geen script en één opname; de opening is de tekst op de foto. En nergens "Beeld 1:" voor een regel. */
+export function passend(vorm: Soort, t: { script: string; opnames: string }) {
+  const kaal = (x: string) => x.replace(/^[ \t]*(?:[-*•][ \t]*)?(?:beeld|slide|foto|shot|kaart)[ \t]*\d+[ \t]*(?:\([^)\n]*\)[ \t]*)?[:.)–—-][ \t]*/gim, "")
+  return vorm === "Foto" ? { script: "", opnames: kaal(t.opnames).trim().split("\n")[0] } : { script: kaal(t.script), opnames: kaal(t.opnames) }
+}
+
+/** De montage in een andere vorm: dezelfde opnames, met de nieuwe tekst op volgorde erop. */
+export function montageVoor(vorm: Soort, m: Montage, hook: string, script: string): Montage {
+  const tekst = vorm === "Foto" ? [hook] : [hook, ...script.split("\n")].map((t) => t.trim()).filter(Boolean)
+  const beelden = vorm === "Foto" ? m.beelden.filter((b) => b.pad).slice(0, 1) : m.beelden
+  return { ...m, klaar: [], beelden: beelden.map((b, i) => ({ ...b, tekst: (tekst[i] ?? "").slice(0, 300) })).filter((b) => b.pad || b.tekst) }
 }

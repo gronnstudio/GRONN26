@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
-import { MAX_BEELDEN, MAX_KIJK, isVideo, mediaPad, legeMontage, schoonBeelden, type Beeld, type Bestand, type Gezicht, type Kijk } from "@/lib/beheer/montage"
+import { MAX_BEELDEN, MAX_KIJK, isVideo, mediaPad, montageVoor, legeMontage, schoonBeelden, type Beeld, type Bestand, type Gezicht, type Kijk } from "@/lib/beheer/montage"
 import { nieuweId } from "@/lib/beheer/stand"
 import { BREIN, FASEN, VORMEN, bedenkWeek, breinVan, leesStudio, monteerPost, schrijfElders, schrijfPost, vindGezichten, vragenVan, vrijeDagen, vulIn, wijzigStudio, type Fase, type StudioPost } from "@/lib/beheer/studio"
 import { lijstBestanden } from "@/lib/crm/opslag"
@@ -66,14 +66,36 @@ export async function bewaarPost(id: string, d: FormData) {
   const idee = tekst(d, "idee", 1000)
   if (!idee) return "Het idee mag niet leeg zijn."
   const datum = tekst(d, "datum", 10)
-  return wijzigPost(id, (p) => {
+  let oud: StudioPost | undefined
+  const mis = await wijzigPost(id, (p) => {
     p.idee = idee
-    p.vorm = VORMEN.find((v) => v === d.get("vorm")) ?? p.vorm
     p.hook = tekst(d, "eigen", 200) || tekst(d, "hook", 200)
     p.script = tekst(d, "script", 5000)
     p.opnames = tekst(d, "opnames", 3000)
     p.caption = tekst(d, "caption", 2200)
     p.datum = /^\d{4}-\d{2}-\d{2}$/.test(datum) ? datum : ""
+    const vorm = VORMEN.find((v) => v === d.get("vorm"))
+    oud = undefined
+    if (!vorm || vorm === p.vorm) return
+    oud = { ...p }
+    p.vorm = vorm
+    p.oudeVorm = p.caption || p.script ? (p.oudeVorm ?? oud.vorm) : undefined
+    if (p.oudeVorm === vorm) p.oudeVorm = undefined
+    if (p.caption || p.script || p.hook || p.montage?.beelden.length) p.vorige = { vorm: oud.vorm, hook: p.hook, hooks: p.hooks, script: p.script, opnames: p.opnames, caption: p.caption, montage: p.montage }
+    p.elders = undefined
+    if (p.montage) p.montage = montageVoor(vorm, p.montage, p.hook, p.script)
+  })
+  const { oudeVorm: was } = (await leesStudio()).posts.find((x) => x.id === id) ?? {}
+  if (mis || !oud || !was) return mis
+  // Een andere vorm met tekst erin: Claude schrijft alles om, je eigen opening blijft staan.
+  const { hook } = oud
+  const vorm = VORMEN.find((v) => v === d.get("vorm"))!
+  const uit = await schrijfPost({ ...oud, vorm }, breinVan(await leesStudio()), "", false, was)
+  // Lukt het niet, dan zegt het blad zelf dat de tekst nog van de oude vorm is.
+  if (typeof uit === "string") return uit
+  return wijzigPost(id, (p) => {
+    Object.assign(p, uit, { oudeVorm: undefined, hook: hook || uit.hooks[0], hooks: [...new Set([hook, ...uit.hooks])].filter(Boolean).slice(0, 3) })
+    if (p.montage) p.montage = montageVoor(vorm, p.montage, p.hook, p.script)
   })
 }
 
@@ -97,11 +119,13 @@ export async function laatSchrijven(id: string, d: FormData) {
   const s = await leesStudio()
   const p = s.posts.find((x) => x.id === id)
   if (!p) return WEG
-  const uit = await schrijfPost(p, breinVan(s), opmerking, d.get("wat") === "opening" && Boolean(p.caption || p.script))
+  const opening = d.get("wat") === "opening" && Boolean(p.caption || p.script)
+  const uit = await schrijfPost(p, breinVan(s), opmerking, opening, opening ? undefined : p.oudeVorm)
   if (typeof uit === "string") return uit
   return wijzigPost(id, (nu) => {
     if (nu.caption || nu.script || nu.hook) nu.vorige = { hook: nu.hook, hooks: nu.hooks, script: nu.script, opnames: nu.opnames, caption: nu.caption }
     Object.assign(nu, uit, { hook: uit.hooks[0] })
+    if (!opening) nu.oudeVorm = undefined
     if (nu.fase === "Idee") nu.fase = "Script"
   })
 }
@@ -109,14 +133,16 @@ export async function laatSchrijven(id: string, d: FormData) {
 export async function zetVorigeTerug(id: string) {
   await wijzigPost(id, (p) => {
     if (!p.vorige) return
-    const { hook, hooks, script, opnames, caption } = p
-    Object.assign(p, p.vorige, { vorige: { hook, hooks, script, opnames, caption } })
+    const { hook, hooks, script, opnames, caption, vorm, montage } = p
+    const anders = p.vorige.vorm && p.vorige.vorm !== vorm
+    Object.assign(p, p.vorige, { vorige: { hook, hooks, script, opnames, caption, ...(anders && { vorm, montage }) } })
+    if (anders) p.elders = p.oudeVorm = undefined
   })
 }
 
 /** Bewaart de lijst beelden terwijl Nick eraan werkt; het scherm heeft hem al. */
 export async function bewaarMontage(id: string, beelden: Beeld[], geluid: boolean) {
-  return wijzigPost(id, (p) => void (p.montage = { ...(p.montage ?? legeMontage()), beelden: schoonBeelden(beelden), geluid: geluid === true }), true)
+  return wijzigPost(id, (p) => void (p.montage = { ...(p.montage ?? legeMontage()), beelden: schoonBeelden(beelden).slice(0, p.vorm === "Foto" ? 1 : MAX_BEELDEN), geluid: geluid === true }), true)
 }
 
 /** De gemaakte video of carrousel staat in de opslag. */

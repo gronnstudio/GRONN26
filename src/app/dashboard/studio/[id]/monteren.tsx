@@ -18,6 +18,7 @@ const nieuw = (soort: Beeld["soort"], pad = "", tekst = ""): Beeld => ({ id: cry
 
 export function Monteren({ id, vorm, begin, hook, script }: { id: string; vorm: Soort; begin: Montage; hook: string; script: string }) {
   const reel = vorm === "Reel"
+  const enkel = vorm === "Foto"
   const [beelden, setBeelden] = useState(begin.beelden)
   const [geluid, setGeluid] = useState(begin.geluid)
   const [klaar, setKlaar] = useState<{ adres: string; naam: string; bestand?: File }[]>(begin.klaar.map((p) => ({ adres: adres(p), naam: p.split("/").pop()! })))
@@ -54,7 +55,7 @@ export function Monteren({ id, vorm, begin, hook, script }: { id: string; vorm: 
   }, [])
 
   const pas = (wie: string, w: Partial<Beeld>) => setBeelden((l) => l.map((b) => (b.id === wie ? { ...b, ...w } : b)))
-  const erbij = (l: Beeld[]) => setBeelden((oud) => [...oud, ...l].slice(0, MAX_BEELDEN))
+  const erbij = (l: Beeld[]) => setBeelden((oud) => (enkel ? l.slice(-1).map((b) => ({ ...b, tekst: oud[0]?.tekst || hook })) : [...oud, ...l].slice(0, MAX_BEELDEN)))
   const schuif = (i: number, naar: number) =>
     setBeelden((l) => {
       const uit = [...l]
@@ -112,7 +113,7 @@ export function Monteren({ id, vorm, begin, hook, script }: { id: string; vorm: 
     doe("Je gezicht op de goede hoogte zetten", async (vooraf) => {
       open.current?.() // eerst de lijst zelf bewaren, niet pas straks
       const waar = await gezichten(vooraf)
-      const deel = (d: number) => setBezig({ wat: reel ? "De video maken" : "De beelden maken", deel: d })
+      const deel = (d: number) => setBezig({ wat: reel ? "De video maken" : enkel ? "De foto maken" : "De beelden maken", deel: d })
       deel(0)
       let bestanden: File[]
       if (reel) {
@@ -127,7 +128,7 @@ export function Monteren({ id, vorm, begin, hook, script }: { id: string; vorm: 
       for (const b of bestanden) paden.push((await upload(`media/${b.name}`, b, { access: "private", handleUploadUrl: "/api/media", contentType: b.type, multipart: b.size > 10_000_000 })).pathname)
       const mis = await bewaarKlaar(id, paden)
       if (mis) throw new NietGelukt(mis)
-      meld(reel ? "Je video is klaar" : "Je beelden zijn klaar")
+      meld(reel ? "Je video is klaar" : enkel ? "Je foto is klaar" : "Je beelden zijn klaar")
     })
 
   async function deel() {
@@ -154,7 +155,7 @@ export function Monteren({ id, vorm, begin, hook, script }: { id: string; vorm: 
   return (
     <div className="montage">
       <Uploader
-        titel={reel ? "Kies je opnames" : "Kies je foto's"}
+        titel={reel ? "Kies je opnames" : enkel ? (beelden.length ? "Kies een andere foto" : "Kies je foto") : "Kies je foto's"}
         erbij={(pad, bestand) => {
           vers.set(pad, { bestand, url: URL.createObjectURL(bestand) })
           erbij([nieuw(isVideo(pad) ? "video" : "foto", pad)])
@@ -166,15 +167,16 @@ export function Monteren({ id, vorm, begin, hook, script }: { id: string; vorm: 
           if (!paden.length) return "Kies er minstens één."
           erbij(paden.map((p) => nieuw(isVideo(p) ? "video" : "foto", p)))
         }}><Voorraad /></Venster>
-        <button type="button" className="link" onClick={() => erbij([nieuw("tekst")])}>Beeld met alleen tekst</button>
+        {!enkel && <button type="button" className="link" onClick={() => erbij([nieuw("tekst")])}>Beeld met alleen tekst</button>}
         {vorm === "Carrousel" && !beelden.length && script && <button type="button" className="link" onClick={() => erbij([hook, ...script.split("\n")].map((t) => t.trim()).filter(Boolean).map((t) => nieuw("tekst", "", t)))}>Maak tekstbeelden van het script</button>}
       </div>
 
-      {metOpname && (
+      {/* Bij een foto valt er alleen iets te kiezen als het een filmpje is: het beste moment. */}
+      {metOpname && (!enkel || beelden[0].soort === "video") && (
         <div className="vorm">
-          <label>Wens voor de montage<input value={wens} maxLength={500} onChange={(e) => setWens(e.target.value)} placeholder="Mag leeg blijven" /></label>
+          <label>{enkel ? "Welk moment zoek je?" : "Wens voor de montage"}<input value={wens} maxLength={500} onChange={(e) => setWens(e.target.value)} placeholder="Mag leeg blijven" /></label>
           <div className="rij" style={{ marginTop: 10 }}>
-            <button type="button" className="knop" disabled={!!bezig} onClick={monteer}>Laat Claude monteren</button>
+            <button type="button" className="knop" disabled={!!bezig} onClick={monteer}>{enkel ? "Laat Claude het beste moment kiezen" : "Laat Claude monteren"}</button>
             {vorige && <button type="button" className="link" onClick={() => { setBeelden(vorige); setVorige(null) }}>Zet de vorige montage terug</button>}
           </div>
         </div>
@@ -184,12 +186,12 @@ export function Monteren({ id, vorm, begin, hook, script }: { id: string; vorm: 
         <>
           <ol className="stukken">
             {beelden.map((b, i) => (
-              <Stuk key={b.id} b={b} i={i} aantal={beelden.length} reel={reel} src={b.pad && (vers.get(b.pad)?.url ?? adres(b.pad))} pas={(w) => pas(b.id, w)} schuif={(n) => schuif(i, n)} weg={() => setBeelden((l) => l.filter((x) => x.id !== b.id))} />
+              <Stuk key={b.id} b={b} i={i} aantal={beelden.length} reel={reel} enkel={enkel} src={b.pad && (vers.get(b.pad)?.url ?? adres(b.pad))} pas={(w) => pas(b.id, w)} schuif={(n) => schuif(i, n)} weg={() => setBeelden((l) => l.filter((x) => x.id !== b.id))} />
             ))}
           </ol>
           {reel && <p className="dim">{onbekend ? "Een opname wordt nog geladen." : `Samen ${tijd(lengte(beelden))}.`} De tekst van het eerste stuk staat er meteen, daarna komt hij woord voor woord.</p>}
           {reel && <label className="aan"><input type="checkbox" checked={geluid} onChange={(e) => setGeluid(e.target.checked)} />Geluid van de opnames</label>}
-          <button type="button" className="knop vol" disabled={!!bezig || onbekend} onClick={maak}>{reel ? "Maak de video" : beelden.length > 1 ? "Maak de beelden" : "Maak het beeld"}</button>
+          <button type="button" className="knop vol" disabled={!!bezig || onbekend} onClick={maak}>{reel ? "Maak de video" : enkel ? "Maak de foto" : beelden.length > 1 ? "Maak de beelden" : "Maak het beeld"}</button>
         </>
       )}
 
@@ -205,7 +207,7 @@ export function Monteren({ id, vorm, begin, hook, script }: { id: string; vorm: 
         <div className="resultaat">
           <h3>Klaar om te plaatsen</h3>
           <ul className="slides">
-            {klaar.map((k, i) => <li key={k.adres}>{isVideo(k.naam) ? <video src={k.adres} controls playsInline preload="metadata" aria-label="De gemaakte video" /> : <Foto src={k.adres} alt={`Beeld ${i + 1}`} />}</li>)}
+            {klaar.map((k, i) => <li key={k.adres}>{isVideo(k.naam) ? <video src={k.adres} controls playsInline preload="metadata" aria-label="De gemaakte video" /> : <Foto src={k.adres} alt={enkel ? "De gemaakte foto" : `Beeld ${i + 1}`} />}</li>)}
           </ul>
           <button type="button" className="knop" onClick={deel}>Bewaar of deel</button>
         </div>
@@ -240,11 +242,11 @@ function Voorraad() {
   )
 }
 
-function Stuk({ b, i, aantal, reel, src, pas, schuif, weg }: { b: Beeld; i: number; aantal: number; reel: boolean; src: string; pas: (w: Partial<Beeld>) => void; schuif: (naar: number) => void; weg: () => void }) {
+function Stuk({ b, i, aantal, reel, enkel, src, pas, schuif, weg }: { b: Beeld; i: number; aantal: number; reel: boolean; enkel: boolean; src: string; pas: (w: Partial<Beeld>) => void; schuif: (naar: number) => void; weg: () => void }) {
   const video = useRef<HTMLVideoElement>(null)
   const [duur, setDuur] = useState(0)
   const [kapot, setKapot] = useState(false)
-  const naam = `beeld ${i + 1}`
+  const naam = enkel ? "je foto" : `beeld ${i + 1}`
   const toon = (s: number) => {
     if (!video.current) return
     video.current.pause()
@@ -280,7 +282,7 @@ function Stuk({ b, i, aantal, reel, src, pas, schuif, weg }: { b: Beeld; i: numb
       </div>
       <div className="vorm">
         {kapot && <p role="alert" className="rood">Deze browser kan deze opname niet afspelen. Probeer het op je iPhone.</p>}
-        <label>Tekst in beeld<span className="weg-uit-beeld">, {naam}</span><textarea rows={2} maxLength={300} value={b.tekst} onChange={(e) => pas({ tekst: e.target.value })} /></label>
+        <label>{enkel ? "Tekst op de foto, mag leeg" : <>Tekst in beeld<span className="weg-uit-beeld">, {naam}</span></>}<textarea rows={2} maxLength={300} value={b.tekst} onChange={(e) => pas({ tekst: e.target.value })} /></label>
         {b.soort === "video" && duur > 0 && (
           <>
             <label>{reel ? "Begin" : "Moment"}: {tijd(b.van)}<input type="range" min={0} max={duur} step={0.1} value={b.van} onChange={(e) => { const van = Math.min(+e.target.value, (reel ? b.tot : duur) - 0.3); pas({ van: Math.max(0, van) }); toon(van) }} /></label>
@@ -289,8 +291,8 @@ function Stuk({ b, i, aantal, reel, src, pas, schuif, weg }: { b: Beeld; i: numb
         )}
         {b.soort !== "video" && reel && <label>Blijft staan: {tijd(b.tot)}<input type="range" min={0.5} max={10} step={0.5} value={b.tot} onChange={(e) => pas({ tot: +e.target.value })} /></label>}
         <div className="rij">
-          <button type="button" className="link" disabled={i === 0} onClick={() => schuif(i - 1)}>Omhoog<span className="weg-uit-beeld">: {naam}</span></button>
-          <button type="button" className="link" disabled={i === aantal - 1} onClick={() => schuif(i + 1)}>Omlaag<span className="weg-uit-beeld">: {naam}</span></button>
+          {!enkel && <button type="button" className="link" disabled={i === 0} onClick={() => schuif(i - 1)}>Omhoog<span className="weg-uit-beeld">: {naam}</span></button>}
+          {!enkel && <button type="button" className="link" disabled={i === aantal - 1} onClick={() => schuif(i + 1)}>Omlaag<span className="weg-uit-beeld">: {naam}</span></button>}
           <button type="button" className="link" onClick={weg}>Weg<span className="weg-uit-beeld">: {naam}</span></button>
         </div>
       </div>

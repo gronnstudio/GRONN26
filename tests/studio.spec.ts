@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 import { expect, test, type Page } from "./fixtures"
-import { uitsnede } from "../src/lib/beheer/montage"
+import { montageVoor, passend, uitsnede } from "../src/lib/beheer/montage"
 import { KOEKJE, maakKoekje } from "../src/lib/eigenaar"
 
 // De Studio in het dashboard: idee, script, dag en geplaatst. De server heeft in de test geen
@@ -22,6 +22,38 @@ test("het gezicht staat op elk beeld even hoog en valt nooit buiten beeld", () =
       expect(u.top + u.height).toBeLessThanOrEqual(hoog + 0.01)
       expect(u.width / u.height).toBeCloseTo(b / h, 5)
     }
+})
+
+test("een foto krijgt nooit tekst voor beeld 1, 2 en 3", () => {
+  const t = { script: "Beeld 1: Eerst de bodem\n- Beeld 2 (dichtbij) - Dan de planten\nFoto 3 jaar later", opnames: "Shot 1. Je handen\nShot 2. De border" }
+  expect(passend("Foto", t)).toEqual({ script: "", opnames: "Je handen" })
+  expect(passend("Carrousel", t)).toEqual({ script: "Eerst de bodem\nDan de planten\nFoto 3 jaar later", opnames: "Je handen\nDe border" })
+  const beeld = (id: string, soort: "foto" | "tekst") => ({ id, soort, pad: soort === "foto" ? `media/${id}.jpg` : "", van: 0, tot: 3, tekst: "oud" })
+  const m = { geluid: true, klaar: ["media/x.mp4"], beelden: [beeld("a", "tekst"), beeld("b", "foto"), beeld("c", "foto")] }
+  expect(montageVoor("Foto", m, "Opening", "")).toMatchObject({ klaar: [], beelden: [{ id: "b", tekst: "Opening" }] })
+  expect(montageVoor("Carrousel", m, "Opening", "Eén").beelden.map((b) => b.tekst)).toEqual(["Opening", "Eén", ""])
+})
+
+test("een andere vorm past de hele post aan en bewaart wat je typte", async ({ page }) => {
+  await log(page)
+  await page.goto("/dashboard/studio")
+  await page.getByLabel("Je idee").fill(`Vorm ${Date.now()}`)
+  await page.getByRole("button", { name: "Zet erin" }).click()
+  await page.getByLabel("Opening, de eerste zin").fill("Dit doek verstikt je border.")
+  await page.getByLabel("Wat je zegt").fill("Beeld 1: kijk\nBeeld 2: doek")
+  await page.getByLabel("Tekst onder de post").fill("Het verhaal")
+  await page.getByRole("button", { name: "Foto", exact: true }).click()
+  // Zonder Claude blijft de tekst staan, met een eerlijke zin; het blad is al dat van een foto.
+  await expect(page.locator("main").getByRole("alert")).toHaveText(/^De tekst is nog die van een reel/)
+  await expect(page.getByLabel("Welke foto je maakt")).toBeVisible()
+  await expect(page.getByLabel("Tekst op de foto")).toHaveValue("Dit doek verstikt je border.")
+  await expect(page.getByLabel("Tekst onder de post")).toHaveValue("Het verhaal")
+  await expect(page.getByRole("button", { name: "Foto maken" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Beeld met alleen tekst" })).toHaveCount(0)
+  await expect(page.locator("main.nc")).not.toContainText(/beeld \d|filmen|script/i)
+  await page.getByRole("button", { name: "Zet de vorige tekst terug" }).click()
+  await expect(page.getByRole("button", { name: "Reel", exact: true })).toHaveAttribute("aria-pressed", "true")
+  await expect(page.getByLabel("Wat je zegt")).toHaveValue("kijk\ndoek")
 })
 
 test("zonder inlog is de Studio dicht", async ({ request }) => {
@@ -52,7 +84,7 @@ test("van idee tot geplaatst, en daarna weg", async ({ page }) => {
   await expect(page.locator("h1")).toHaveText("Dit doek lag er twintig jaar.")
   await page.reload()
   await expect(page.getByLabel("Tekst onder de post")).toHaveValue("Regel één\n\nRegel twee")
-  await expect(page.getByLabel("Vorm")).toHaveValue("Carrousel")
+  await expect(page.getByRole("button", { name: "Carrousel" })).toHaveAttribute("aria-pressed", "true")
 
   // Is er tekst, dan kan Claude alleen de opening opnieuw doen; de opmerking blijft bewaard, ook als Claude niet antwoordt.
   await expect(page.getByRole("radio", { name: "Alleen drie nieuwe openingen" })).toBeChecked()
@@ -188,8 +220,8 @@ test("monteren op het blad: opname erbij, tekst, een video, en daarna een carrou
   await expect(video).toBeVisible()
   await expect(page.getByRole("button", { name: "Monteren", exact: true })).toHaveAttribute("aria-current", "step")
 
-  await page.getByLabel("Vorm").selectOption("Carrousel")
-  await page.getByRole("button", { name: "Opslaan" }).click()
+  await page.getByRole("button", { name: "Carrousel" }).click()
+  await expect(page.getByRole("heading", { name: "Je beelden" })).toBeVisible()
   await page.getByRole("button", { name: "Beeld met alleen tekst" }).click()
   await page.getByLabel("Tekst in beeld, beeld 2").fill("Eerst de bodem, dan de planten.")
   await page.getByRole("button", { name: /^Omhoog.*beeld 2/ }).click()

@@ -377,6 +377,10 @@
   .bord.zes section { min-height: 180px; }
   .faselijn.zes { grid-template-columns: repeat(6, 1fr); }
   .vorm .vormkeuze { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 8px; }
+  .kiesvorm > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border: 1.5px solid var(--rand); border-radius: 12px; }
+  .kiesvorm button { min-height: 44px; border-radius: 8px; font-weight: 600; }
+  .kiesvorm button[aria-pressed="true"] { background: var(--inkt); color: var(--veld); }
+  .kiesvorm p:not(:empty) { margin-top: 8px; }
   .vorm .openingen { margin-top: 18px; }
   .openingen label.aan { padding: 8px 0; border-top: 1px solid var(--lijn); font-weight: 500; }
   .openingen legend + label.aan { border-top: 0; }
