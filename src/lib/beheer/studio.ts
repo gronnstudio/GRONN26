@@ -1,7 +1,9 @@
 import Anthropic from "@anthropic-ai/sdk"
 import { zonderContact } from "@/lib/crm/agenda"
 import { leesJson, wijzigJson } from "@/lib/crm/opslag"
+import { deelLink } from "@/lib/crm/deel-link"
 import { plusDagen } from "@/lib/crm/overzicht"
+import { nuNL, type Plan } from "./inplannen"
 import { FILMEN, LESSEN, keerTekst, uitschieters, type Soort } from "./instagram-cijfers"
 import { MAX_BEELDEN, STIL, passend, schoonBeelden, type Beeld, type Bestand, type Kijk, type Montage, type Gezicht } from "./montage"
 
@@ -28,6 +30,8 @@ export type StudioPost = Tekst & {
   oudeVorm?: Soort
   /** dezelfde post voor LinkedIn en als story */
   elders?: { linkedin: string; story: string }
+  /** wanneer Metricool hem plaatst */
+  plan?: Plan
 }
 
 export const BREIN = [
@@ -96,10 +100,13 @@ export const gevuld = (b: Brein) => {
 /** Wat nu het meeste oplevert: eerst wat vandaag online moet, dan wat het verst gevorderd is. */
 export function volgendeStap(posts: StudioPost[], nu: string): { wat: string; waarom: string; post?: StudioPost } {
   const in_ = (f: Fase) => posts.filter((p) => p.fase === f).sort((a, b) => (a.datum || "9").localeCompare(b.datum || "9"))[0]
-  const klaar = in_("Ingepland")
-  if (klaar?.datum && klaar.datum <= nu) return { wat: klaar.datum === nu ? "Plaats vandaag" : "Is deze al geplaatst?", waarom: "Kopieer de tekst, plaats hem in Instagram en zet hem op Geplaatst.", post: klaar }
+  // Wat in Metricool staat of nog wacht op zijn beurt vraagt niets, tot zijn tijd voorbij is.
+  const klaar = posts.filter((p) => p.fase === "Ingepland" && !(p.plan && p.plan.stand !== "fout" && p.plan.om > nuNL())).sort((a, b) => (a.datum || "9").localeCompare(b.datum || "9"))[0]
+  if (klaar?.plan?.stand === "klaar") return { wat: "Staat hij online?", waarom: "Metricool heeft hem geplaatst. Kijk even op Instagram en zet hem op Geplaatst.", post: klaar }
+  if (klaar?.plan) return { wat: "Plan hem opnieuw in", waarom: "Hij is niet in Metricool gekomen. Kies een nieuwe tijd.", post: klaar }
+  if (klaar?.datum && klaar.datum <= nu) return { wat: klaar.datum === nu ? "Plaats vandaag" : "Is deze al geplaatst?", waarom: "Plan hem in, of plaats hem zelf en zet hem op Geplaatst.", post: klaar }
   const monteren = in_("Monteren")
-  if (monteren?.montage?.klaar.length) return { wat: "Kies een dag", waarom: "Het beeld is klaar. Kies wanneer hij online komt en zet hem op Ingepland.", post: monteren }
+  if (monteren?.montage?.klaar.length) return { wat: "Plan hem in", waarom: "Het beeld is klaar. Kies een dag en tijd, dan plaatst Metricool hem voor je.", post: monteren }
   if (monteren) return { wat: monteren.vorm === "Reel" ? "Maak de montage af" : "Zet de tekst op je foto", waarom: "Het beeld is er al. Dit is de kortste weg naar een nieuwe post.", post: monteren }
   const filmen = in_("Filmen")
   if (filmen) return { wat: filmen.vorm === "Reel" ? "Ga filmen" : filmen.vorm === "Foto" ? "Maak je foto" : "Maak je foto's", waarom: "De tekst staat klaar, met wat je in beeld nodig hebt.", post: filmen }
@@ -134,8 +141,30 @@ export function controle(p: StudioPost): { goed: boolean; wat: string }[] {
     { goed: !/(^|\s)#\p{L}/u.test(tekst), wat: /(^|\s)#\p{L}/u.test(tekst) ? "Haal de hashtags weg" : "Geen hashtags" },
     { goed: new Set(emoji).size === emoji.length, wat: new Set(emoji).size === emoji.length ? "Geen emoji dubbel" : "Er staat een emoji dubbel in" },
     { goed: Boolean(p.montage?.klaar.length), wat: p.montage?.klaar.length ? "Beeld is gemaakt" : p.vorm === "Reel" ? "Maak de video" : p.vorm === "Foto" ? "Maak de foto met tekst" : "Maak de beelden" },
-    { goed: Boolean(p.datum), wat: p.datum ? "Dag gekozen" : "Kies een dag" },
   ]
+}
+export const kanInplannen = (p: StudioPost) => controle(p).every((c) => c.goed)
+
+/** Wat Claude in Metricool moet zetten, met tijdelijke links naar het beeld. */
+export async function inTePlannen(site: string) {
+  const nu = nuNL()
+  return (await leesStudio()).posts.flatMap((p) => {
+    if (p.plan?.stand !== "wacht" || p.plan.om <= nu || !kanInplannen(p)) return []
+    // Metricool mag het beeld ophalen tot twee dagen na het plaatsen.
+    const tot = Date.parse(`${p.plan.om}:00Z`) + 2 * 86_400_000
+    return [{ id: p.id, om: p.plan.om, tijdzone: "Europe/Amsterdam", soort: p.vorm === "Reel" ? "REEL" : "POST", instagram: p.caption, linkedin: p.plan.linkedin ? (p.elders?.linkedin ?? "") : "", media: p.montage!.klaar.map((pad) => site + deelLink(pad, tot)) }]
+  })
+}
+
+/** Hoe het ging in Metricool. `om` moet nog kloppen: intussen kan Nick hem eruit gehaald of verzet hebben. */
+export async function zetGepland(id: string, om: string, stand: "klaar" | "fout", melding: string, link?: string) {
+  let gelukt = false
+  await wijzigStudio((s) => {
+    const p = s.posts.find((x) => x.id === id)
+    gelukt = p?.plan?.stand === "wacht" && p.plan.om === om
+    if (gelukt) Object.assign(p!.plan!, { stand, melding: melding || undefined, link })
+  })
+  return gelukt
 }
 
 /** De dagen waarop Claude een post zet: hooguit vier van de komende zeven, eerst di, do en za (POSTTIJDEN in social.ts). */

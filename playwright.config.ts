@@ -21,7 +21,7 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     // Het dashboard onder test (tests/crm.spec.ts): een testinlog en opslag
     // in .crm-data/ op schijf in plaats van Blob. Alleen voor deze server.
-    env: { GOOGLE_CLIENT_ID: "test", AUTH_SECRET: "alleen-voor-tests", CRM_LOKAAL: "1", EDITOR_ALLOWED_EMAIL: "hello@gronn.studio" },
+    env: { GOOGLE_CLIENT_ID: "test", AUTH_SECRET: "alleen-voor-tests", CRM_LOKAAL: "1", EDITOR_ALLOWED_EMAIL: "hello@gronn.studio", CRM_CLAUDE_TOKEN: "alleen-voor-tests-alleen-voor-tests" },
     timeout: 60_000,
   },
 })
