@@ -1,24 +1,29 @@
 import type { Metadata } from "next"
-import Link from "next/link"
-import { Chips, Kop, Tabel, hoofd, kort } from "@/components/crm/schil/delen"
+import { Deel, Kop } from "@/components/crm/schil/delen"
+import { DossierLade } from "@/components/crm/schil/dossier"
+import { KlantTabel } from "@/components/crm/schil/klanttabel"
 import { Venster } from "@/components/crm/schil/venster"
-import { BRONNEN, KLANT_SOORTEN, leesKlanten } from "@/lib/beheer/klanten"
-import { vandaagNL, waardeVan } from "@/lib/crm/overzicht"
-import { KLANTKEUZES, kiesKlanten, openBedrag } from "@/lib/crm/werkdag"
-import { euro } from "@/lib/format"
+import { BRONNEN, KLANT_SOORTEN, isOpen, leesKlanten } from "@/lib/beheer/klanten"
+import { isOnderhoud } from "@/lib/crm/agenda"
+import { STRAAL, klantrij, kmVan } from "@/lib/crm/dossier"
+import { vandaagNL } from "@/lib/crm/overzicht"
 import { nieuweKlant } from "./acties"
 
 export const metadata: Metadata = { title: "Klanten" }
 export const dynamic = "force-dynamic"
 
-export default async function Klanten({ searchParams }: { searchParams: Promise<{ toon?: string; nieuw?: string }> }) {
-  const [{ toon, nieuw }, klanten] = await Promise.all([searchParams, leesKlanten()])
-  const keuze = KLANTKEUZES.find((k) => k === toon) ?? "Iedereen"
+/** De afstandslijn loopt tot hier; wie verder woont staat op het eind. */
+const VERST = 50
+
+export default async function Klanten({ searchParams }: { searchParams: Promise<{ dossier?: string; nieuw?: string }> }) {
+  const [{ dossier, nieuw }, klanten] = await Promise.all([searchParams, leesKlanten()])
   const nu = vandaagNL()
-  const lijst = kiesKlanten(klanten, keuze).sort((a, b) => a.naam.localeCompare(b.naam, "nl"))
+  const actief = klanten.filter((k) => isOpen(k.fase) || isOnderhoud(k)).map((k) => ({ id: k.id, naam: k.naam, km: kmVan(k) }))
+  const ver = actief.filter((k) => k.km !== undefined && k.km > STRAAL)
+  const zonder = actief.filter((k) => k.km === undefined).length
   return (
     <main className="nc">
-      <Kop titel="Klanten" sub={lijst.length === klanten.length ? `${klanten.length} in totaal` : `${lijst.length} van ${klanten.length}`}>
+      <Kop titel="Klanten" sub={`${klanten.length} in totaal`}>
         <Venster key={nieuw ?? "dicht"} knop="Klant erbij" className="knop vol" titel="Klant erbij" uitleg="Alleen de naam is nodig. Bestaat deze klant al, dan open je de bestaande kaart." actie={nieuweKlant} begin={nieuw === "1"}>
           <label className="heel">Naam<input name="naam" required maxLength={80} autoComplete="off" /></label>
           <label>Telefoon<input name="telefoon" type="tel" autoComplete="off" /></label>
@@ -29,30 +34,20 @@ export default async function Klanten({ searchParams }: { searchParams: Promise<
           <label>Soort<select name="soort">{KLANT_SOORTEN.map((s) => <option key={s}>{s}</option>)}</select></label>
         </Venster>
       </Kop>
-      <div style={{ marginTop: 22 }}>
-        <Chips label="Welke klanten" keuzes={KLANTKEUZES} nu={keuze} href={(k) => (k === "Iedereen" ? "/dashboard/klanten" : `/dashboard/klanten?toon=${encodeURIComponent(k)}`)} />
+      <div className="stapel">
+        <section>
+          <KlantTabel rijen={klanten.map((k) => klantrij(k, nu)).sort((a, b) => Number(b.open) - Number(a.open) || a.naam.localeCompare(b.naam, "nl"))} nu={nu} leeg="Hier staat nog niemand. Zet je eerste klant erin met Klant erbij." />
+        </section>
+        <Deel titel={`Binnen ${STRAAL} km van Stein`}>
+          <div className="afstand" aria-hidden>
+            {actief.map((k) => k.km !== undefined && <i key={k.id} title={`${k.naam}, ${k.km} km`} data-ver={k.km > STRAAL || undefined} style={{ left: `${(Math.min(k.km, VERST) / VERST) * 100}%` }} />)}
+            <u style={{ left: `${(STRAAL / VERST) * 100}%` }} />
+            {[0, 15, STRAAL, VERST].map((n) => <span key={n} style={{ left: `${(n / VERST) * 100}%` }}>{n} km</span>)}
+          </div>
+          <p>{ver.length ? <span className="rood">Buiten de {STRAAL} km: {ver.map((k) => `${k.naam} (${k.km} km)`).join(", ")}.</span> : actief.length > zonder ? "Al het werk ligt binnen je gebied." : "Nog geen klus met een bekende afstand."}{zonder > 0 && <span className="dim"> Bij {zonder} {zonder === 1 ? "klant" : "klanten"} is de afstand nog niet bekend.</span>}</p>
+        </Deel>
       </div>
-      <Tabel
-        kop={["Naam", "Werk", "Fase", "Volgende stap", "Via", "Open", "Waarde"]}
-        rechts={[5, 6]}
-        leeg="Geen klanten in deze lijst."
-        rijen={lijst.map((k) => {
-          const open = openBedrag(k)
-          const waarde = waardeVan(k)
-          return {
-            id: k.id,
-            cellen: [
-              <Link key="n" href={`/dashboard/klanten/${k.id}`}>{k.naam}{k.plaats && <small>{k.plaats}</small>}</Link>,
-              k.wat,
-              k.fase,
-              k.volgende || k.opvolgen ? <>{k.volgende || "Opvolgen"}{k.opvolgen && <small className={k.opvolgen < nu ? "rood" : undefined}>{hoofd(kort(k.opvolgen, nu))}</small>}</> : null,
-              k.bron || null,
-              open > 0 ? euro(open) : null,
-              waarde ? euro(waarde) : null,
-            ],
-          }
-        })}
-      />
+      <DossierLade id={dossier} klanten={klanten} nu={nu} />
     </main>
   )
 }

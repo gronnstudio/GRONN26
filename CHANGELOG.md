@@ -7,6 +7,9 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Nog niet uitgebracht
 
+- **30 dec 2026 · Pipeline en nieuw Overzicht** (Nick: "ik wil een gehele pipeline!"):
+  - Eén blad van het eerste bericht tot betaald, nazorg en onderhoud, met geld per stap. Slepen of kiezen op de kaart. Het bord op Projecten is daarheen verhuisd.
+  - Het Overzicht toont werk, geld en de Studio samen. De klantentabel staat bij Alle klanten.
 - **23 dec 2026 · Niemand valt stil** (Nick: "zoek naar bronnen op internet om CRM te verbeteren"):
   - Een nieuwe aanvraag staat bovenaan op Vandaag, met een antwoord dat klaarstaat voor WhatsApp of mail.
   - Een offerte zonder antwoord komt na drie dagen terug in plaats van na zeven, met het bericht erbij.

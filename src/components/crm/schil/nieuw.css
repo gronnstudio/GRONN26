@@ -238,6 +238,14 @@
   .bord section { min-height: 320px; padding-top: 10px; border-top: 4px solid var(--inkt); }
   .bord section[data-op] { background: color-mix(in oklab, var(--inkt) 6%, transparent); }
   .bord h2 { font-size: 15px; }
+  .pijp { margin-top: 30px; }
+  .pijp > h2 { font-family: var(--font-syne), sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  .pijp .bord { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-top: 12px; padding-bottom: 0; overflow: visible; }
+  .pijp .bord section { min-height: 120px; }
+  .pijp h3 { font-size: 15px; font-weight: 700; }
+  .pijp .kaart a { display: block; }
+  .pijp .kaart > :is(select, button, form) { min-height: 44px; margin-top: 8px; }
+  .pijp .kaart > select { width: 100%; padding: 0 10px; border: 1px solid var(--rand); border-radius: 10px; background: var(--vlak); font-size: 14px; font-weight: 600; cursor: pointer; }
   .kaart { display: block; margin-top: 10px; padding: 12px; border: 1px solid var(--lijn); border-radius: 12px; background: var(--veld); }
   .kaart:hover { border-color: var(--inkt); }
   .kaart b { display: block; font-weight: 650; }
@@ -608,6 +616,8 @@
     .bord { grid-template-columns: repeat(7, 72vw); scroll-snap-type: x proximity; }
     .bord.zes { grid-template-columns: repeat(6, 72vw); }
     .bord section { min-height: 200px; scroll-snap-align: start; }
+    .pijp .bord { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .pijp .bord section { min-height: 0; }
     .faselijn { grid-template-columns: repeat(4, 1fr); row-gap: 10px; }
     .faselijn.zes { grid-template-columns: repeat(3, 1fr); }
     .week { grid-template-columns: 1fr; gap: 0; }

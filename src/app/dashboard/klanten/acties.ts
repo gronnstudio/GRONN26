@@ -5,6 +5,7 @@ import { redirect } from "next/navigation"
 import { eisEigenaar } from "@/lib/crm/toegang"
 import { magInArchief } from "@/lib/crm/documenten"
 import { leesCenten } from "@/lib/crm/geld"
+import { isOnderhoud } from "@/lib/crm/agenda"
 import { metFase } from "@/lib/crm/werkdag"
 import {
   BRONNEN,
@@ -83,6 +84,11 @@ export async function voegKlantenSamen(blijft: string, weg: string) {
 
 export async function zetFase(id: string, nieuw: string) {
   await pasAan(id, (k) => (k.fase === fase(nieuw) ? k : log(metFase(k, fase(nieuw), vandaag()), gebeurtenis("Fase", `${k.fase} → ${fase(nieuw)}`))))
+}
+
+/** Na de oplevering in het onderhoud: het label waar de agenda en het scherm Onderhoud op letten. */
+export async function zetOnderhoud(id: string) {
+  await pasAan(id, (k) => (isOnderhoud(k) ? k : log({ ...k, tags: [...k.tags, "Onderhoud"] }, gebeurtenis("Klant", "Zit nu in het onderhoud"))))
 }
 
 export async function bewaarKlant(id: string, d: FormData) {

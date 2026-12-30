@@ -15,6 +15,7 @@ export const VAKKEN: Vak[] = [
       { naam: "Alle klanten", href: "/dashboard/klanten" },
     ],
   },
+  { naam: "Pipeline", toets: "B", pad: "M4 5h5v14H4zM11 5h5v9h-5zM18 5h3v5h-3z", onderdelen: [{ naam: "Pipeline", href: "/dashboard/pipeline" }] },
   { naam: "Aanvragen", toets: "V", teller: "aanvragen", pad: "M4 6h16v12H4zM4 7l8 6 8-6", onderdelen: [{ naam: "Aanvragen", href: "/dashboard/aanvragen" }] },
   { naam: "Doorlichtingen", toets: "T", teller: "doorlichtingen", pad: "M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z", onderdelen: [{ naam: "Doorlichtingen", href: "/dashboard/doorlichtingen" }] },
   {

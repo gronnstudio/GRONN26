@@ -236,6 +236,7 @@ test("van aanvraag tot calculatie", async ({ page, request }) => {
 
   // 8. Offerte met privélink uit versie 2; de klant geeft akkoord zonder inlog.
   await rij.getByRole("link", { name: naam }).click()
+  await page.getByRole("link", { name: "Open klantpagina" }).click()
   await naarTab(page, "calculaties")
   await page.getByRole("link", { name: /Oprit/ }).first().click()
   await page.getByRole("button", { name: "Maak de offerte" }).click()
@@ -573,6 +574,7 @@ test("systeem: elke pagina één h1, geen fouten, geen overloop, licht en donker
     "/dashboard/klanten",
     "/dashboard/klanten?toon=Offerte",
     "/dashboard/projecten",
+    "/dashboard/pipeline",
     "/dashboard/projecten?toon=Lijst",
     "/dashboard/projecten/clannad-stijn",
     "/dashboard/instellingen",
@@ -852,11 +854,20 @@ test("dashboard: klant, stap en project", async ({ page }) => {
   await expect(page.getByRole("row").filter({ hasText: "Uitgezet" })).toContainText("2,5 uur")
 
   // Slepen op het bord.
-  await page.goto("/dashboard/projecten")
+  await page.goto("/dashboard/pipeline")
   await page.getByRole("link", { name: new RegExp(naam) }).dragTo(page.getByRole("region", { name: "Gepland" }).getByRole("heading"))
-  await expect(page.getByRole("region", { name: "Gepland" }).getByText(naam)).toBeVisible()
+  await expect(page.locator("[data-melding]")).toContainText("staat op gepland")
   await page.reload()
-  await expect(page.getByRole("region", { name: "Gepland" }).getByText(naam)).toBeVisible()
+  await expect(page.getByRole("region", { name: "Gepland" }).getByText(naam, { exact: true })).toBeVisible()
+  // Zonder slepen: kiezen op de kaart. Na de oplevering kan iemand in het onderhoud.
+  const verplaats = page.getByRole("combobox", { name: `Verplaats ${naam}` })
+  await verplaats.selectOption("Opgeleverd")
+  await expect(page.getByRole("region", { name: "Nazorg" }).getByText(naam, { exact: true })).toBeVisible()
+  await expect(page.locator("[data-melding]")).toContainText("staat op opgeleverd")
+  await verplaats.selectOption("Onderhoud")
+  await expect(page.locator("[data-melding]")).toContainText("staat op onderhoud")
+  await page.reload()
+  await expect(page.getByRole("region", { name: "Onderhoud" }).getByText(naam, { exact: true })).toBeVisible()
 
   await page.goto("/dashboard/facturen")
   await expect(menu.getByRole("link", { name: /^Offertes/ })).toHaveAttribute("aria-current", "page")
@@ -879,13 +890,13 @@ test("overzicht: filter, dossier, concept pas na goedkeuren, sneltoetsen, licht 
   const naam = `Dossier Test ${Date.now()}`
   await page.goto("/dashboard/klanten?nieuw=1")
   await page.getByLabel("Naam", { exact: true }).fill(naam)
-  await page.getByLabel("Plaats").fill("Venlo")
+  await page.getByLabel("Plaats", { exact: true }).fill("Venlo")
   await page.getByRole("button", { name: "Opslaan" }).click()
   await expect(page.locator("h1")).toHaveText(naam)
   const id = page.url().split("/").at(-1)!
 
   // Zoeken zonder treffer zegt dat, en wissen brengt iedereen terug.
-  await page.goto("/dashboard")
+  await page.goto("/dashboard/klanten")
   const zoek = page.getByRole("searchbox", { name: "Zoek op naam of plaats" })
   await zoek.fill("zzzz")
   await expect(page.getByText("Niemand past bij dit filter")).toBeVisible()
@@ -907,9 +918,10 @@ test("overzicht: filter, dossier, concept pas na goedkeuren, sneltoetsen, licht 
   await page.getByRole("button", { name: "Opslaan" }).click()
   await expect(lade.getByRole("button", { name: "Bericht aanpassen" })).toBeVisible()
   await lade.getByRole("button", { name: "Sluiten" }).click()
-  await expect(page).toHaveURL(/\/dashboard$/)
+  await expect(page).toHaveURL(/\/dashboard\/klanten$/)
   await expect(rij).toContainText("te verrekenen")
 
+  await page.goto("/dashboard")
   // Kopiëren kan pas na goedkeuren, en een wijziging vraagt opnieuw om goedkeuring.
   const concept = page.locator(`#bericht-eigen-${id}`)
   await expect(concept.getByRole("button", { name: "Kopieer" })).toBeDisabled()
@@ -946,7 +958,7 @@ test("overzicht: filter, dossier, concept pas na goedkeuren, sneltoetsen, licht 
   await page.keyboard.press("?")
   await expect(page.getByRole("dialog", { name: "Sneltoetsen" })).toBeVisible()
   await page.keyboard.press("Escape")
-  await zoek.fill("gp")
+  await page.getByLabel("Vraag of vertel Greun iets").fill("gp")
   await expect(page).toHaveURL(/\/dashboard$/)
   await page.locator("h1").click()
   await page.keyboard.press("g")
@@ -964,7 +976,7 @@ test("twee kaarten van dezelfde persoon worden er één", async ({ page }) => {
     await page.getByRole("button", { name: "Opslaan" }).click()
     await page.waitForURL(/\/dashboard\/klanten\/[0-9a-f-]{36}$/)
   }
-  await page.goto("/dashboard/projecten")
+  await page.goto("/dashboard/pipeline")
   const kaarten = page.locator(".bord .kaart", { hasText: naam })
   await expect(kaarten).toHaveCount(2)
   await page.getByRole("button", { name: new RegExp(`^Voeg samen.*${naam} Otten en ${naam}$`) }).click()

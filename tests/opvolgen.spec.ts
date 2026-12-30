@@ -1,6 +1,7 @@
 import { expect, test } from "./fixtures"
 import { normaliseer, type Klant } from "../src/lib/crm/klant"
 import { berichtLink } from "../src/lib/crm/overzicht"
+import { kolomVan, perBron, pijpcijfers, pijpkaarten } from "../src/lib/crm/pijplijn"
 import { NAZORG, dagtaken, metFase } from "../src/lib/crm/werkdag"
 import { KOEKJE, maakKoekje } from "../src/lib/eigenaar"
 
@@ -82,4 +83,27 @@ test("Overzicht en Instellingen: reviewlink alleen van Google, aanvraag met klaa
   await expect(bericht.getByRole("link", { name: "Open in WhatsApp" })).toHaveCount(0)
   await bericht.getByRole("button", { name: /^Goedkeuren/ }).click()
   await expect(bericht.getByRole("link", { name: "Open in WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/31612345678\?text=/)
+})
+
+test("de pijplijn: na de oplevering eerst het geld, dan onderhoud of nazorg, dan van het bord", () => {
+  const factuur = (rond: boolean) => [{ id: "f", soort: "Factuur" as const, nummer: "F-1", bedrag: 900, datum: NU, rond }]
+  const op = (meer: Partial<Klant>) => klant("a", "Test Klant", { fase: "Opgeleverd", ...meer })
+  expect(kolomVan(klant("a", "Test Klant"))).toBe("Kennismaken")
+  expect(kolomVan(op({ stukken: factuur(false), tags: ["Onderhoud"], volgende: NAZORG }))).toBe("Betalen")
+  expect(kolomVan(op({ stukken: factuur(true), tags: ["onderhoud"], volgende: NAZORG }))).toBe("Onderhoud")
+  expect(kolomVan(op({ stukken: factuur(true), volgende: NAZORG }))).toBe("Nazorg")
+  expect(kolomVan(op({ stukken: factuur(true) }))).toBeUndefined()
+  expect(kolomVan(klant("a", "Test Klant", { fase: "Verloren" }))).toBeUndefined()
+})
+
+test("de pijplijn: wat het langst wacht bovenaan, en de cijfers kloppen", () => {
+  const l = [
+    klant("a", "Anna", { bron: "Google" }),
+    klant("b", "Bert", { fase: "Offerte", stukken: offerte(NU), bron: "Google", opvolgen: "2026-12-20" }),
+    klant("c", "Cor", { fase: "Uitvoering", stukken: offerte(NU), bron: "Via via" }),
+    klant("d", "Dik", { fase: "Verloren" }),
+  ]
+  expect(pijpkaarten(l).map((k) => k.naam)).toEqual(["Bert", "Anna", "Cor"])
+  expect(pijpcijfers(l)).toEqual({ onderweg: 5000, afgesproken: 5000, ja: 1, beslist: 2 })
+  expect(perBron(l)).toEqual([{ bron: "Google", n: 2, ja: 0 }, { bron: "Via via", n: 1, ja: 1 }, { bron: "Niet ingevuld", n: 1, ja: 0 }])
 })
