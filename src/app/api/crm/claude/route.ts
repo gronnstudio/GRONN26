@@ -30,6 +30,7 @@ export async function GET(req: Request) {
       tuinen: k.tuinen.map((t) => ({ id: t.id, naam: t.naam })),
       stukken: k.stukken.map((s) => ({ soort: s.soort, nummer: s.nummer, bedrag: s.bedrag, datum: s.datum, rond: !!s.rond })),
       calculaties: k.calculaties.map((c) => ({ id: c.id, titel: c.titel, laatste: c.versies.at(-1) })),
+      ontwerpen: k.ontwerpen.map((o) => ({ id: o.id, naam: o.naam, datum: o.datum, soort: o.ext ?? "link" })),
     })
   }
   return Response.json(klanten.map((k) => ({ id: k.id, naam: k.naam, fase: k.fase, calculaties: k.calculaties.map((c) => ({ id: c.id, titel: c.titel, versies: c.versies.length, totaal: c.versies.at(-1)?.totaal })) })))
