@@ -2,6 +2,8 @@
 
 _Tot 29 okt 2026 genummerd als 0005; hernummerd omdat 0005 al het checklistbesluit was._
 
+**Vervallen op 30 dec 2026**: Nick zegde het abonnement op. Claude Code schrijft en test zelf.
+
 29 okt 2026 · **Besloten** (Nick koos "Alleen gevoelige delen")
 
 Eén schrijver per branch voorkomt botsende wijzigingen. Een tweede model dat

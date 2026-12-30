@@ -50,7 +50,7 @@ src/lib/beheer/     lezen en schrijven per dashboardonderdeel
 src/proxy.ts        houdt /dashboard en /offertes dicht
 public/             foto's, video, iconen, wireframes (statische HTML)
 tests/              Playwright; nieuwe specs importeren uit ./fixtures
-scripts/            gpt.mjs (review door GPT), documenten.mjs
+scripts/            documenten.mjs
 docs/               de kennisbank (hieronder)
 archief/            de vorige site, alleen ter naslag, niet gebouwd
 ```
@@ -64,7 +64,6 @@ Begin bij **[docs/README.md](docs/README.md)**. Daar staan:
 - [architectuur van de site](docs/architecture/site.md) en
   [van het CRM](docs/architecture/overview.md);
 - de ADR's in [docs/architecture/decisions/](docs/architecture/decisions/);
-- [AI-samenwerking](docs/ai-samenwerking.md): Claude Code schrijft, GPT/Codex reviewt.
 
 Wijzigingen per release staan in [CHANGELOG.md](CHANGELOG.md).
 

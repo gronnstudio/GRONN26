@@ -1,6 +1,6 @@
 # Werkwijze: zo werk je in deze repo
 
-Voor Claude Code, GPT/Codex en iedereen die meewerkt. De regels voor AI-agents
+Voor Claude Code en iedereen die meewerkt. De regels voor AI-agents
 staan ook in [AGENTS.md](../AGENTS.md); dit document legt de hele cyclus uit.
 
 ## 1. Voor je begint
@@ -20,8 +20,7 @@ staan ook in [AGENTS.md](../AGENTS.md); dit document legt de hele cyclus uit.
 
 - De productietak is `claude/brave-einstein-no9sq8`. Er is geen `main`; een PR
   naar `main` faalt met "base invalid".
-- Werk op een eigen branch vanaf de productietak (`claude/…` voor Claude,
-  `codex/…` voor Codex).
+- Werk op een eigen branch vanaf de productietak (`claude/…`).
 - Elke PR noemt de mappen die hij raakt, en wat je getest hebt.
 - Commitberichten en PR-titels in het Nederlands, in gewone taal: wat de
   bezoeker of Nick merkt ("Offerte met privélink: bekijken en akkoord zonder
@@ -48,23 +47,15 @@ npm run check   # tsc + eslint + next build + Playwright, zoals CI
 
 ## 4. Review
 
-- **Verplicht door GPT/Codex** voor PR's die `src/app/api`, `src/lib/crm`,
-  `src/app/dashboard`, inlog/toegang of `.github/` raken (Nick, 29 okt 2026).
-  Codex reviewt een niet-concept-PR vanzelf; op een concept: opmerking
-  `@codex review`.
-- Elke bevinding krijgt één status: `opgelost` (commit + test), `weerlegd`
-  (bewijs) of `besluit Nick`. Eén tegenronde, daarna beslist Nick.
-- Niet mergen met een open P0 of P1.
-- Raadplegen tijdens het bouwen: `node scripts/gpt.mjs` of de skills
-  `/review-with-gpt` en `/vraag-gpt`. Er gaat alleen code naar buiten, nooit
-  `.env*`, `.crm-data/`, foto's of klantgegevens. Zie
-  [ai-samenwerking.md](ai-samenwerking.md).
+- Claude leest zijn eigen diff na met de review guidelines uit
+  [AGENTS.md](../AGENTS.md) en draait de tests die hij raakt.
+- De controle door GPT/Codex is gestopt (Nick, 30 dec 2026).
 
 ## 5. Mergen en uitrol
 
 - Claude merget zijn eigen PR's na groene CI (Nick, 29 sep en 9 okt 2026),
-  behalve waar review verplicht is en nog iets openstaat, en behalve PR's die
-  als concept "niet mergen" heten.
+  behalve PR's die als concept "niet mergen" heten. Een nieuwe lay-out ziet
+  Nick eerst.
 - Samenvoegen in de productietak = live op gronn.studio binnen een minuut.
 - **Controleer na elke merge** dat Vercel een productiedeploy voor die commit
   heeft gemaakt. Op 21 okt 2026 kwam er na drie merges geen enkele; toen hielp
