@@ -24,3 +24,5 @@ Een nieuw ADR krijgt het volgende vrije nummer; een nummer wordt nooit hergebrui
 | [0016](0016-pdfjs-voor-het-moodboard.md) | pdf.js voor het moodboard | Aangenomen |
 | [0017](0017-mediabunny-voor-video-op-het-moodboard.md) | mediabunny voor video op het moodboard | Aangenomen |
 | [0018](0018-monteren-in-de-browser.md) | Monteren in de browser, met mediabunny | Voorgesteld |
+| [0019](0019-inplannen-via-claude.md) | Inplannen in Metricool via Claude | Gekozen |
+| [0020](0020-spraak-via-vercel.md) | Spraak van Greun via de AI Gateway van Vercel | Gekozen |

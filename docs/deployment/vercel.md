@@ -29,7 +29,9 @@ Alleen in Vercel (en lokaal in `.env.local`, die niet in git staat).
 | `MOLLIE_API_KEY` | betalen van borderpakketten en cadeaubon | geen online betaling |
 | `APPLE_PASS_TYPE_ID`, `APPLE_TEAM_ID`, `APPLE_PASS_CERT`, `APPLE_PASS_KEY` | visitekaartje in Apple Wallet | geen Apple-pas |
 | `GOOGLE_WALLET_ISSUER_ID`, `GOOGLE_WALLET_SERVICE_ACCOUNT` | visitekaartje in Google Wallet | geen Google-pas |
-| `ELEVENLABS_API_KEY`, `ELEVENLABS_STEM` (mag weg) | Greun verstaat en praat, ook op de iPhone | Greun gebruikt de spraak van de browser; typen werkt altijd |
+
+Greun verstaat en praat via de AI Gateway van Vercel, zonder sleutel (ADR 0020). Is het tegoed op,
+dan leest het apparaat zelf voor; typen werkt altijd.
 
 - `CRM_LOKAAL=1` zet de opslag op een map (`.crm-data/`) voor tests en lokaal
   werken; op Vercel (`VERCEL=1`) wordt hij genegeerd.

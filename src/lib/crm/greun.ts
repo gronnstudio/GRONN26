@@ -123,3 +123,22 @@ export function naGreun(zin: string): string | undefined {
 /** Het stuk dat hardop gaat: de eerste alinea, zonder tekens die een stem raar uitspreekt. */
 export const hardop = (antwoord: string) =>
   antwoord.split(/\n\s*\n/)[0].replace(/GRØNN|Grønn/g, "Greun").replace(/[#*_`|>]/g, "").replace(/\bexcl\./g, "exclusief").replace(/\bincl\./g, "inclusief").replace(/\s+/g, " ").trim().slice(0, 600)
+
+const MAANDEN = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"]
+/** Schrijft bedragen, maten en datums uit zoals je ze zegt: "€ 2.520,50" wordt "2520 euro 50". */
+export const uitspraak = (tekst: string) =>
+  tekst
+    .replace(/€\s?(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{2}))?/g, (_, heel: string, cent?: string) => `${heel.replaceAll(".", "")} euro${cent && cent !== "00" ? ` ${Number(cent)}` : ""}`)
+    .replace(/m²|\bm2\b/g, "vierkante meter")
+    .replace(/m³|\bm3\b/g, "kubieke meter")
+    .replace(/\b(\d{1,2})-(\d{1,2})(?:-(\d{4}))?\b/g, (alles, d: string, m: string, j?: string) => (j && MAANDEN[Number(m) - 1] ? `${Number(d)} ${MAANDEN[Number(m) - 1]}` : alles))
+
+/** Hoort of er gepraat wordt, ook buiten: de drempel loopt mee met het geluid op de achtergrond. */
+export function gehoor() {
+  let vloer: number | undefined
+  return (sterkte: number) => {
+    // Snel omlaag in een stilte, langzaam omhoog: zo telt een lange zin niet als achtergrond.
+    vloer = vloer === undefined ? Math.min(sterkte, 0.03) : sterkte < vloer ? (vloer + sterkte) / 2 : vloer + (sterkte - vloer) * 0.012
+    return sterkte > Math.max(0.012, vloer * 2.5)
+  }
+}

@@ -7,6 +7,13 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Nog niet uitgebracht
 
+- **30 dec 2026 · Overzicht met één lijst**:
+  - Het bericht dat klaarstaat, zit bij de taak zelf. Geld per maand laat zien wat er gefactureerd is, wat inkoop was en wat overblijft.
+  - In de pipeline krijgt een klant zonder volgende stap een oranje uitroepteken.
+- **30 dec 2026 · Greun praat en luistert beter** (Nick: "geef een natuurlijker sprekende nederlandse stem"):
+  - Een natuurlijke Nederlandse stem in plaats van de computerstem van het apparaat, ook op de iPhone.
+  - Greun hoort beter wanneer je klaar bent met praten, ook buiten met geluid eromheen, en herkent de namen van je klanten.
+  - Praat Greun, dan tik je op Onderbreek en luistert hij meteen. Bedragen, maten en datums spreekt hij goed uit.
 - **30 dec 2026 · Slepen, moodboard en inplannen**:
   - In de pipeline sleep je de hele kaart, met de muis of met je vinger (even vasthouden). De keuzelijst is weg.
   - Heeft een klant een moodboard gemaakt, dan staat er een knop "Bekijk moodboard" op de kaart en bij de klant.

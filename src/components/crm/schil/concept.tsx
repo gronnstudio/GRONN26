@@ -6,16 +6,17 @@ import { berichtLink } from "@/lib/crm/overzicht"
 import type { Conceptbericht } from "@/lib/crm/werkdag"
 import { meld } from "../melding"
 
-/** Een geschreven bericht. Kopiëren of openen kan pas na goedkeuren; versturen doet Nick altijd zelf. */
-export function Concept({ c }: { c: Conceptbericht }) {
+/** Een geschreven bericht. Kopiëren of openen kan pas na goedkeuren; versturen doet Nick altijd zelf. `bij`: hij staat al onder een taak. */
+export function Concept({ c, bij }: { c: Conceptbericht; bij?: boolean }) {
   const [tekst, setTekst] = useState(c.tekst)
   const [goed, setGoed] = useState(false)
   const [bezig, start] = useTransition()
   const link = berichtLink(c, "Bericht van GRØNN Studio", tekst)
   const klaar = (gebruikt: boolean) => c.bewaard && start(() => conceptWeg(c.klantId!, gebruikt))
+  const Vak = bij ? "div" : "li"
   return (
-    <li id={c.id}>
-      <p><b>{c.naam}</b><br /><span className="dim klein">{c.waarom}</span></p>
+    <Vak id={c.id} className="bericht">
+      {!bij && <p><b>{c.naam}</b><br /><span className="dim klein">{c.waarom}</span></p>}
       <textarea
         aria-label={`Bericht voor ${c.naam}`}
         rows={Math.min(9, 1 + tekst.split("\n").reduce((n, r) => n + Math.max(1, Math.ceil(r.length / 46)), 0))}
@@ -46,6 +47,6 @@ export function Concept({ c }: { c: Conceptbericht }) {
         {link && goed && <a href={link.href} className="knop" onClick={() => klaar(true)} {...(link.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>{link.label === "Stuur appje" ? "Open in WhatsApp" : "Open in mail"}</a>}
         {c.bewaard && <button type="button" className="link" disabled={bezig} onClick={() => klaar(false)}>Weggooien</button>}
       </div>
-    </li>
+    </Vak>
   )
 }

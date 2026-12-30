@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { doeVoorstel, draaiTerug } from "@/app/dashboard/greun-acties"
-import { hardop, inWoorden, jaOfNee, naGreun, type Link as Schermlink, type Terug, type Voorstel } from "@/lib/crm/greun"
+import { hardop, inWoorden, jaOfNee, naGreun, uitspraak, type Link as Schermlink, type Terug, type Voorstel } from "@/lib/crm/greun"
 import { GeenMicrofoon, kanMeeluisteren, leesVoor, luisterMee, neemOp, speel, verstaMetBrowser, wekGeluid } from "./spraak"
 
 // Het gesprek met Greun, op elk scherm. Nick typt of praat, Greun antwoordt en zet dingen klaar.
@@ -100,7 +100,7 @@ export function Greun({ open, zetOpen, klantId, spraak }: { open: boolean; zetOp
       if (!r.ok) throw new Error("geen stem")
       await speel(await r.arrayBuffer(), l.stop.signal)
     } catch {
-      if (!l.stop.signal.aborted) await leesVoor(zin, l.stop.signal)
+      if (!l.stop.signal.aborted) await leesVoor(uitspraak(zin), l.stop.signal)
     }
   }
 
@@ -212,7 +212,7 @@ export function Greun({ open, zetOpen, klantId, spraak }: { open: boolean; zetOp
     stil()
     zetOpen(false)
   }
-  const knop = stand === "luistert" ? "Klaar" : stand === "rust" ? "Praat" : "Stop"
+  const knop = stand === "luistert" ? "Klaar" : stand === "rust" ? "Praat" : stand === "praat" ? "Onderbreek" : "Stop"
 
   return (
     <aside aria-label="Greun" className="greun print:hidden" onKeyDown={(e) => e.key === "Escape" && sluit()}>
@@ -258,7 +258,7 @@ export function Greun({ open, zetOpen, klantId, spraak }: { open: boolean; zetOp
       <form onSubmit={(e) => { e.preventDefault(); void vraag(tekst) }}>
         <div>
           <input value={tekst} onChange={(e) => setTekst(e.target.value)} aria-label="Typ iets tegen Greun" placeholder="Typ hier" autoComplete="off" />
-          {tekst.trim() ? <button type="submit" className="stuur">Stuur</button> : <button type="button" className="stuur" data-stand={stand} onClick={() => (stand === "luistert" ? loopt.current?.klaar.abort() : stand === "rust" ? praat() : stil())}>{knop}</button>}
+          {tekst.trim() ? <button type="submit" className="stuur">Stuur</button> : <button type="button" className="stuur" data-stand={stand} onClick={() => (stand === "luistert" ? loopt.current?.klaar.abort() : stand === "rust" || stand === "praat" ? praat() : stil())}>{knop}</button>}
         </div>
         {kanMee && (
           <label>
