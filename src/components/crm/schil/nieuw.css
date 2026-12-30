@@ -383,6 +383,19 @@
   .openingen label.aan:has(:checked) { font-weight: 700; }
   .vorm textarea { field-sizing: content; }
   .stapwat { margin-top: 10px; overflow-wrap: anywhere; }
+  .week { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  .week li { padding-top: 8px; border-top: 4px solid var(--inkt); }
+  .week li[data-leeg] { border-color: var(--lijn); }
+  .week h3 { font-size: 14px; }
+  .week li > .dim { font-size: 13.5px; }
+  .week .kaart { padding: 10px; font-size: 14px; overflow-wrap: anywhere; hyphens: auto; }
+  .nakijken { margin-top: 10px; }
+  .nakijken li { position: relative; padding: 6px 0 6px 30px; font-weight: 600; }
+  .nakijken li::before { content: ""; position: absolute; left: 2px; top: 10px; width: 16px; height: 16px; border: 2px solid var(--accent); border-radius: 50%; }
+  .nakijken li[data-goed] { font-weight: 400; color: var(--gedempt); }
+  .nakijken li[data-goed]::before { top: 9px; left: 6px; width: 7px; height: 13px; border: solid var(--inkt); border-width: 0 2px 2px 0; border-radius: 0; rotate: 40deg; }
+  .tekstblok { margin: 6px 0 8px; white-space: pre-line; overflow-wrap: anywhere; }
+  .tekstblok + * + h3 { margin-top: 20px; }
   .stapel.smal { max-width: 860px; margin-top: 28px; }
   .uitschieter { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 4px 18px; padding: 14px 0; }
   .uitschieter .cijfer { font-size: 24px; }
@@ -593,6 +606,10 @@
     .bord section { min-height: 200px; scroll-snap-align: start; }
     .faselijn { grid-template-columns: repeat(4, 1fr); row-gap: 10px; }
     .faselijn.zes { grid-template-columns: repeat(3, 1fr); }
+    .week { grid-template-columns: 1fr; gap: 0; }
+    .week li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 0 12px; padding: 10px 0; border-top: 1px solid var(--lijn); }
+    .week li > :is(.kaart, .dim) { grid-column: 2; margin-top: 0; }
+    .week li > .kaart + .kaart { margin-top: 8px; }
     .stukken > li { grid-template-columns: 104px minmax(0, 1fr); column-gap: 14px; }
     .uitschieter { grid-template-columns: minmax(0, 1fr); }
     dialog { padding: 22px 20px; }

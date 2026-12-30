@@ -1,12 +1,12 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { Deel, Kop } from "@/components/crm/schil/delen"
+import { Deel, Kop, hoofd } from "@/components/crm/schil/delen"
 import { TekstKopieren } from "@/components/crm/schil/slide"
 import { Doe, Knop, Verwijder, Vorm } from "@/components/crm/schil/venster"
-import { FASEN, VORMEN, leesStudio } from "@/lib/beheer/studio"
+import { FASEN, VORMEN, controle, leesStudio, vragenVan } from "@/lib/beheer/studio"
 import { legeMontage } from "@/lib/beheer/montage"
-import { bewaarPost, laatSchrijven, verwijderPost, zetFase, zetVorigeTerug } from "../acties"
+import { beantwoord, bewaarPost, laatElders, laatSchrijven, verwijderPost, zetFase, zetVorigeTerug } from "../acties"
 import { Monteren } from "./monteren"
 
 export const metadata: Metadata = { title: "Post maken" }
@@ -21,7 +21,7 @@ export default async function Post({ params }: { params: Promise<{ id: string }>
   const plek = FASEN.indexOf(p.fase)
   const eigen = p.hook && !p.hooks.includes(p.hook) ? p.hook : ""
   const geschreven = Boolean(p.caption || p.script)
-  const inTeVullen = [p.hook, p.script, p.caption].some((t) => t.includes("[vul in"))
+  const vragen = vragenVan(p)
   // Bij een nieuwe post het eerste wat je ziet, daarna ernaast (op de telefoon eronder).
   const schrijf = (
     <Deel titel={geschreven ? "Laat Claude het anders doen" : "Laat Claude schrijven"}>
@@ -56,13 +56,20 @@ export default async function Post({ params }: { params: Promise<{ id: string }>
           </li>
         ))}
       </ol>
-      {inTeVullen && <p role="status" className="fout">Er staat nog [vul in] in je tekst. Daar weet alleen jij het antwoord op.</p>}
       <div className="twee">
         <div>
           {!geschreven && schrijf}
+          {vragen.length > 0 && (
+            <Deel titel="Dit weet alleen jij">
+              <p className="dim">Je antwoord komt vanzelf op de goede plek in je tekst.</p>
+              <Vorm key={vragen.join("|")} actie={beantwoord.bind(null, p.id)} bewaar="Zet in mijn tekst" klaar="Je tekst is bijgewerkt">
+                {vragen.map((v) => <label key={v}>{hoofd(v)}<input name={v} maxLength={200} /></label>)}
+              </Vorm>
+            </Deel>
+          )}
           <Deel titel="De post">
             {/* Nieuwe tekst van Claude: de velden beginnen opnieuw. */}
-            <Vorm key={p.hooks.join("|") + (p.vorige?.caption ?? "")} actie={bewaarPost.bind(null, p.id)}>
+            <Vorm key={p.hooks.join("|") + (p.vorige?.caption ?? "") + vragen.join("|")} actie={bewaarPost.bind(null, p.id)}>
               <label>Idee<textarea name="idee" rows={2} maxLength={1000} required defaultValue={p.idee} /></label>
               {p.hooks.length > 0 && (
                 <fieldset className="openingen">
@@ -82,7 +89,27 @@ export default async function Post({ params }: { params: Promise<{ id: string }>
           </Deel>
           <Deel titel="Montage"><Monteren id={p.id} vorm={p.vorm} begin={p.montage ?? legeMontage()} hook={p.hook} script={p.script} /></Deel>
         </div>
-        {geschreven && <aside>{schrijf}</aside>}
+        {geschreven && (
+          <aside>
+            <Deel titel="Klaar om te plaatsen?">
+              <ul className="nakijken">{controle(p).map((c) => <li key={c.wat} data-goed={c.goed || undefined}><span className="weg-uit-beeld">{c.goed ? "Klaar: " : "Nog te doen: "}</span>{c.wat}</li>)}</ul>
+            </Deel>
+            {schrijf}
+            <Deel titel="Ook voor LinkedIn en je story">
+              {p.elders ? (
+                <>
+                  <h3>LinkedIn</h3>
+                  <p className="tekstblok">{p.elders.linkedin}</p>
+                  <TekstKopieren tekst={p.elders.linkedin}>Kopieer voor LinkedIn</TekstKopieren>
+                  <h3>Story, drie beelden</h3>
+                  <p className="tekstblok">{p.elders.story}</p>
+                  <TekstKopieren tekst={p.elders.story}>Kopieer voor je story</TekstKopieren>
+                </>
+              ) : <p className="dim">Eén post, drie plekken. Claude herschrijft hem met dezelfde feiten.</p>}
+              <Vorm actie={laatElders.bind(null, p.id)} bewaar={p.elders ? "Schrijf opnieuw" : "Maak ze voor me"} bezig="Claude schrijft…" klaar="De teksten staan klaar">{null}</Vorm>
+            </Deel>
+          </aside>
+        )}
       </div>
     </main>
   )

@@ -462,3 +462,45 @@ export function sleutel(waarde: unknown) {
   for (let i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0
   return (h >>> 0).toString(36)
 }
+
+/** "Stanni" en "Stanni Otten": elk woord van de kortste naam staat in de langste. */
+export function lijktOp(a: string, b: string) {
+  const woorden = (s: string) => new Set(s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter((w) => w.length > 1))
+  const [kort, lang] = [woorden(a), woorden(b)].sort((x, y) => x.size - y.size)
+  return kort.size > 0 && [...kort].every((w) => lang.has(w))
+}
+
+/** Staat er alleen een aanvraag op? Aan stukken, calculaties en projecten hangen bestanden die naar deze kaart wijzen. */
+const isLicht = (k: Klant) => !k.stukken.length && !k.calculaties.length && !k.projecten.length
+
+/** Kaarten die van dezelfde persoon lijken (eigenaar, 30 dec 2026), met voorop de kaart die blijft. */
+export function zoekParen(klanten: Klant[]): [Klant, Klant][] {
+  const open = klanten.filter((k) => k.fase !== "Verloren")
+  return open.flatMap((a, i) =>
+    open.slice(i + 1).flatMap((b): [Klant, Klant][] => {
+      const contact = zoekDubbel([b], { email: a.email, telefoon: a.telefoon, contact: a.contact }).length > 0
+      if (!contact && !lijktOp(a.naam, b.naam)) return []
+      const stap = STAPPEN.indexOf(a.fase) - STAPPEN.indexOf(b.fase)
+      const [blijft, weg] = isLicht(b) && (!isLicht(a) || stap > 0 || (stap === 0 && a.naam.length >= b.naam.length)) ? [a, b] : [b, a]
+      return isLicht(weg) ? [[blijft, weg]] : []
+    }),
+  )
+}
+
+/** Twee kaarten worden er één: lege velden worden aangevuld en er gaat niets verloren. */
+export function voegSamen(blijft: Klant, weg: Klant): Klant {
+  const uit = { ...blijft }
+  for (const v of ["bedrijf", "wat", "plaats", "contact", "email", "telefoon", "adres", "bron", "volgende", "opvolgen"] as const) uit[v] ||= weg[v]
+  uit.voorkeur ||= weg.voorkeur
+  uit.waarde ||= weg.waarde
+  if (!uit.dossier.concept) uit.dossier = { ...uit.dossier, concept: weg.dossier.concept }
+  if (weg.naam.length > uit.naam.length && lijktOp(weg.naam, uit.naam)) uit.naam = weg.naam
+  // Wat niet in de velden past, komt in de notities.
+  const ook = (["wat", "contact", "email", "telefoon", "adres"] as const).filter((v) => weg[v] && weg[v] !== uit[v]).map((v) => `Ook: ${weg[v]}`)
+  uit.notities = [blijft.notities, weg.notities, ...ook].filter(Boolean).join("\n").slice(0, 8000)
+  uit.tags = [...new Set([...blijft.tags, ...weg.tags])]
+  uit.tuinen = [...blijft.tuinen, ...weg.tuinen]
+  uit.activiteit = [...blijft.activiteit, ...weg.activiteit].sort((a, b) => b.datum.localeCompare(a.datum)).slice(0, 500)
+  if (weg.aangemaakt < uit.aangemaakt) uit.aangemaakt = weg.aangemaakt
+  return uit
+}

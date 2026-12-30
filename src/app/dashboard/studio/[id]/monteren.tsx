@@ -5,10 +5,10 @@ import { useEffect, useRef, useState } from "react"
 import { meld } from "@/components/crm/melding"
 import { Venster } from "@/components/crm/schil/venster"
 import type { Soort } from "@/lib/beheer/instagram-cijfers"
-import { MAX_BEELDEN, STIL, isVideo, lengte, type Beeld, type Montage } from "@/lib/beheer/montage"
+import { MAX_BEELDEN, STIL, isVideo, lengte, type Beeld, type Gezicht, type Montage } from "@/lib/beheer/montage"
 import { Uploader } from "../../media/uploader"
-import { bewaarKlaar, bewaarMontage, laatMonteren, mediaLijst } from "../acties"
-import { NietGelukt, bekijk, maakBeelden, maakVideo } from "./maken"
+import { bewaarKlaar, bewaarMontage, laatMonteren, mediaLijst, zoekGezichten } from "../acties"
+import { NietGelukt, bekijk, maakBeelden, maakVideo, stilbeeld } from "./maken"
 
 // Opnames erbij, Claude laat knippen, zelf bijstellen en de video maken, op het blad van de post.
 
@@ -27,6 +27,8 @@ export function Monteren({ id, vorm, begin, hook, script }: { id: string; vorm: 
   const [wens, setWens] = useState("")
   // Net gekozen bestanden staan nog op de telefoon; dat scheelt opnieuw ophalen.
   const [vers] = useState(() => new Map<string, { bestand: File; url: string }>())
+  // Waar het gezicht zit, per bestand en moment: een tweede keer maken hoeft het niet opnieuw te vragen.
+  const [gevonden] = useState(() => new Map<string, Gezicht | null>())
   const bron = (pad: string) => vers.get(pad)?.bestand ?? adres(pad)
 
   // Elke wijziging wordt vanzelf bewaard, kort nadat je stopt; en meteen als je weggaat.
@@ -88,15 +90,36 @@ export function Monteren({ id, vorm, begin, hook, script }: { id: string; vorm: 
       meld("De montage staat klaar")
     })
 
+  async function gezichten(deel: (d: number) => void) {
+    const moment = (b: Beeld) => (b.soort === "video" ? (reel ? (b.van + b.tot) / 2 : b.van) : 0)
+    const sleutel = (b: Beeld) => `${b.pad}@${moment(b)}`
+    const nog = [...new Map(beelden.filter((b) => b.pad && !gevonden.has(sleutel(b))).map((b) => [sleutel(b), b])).values()]
+    const plaatjes: { sleutel: string; jpg: string }[] = []
+    for (const [i, b] of nog.entries()) {
+      const jpg = await stilbeeld(b.pad, moment(b), bron)
+      if (jpg) plaatjes.push({ sleutel: sleutel(b), jpg })
+      deel((i + 1) / nog.length)
+    }
+    if (plaatjes.length) {
+      const uit = await zoekGezichten(plaatjes.map((p) => p.jpg))
+      if (typeof uit === "string") setFout(`Je gezicht staat misschien niet op de vaste hoogte. ${uit}`)
+      else plaatjes.forEach((p, i) => gevonden.set(p.sleutel, uit[i]))
+    }
+    return beelden.map((b) => gevonden.get(sleutel(b)) ?? null)
+  }
+
   const maak = () =>
-    doe(reel ? "De video maken" : "De beelden maken", async (deel) => {
+    doe("Je gezicht op de goede hoogte zetten", async (vooraf) => {
       open.current?.() // eerst de lijst zelf bewaren, niet pas straks
+      const waar = await gezichten(vooraf)
+      const deel = (d: number) => setBezig({ wat: reel ? "De video maken" : "De beelden maken", deel: d })
+      deel(0)
       let bestanden: File[]
       if (reel) {
-        const { bestand, stil } = await maakVideo(beelden, geluid, bron, deel)
+        const { bestand, stil } = await maakVideo(beelden, geluid, bron, waar, deel)
         bestanden = [bestand]
         if (stil) setFout("De video is gemaakt zonder geluid: deze browser kan geen geluid opslaan. Werk je iPhone bij.")
-      } else bestanden = await maakBeelden(beelden, bron, deel)
+      } else bestanden = await maakBeelden(beelden, bron, waar, deel)
       // Eerst laten zien, dan pas bewaren: de video is er al, ook als het bewaren hapert.
       setKlaar(bestanden.map((bestand) => ({ adres: URL.createObjectURL(bestand), naam: bestand.name, bestand })))
       setBezig({ wat: "Opslaan" })

@@ -13,7 +13,7 @@ import { mailVoor, mailtoLink, voornaamVan } from "../src/lib/crm/mail"
 import { btwPerTarief, epcCode, factuurTotaal, termijnRegels, volgendFactuurNummer } from "../src/lib/crm/factuur-reken"
 import { MAX_HANDTEKENING, schoneHandtekening, volgendWerkbonNummer } from "../src/lib/crm/werkbon"
 import { metBtw, naInkoop, schoonInkoop, teBetalen } from "../src/lib/crm/inkoop"
-import { betaalstand, geplandeUren, normaliseer, zoekDubbel } from "../src/lib/crm/klant"
+import { betaalstand, geplandeUren, normaliseer, voegSamen, zoekDubbel, zoekParen } from "../src/lib/crm/klant"
 import { documentRijen, filterRijen, magInArchief, naarCsv, somEuro } from "../src/lib/crm/documenten"
 import { planbord } from "../src/lib/crm/planbord"
 import { STANDAARD, alleVragen, openPunten, oppervlakUit, schoonAntwoord, schoonLijst, telling, vragenVoor, zoneOppervlak } from "../src/lib/crm/vragenlijst"
@@ -287,6 +287,22 @@ test.describe("catalogus en klanten", () => {
     expect(zoekDubbel(lijst, { contact: "NOAH@voorbeeld.nl" }).map((k) => k.id)).toEqual(["b"])
     expect(zoekDubbel(lijst, { naam: "diliana timmermans " }).map((k) => k.id)).toEqual(["a"])
     expect(zoekDubbel(lijst, { naam: "Iemand anders", contact: "0612000000" })).toHaveLength(0)
+  })
+  test("kaarten van dezelfde persoon samenvoegen", () => {
+    const k = (id: string, naam: string, meer = {}) => normaliseer({ id, naam, ...meer })
+    const paren = (...l: ReturnType<typeof k>[]) => zoekParen(l).map((p) => p.map((x) => x.id))
+    const lang = k("a", "Stanni Otten", { wat: "Moodboard", email: "s@voorbeeld.nl", activiteit: [{ id: "1", datum: "2026-12-22", wie: "Nick", soort: "Notitie", tekst: "een" }] })
+    const kort = k("b", "Stanni", { wat: "Moodboard", telefoon: "0612345678", email: "ander@voorbeeld.nl", activiteit: [{ id: "2", datum: "2026-12-23", wie: "Nick", soort: "Notitie", tekst: "twee" }] })
+    expect(paren(kort, lang)).toEqual([["a", "b"]])
+    expect(paren(k("a", "Clannad & Stijn"), k("b", "Stijn Peters"), k("c", "Stephanie"))).toEqual([])
+    expect(paren(k("a", "Jan", { telefoon: "0612345678" }), k("b", "Mevrouw Smit", { contact: "+31 6 12345678" }))).toHaveLength(1)
+    // De kaart met een factuur blijft, ook met de kortste naam; twee zware kaarten blijven allebei staan.
+    const factuur = { stukken: [{ id: "f", soort: "Factuur" as const, nummer: "1", bedrag: 1, datum: "2026-12-01" }] }
+    expect(paren(lang, k("b", "Stanni", factuur))).toEqual([["b", "a"]])
+    expect(paren(k("a", "Stanni Otten", factuur), k("b", "Stanni", factuur))).toEqual([])
+    const een = voegSamen(lang, kort)
+    expect([een.id, een.naam, een.email, een.telefoon, een.notities]).toEqual(["a", "Stanni Otten", "s@voorbeeld.nl", "0612345678", "Ook: ander@voorbeeld.nl"])
+    expect(een.activiteit.map((g) => g.tekst)).toEqual(["twee", "een"])
   })
   test("een oude klant zonder nieuwe velden blijft leesbaar", () => {
     const k = normaliseer({ id: "oud", naam: "Vaessen", fase: "Opgeleverd" as never, stukken: [] })

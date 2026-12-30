@@ -1,8 +1,9 @@
 import Anthropic from "@anthropic-ai/sdk"
 import { zonderContact } from "@/lib/crm/agenda"
 import { leesJson, wijzigJson } from "@/lib/crm/opslag"
-import { LESSEN, keerTekst, uitschieters, type Soort } from "./instagram-cijfers"
-import { MAX_BEELDEN, STIL, schoonBeelden, type Beeld, type Bestand, type Kijk, type Montage } from "./montage"
+import { plusDagen } from "@/lib/crm/overzicht"
+import { FILMEN, LESSEN, keerTekst, uitschieters, type Soort } from "./instagram-cijfers"
+import { MAX_BEELDEN, STIL, schoonBeelden, type Beeld, type Bestand, type Kijk, type Montage, type Gezicht } from "./montage"
 
 // De Studio (eigenaar, 30 dec 2026: "Graag wil ik een dashboard zoals" een content hub): van idee
 // tot geplaatste post op één plek. Claude schrijft hooks, script en tekst; Nick kiest, filmt en
@@ -23,6 +24,8 @@ export type StudioPost = Tekst & {
   /** wat er stond voordat Claude opnieuw schreef */
   vorige?: Tekst
   montage?: Montage
+  /** dezelfde post voor LinkedIn en als story */
+  elders?: { linkedin: string; story: string }
 }
 
 export const BREIN = [
@@ -95,7 +98,44 @@ export function volgendeStap(posts: StudioPost[], nu: string): { wat: string; wa
   if (script) return { wat: "Kies je opening", waarom: "Kies de eerste zin, lees het script na en ga filmen.", post: script }
   const idee = in_("Idee")
   if (idee) return { wat: "Laat er een script van maken", waarom: "Het idee staat er al.", post: idee }
-  return { wat: "Begin met een idee", waarom: "Er staat niets klaar. Typ hierboven wat je vandaag meemaakt, of maak een vervolg op een post die goed liep." }
+  return { wat: "Begin met een idee", waarom: "Er staat niets klaar. Laat Claude je week bedenken, of typ zelf een idee." }
+}
+
+/** Wat Claude niet kan weten zette hij als [vul in: …] in de tekst. Hier als losse vragen, elke vraag één keer. */
+const VRAAG = /\[vul in:?\s*([^\]]*)\]/gi
+const vraagUit = (t: string) => t.trim() || "Wat hoort hier?"
+const VELDEN = ["hook", "script", "opnames", "caption"] as const
+export const vragenVan = (p: StudioPost) => [...new Set([...p.hooks, ...VELDEN.map((v) => p[v])].flatMap((t) => [...t.matchAll(VRAAG)].map((m) => vraagUit(m[1]))))]
+export function vulIn(p: StudioPost, antwoorden: Map<string, string>) {
+  const f = (t: string) => t.replace(VRAAG, (heel, vraag: string) => antwoorden.get(vraagUit(vraag)) || heel)
+  for (const v of VELDEN) p[v] = f(p[v])
+  p.hooks = p.hooks.map(f)
+  if (p.elders) p.elders = { linkedin: f(p.elders.linkedin), story: f(p.elders.story) }
+  if (p.montage) p.montage.beelden = p.montage.beelden.map((b) => ({ ...b, tekst: f(b.tekst) }))
+}
+
+/** De laatste controle voor het plaatsen: vaste regels van Nick, dus zonder Claude. */
+export function controle(p: StudioPost): { goed: boolean; wat: string }[] {
+  const tekst = `${p.hook}\n${p.caption}`
+  const emoji = tekst.match(/\p{Extended_Pictographic}/gu) ?? []
+  return [
+    { goed: Boolean(p.hook), wat: p.hook ? "Opening gekozen" : "Kies een opening" },
+    { goed: Boolean(p.caption), wat: p.caption ? "Tekst onder de post staat er" : "Er is nog geen tekst onder de post" },
+    { goed: !vragenVan(p).length, wat: vragenVan(p).length ? "Er staan nog vragen open" : "Niets meer in te vullen" },
+    { goed: !/(^|\s)#\p{L}/u.test(tekst), wat: /(^|\s)#\p{L}/u.test(tekst) ? "Haal de hashtags weg" : "Geen hashtags" },
+    { goed: new Set(emoji).size === emoji.length, wat: new Set(emoji).size === emoji.length ? "Geen emoji dubbel" : "Er staat een emoji dubbel in" },
+    { goed: Boolean(p.montage?.klaar.length), wat: p.montage?.klaar.length ? "Beeld is gemaakt" : "Maak het beeld bij Montage" },
+    { goed: Boolean(p.datum), wat: p.datum ? "Dag gekozen" : "Kies een dag" },
+  ]
+}
+
+/** De dagen waarop Claude een post zet: hooguit vier van de komende zeven, eerst di, do en za (POSTTIJDEN in social.ts). */
+export function vrijeDagen(posts: StudioPost[], nu: string) {
+  const VOORKEUR = [2, 4, 6, 3, 5, 0, 1]
+  const vol = new Set(posts.map((p) => p.datum))
+  const week = Array.from({ length: 7 }, (_, i) => plusDagen(nu, i + 1))
+  const vrij = week.filter((d) => !vol.has(d)).sort((a, b) => VOORKEUR.indexOf(new Date(a).getUTCDay()) - VOORKEUR.indexOf(new Date(b).getUTCDay()))
+  return vrij.slice(0, Math.max(0, 4 - (week.length - vrij.length))).sort()
 }
 
 const SCHEMA = {
@@ -126,23 +166,101 @@ Platte tekst: geen markdown, geen hashtags, geen gedachtestreepjes.`
 
 /** Laat Claude hooks, script, opnames en caption schrijven, of alleen drie andere openingen. Geeft een zin terug als het niet lukte. */
 export async function schrijfPost(p: Pick<StudioPost, "vorm" | "idee" | "hook" | "hooks" | "script" | "opnames" | "caption">, brein: Brein, opmerking: string, alleenOpening: boolean): Promise<Omit<Tekst, "hook"> | string> {
-  const beste = uitschieters().slice(0, 6).map((u) => `- ${u.post.soort}, ${keerTekst(u.keer)} zijn gemiddelde: ${u.post.hook}`)
   const opdracht = [
     `Idee: ${p.idee}`,
     VORMREGEL[p.vorm],
-    `Zijn best bekeken posts:\n${beste.join("\n")}`,
-    `Wat zijn cijfers leren:\n${LESSEN.map((l) => `- ${l}`).join("\n")}`,
+    watWerkt(),
     (opmerking || alleenOpening) && p.caption && `Dit stond er al. Opening: ${p.hook}\nScript: ${p.script}\nCaption: ${p.caption}`,
     alleenOpening && `Schrijf alleen drie nieuwe openingen die bij dit script passen, anders dan deze:\n${[p.hook, ...p.hooks].filter(Boolean).join("\n")}`,
     opmerking && `Wat Nick anders wil: ${opmerking}`,
   ]
   const d = await vraagClaude(`${REGELS}\n\n${breinTekst(brein)}`, [{ type: "text", text: zonderContact(opdracht.filter(Boolean).join("\n\n")) }], alleenOpening ? ALLEEN_HOOKS : SCHEMA)
   if (typeof d === "string") return d
-  const regels = (x: unknown) => (Array.isArray(x) ? x.map((y) => String(y).trim()).filter(Boolean) : [])
+  if (alleenOpening) {
+    const hooks = regels(d.hooks).slice(0, 3).map((h) => h.slice(0, 200))
+    return hooks.length ? { hooks, script: p.script, opnames: p.opnames, caption: p.caption } : LEEG
+  }
+  return alsTekst(d) ?? LEEG
+}
+
+const LEEG = "Er kwam geen bruikbare tekst terug. Probeer het nog eens."
+const regels = (x: unknown) => (Array.isArray(x) ? x.map((y) => String(y).trim()).filter(Boolean) : [])
+/** Het antwoord van Claude, op maat geknipt. Niets als de opening of de caption ontbreekt. */
+function alsTekst(d: Record<string, unknown>): Omit<Tekst, "hook"> | undefined {
   const hooks = regels(d.hooks).slice(0, 3).map((h) => h.slice(0, 200))
-  if (alleenOpening && hooks.length) return { hooks, script: p.script, opnames: p.opnames, caption: p.caption }
-  if (!hooks.length || !String(d.caption ?? "").trim()) return "Er kwam geen bruikbare tekst terug. Probeer het nog eens."
-  return { hooks, script: String(d.script ?? "").trim().slice(0, 5000), opnames: regels(d.opnames).join("\n").slice(0, 3000), caption: String(d.caption).trim().slice(0, 2200) }
+  const caption = String(d.caption ?? "").trim().slice(0, 2200)
+  if (hooks.length && caption) return { hooks, script: String(d.script ?? "").trim().slice(0, 5000), opnames: regels(d.opnames).join("\n").slice(0, 3000), caption }
+}
+
+const watWerkt = () => `Zijn best bekeken posts:
+${uitschieters().slice(0, 6).map((u) => `- ${u.post.soort}, ${keerTekst(u.keer)} zijn gemiddelde: ${u.post.hook}`).join("\n")}
+
+Wat zijn cijfers leren:
+${LESSEN.map((l) => `- ${l}`).join("\n")}`
+
+const WEEK = {
+  type: "object",
+  additionalProperties: false,
+  required: ["posts"],
+  properties: {
+    posts: {
+      type: "array",
+      items: {
+        ...SCHEMA,
+        required: ["idee", "vorm", ...SCHEMA.required],
+        properties: { idee: { type: "string", description: "Waar de post over gaat en waarom juist nu, in één of twee zinnen." }, vorm: { type: "string", enum: VORMEN }, ...SCHEMA.properties },
+      },
+    },
+  },
+}
+
+/** Claude bedenkt een hele week: per dag een post met openingen, script, opnames en tekst. */
+export async function bedenkWeek(posts: StudioPost[], brein: Brein, dagen: string[], speelt: string): Promise<Omit<StudioPost, "id">[] | string> {
+  const datum = (d: string) => new Date(d).toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })
+  const opdracht = [
+    `Bedenk ${dagen.length} posts, op volgorde voor: ${dagen.map(datum).join("; ")}.`,
+    `Kies onderwerpen die passen bij de tijd van het jaar in Zuid-Limburg en die Nick alleen, met zijn telefoon, die week kan filmen. Hij heeft niet elke dag een klus: een post die thuis of recht in de camera kan is ook goed. Wissel af: minstens de helft reels, één carrousel om te bewaren, en in minstens één post vertelt Nick iets over zichzelf. Hooguit één post biedt iets aan.`,
+    `Uitleg over het vak mag je geven als elke hovenier het erover eens is. Wat Nick zelf meemaakte haal je uit het Brein of laat je hem invullen met [vul in: …], hooguit twee per post.`,
+    speelt && `Wat er deze week bij Nick speelt, begin daarmee: ${speelt}`,
+    Object.values(VORMREGEL).join("\n"),
+    watWerkt(),
+    `Ideeën die al op de plank lagen, je mag er een van nemen:\n${FILMEN.items.map((f) => `- ${f.vorm}: ${f.wat}. ${f.hoe}`).join("\n")}`,
+    posts.length > 0 && `Dit staat er al, kies iets anders:\n${posts.slice(0, 40).map((p) => `- ${p.hook || p.idee}`).join("\n")}`,
+  ]
+  const d = await vraagClaude(`${REGELS}\n\n${breinTekst(brein)}`, [{ type: "text", text: zonderContact(opdracht.filter(Boolean).join("\n\n")) }], WEEK, 16000)
+  if (typeof d === "string") return d
+  const uit = (Array.isArray(d.posts) ? (d.posts as Record<string, unknown>[]) : []).slice(0, dagen.length).flatMap((x, i) => {
+    const t = alsTekst(x)
+    const idee = String(x.idee ?? "").trim().slice(0, 1000)
+    return t && idee ? [{ ...t, idee, hook: t.hooks[0], vorm: VORMEN.find((v) => v === x.vorm) ?? "Reel", fase: "Script" as const, datum: dagen[i] }] : []
+  })
+  return uit.length ? uit : LEEG
+}
+
+const ELDERS = {
+  type: "object",
+  additionalProperties: false,
+  required: ["linkedin", "story"],
+  properties: {
+    linkedin: { type: "string", description: "De LinkedIn-post." },
+    story: { type: "string", description: "De tekst voor drie storybeelden, elk beeld op een eigen regel." },
+  },
+}
+
+/** Dezelfde post, herschreven voor LinkedIn en als story. */
+export async function schrijfElders(p: StudioPost, brein: Brein): Promise<NonNullable<StudioPost["elders"]> | string> {
+  const d = await vraagClaude(
+    `${REGELS}\n\n${breinTekst(brein)}`,
+    [{ type: "text", text: zonderContact(`Dit is de Instagram-post.\nOpening: ${p.hook}\nScript: ${p.script}\nTekst: ${p.caption}
+
+Maak er twee dingen van, met alleen feiten die hierboven staan:
+LinkedIn: zakelijker, voor mensen bij gemeenten, woningcorporaties en bedrijven met een terrein. Een eerste zin die een aanname omdraait, daarna korte alinea's, en één vraag aan het eind. Hooguit 150 woorden, hooguit één emoji.
+Story: drie beelden, elk hooguit tien woorden. Het eerste maakt nieuwsgierig, het laatste vraagt om een reactie of een DM.`) }],
+    ELDERS,
+  )
+  if (typeof d === "string") return d
+  const uit = { linkedin: String(d.linkedin ?? "").trim().slice(0, 3000), story: String(d.story ?? "").trim().slice(0, 600) }
+  return uit.linkedin && uit.story ? uit : LEEG
 }
 
 const MONTAGE = {
@@ -170,7 +288,7 @@ const MONTAGE = {
 
 const MONTEER: Record<Soort, string> = {
   Reel: `Maak een reel van 15 tot 35 seconden. Begin met het sterkste beeld en zet de openingszin als tekst op het eerste stuk. Knip strak: een stuk duurt meestal 1,5 tot 5 seconden en je mag hetzelfde bestand vaker gebruiken. Praat hij in beeld, laat dat stuk dan heel en knip alleen in de stiltes. Verdeel daarna het script in korte zinnen over de stukken, in volgorde, hooguit 12 woorden per stuk. Past er geen zin bij een stuk, laat de tekst dan leeg.`,
-  Carrousel: `Maak een carrousel van 5 tot 7 beelden. Elk beeld krijgt één foto, of één moment uit een video (van), met de tekst uit het script eronder, hooguit 15 woorden. Beeld één draagt de openingszin. Zijn er te weinig goede foto's, gebruik dan nr 0 voor een beeld met alleen tekst. Gebruik dezelfde foto niet twee keer.`,
+  Carrousel: `Maak een carrousel van 5 tot 7 beelden. Elk beeld krijgt één foto, of één moment uit een video (van), met de tekst uit het script erop, hooguit 15 woorden. Beeld één draagt de openingszin. Zijn er te weinig goede foto's, gebruik dan nr 0 voor een beeld met alleen tekst. Gebruik dezelfde foto niet twee keer.`,
   Foto: `Kies de ene beste foto, of het beste moment uit een video (van), met de openingszin als tekst. Geef precies één stuk terug.`,
 }
 
@@ -201,15 +319,50 @@ ${breinTekst(brein)}`,
   return beelden.length ? beelden : "Claude kon hier geen montage van maken. Probeer andere opnames."
 }
 
+const GEZICHTEN = {
+  type: "object",
+  additionalProperties: false,
+  required: ["gezichten"],
+  properties: {
+    gezichten: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["nr", "x", "y"],
+        properties: {
+          nr: { type: "integer", description: "Het nummer van het beeld." },
+          x: { type: "number", description: "Midden van het gezicht, van 0 (links) tot 1 (rechts)." },
+          y: { type: "number", description: "Hoogte van de ogen, van 0 (boven) tot 1 (onder)." },
+        },
+      },
+    },
+  },
+}
+
+/** Zoekt op elk beeld het grootste gezicht. Geeft een zin terug als het niet lukte. */
+export async function vindGezichten(beelden: string[]): Promise<(Gezicht | null)[] | string> {
+  const d = await vraagClaude(
+    "Je bepaalt de uitsnede van foto's. Geef per beeld precies waar het gezicht zit van de persoon die het grootst in beeld is, gemeten over het hele beeld. Het gaat alleen om de plek, niet om wie het is. Is er geen gezicht te zien, sla dat beeld dan over.",
+    beelden.flatMap((data, i) => [{ type: "text" as const, text: `Beeld ${i + 1}` }, { type: "image" as const, source: { type: "base64" as const, media_type: "image/jpeg" as const, data } }]),
+    GEZICHTEN,
+  )
+  if (typeof d === "string") return d
+  const uit: (Gezicht | null)[] = beelden.map(() => null)
+  for (const g of (Array.isArray(d.gezichten) ? d.gezichten : []) as (Gezicht & { nr: number })[])
+    if (g.nr >= 1 && g.nr <= uit.length && g.x >= 0 && g.x <= 1 && g.y >= 0 && g.y <= 1) uit[g.nr - 1] = { x: g.x, y: g.y }
+  return uit
+}
+
 const breinTekst = (brein: Brein) => `Het Brein van Nick:\n${BREIN.filter((b) => brein[b.sleutel]).map((b) => `${b.naam}: ${brein[b.sleutel]}`).join("\n\n")}`
 
 /** Eén vraag aan Claude met een vast antwoordschema. Geeft een zin voor Nick terug als het niet lukte. */
-async function vraagClaude(systeem: string, inhoud: Anthropic.Beta.BetaContentBlockParam[], schema: Record<string, unknown>): Promise<Record<string, unknown> | string> {
+async function vraagClaude(systeem: string, inhoud: Anthropic.Beta.BetaContentBlockParam[], schema: Record<string, unknown>, max = 8000): Promise<Record<string, unknown> | string> {
   if (!process.env.ANTHROPIC_API_KEY) return "Claude is niet ingesteld."
   try {
     const r = await new Anthropic().beta.messages.create({
       model: "claude-opus-5-6",
-      max_tokens: 8000,
+      max_tokens: max,
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       output_config: { effort: "low", format: { type: "json_schema", schema } },

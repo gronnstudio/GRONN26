@@ -1,28 +1,49 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Agenda, Deel, Kop, kort } from "@/components/crm/schil/delen"
+import { Deel, Kop, kort } from "@/components/crm/schil/delen"
 import { Vorm } from "@/components/crm/schil/venster"
 import { POSTTIJDEN } from "@/lib/beheer/social"
-import { FASEN, VORMEN, breinVan, gevuld, leesStudio, volgendeStap } from "@/lib/beheer/studio"
-import { vandaagNL } from "@/lib/crm/overzicht"
-import { nieuwIdee } from "./acties"
+import { FASEN, VORMEN, breinVan, gevuld, leesStudio, volgendeStap, vrijeDagen } from "@/lib/beheer/studio"
+import { plusDagen, vandaagNL } from "@/lib/crm/overzicht"
+import { nieuwIdee, vulWeek } from "./acties"
 
 export const metadata: Metadata = { title: "Studio" }
 export const dynamic = "force-dynamic"
+// Een hele week bedenken doet Claude in een server-actie van deze pagina.
+export const maxDuration = 180
 
 export default async function Studio() {
   const s = await leesStudio()
   const nu = vandaagNL()
   const stap = volgendeStap(s.posts, nu)
-  const gepland = s.posts.filter((p) => p.datum >= nu && p.fase !== "Geplaatst").sort((a, b) => a.datum.localeCompare(b.datum))
+  const vrij = vrijeDagen(s.posts, nu).length
+  const week = Array.from({ length: 8 }, (_, i) => plusDagen(nu, i)).map((datum) => ({ datum, posts: s.posts.filter((p) => p.datum === datum) }))
   return (
     <main className="nc">
       <Kop titel="Studio" sub="Van idee tot geplaatste post">
         <Link href="/dashboard/studio/brein" className="knop">Brein, {gevuld(breinVan(s))}% gevuld</Link>
       </Kop>
+      <Deel titel="Je week">
+        <ol className="week">
+          {week.map(({ datum, posts }) => (
+            <li key={datum} data-leeg={!posts.length || undefined}>
+              <h3>{kort(datum, nu).replace(/ \d{4}$/, "")}</h3>
+              {posts.map((p) => (
+                <Link key={p.id} href={`/dashboard/studio/${p.id}`} className="kaart"><b>{p.hook || p.idee}</b><span className="dim">{p.vorm}, {p.fase.toLowerCase()}</span></Link>
+              ))}
+              {!posts.length && <span className="dim">Nog niets</span>}
+            </li>
+          ))}
+        </ol>
+        {vrij > 0 && (
+          <Vorm actie={vulWeek} bewaar={`Bedenk ${vrij === 1 ? "één post" : `${vrij} posts`} voor me`} bezig="Claude bedenkt je week, dat duurt ongeveer een minuut…" klaar="Je week staat klaar">
+            <label>Speelt er iets deze week? Mag leeg<textarea name="speelt" rows={2} maxLength={1000} placeholder="Bijvoorbeeld: donderdag leg ik een terras in Geulle" /></label>
+          </Vorm>
+        )}
+      </Deel>
       <div className="twee">
         <div>
-          <Deel titel="Wat is je idee vandaag?">
+          <Deel titel="Of begin met je eigen idee">
             <Vorm actie={nieuwIdee} bewaar="Zet erin" bezig="Even geduld" klaar="Idee bewaard">
               <label><span className="weg-uit-beeld">Je idee</span><textarea name="idee" rows={3} maxLength={1000} required placeholder="Bijvoorbeeld: vandaag vond ik worteldoek van twintig jaar oud onder een border" /></label>
               <fieldset className="vormkeuze">
@@ -38,9 +59,6 @@ export default async function Studio() {
           </Deel>
         </div>
         <aside>
-          <Deel titel="Ingepland">
-            <Agenda nu={nu} leeg="Nog geen dag gekozen." regels={gepland.map((p) => ({ id: p.id, datum: p.datum, wat: p.hook || p.idee, href: `/dashboard/studio/${p.id}` }))} />
-          </Deel>
           <Deel titel="Wanneer je post">
             <dl>{POSTTIJDEN.map((t) => <div key={t.dag}><dt>{t.dag}<br /><span className="klein">{t.waarom}</span></dt><dd>{t.tijd}</dd></div>)}</dl>
           </Deel>

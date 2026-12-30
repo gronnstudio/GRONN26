@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs"
 import { expect, test, type Page } from "./fixtures"
+import { uitsnede } from "../src/lib/beheer/montage"
 import { KOEKJE, maakKoekje } from "../src/lib/eigenaar"
 
 // De Studio in het dashboard: idee, script, dag en geplaatst. De server heeft in de test geen
@@ -8,6 +9,20 @@ process.env.AUTH_SECRET = "alleen-voor-tests"
 test.describe.configure({ mode: "serial" })
 
 const log = async (page: Page) => page.context().addCookies([{ name: KOEKJE, value: await maakKoekje("hello@gronn.studio"), url: "http://localhost:3210" }])
+
+test("het gezicht staat op elk beeld even hoog en valt nooit buiten beeld", () => {
+  // Staand, vierkant, liggend en een telefoonfilm, met het gezicht laag, hoog en opzij.
+  for (const [b, h] of [[1080, 1350], [1080, 1920]])
+    for (const [breed, hoog, g] of [[1000, 1333, { x: 0.45, y: 0.18 }], [600, 800, { x: 0.56, y: 0.21 }], [720, 1280, { x: 0.43, y: 0.3 }], [1600, 1200, { x: 0.9, y: 0.3 }]] as const) {
+      const u = uitsnede(breed, hoog, b, h, g)
+      expect((g.y * hoog - u.top) / u.height).toBeCloseTo(0.3, 5)
+      expect(u.left).toBeGreaterThanOrEqual(0)
+      expect(u.top).toBeGreaterThanOrEqual(0)
+      expect(u.left + u.width).toBeLessThanOrEqual(breed + 0.01)
+      expect(u.top + u.height).toBeLessThanOrEqual(hoog + 0.01)
+      expect(u.width / u.height).toBeCloseTo(b / h, 5)
+    }
+})
 
 test("zonder inlog is de Studio dicht", async ({ request }) => {
   for (const pad of ["/dashboard/studio", "/dashboard/studio/brein", "/dashboard/studio/x"]) {
@@ -56,7 +71,7 @@ test("van idee tot geplaatst, en daarna weg", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Ingepland" })).toHaveAttribute("aria-current", "step")
   const adres = page.url()
   await page.goto("/dashboard/studio")
-  await expect(page.locator("aside").getByText("Dit doek lag er twintig jaar.")).toBeVisible()
+  await expect(page.locator(".bord").getByText("Dit doek lag er twintig jaar.")).toBeVisible()
 
   await page.goto(adres)
   await page.getByRole("button", { name: "Verwijderen" }).click()
@@ -64,6 +79,42 @@ test("van idee tot geplaatst, en daarna weg", async ({ page }) => {
   await page.getByRole("dialog").getByRole("button", { name: "Verwijderen" }).click()
   await expect(page).toHaveURL(/\/dashboard\/studio$/)
   await expect(page.getByText("Dit doek lag er twintig jaar.")).toHaveCount(0)
+})
+
+test("de week, de vragen die alleen Nick kan beantwoorden en de laatste controle", async ({ page }) => {
+  await log(page)
+  await page.goto("/dashboard/studio")
+  await expect(page.locator(".week li")).toHaveCount(8)
+  await page.getByRole("button", { name: /^Bedenk .* voor me$/ }).click()
+  await expect(page.locator("main").getByRole("alert")).toHaveText("Claude is niet ingesteld.")
+
+  await page.getByLabel("Je idee").fill(`Doek ${Date.now()}`)
+  await page.getByRole("button", { name: "Zet erin" }).click()
+  await expect(page).toHaveURL(/\/dashboard\/studio\/[0-9a-f-]{36}$/)
+  await page.getByLabel("Opening, de eerste zin").fill("Dit doek lag er [vul in: hoeveel jaar] jaar.")
+  await page.getByLabel("Tekst onder de post").fill("Na [vul in: hoeveel jaar] jaar 🌿 in [vul in: welke plaats] 🌿 #tuin")
+  const morgen = new Date(Date.now() + 864e5).toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" })
+  await page.getByLabel("Online op").fill(morgen)
+  await page.getByRole("button", { name: "Opslaan" }).click()
+  const lijst = page.locator(".nakijken")
+  await expect(lijst).toContainText("Er staan nog vragen open")
+  await expect(lijst).toContainText("Haal de hashtags weg")
+  await expect(lijst).toContainText("Er staat een emoji dubbel in")
+
+  // Eén antwoord vult elke plek; een leeg antwoord laat de vraag staan.
+  await page.getByLabel("Hoeveel jaar", { exact: true }).fill("$& twintig")
+  await page.getByRole("button", { name: "Zet in mijn tekst" }).click()
+  await expect(page.locator("h1")).toHaveText("Dit doek lag er $& twintig jaar.")
+  await expect(page.getByLabel("Tekst onder de post")).toHaveValue("Na $& twintig jaar 🌿 in [vul in: welke plaats] 🌿 #tuin")
+  await page.getByLabel("Welke plaats", { exact: true }).fill("Geulle")
+  await page.getByRole("button", { name: "Zet in mijn tekst" }).click()
+  await expect(lijst).toContainText("Niets meer in te vullen")
+  await expect(page.getByText("Dit weet alleen jij")).toHaveCount(0)
+
+  await page.getByRole("button", { name: "Maak ze voor me" }).click()
+  await expect(page.locator("aside").getByRole("alert")).toHaveText("Claude is niet ingesteld.")
+  await page.goto("/dashboard/studio")
+  await expect(page.locator(".week li").nth(1)).toContainText("Dit doek lag er $& twintig jaar.")
 })
 
 test("een vervolg op een uitschieter komt als idee in de Studio; het Brein wordt bewaard", async ({ page }) => {

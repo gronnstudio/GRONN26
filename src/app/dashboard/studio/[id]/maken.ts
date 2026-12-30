@@ -1,5 +1,5 @@
 import type * as Mediabunny from "mediabunny"
-import { isVideo, type Beeld, type Bestand, type Kijk, MAX_KIJK } from "@/lib/beheer/montage"
+import { isVideo, uitsnede, type Beeld, type Bestand, type Gezicht, type Kijk, MAX_KIJK } from "@/lib/beheer/montage"
 
 // Het echte monteren, in de browser zelf (ADR 0018): knippen, tekst in beeld en geluid, met WebCodecs
 // via mediabunny. De opnames gaan nergens heen; alleen kleine stilstaande beelden gaan naar Claude.
@@ -43,10 +43,11 @@ async function foto(bron: Bron, pad: string) {
   return beeld
 }
 
+type Plaat = CanvasImageSource & { width: number; height: number }
 /** Vult het vak met het beeld, zonder vervormen. */
-function vul(d: Doek, beeld: CanvasImageSource & { width: number; height: number }, b: number, h: number) {
-  const s = Math.max(b / beeld.width, h / beeld.height)
-  d.drawImage(beeld, (b - beeld.width * s) / 2, (h - beeld.height * s) / 2, beeld.width * s, beeld.height * s)
+function vul(d: Doek, beeld: Plaat, b: number, h: number, g?: Gezicht | null) {
+  const u = uitsnede(beeld.width, beeld.height, b, h, g)
+  d.drawImage(beeld, u.left, u.top, u.width, u.height, 0, 0, b, h)
 }
 
 // Alleen de eerste naam: de reserveletter van Next staat niet op elk apparaat en geeft dan een fout bij het laden.
@@ -76,13 +77,22 @@ function passend(d: Doek, tekst: string, breed: number, hoog: number, groot: num
   }
 }
 
-/** Zwarte tekst op crème, met de oranje punt van de site erachter. */
-function kaart(d: Doek, tekst: string, x: number, y: number, breed: number, hoog: number, groot: number) {
+/** Tekst met de oranje punt van de site erachter: zwart op crème, of wit met een zachte schaduw op een foto. */
+function kaart(d: Doek, tekst: string, x: number, y: number, breed: number, hoog: number, groot: number, kleur = ZWART) {
   const { r, maat, regel } = passend(d, tekst.replace(/\.$/, ""), breed, hoog, groot)
-  d.fillStyle = ZWART
   d.textAlign = "left"
   d.textBaseline = "alphabetic"
-  r.forEach((t, i) => d.fillText(t, x, y + maat * 0.8 + i * regel))
+  d.fillStyle = kleur
+  const zet = () => r.forEach((t, i) => d.fillText(t, x, y + maat * 0.8 + i * regel))
+  if (kleur !== ZWART) {
+    d.shadowColor = "rgba(0,0,0,.6)"
+    for (const vaag of [60, 24, 8]) {
+      d.shadowBlur = vaag
+      zet()
+    }
+    d.shadowColor = "transparent"
+  }
+  zet()
   if (r.length && !/[?!…:]$/.test(tekst)) {
     d.fillStyle = ORANJE
     d.fillText(".", x + d.measureText(r[r.length - 1]).width, y + maat * 0.8 + (r.length - 1) * regel)
@@ -144,10 +154,12 @@ function ondertitel(d: Doek, woorden: Woord[], t: number) {
 }
 
 function opening(d: Doek, tekst: string) {
-  const { r, maat, regel } = passend(d, tekst, 900, 520, 104)
+  // Onder zijn gezicht, op dezelfde plek als de woorden die daarna komen.
+  const { r, maat, regel } = passend(d, tekst, 900, 480, 104)
+  const y = 1230 - (r.length * regel) / 2
   d.textAlign = "left"
   d.textBaseline = "alphabetic"
-  r.forEach((t, i) => omrand(d, t, 80, 300 + maat * 0.8 + i * regel, "#fff", 16))
+  r.forEach((t, i) => omrand(d, t, 80, y + maat * 0.8 + i * regel, "#fff", 16))
 }
 
 /** Het geluid van één stuk, omgerekend naar één vorm. */
@@ -197,6 +209,30 @@ function hoorbaar(buffer: AudioBuffer): [number, number][] {
   return uit.filter(([a, z]) => z - a > 0.12)
 }
 
+/** Een klein stilstaand beeld als JPG in base64, om naar Claude te sturen. */
+function jpg(beeld: Plaat, maat = 480) {
+  const doek = document.createElement("canvas")
+  const s = Math.min(1, maat / Math.max(beeld.width, beeld.height))
+  doek.width = Math.round(beeld.width * s)
+  doek.height = Math.round(beeld.height * s)
+  doek.getContext("2d")!.drawImage(beeld, 0, 0, doek.width, doek.height)
+  return doek.toDataURL("image/jpeg", 0.65).split(",")[1]
+}
+
+/** Eén beeld uit een opname of foto, om te zien waar het gezicht zit. */
+export async function stilbeeld(pad: string, tijd: number, bron: Bron) {
+  if (!isVideo(pad)) {
+    const beeld = await foto(bron, pad)
+    const uit = jpg(beeld, 768)
+    beeld.close()
+    return uit
+  }
+  return metVideo(bron, pad, async (m, video) => {
+    const f = await new m.CanvasSink(video).getCanvas(Math.max(await video.getFirstTimestamp(), tijd))
+    return f && jpg(f.canvas, 768)
+  })
+}
+
 const wacht = () => new Promise((r) => setTimeout(r))
 
 /** Kleine beelden en stiltes uit de opnames, zodat Claude kan kiezen waar er geknipt wordt. */
@@ -205,14 +241,6 @@ export async function bekijk(paden: string[], bron: Bron, voortgang: (deel: numb
   const kijk: Kijk[] = []
   const films = paden.filter(isVideo).length
   const perFilm = films ? Math.max(1, Math.min(8, Math.floor((MAX_KIJK - (paden.length - films)) / films))) : 0
-  const doek = document.createElement("canvas")
-  const jpg = (beeld: CanvasImageSource & { width: number; height: number }) => {
-    const s = Math.min(1, 480 / Math.max(beeld.width, beeld.height))
-    doek.width = Math.round(beeld.width * s)
-    doek.height = Math.round(beeld.height * s)
-    doek.getContext("2d")!.drawImage(beeld, 0, 0, doek.width, doek.height)
-    return doek.toDataURL("image/jpeg", 0.65).split(",")[1]
-  }
   for (const [i, pad] of paden.entries()) {
     const nr = i + 1
     if (isVideo(pad)) {
@@ -245,7 +273,7 @@ function nieuwDoek(b: number, h: number) {
 const lettersKlaar = () => Promise.all([document.fonts.load(letter("syne", 40)), document.fonts.load(letter("montserrat", 40))])
 
 /** De reel: 1080 × 1920, 30 beelden per seconde. */
-export async function maakVideo(beelden: Beeld[], metGeluid: boolean, bron: Bron, voortgang: (deel: number) => void): Promise<{ bestand: File; stil: boolean }> {
+export async function maakVideo(beelden: Beeld[], metGeluid: boolean, bron: Bron, gezichten: (Gezicht | null)[], voortgang: (deel: number) => void): Promise<{ bestand: File; stil: boolean }> {
   const m = await import("mediabunny")
   await lettersKlaar()
   const { doek, d } = nieuwDoek(1080, 1920)
@@ -283,8 +311,9 @@ export async function maakVideo(beelden: Beeld[], metGeluid: boolean, bron: Bron
           const woorden = i > 0 && b.tekst ? verdeel(b.tekst, hoor.length ? hoor : [[0, duur * 0.8]]) : []
           const eerste = await video.getFirstTimestamp()
           const tijden = Array.from({ length: n }, (_, k) => Math.max(eerste, b.van + k / FPS))
+          const crop = uitsnede(await video.getDisplayWidth(), await video.getDisplayHeight(), 1080, 1920, gezichten[i])
           let k = 0
-          for await (const f of new mb.CanvasSink(video, { width: 1080, height: 1920, fit: "cover", poolSize: 3 }).canvasesAtTimestamps(tijden)) {
+          for await (const f of new mb.CanvasSink(video, { crop, width: 1080, height: 1920, fit: "fill", poolSize: 3 }).canvasesAtTimestamps(tijden)) {
             if (f) d.drawImage(f.canvas, 0, 0)
             if (i === 0 && b.tekst) opening(d, b.tekst)
             else ondertitel(d, woorden, k / FPS)
@@ -299,7 +328,7 @@ export async function maakVideo(beelden: Beeld[], metGeluid: boolean, bron: Bron
       const woorden = beeld && i > 0 && b.tekst ? verdeel(b.tekst, [[0, duur * 0.7]]) : []
       for (let k = 0; k < n; k++) {
         if (beeld) {
-          vul(d, beeld, 1080, 1920)
+          vul(d, beeld, 1080, 1920, gezichten[i])
           if (i === 0 && b.tekst) opening(d, b.tekst)
           else ondertitel(d, woorden, k / FPS)
         } else tekstbeeld(d, b.tekst, 1080, 1920)
@@ -322,33 +351,27 @@ function tekstbeeld(d: Doek, tekst: string, b: number, h: number) {
   kaart(d, tekst, 90, (h - r.length * regel) / 2, b - 180, h * 0.6, 112)
 }
 
-/** Carrousel of foto: 1080 × 1350, de foto boven en de tekst eronder, nooit eroverheen. */
-export async function maakBeelden(beelden: Beeld[], bron: Bron, voortgang: (deel: number) => void): Promise<File[]> {
+/** Carrousel of foto: 1080 × 1350, de foto over het hele beeld en de tekst erop, onder zijn gezicht (eigenaar, 30 dec 2026). */
+export async function maakBeelden(beelden: Beeld[], bron: Bron, gezichten: (Gezicht | null)[], voortgang: (deel: number) => void): Promise<File[]> {
   await lettersKlaar()
   const uit: File[] = []
   for (const [i, b] of beelden.entries()) {
     const { doek, d } = nieuwDoek(1080, 1350)
     if (b.soort === "tekst") tekstbeeld(d, b.tekst, 1080, 1350)
     else {
-      d.fillStyle = CREME
-      d.fillRect(0, 0, 1080, 1350)
-      const tekst = b.tekst ? passend(d, b.tekst, 940, 330, 72) : null
-      const hoog = tekst ? Math.round(1350 - tekst.r.length * tekst.regel - 120) : 1350
-      d.save()
-      d.beginPath()
-      d.rect(0, 0, 1080, hoog)
-      d.clip()
       if (b.soort === "foto") {
         const beeld = await foto(bron, b.pad)
-        vul(d, beeld, 1080, hoog)
+        vul(d, beeld, 1080, 1350, gezichten[i])
         beeld.close()
       } else
         await metVideo(bron, b.pad, async (m, video) => {
           const f = await new m.CanvasSink(video).getCanvas(Math.max(await video.getFirstTimestamp(), b.van))
-          if (f) vul(d, f.canvas, 1080, hoog)
+          if (f) vul(d, f.canvas, 1080, 1350, gezichten[i])
         })
-      d.restore()
-      if (tekst) kaart(d, b.tekst, 70, hoog + 60, 940, 330, 72)
+      if (b.tekst) {
+        const { r, regel } = passend(d, b.tekst, 940, 430, 88)
+        kaart(d, b.tekst, 70, 1270 - r.length * regel, 940, 430, 88, "#fff")
+      }
     }
     const blob = await new Promise<Blob | null>((k) => doek.toBlob(k, "image/jpeg", 0.92))
     if (!blob) throw new NietGelukt("Het beeld kon niet worden gemaakt.")
