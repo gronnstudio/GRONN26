@@ -1,4 +1,7 @@
-import { KLANT_FASEN, betaalstand, geld, gewogen, isOpen, laatsteCalculatie, type Klant, type KlantFase } from "./klant"
+import { reken } from "./calculatie"
+import { deel, type Centen } from "./geld"
+import { naInkoop } from "./inkoop"
+import { KLANT_FASEN, betaalstand, geld, geplandeUren, gewogen, hoortBij, isOpen, laatsteCalculatie, type Klant, type KlantFase } from "./klant"
 import { mailtoLink } from "./mail"
 
 // Wat Vandaag, Geld en de pijplijn laten zien, uitgerekend uit de klantkaarten
@@ -136,3 +139,37 @@ export function berichtLink(k: { telefoon: string; email: string }, onderwerp: s
 }
 
 export const dagenTussen = (van: string, tot: string) => Math.round((Date.parse(`${tot.slice(0, 10)}T12:00Z`) - Date.parse(`${van.slice(0, 10)}T12:00Z`)) / 86_400_000)
+
+export type Winst = {
+  /** Afgesproken of, als dat meer is, gefactureerd; zonder btw. */
+  omzet: Centen
+  inkoop: Centen
+  /** Na inkoop. Loopt het werk nog, dan gaat minstens de gerekende inkoop eraf: die komt nog. */
+  over: Centen
+  uren: number
+  /** Uit de calculatie, als die er is. */
+  gerekend?: { inkoop: Centen; uren: number; perUur: Centen }
+  /** Klaar werk: wat een uur echt opbracht. Loopt het nog: wat het wordt als inkoop en uren gaan zoals gerekend. */
+  perUur?: Centen
+  verwacht: boolean
+}
+
+/**
+ * Winst per klus (30 dec 2026): wat er na de inkoop overblijft, en per uur. Bij werk dat nog loopt is
+ * tussendoor delen door de uren tot nu toe misleidend (het hele bedrag telt al, de uren nog niet),
+ * dus daar rekent hij met de calculatie, of met de echte uren en inkoop zodra die hoger zijn.
+ */
+export function winstVan(k: Klant, alleInkoop: { klantId?: string; bedrag: Centen }[], alleUren: { klant: string; uren: number }[]): Winst {
+  const g = geld(k)
+  const uren = alleUren.filter((r) => hoortBij(k, r.klant)).reduce((t, r) => t + r.uren, 0)
+  const inkoop = alleInkoop.filter((i) => i.klantId === k.id).reduce((t, i) => t + i.bedrag, 0)
+  const na = naInkoop(Math.max(g.akkoord, g.gefactureerd), inkoop, uren)
+  const v = laatsteCalculatie(k)?.v
+  const u = v && reken(v)
+  const gerekend = v && u && v.uren > 0 ? { inkoop: u.kostprijs, uren: geplandeUren(k) || v.uren / 1000, perUur: u.perUur } : undefined
+  const klaar = k.fase === "Opgeleverd"
+  const [i, n] = klaar || !gerekend ? [inkoop, klaar ? uren : 0] : [Math.max(inkoop, gerekend.inkoop), Math.max(uren, gerekend.uren)]
+  const over = na.omzet - i
+  const perUur = na.omzet > 0 && n > 0 ? deel(over * 100, Math.round(n * 100)) : undefined
+  return { omzet: na.omzet, inkoop, over, uren, gerekend, perUur, verwacht: !klaar }
+}
