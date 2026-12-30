@@ -6,11 +6,10 @@ import { Agenda, Deel, Feiten, Kop, Tabel, hoofd, kort } from "@/components/crm/
 import { Stukkenlijst } from "@/components/crm/schil/stukken"
 import { Doe, Knop, Venster } from "@/components/crm/schil/venster"
 import { leesInkoop } from "@/lib/beheer/inkoop"
-import { geld, geplandeUren, hoortBij, laatsteCalculatie, leesKlanten } from "@/lib/beheer/klanten"
+import { hoortBij, leesKlanten } from "@/lib/beheer/klanten"
 import { leesStand } from "@/lib/beheer/stand"
 import { leesUren } from "@/lib/beheer/uren"
-import { inkoopVan, naInkoop } from "@/lib/crm/inkoop"
-import { plusDagen, vandaagNL } from "@/lib/crm/overzicht"
+import { plusDagen, vandaagNL, winstVan } from "@/lib/crm/overzicht"
 import { agendaBij, mistKlic } from "@/lib/crm/werkdag"
 import { euro } from "@/lib/format"
 import { nieuwPlan } from "../../acties"
@@ -31,10 +30,8 @@ export default async function Project({ params }: { params: Promise<{ id: string
   const uren = alleUren.filter((r) => hoortBij(k, r.klant))
   const inkoop = alleInkoop.filter((i) => i.klantId === k.id)
   const gewerkt = uren.reduce((t, r) => t + r.uren, 0)
-  const gepland = geplandeUren(k) || (laatsteCalculatie(k)?.v.uren ?? 0) / 1000
-  const g = geld(k)
-  // Wat er is afgesproken; is er meer gefactureerd (meerwerk), dan telt dat.
-  const na = naInkoop(Math.max(g.akkoord, g.gefactureerd), inkoopVan(alleInkoop, k.id), gewerkt)
+  const na = winstVan(k, alleInkoop, alleUren)
+  const gerekend = na.gerekend
   const taken = k.projecten.flatMap((p) => p.taken.map((t) => ({ ...t, project: p.id })))
   const fotos = k.tuinen.flatMap((t) => t.fotos).sort((a, b) => b.datum.localeCompare(a.datum))
   const nl = (n: number) => n.toLocaleString("nl-NL", { maximumFractionDigits: 2 })
@@ -117,10 +114,11 @@ export default async function Project({ params }: { params: Promise<{ id: string
                 <Feiten
                   lijst={[
                     ["Afgesproken, zonder btw", euro(na.omzet / 100)],
-                    ["Inkoop, zonder btw", euro(na.inkoop / 100)],
-                    ["Blijft over", <b key="o" className={na.over < 0 ? "rood" : undefined}>{euro(na.over / 100)}</b>],
-                    ["Uren", `${nl(gewerkt)}${gepland ? ` van ${nl(gepland)}` : ""}`],
-                    ["Per gewerkt uur", gewerkt > 0 && k.fase === "Opgeleverd" && euro(na.perUur / 100)],
+                    ["Inkoop, zonder btw", <span key="i">{euro(na.inkoop / 100)}{gerekend && gerekend.inkoop > 0 && <><br /><span className="dim klein">gerekend {euro(gerekend.inkoop / 100)}</span></>}</span>],
+                    [na.verwacht && gerekend ? "Blijft over, verwacht" : "Blijft over", <b key="o" className={na.over < 0 ? "rood" : undefined}>{euro(na.over / 100)}</b>],
+                    ["Uren", <span key="u">{nl(gewerkt)}{gerekend && <><br /><span className="dim klein">gerekend {nl(gerekend.uren)}</span></>}</span>],
+                    [na.verwacht ? "Per uur, verwacht" : "Per gewerkt uur", na.perUur !== undefined && <b key="p" className={na.perUur < 0 ? "rood" : undefined}>{euro(na.perUur / 100)}</b>],
+                    ["Per uur, gerekend", gerekend && euro(gerekend.perUur / 100)],
                   ]}
                 />
                 <p className="dim klein" style={{ marginTop: 10 }}>Gerekend met 21% btw over het bedrag van de offerte of de facturen.</p>

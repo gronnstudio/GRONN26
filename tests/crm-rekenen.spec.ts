@@ -13,6 +13,7 @@ import { mailVoor, mailtoLink, voornaamVan } from "../src/lib/crm/mail"
 import { btwPerTarief, epcCode, factuurTotaal, termijnRegels, volgendFactuurNummer } from "../src/lib/crm/factuur-reken"
 import { MAX_HANDTEKENING, schoneHandtekening, volgendWerkbonNummer } from "../src/lib/crm/werkbon"
 import { metBtw, naInkoop, schoonInkoop, teBetalen } from "../src/lib/crm/inkoop"
+import { winstVan } from "../src/lib/crm/overzicht"
 import { betaalstand, geplandeUren, normaliseer, voegSamen, zoekDubbel, zoekParen } from "../src/lib/crm/klant"
 import { documentRijen, filterRijen, magInArchief, naarCsv, somEuro } from "../src/lib/crm/documenten"
 import { planbord } from "../src/lib/crm/planbord"
@@ -590,6 +591,24 @@ test.describe("inkoop", () => {
   test("nacalculatie: gefactureerd excl. btw min inkoop, per uur", () => {
     expect(naInkoop(1210, 40000, 10)).toEqual({ omzet: 100000, inkoop: 40000, over: 60000, perUur: 6000 })
     expect(naInkoop(0, 5000, 0).perUur).toBe(0)
+  })
+  test("winst per klus: klaar werk rekent met de echte uren, lopend werk met de calculatie of meer", () => {
+    // € 1.000 zonder btw afgesproken; gerekend: 10 uur à € 60 en € 400 materiaal zonder opslag.
+    const regel = { id: "r", omschrijving: "Grind", soort: "materiaal", hoeveelheid: 1000, eenheid: "stuk", inkoop: 40000, opslag: 0, afval: 0, btw: 2100 }
+    const klus = (fase: string) =>
+      normaliseer({
+        id: "k", naam: "Sanne Proef", fase,
+        stukken: [{ id: "o", soort: "Offerte", nummer: "1", bedrag: 1210, datum: "2026-12-01", rond: true }],
+        calculaties: [{ id: "c", titel: "Grind", aangemaakt: "2026-12-01", versies: [{ nr: 1, datum: "2026-12-01", beschrijving: "", uren: 10000, uurtarief: 6000, onvoorzien: 0, korting: 0, regels: [regel], totaal: 121000, winst: 60000 }] }],
+      } as never)
+    const uren = (n: number) => [{ klant: "Sanne Proef", uren: n }, { klant: "Iemand anders", uren: 99 }]
+    const inkoop = (n: number) => [{ klantId: "k", bedrag: n }, { bedrag: 77700 }]
+    const loopt = winstVan(klus("Uitvoering"), inkoop(10000), uren(2))
+    expect(loopt).toMatchObject({ omzet: 100000, inkoop: 10000, over: 60000, uren: 2, verwacht: true, perUur: 6000, gerekend: { inkoop: 40000, uren: 10, perUur: 6000 } })
+    // Loopt het uit, dan zakt de verwachting mee.
+    expect(winstVan(klus("Uitvoering"), inkoop(50000), uren(20)).perUur).toBe(2500)
+    expect(winstVan(klus("Opgeleverd"), inkoop(20000), uren(16))).toMatchObject({ verwacht: false, over: 80000, perUur: 5000 })
+    expect(winstVan(klus("Opgeleverd"), inkoop(20000), []).perUur).toBeUndefined()
   })
 })
 
