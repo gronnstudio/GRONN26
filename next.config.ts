@@ -70,6 +70,8 @@ const nextConfig: NextConfig = {
   // Prijslijsten van leveranciers als CSV naar de catalogus (29 okt 2026):
   // die van Tuinvariant is 0,8 MB, de standaardgrens is 1 MB. Vercel zelf stopt bij 4,5 MB.
   experimental: { serverActions: { bodySizeLimit: "4mb" } },
+  // De digitale gidsen staan versleuteld buiten public/ (alleen voor kopers) en gaan mee met de downloadroute.
+  outputFileTracingIncludes: { "/api/gids": ["./prive/gidsen/*.enc"] },
   async headers() {
     return [
       // Basisbeveiliging (21 okt 2026): geen inbedding op andere sites, geen

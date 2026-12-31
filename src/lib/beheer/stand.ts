@@ -79,10 +79,27 @@ export type Lid = {
   terugbetaald?: boolean
   mail?: "wacht" | "verstuurd"
 }
-export type Stand = { gepost: Record<string, string>; aanvragen: Aanvraag[]; planning: Plan[]; bestellingen: Bestelling[]; bonnen: Bon[]; leden: Lid[] }
+/** Digitale gidsen (PDF) die online zijn gekocht (src/app/tuinen/gidsen). */
+export type Gidsbestelling = {
+  id: string
+  datum: string
+  /** Slugs uit GIDSEN (src/lib/data/gidsen.ts); bij de bundel staan ze er alle acht in. */
+  gidsen: string[]
+  bundel: boolean
+  bedrag: number
+  naam: string
+  email: string
+  mollie?: string
+  status: "open" | "betaald" | "mislukt"
+  /** De mail met de downloadlinks na betalen (src/app/api/mollie). */
+  mail?: "wacht" | "verstuurd"
+  /** Aantal downloads per gids; de link werkt tot GIDS_DOWNLOADS. */
+  downloads?: Record<string, number>
+}
+export type Stand = { gepost: Record<string, string>; aanvragen: Aanvraag[]; planning: Plan[]; bestellingen: Bestelling[]; bonnen: Bon[]; leden: Lid[]; gidsen: Gidsbestelling[] }
 
 const PAD = "dashboard/stand.json"
-const LEEG: Stand = { gepost: {}, aanvragen: [], planning: [], bestellingen: [], bonnen: [], leden: [] }
+const LEEG: Stand = { gepost: {}, aanvragen: [], planning: [], bestellingen: [], bonnen: [], leden: [], gidsen: [] }
 const DERTIG_DAGEN = 30 * 24 * 60 * 60 * 1000
 
 export { opslagAan }
