@@ -12,6 +12,7 @@ import { leesStand } from "@/lib/beheer/stand"
 import { leesTeksten } from "@/lib/beheer/teksten"
 import { isOnderhoud } from "@/lib/crm/agenda"
 import { gekozenSeizoen, isDoorlichting, seizoenen } from "@/lib/crm/dossier"
+import { BEDRAGEN_DICHT } from "@/lib/crm/navigatie"
 import { LOPEND, geldOverzicht, vandaagNL } from "@/lib/crm/overzicht"
 import { conceptenVan, dagtaken } from "@/lib/crm/werkdag"
 
@@ -63,6 +64,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         tellers={tellers}
         spraak={spraakAan()}
         smal={koek.get("crm-smal")?.value === "1"}
+        bedragenDicht={koek.get(BEDRAGEN_DICHT)?.value === "1"}
         seizoenen={keuzes}
         seizoen={gekozenSeizoen(keuzes, koek.get("crm-seizoen")?.value)}
       >

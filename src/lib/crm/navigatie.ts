@@ -112,3 +112,6 @@ export const NIEUW: { naam: string; href: string; uitleg: string }[] = [
   { naam: "Inkoopfactuur", href: "/dashboard/inkoop?nieuw=1", uitleg: "Factuur van een leverancier" },
   { naam: "Catalogusitem", href: "/dashboard/catalogus?nieuw=1", uitleg: "Inkoopprijs onthouden" },
 ]
+
+/** Koekje: bedragen in het dashboard verborgen tot je de browser afsluit of uitlogt. */
+export const BEDRAGEN_DICHT = "crm-bedragen-dicht"

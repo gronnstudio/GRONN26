@@ -35,7 +35,8 @@
   .zoek { flex: 1; max-width: 320px; justify-content: flex-start; font-weight: 500; color: var(--gedempt); }
   .zoek kbd { margin-left: auto; }
   .pil { margin-left: auto; border-color: var(--accent); background: var(--accent); color: var(--op-accent); font-weight: 700; }
-  .menuknop { display: none; }
+  .menuknop, .smal { display: none; }
+  .bedragen svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 }
 .crm-nieuw kbd { padding: 1px 7px; border: 1px solid var(--rand); border-radius: 6px; font: inherit; font-size: 13px; font-weight: 600; }
 .crm-nieuw .sub {
@@ -663,6 +664,10 @@
     .klanten td[data-l]::before { content: attr(data-l); display: block; font-size: 13px; color: var(--gedempt); }
   }
 }
+/* Smal: een oog en een euroteken in plaats van de hele zin. */
+@media (max-width: 1099.98px) {
+  .crm-nieuw .kopbalk .bedragen { gap: 6px; .lang { display: none; } .smal { display: inline; } }
+}
 @media (min-width: 800px) and (max-width: 1099.98px) {
   .crm-nieuw .kopbalk .zoek kbd { display: none; }
   .crm-nieuw .kopbalk { gap: 8px; }
@@ -815,4 +820,11 @@
 }
 @media (max-width: 379.98px) {
   .crm-nieuw .kopbalk { gap: 4px; padding-inline: 8px; :is(.rand, .pil) { padding: 0 9px; font-size: 13.5px; } }
+}
+
+/* Bedragen verborgen (bedragen.tsx). Alleen op het scherm: op papier staan ze er gewoon. */
+@media screen {
+  ::highlight(bedrag) { color: transparent; background-color: rgb(127 127 127 / 0.35); }
+  [data-geld]:not(:focus) { color: transparent !important; background: rgb(127 127 127 / 0.35) !important; }
+  [data-geld]:not(:focus)::placeholder, [data-geld] option { color: transparent; }
 }

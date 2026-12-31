@@ -7,6 +7,8 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Nog niet uitgebracht
 
+- **31 dec 2026 · Eén moodboardknop**: op de klantpagina staat "Bekijk moodboard" alleen nog bovenaan, en die knop opent het volledige bord in plaats van de losse afbeelding.
+- **31 dec 2026 · Bedragen verbergen**: naast Vraag Greun staat een knop die alle bedragen in het dashboard afdekt, tot je hem weer aanzet, uitlogt of de browser afsluit. Printen en de PDF voor de klant blijven gewoon kloppen.
 - **31 dec 2026 · Beveiligingsupdate**: Next.js van 16.3.8 naar 16.5.3, dat dicht bekende lekken. Aan de site verandert niets zichtbaars.
 - **31 dec 2026 · Voorpagina lichter op de computer** (Nick: "hoe lichter maken dan?"): de openingsfilm laadt pas als je gaat scrollen, dus van 17 naar 1,5 MB bij het openen. De beelden zelf zijn gelijk gebleven. Het oude adres /diensten gaat nu naar de prijzen.
 - **30 dec 2026 · Agenda met tijden, en je iPhone erbij** (Nick: "kan daar geen tijd aan verbinden", "zie niks uit agenda in dashboard verschijnen"): een afspraak krijgt een begin- en eindtijd en is te wijzigen. Met de link van je iPhone-agenda staan die afspraken ook in de Agenda en op het Overzicht.
