@@ -7,6 +7,9 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Nog niet uitgebracht
 
+- **31 dec 2026 · Samenwerkingen in het dashboard** (Nick: "in een handige opzet neerzetten op het dashboard"): onder Projecten staat een tabje Samenwerkingen. Per partner één pagina met hoe het ervoor staat, wat er nog moet als vinkjes, de documenten, de afspraken en de berichten om te kopiëren.
+- **31 dec 2026 · Drive in het dashboard** (Nick: "alles wat we nu in Drive hebben staan"): mappen openen en zoeken op naam, een bestand opent in Drive. Alleen het recht om namen te lezen; één keer toestaan met de Google-inlog.
+- **31 dec 2026 · Niet vergeten** (Nick: "een soort tweede brein", "zodat we niks vergeten"): op elke klantkaart staan de vaste punten van de fase waar de klus in zit, om af te vinken. Vul je het budget van de klant in, dan waarschuwt het dashboard als de offerte of calculatie erboven komt. Werkt er een partner mee, dan komen overeenkomst, verzekering en btw erbij. De lijst staat op één plek: `src/lib/crm/brein.ts`.
 - **31 dec 2026 · Eén moodboardknop**: op de klantpagina staat "Bekijk moodboard" alleen nog bovenaan, en die knop opent het volledige bord in plaats van de losse afbeelding.
 - **31 dec 2026 · Bedragen verbergen**: naast Vraag Greun staat een knop die alle bedragen in het dashboard afdekt, tot je hem weer aanzet, uitlogt of de browser afsluit. Printen en de PDF voor de klant blijven gewoon kloppen.
 - **31 dec 2026 · Beveiligingsupdate**: Next.js van 16.3.8 naar 16.5.3, dat dicht bekende lekken. Aan de site verandert niets zichtbaars.

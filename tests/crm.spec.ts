@@ -615,6 +615,7 @@ test("systeem: elke pagina één h1, geen fouten, geen overloop, licht en donker
     "/dashboard/studio",
     "/dashboard/studio/brein",
     "/dashboard/media",
+    "/dashboard/samenwerkingen", "/dashboard/drive",
     "/dashboard/links",
   ]
   for (const pad of paden) {

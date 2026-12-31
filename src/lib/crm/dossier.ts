@@ -1,3 +1,4 @@
+import { bovenBudget } from "./brein"
 import { PLANTGROEP_ICONEN } from "../iconen"
 import { isOnderhoud, klusdagen } from "./agenda"
 import { DIENSTEN, geld, geplandeUren, isOpen, laatsteCalculatie, type Dienst, type Klant } from "./klant"
@@ -73,6 +74,7 @@ export function letOp(k: Klant, nu: string): string[] {
   const km = kmVan(k)
   if (isOpen(k.fase)) {
     if (!k.volgende && !k.opvolgen) uit.push("Geen volgende stap")
+    if (bovenBudget(k)) uit.push("Boven het budget van de klant")
     if (km !== undefined && km > STRAAL) uit.push(`Buiten ${STRAAL} km`)
     const leeg = [km === undefined && "afstand", !dienstVan(k) && "dienst"].filter(Boolean)
     if (leeg.length) uit.push(`Nog invullen: ${leeg.join(" en ")}`)

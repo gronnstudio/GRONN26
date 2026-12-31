@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server"
+import { bewaarDrive, googleToken } from "@/lib/beheer/drive"
 import { DUUR, KOEKJE, maakKoekje, toegestaan } from "@/lib/eigenaar"
 
 // Zelfde terugkeeradres als NextAuth op de oude site, zodat de bestaande
@@ -11,7 +12,7 @@ export async function GET(request: NextRequest) {
   const p = request.nextUrl.searchParams
   const state = request.cookies.get("gronn-state")?.value
   if (!p.get("code") || !state || p.get("state") !== state) return weiger()
-  const antwoord = await fetch("https://oauth2.googleapis.com/token", {
+  const antwoord = await fetch(googleToken(), {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
@@ -23,7 +24,8 @@ export async function GET(request: NextRequest) {
     }),
   })
   if (!antwoord.ok) return weiger()
-  const { id_token } = (await antwoord.json()) as { id_token?: string }
+  const sleutels = (await antwoord.json()) as { id_token?: string; refresh_token?: string; scope?: string }
+  const { id_token } = sleutels
   const deel = id_token?.split(".")[1]
   if (!deel) return weiger()
   const info = JSON.parse(atob(deel.replace(/-/g, "+").replace(/_/g, "/"))) as {
@@ -33,6 +35,8 @@ export async function GET(request: NextRequest) {
   }
   if (info.aud !== process.env.GOOGLE_CLIENT_ID || !info.email_verified || info.email?.toLowerCase() !== toegestaan())
     return weiger()
+  // Kwam hij van "Drive koppelen" (/api/drive/koppel), dan de leessleutel bewaren.
+  if (state.startsWith("drive.")) await bewaarDrive(sleutels)
   const terug = request.cookies.get("gronn-terug")?.value ?? "/dashboard"
   const res = NextResponse.redirect(new URL(terug, request.nextUrl.origin))
   res.cookies.set(KOEKJE, await maakKoekje(info.email), { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: DUUR })

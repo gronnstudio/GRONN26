@@ -237,6 +237,12 @@ export type Klant = {
   projecten: Project[]
   activiteit: Gebeurtenis[]
   dossier: Dossier
+  /** Wat de klant wil uitgeven, incl. btw; 0 is niet bekend. */
+  budget: Centen
+  /** Naam van de partner die meewerkt (Samenwerkingen), of leeg. */
+  partner: string
+  /** Afgevinkte punten van de vaste lijst (brein.ts). */
+  brein: string[]
   aangemaakt: string
 }
 
@@ -380,6 +386,9 @@ export function normaliseer(k: Partial<Klant> & Pick<Klant, "id" | "naam">): Kla
     projecten: (Array.isArray(k.projecten) ? k.projecten : []).map(normaliseerProject),
     activiteit: Array.isArray(k.activiteit) ? k.activiteit.slice(0, 500) : [],
     dossier: normaliseerDossier(k.dossier ?? undefined),
+    budget: geheel(k.budget, 0, 1e11),
+    partner: tekst(k.partner, 80),
+    brein: Array.isArray(k.brein) ? k.brein.map((b) => tekst(b, 40)).filter(Boolean).slice(0, 200) : [],
     aangemaakt: datumOf(k.aangemaakt) || "2026-10-29",
   }
 }
@@ -527,6 +536,9 @@ export function voegSamen(blijft: Klant, weg: Klant): Klant {
   for (const v of ["bedrijf", "wat", "plaats", "contact", "email", "telefoon", "adres", "bron", "volgende", "opvolgen"] as const) uit[v] ||= weg[v]
   uit.voorkeur ||= weg.voorkeur
   uit.waarde ||= weg.waarde
+  uit.budget ||= weg.budget
+  uit.partner ||= weg.partner
+  uit.brein = [...new Set([...blijft.brein, ...weg.brein])]
   if (!uit.dossier.concept) uit.dossier = { ...uit.dossier, concept: weg.dossier.concept }
   if (weg.naam.length > uit.naam.length && lijktOp(weg.naam, uit.naam)) uit.naam = weg.naam
   // Wat niet in de velden past, komt in de notities.

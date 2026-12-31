@@ -22,7 +22,7 @@ test("ontwerpen: nieuwste eerst, een moodboard één keer, en bij samenvoegen ga
 })
 
 test("zijbalk: agenda, geld en ontwerpen zijn een eigen vak, de rest is nog te vinden", () => {
-  expect(VAKKEN.map((v) => v.naam)).toEqual(["Overzicht", "Pipeline", "Aanvragen", "Ontwerpen", "Offertes", "Projecten", "Agenda", "Geld", "Onderhoud", "Studio", "Instellingen"])
+  expect(VAKKEN.map((v) => v.naam)).toEqual(["Overzicht", "Pipeline", "Aanvragen", "Ontwerpen", "Offertes", "Projecten", "Drive", "Agenda", "Geld", "Onderhoud", "Studio", "Instellingen"])
   expect(plekVan("/dashboard/log")?.vak.naam).toBe("Overzicht")
   expect(plekVan("/dashboard/doorlichtingen")?.vak.naam).toBe("Aanvragen")
   expect(plekVan("/dashboard/facturen")?.vak.naam).toBe("Geld")

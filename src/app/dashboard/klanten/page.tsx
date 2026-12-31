@@ -1,10 +1,13 @@
 import type { Metadata } from "next"
 import { Deel, Kop } from "@/components/crm/schil/delen"
+import { BreinVelden } from "@/components/crm/schil/brein"
 import { DossierLade } from "@/components/crm/schil/dossier"
 import { KlantTabel } from "@/components/crm/schil/klanttabel"
 import { Venster } from "@/components/crm/schil/venster"
 import { BRONNEN, KLANT_SOORTEN, isOpen, leesKlanten } from "@/lib/beheer/klanten"
+import { leesSamenwerkingen } from "@/lib/beheer/samenwerkingen"
 import { isOnderhoud } from "@/lib/crm/agenda"
+import { BREIN } from "@/lib/crm/brein"
 import { STRAAL, klantrij, kmVan } from "@/lib/crm/dossier"
 import { vandaagNL } from "@/lib/crm/overzicht"
 import { nieuweKlant } from "./acties"
@@ -16,7 +19,7 @@ export const dynamic = "force-dynamic"
 const VERST = 50
 
 export default async function Klanten({ searchParams }: { searchParams: Promise<{ dossier?: string; nieuw?: string }> }) {
-  const [{ dossier, nieuw }, klanten] = await Promise.all([searchParams, leesKlanten()])
+  const [{ dossier, nieuw }, klanten, samen] = await Promise.all([searchParams, leesKlanten(), leesSamenwerkingen()])
   const nu = vandaagNL()
   const actief = klanten.filter((k) => isOpen(k.fase) || isOnderhoud(k)).map((k) => ({ id: k.id, naam: k.naam, km: kmVan(k) }))
   const ver = actief.filter((k) => k.km !== undefined && k.km > STRAAL)
@@ -25,6 +28,7 @@ export default async function Klanten({ searchParams }: { searchParams: Promise<
     <main className="nc">
       <Kop titel="Klanten" sub={`${klanten.length} in totaal`}>
         <Venster key={nieuw ?? "dicht"} knop="Klant erbij" className="knop vol" titel="Klant erbij" uitleg="Alleen de naam is nodig. Bestaat deze klant al, dan open je de bestaande kaart." actie={nieuweKlant} begin={nieuw === "1"}>
+          <p className="heel waarschuwing"><b>Niet vergeten:</b> {BREIN[0].punten.map((p) => p.naam.charAt(0).toLowerCase() + p.naam.slice(1)).join(", ")}.</p>
           <label className="heel">Naam<input name="naam" required maxLength={80} autoComplete="off" /></label>
           <label>Telefoon<input name="telefoon" type="tel" autoComplete="off" /></label>
           <label>E-mail<input name="email" type="email" autoComplete="off" /></label>
@@ -32,6 +36,7 @@ export default async function Klanten({ searchParams }: { searchParams: Promise<
           <label>Plaats<input name="plaats" maxLength={60} /></label>
           <label>Binnen via<select name="bron" defaultValue="WhatsApp">{BRONNEN.map((b) => <option key={b}>{b}</option>)}</select></label>
           <label>Soort<select name="soort">{KLANT_SOORTEN.map((s) => <option key={s}>{s}</option>)}</select></label>
+          <BreinVelden partners={samen.map((s) => s.naam)} />
         </Venster>
       </Kop>
       <div className="stapel">
