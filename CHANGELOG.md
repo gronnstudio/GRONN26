@@ -7,7 +7,7 @@ De details van het CRM staan in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Nog niet uitgebracht
 
-- **31 dec 2026 · Beveiligingsupdate**: Next.js van 16.3.8 naar 16.4.6, dat dicht bekende lekken. Aan de site verandert niets zichtbaars.
+- **31 dec 2026 · Beveiligingsupdate**: Next.js van 16.3.8 naar 16.5.3, dat dicht bekende lekken. Aan de site verandert niets zichtbaars.
 - **31 dec 2026 · Voorpagina lichter op de computer** (Nick: "hoe lichter maken dan?"): de openingsfilm laadt pas als je gaat scrollen, dus van 17 naar 1,5 MB bij het openen. De beelden zelf zijn gelijk gebleven. Het oude adres /diensten gaat nu naar de prijzen.
 - **30 dec 2026 · Agenda met tijden, en je iPhone erbij** (Nick: "kan daar geen tijd aan verbinden", "zie niks uit agenda in dashboard verschijnen"): een afspraak krijgt een begin- en eindtijd en is te wijzigen. Met de link van je iPhone-agenda staan die afspraken ook in de Agenda en op het Overzicht.
 - **30 dec 2026 · Ontwerpen begint met het nieuwste** (Nick: "enkel laatste versies tonen"): op Ontwerpen staat van elke klant alleen de nieuwste versie. Oudere versies en moodboards kies je bij de klant; na verversen staat hij weer op de nieuwste.
