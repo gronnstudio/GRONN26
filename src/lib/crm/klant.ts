@@ -161,13 +161,19 @@ const UUID = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
  */
 export function moodboardIn(tekst: string): string | undefined {
   const beeld = tekst.match(new RegExp(`/api/moodboard\\?id=(${UUID})`))?.[1]
-  if (beeld) return `/api/moodboard?id=${beeld}`
+  return beeld ? `/api/moodboard?id=${beeld}` : bordIn(tekst)
+}
+/** Het volledige bord op het canvas, als de klant dat meestuurde. */
+function bordIn(tekst: string): string | undefined {
   const bord = tekst.match(new RegExp(`/moodboard#(${UUID})`))?.[1]
   return bord && `/moodboard#${bord}`
 }
-/** Het nieuwste moodboard van een klant. */
-export const moodboardVan = (k: { activiteit: Gebeurtenis[] }) => k.activiteit.reduce<string | undefined>((uit, g) => uit ?? moodboardIn(g.tekst), undefined)
-/** Dezelfde tekst zonder de kale links, voor waar er een knop bij staat. */
+/** Het nieuwste volledige moodboard van een klant. Is er alleen een afbeelding, dan die. */
+export const moodboardVan = (k: { activiteit: Pick<Gebeurtenis, "tekst">[] }) => {
+  const eerste = (zoek: (tekst: string) => string | undefined) => k.activiteit.map((g) => zoek(g.tekst)).find(Boolean)
+  return eerste(bordIn) ?? eerste(moodboardIn)
+}
+/** Dezelfde tekst zonder de kale links: de knop staat bovenaan de klant. */
 export const zonderMoodboardlink = (tekst: string) => tekst.replace(/^(Bekijken|Op het canvas): https:\/\/\S*moodboard\S*\n?/gm, "").trim()
 
 export const DIENSTEN = ["Ontwerp", "Aanleg", "Onderhoud"] as const

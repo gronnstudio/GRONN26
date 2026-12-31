@@ -7,7 +7,7 @@ import { Stukkenlijst } from "@/components/crm/schil/stukken"
 import { Doe, Venster } from "@/components/crm/schil/venster"
 import { leesInkoop } from "@/lib/beheer/inkoop"
 import { geld, leesKlanten } from "@/lib/beheer/klanten"
-import { moodboardIn, moodboardVan, zonderMoodboardlink } from "@/lib/crm/klant"
+import { moodboardVan, zonderMoodboardlink } from "@/lib/crm/klant"
 import { leesUren } from "@/lib/beheer/uren"
 import { contactKnoppen, plusDagen, vandaagNL, waardeVan } from "@/lib/crm/overzicht"
 import { dienstVan, kmVan, letOp, seizoenVan } from "@/lib/crm/dossier"
@@ -93,7 +93,7 @@ export default async function Overzicht({ params, searchParams }: { params: Prom
                 <li key={r.id}>
                   <span className="dim klein">{hoofd(kort(r.datum, nu))}</span>
                   <p><span className="dim">{r.wie}: </span>{zonderMoodboardlink(r.tekst)}</p>
-                  <b>{r.rechts}{moodboardIn(r.tekst) && <a href={moodboardIn(r.tekst)} target="_blank" rel="noreferrer" className="link">Bekijk moodboard</a>}</b>
+                  <b>{r.rechts}</b>
                 </li>
               ))}
               {!lijn.length && <li className="leeg" style={{ display: "block" }}>Hier staat nog niets.</li>}

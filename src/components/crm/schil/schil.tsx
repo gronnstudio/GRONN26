@@ -8,6 +8,7 @@ import { Greun } from "../greun/greun"
 import { Icoon } from "../iconen"
 import { Melding } from "../melding"
 import { OPEN_ZOEKVENSTER, Zoekvenster, type Treffer } from "../zoekvenster"
+import { BedragenKnop } from "./bedragen"
 import { SeizoenKeuze } from "./seizoen"
 import { useVegen } from "./vegen"
 import { KleurSchakelaar, Sneltoetsen, onthoud } from "./weergave"
@@ -18,7 +19,7 @@ import "./nieuw.css"
 // schuift het menu open met de knop Menu.
 const GREUN = "gronn-greun-open"
 
-export function Schil({ index, tellers, spraak, smal: beginSmal, seizoenen, seizoen, children }: { index: Treffer[]; tellers: Record<Teller, number>; spraak: boolean; smal: boolean; seizoenen: string[]; seizoen: string; children: React.ReactNode }) {
+export function Schil({ index, tellers, spraak, smal: beginSmal, bedragenDicht, seizoenen, seizoen, children }: { index: Treffer[]; tellers: Record<Teller, number>; spraak: boolean; smal: boolean; bedragenDicht: boolean; seizoenen: string[]; seizoen: string; children: React.ReactNode }) {
   const pad = usePathname()
   const router = useRouter()
   const plek = plekVan(pad)
@@ -102,7 +103,8 @@ export function Schil({ index, tellers, spraak, smal: beginSmal, seizoenen, seiz
           <button type="button" onClick={() => dispatchEvent(new Event(OPEN_ZOEKVENSTER))} className="rand zoek" aria-label="Zoeken"><Icoon naam="zoek" /><span>Zoeken</span><kbd aria-hidden>Ctrl K</kbd></button>
           {pad === "/dashboard" && <SeizoenKeuze keuzes={seizoenen} nu={seizoen} className="breed" />}
           <button type="button" onClick={() => zetGreun(true)} aria-pressed={greun} aria-label="Vraag Greun" className="rand"><span><span className="breed">Vraag </span>Greun</span></button>
-          <Link href="/dashboard/aanvragen?nieuw=1" className="pil">Nieuwe aanvraag</Link>
+          <BedragenKnop begin={bedragenDicht} />
+          <Link href="/dashboard/aanvragen?nieuw=1" className="pil" aria-label="Nieuwe aanvraag"><span>Nieuw<span className="breed">e aanvraag</span></span></Link>
         </header>
         {plek && plek.vak.onderdelen.length > 1 && (
           <nav aria-label={`Onderdelen van ${plek.vak.naam}`} className="sub print:hidden" ref={sub}>
