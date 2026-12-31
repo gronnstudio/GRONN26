@@ -109,6 +109,14 @@ export async function bonIngewisseld(id: string, ingewisseld: boolean) {
   })
 }
 
+/** Een koper die de downloadgrens haalde, krijgt weer volle links (src/app/api/gids). */
+export async function gidsLinksOpnieuw(id: string) {
+  await wijzig((s) => {
+    const g = s.gidsen.find((x) => x.id === id)
+    if (g) g.downloads = {}
+  })
+}
+
 export async function lidTerugbetaald(id: string) {
   await wijzig((s) => {
     const l = s.leden.find((x) => x.id === id)

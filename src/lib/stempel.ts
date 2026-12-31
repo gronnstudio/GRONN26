@@ -39,6 +39,7 @@ export async function stempel(g: Gids, koper: { naam: string; email: string; bes
   }
   pdf.setAuthor("Nick Peters, GRØNN Studio")
   pdf.setSubject(`Persoonlijk exemplaar voor ${winAnsi(koper.naam.slice(0, 60))}`)
-  pdf.setKeywords([`bestelling ${koper.bestelling}`])
+  // Alleen het begin van het bestelnummer: het hele nummer is de downloadlink.
+  pdf.setKeywords([`bestelling ${koper.bestelling.slice(0, 8)}`])
   return pdf.save()
 }

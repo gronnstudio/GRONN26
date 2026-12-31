@@ -3,7 +3,7 @@
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { BUNDEL_PRIJS, GIDSEN, GIDS_PRIJS, gids } from "@/lib/data/gidsen"
-import { leesStand, nieuweId, opslagAan, schrijfStand } from "@/lib/beheer/stand"
+import { nieuweId, opslagAan, wijzigStand } from "@/lib/beheer/stand"
 import { maakBetaling, mollieAan } from "@/lib/mollie"
 import { gidsenAan } from "@/lib/stempel"
 
@@ -40,9 +40,9 @@ export async function koopGids(_: Uitkomst, d: FormData): Promise<Uitkomst> {
       bestelling: id,
     })
     checkout = b._links.checkout?.href
-    const s = await leesStand()
-    s.gidsen.unshift({ id, datum: new Date().toISOString(), gidsen: bundel ? GIDSEN.map((g) => g.slug) : [een!.slug], bundel, bedrag, naam, email, mollie: b.id, status: "open" })
-    await schrijfStand(s)
+    await wijzigStand((s) => {
+      s.gidsen.unshift({ id, datum: new Date().toISOString(), gidsen: bundel ? GIDSEN.map((g) => g.slug) : [een!.slug], bundel, bedrag, naam, email, mollie: b.id, status: "open" })
+    })
   } catch (e) {
     console.error(e)
     return { fout: "Betalen lukt nu niet. Probeer het zo nog eens." }

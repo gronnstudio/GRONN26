@@ -21,16 +21,23 @@ export async function GET(request: NextRequest) {
   let betaald = b.status === "betaald"
   if (!betaald && b.mollie) betaald = (await haalBetaling(b.mollie))?.status === "paid"
   if (!betaald) return nee(402, "Deze bestelling is nog niet betaald.")
-  if ((b.downloads?.[g.slug] ?? 0) >= GIDS_DOWNLOADS) return nee(410, "Deze link is te vaak gebruikt. App Nick op 06 18 11 80 14, dan krijg je een nieuwe.")
-
   if (!gidsenAan()) return nee(503, "Downloaden lukt nu even niet. App Nick op 06 18 11 80 14.")
-  const pdf = await stempel(g, { naam: b.naam, email: b.email, bestelling: b.id })
+  // Tellen en controleren in één schrijfbeurt, zodat gelijktijdige verzoeken de grens niet passeren.
+  let mag = false
   await wijzigStand((s) => {
     const x = s.gidsen.find((y) => y.id === id)
-    if (!x) return
-    if (b.status !== "betaald") x.status = "betaald"
+    if (!x || (x.downloads?.[g.slug] ?? 0) >= GIDS_DOWNLOADS) return
+    // Was de webhook nog niet binnen, dan stuurt hij de mail alsnog (mail = "wacht").
+    if (x.status !== "betaald") {
+      x.status = "betaald"
+      x.mail ??= "wacht"
+    }
     x.downloads = { ...x.downloads, [g.slug]: (x.downloads?.[g.slug] ?? 0) + 1 }
+    mag = true
   })
+  if (!mag) return nee(410, "Deze link is te vaak gebruikt. App Nick op 06 18 11 80 14, dan krijg je een nieuwe.")
+
+  const pdf = await stempel(g, { naam: b.naam, email: b.email, bestelling: b.id })
   return new NextResponse(Buffer.from(pdf), {
     headers: {
       "Content-Type": "application/pdf",
