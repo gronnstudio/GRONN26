@@ -9,8 +9,9 @@ import { leesStand } from "@/lib/beheer/stand"
 import { klantrij } from "@/lib/crm/dossier"
 import { vandaagNL } from "@/lib/crm/overzicht"
 import { datumLang } from "@/lib/data/cadeaubon"
+import { GIDS_DOWNLOADS, gids } from "@/lib/data/gidsen"
 import { euro } from "@/lib/format"
-import { aanvraagKlaar, aanvraagNaarKlant, bestellingKlaar, bonIngewisseld, bonVerstuurd, lidTerugbetaald, nieuweAanvraag } from "../acties"
+import { aanvraagKlaar, aanvraagNaarKlant, bestellingKlaar, bonIngewisseld, bonVerstuurd, gidsLinksOpnieuw, lidTerugbetaald, nieuweAanvraag } from "../acties"
 
 // Alles wat van buiten binnenkomt. Een aanvraag wordt met één knop een klant (met dubbelcontrole);
 // tot die tijd staat hij hier, en na 30 dagen gaat hij weg (privacyverklaring).
@@ -30,6 +31,7 @@ export default async function Aanvragen({ searchParams }: { searchParams: Promis
   const bestellingen = stand.bestellingen.filter((b) => b.status === "betaald")
   const bonnen = stand.bonnen.filter((b) => b.status === "betaald")
   const leden = stand.leden.filter((l) => l.status !== "open")
+  const gidsen = stand.gidsen.filter((g) => g.status === "betaald")
 
   return (
     <main className="nc">
@@ -112,6 +114,27 @@ export default async function Aanvragen({ searchParams }: { searchParams: Promis
                   </span>,
                 ],
               }))}
+            />
+          </Deel>
+        )}
+        {gidsen.length > 0 && (
+          <Deel titel="Digitale gidsen">
+            <Tabel
+              kop={["Gids", "Gekocht door", "Bedrag", ""]}
+              rechts={[2, 3]}
+              leeg=""
+              rijen={gidsen.map((g) => {
+                const op = g.gidsen.some((s) => (g.downloads?.[s] ?? 0) >= GIDS_DOWNLOADS)
+                return {
+                  id: g.id,
+                  cellen: [
+                    <a key="g" href={`/tuinen/gidsen/klaar?b=${g.id}`}>{g.bundel ? "Alle acht gidsen" : gids(g.gidsen[0])?.titel}<small>{datumLang(g.datum.slice(0, 10))}, {Object.values(g.downloads ?? {}).reduce((t, n) => t + n, 0)} keer gedownload</small></a>,
+                    <span key="k">{g.naam}<small><a href={contactLink(g.email)}>{g.email}</a></small></span>,
+                    euro(g.bedrag),
+                    op ? <span key="a" className="rij acties"><Doe actie={gidsLinksOpnieuw.bind(null, g.id)} klaar="Bijgewerkt" className="knop">Links weer open</Doe></span> : null,
+                  ],
+                }
+              })}
             />
           </Deel>
         )}

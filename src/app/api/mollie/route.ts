@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { leesStand, wijzigStand, type Stand } from "@/lib/beheer/stand"
-import { bestelMail, bonMail } from "@/lib/bevestiging"
+import { bestelMail, bonMail, gidsMail } from "@/lib/bevestiging"
 import { meldLid } from "@/lib/maandmail"
 import { mailAan, stuurBevestiging } from "@/lib/mail"
 import { haalBetaling } from "@/lib/mollie"
 
-// Een borderpakket of een cadeaubon; beide houden hun Mollie-id bij.
-const zoek = (s: Stand, id: string) => s.bestellingen.find((x) => x.mollie === id) ?? s.bonnen.find((x) => x.mollie === id)
+// Een borderpakket, een cadeaubon of digitale gidsen; alle drie houden hun Mollie-id bij.
+const zoek = (s: Stand, id: string) => s.bestellingen.find((x) => x.mollie === id) ?? s.bonnen.find((x) => x.mollie === id) ?? s.gidsen.find((x) => x.mollie === id)
 
 // Mollie meldt hier dat een betaling veranderde (alleen een id). De status
 // halen we zelf op bij Mollie, zodat niemand een bestelling op betaald kan zetten.
@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
   // Eerst staat de betaling vast, dan pas de mail. Lukt die niet, dan meldt Mollie
   // zich na een 500 later opnieuw en proberen we het nog eens.
   try {
-    await stuurBevestiging("pakket" in bekend ? bestelMail(bekend) : bonMail(bekend), `bevestiging-${bekend.id}`)
+    await stuurBevestiging("pakket" in bekend ? bestelMail(bekend) : "gidsen" in bekend ? gidsMail(bekend) : bonMail(bekend), `bevestiging-${bekend.id}`)
     await wijzigStand((s) => {
       const x = zoek(s, id)
       if (x) x.mail = "verstuurd"

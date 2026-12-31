@@ -1,7 +1,8 @@
-import type { Bestelling, Bon, Lid } from "./beheer/stand"
+import type { Bestelling, Bon, Gidsbestelling, Lid } from "./beheer/stand"
 import { BUSINESS } from "./business"
 import { BORDERPAKKETTEN } from "./data/borderpakketten"
 import { DOOSJE_PRIJS, datumLang } from "./data/cadeaubon"
+import { GIDS_DOWNLOADS, gids } from "./data/gidsen"
 import { MAANDMAIL_PRIJS } from "./data/maandmail"
 import type { Lezersmail, Mailfoto } from "./data/mailing"
 import { priceLabel } from "./format"
@@ -78,6 +79,22 @@ export function bonMail(b: Bon): Mail {
       ["Geldig tot en met", datumLang(b.geldigTot)],
     ],
     slot: ["Je kunt de bon binnen veertien dagen na aankoop teruggeven, zolang hij niet is ingewisseld.", BIJLAGEN],
+  })
+}
+
+/** Na betalen van een of meer digitale gidsen: de knop gaat naar de downloadpagina. */
+export function gidsMail(b: Gidsbestelling): Mail {
+  const titels = b.gidsen.map((s) => gids(s)?.titel).filter((x): x is string => Boolean(x))
+  return bouw({
+    aan: b.email,
+    onderwerp: b.bundel ? "Je acht gidsen staan klaar" : `Je gids ${titels[0] ?? ""} staat klaar`,
+    kop: b.bundel ? "Je gidsen staan klaar" : "Je gids staat klaar",
+    alineas: [
+      `Hoi ${voornaam(b.naam)}, dank je wel! Met de knop download je ${b.bundel ? "alle acht gidsen" : "je gids"} als PDF. Je exemplaar draagt je naam onderaan elke pagina; deel hem dus liever niet. Elke link werkt ${GIDS_DOWNLOADS} keer.`,
+    ],
+    knop: { href: `${SITE}/tuinen/gidsen/klaar?b=${encodeURIComponent(b.id)}`, tekst: b.bundel ? "Download je gidsen" : "Download je gids" },
+    rijen: [...titels.map((t) => ["Gids", t] as [string, string]), ["Betaald, incl. btw", priceLabel(b.bedrag)]],
+    slot: ["Je koos ervoor de gids meteen te downloaden; daarmee vervalt het herroepingsrecht voor digitale inhoud.", BIJLAGEN],
   })
 }
 

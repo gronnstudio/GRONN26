@@ -103,7 +103,7 @@ export default async function Overzicht({ searchParams }: { searchParams: Promis
   const ontwerpen = ontwerpenVan(klanten)
   const maand = maanden.find((m) => m.maand === nu.slice(0, 7))
   const gewerkt = uren.filter((r) => weekVan(r.datum).maandag === weekVan(nu).maandag).reduce((t, r) => t + r.uren, 0)
-  const verkocht = [...stand.bestellingen, ...stand.bonnen].filter((x) => x.status === "betaald")
+  const verkocht = [...stand.bestellingen, ...stand.bonnen, ...stand.gidsen].filter((x) => x.status === "betaald")
   const klaarzetten = stand.bestellingen.filter((x) => x.status === "betaald" && !x.klaar).length + stand.bonnen.filter((x) => x.status === "betaald" && x.adres && !x.verstuurd).length
   const doet = actief(studio.posts, nu)
   const inPlanning = doet.filter((p) => p.fase === "Ingepland").length
