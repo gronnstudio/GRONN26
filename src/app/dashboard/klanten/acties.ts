@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { eisEigenaar } from "@/lib/crm/toegang"
+import { breinIds } from "@/lib/crm/brein"
 import { magInArchief } from "@/lib/crm/documenten"
 import { leesCenten } from "@/lib/crm/geld"
 import { isOnderhoud } from "@/lib/crm/agenda"
@@ -67,6 +68,8 @@ export async function nieuweKlant(d: FormData) {
     telefoon,
     bron: uit(BRONNEN, tekst(d, "bron", 20), "Anders"),
     soort: uit(KLANT_SOORTEN, tekst(d, "soort", 20), "Particulier"),
+    budget: leesCenten(tekst(d, "budget", 20)) ?? 0,
+    partner: tekst(d, "partner", 80),
     aangemaakt: vandaag(),
     activiteit: [gebeurtenis("Klant", "Klant aangemaakt")],
   })
@@ -131,6 +134,20 @@ export async function bewaarKlant(id: string, d: FormData) {
 /** Alleen de volgende stap en de datum, vanaf de klantpagina; de rest van de kaart blijft zoals hij is. */
 export async function zetStap(id: string, d: FormData) {
   await pasAan(id, (k) => ({ ...k, volgende: tekst(d, "volgende", 300), opvolgen: datum(tekst(d, "opvolgen", 10)) }))
+}
+
+/** Budget en partner, vanaf Niet vergeten op de klantpagina. */
+export async function zetBrein(id: string, d: FormData): Promise<string | void> {
+  const ruw = tekst(d, "budget", 20)
+  const budget = ruw ? leesCenten(ruw) : 0
+  if (budget === null || budget < 0) return "Vul het budget in als bedrag, bijvoorbeeld 25000."
+  await pasAan(id, (k) => ({ ...k, budget, partner: d.has("partner") ? tekst(d, "partner", 80) : k.partner }))
+}
+
+/** Een punt van de vaste lijst (brein.ts) aan of uit. */
+export async function breinPunt(id: string, punt: string, af: boolean) {
+  if (!breinIds.has(punt)) return
+  await pasAan(id, (k) => ({ ...k, brein: [...k.brein.filter((p) => p !== punt), ...(af ? [punt] : [])] }))
 }
 
 /** De volgende stap is gedaan: op de tijdlijn ermee, en de klant hoeft niet meer opgevolgd. */

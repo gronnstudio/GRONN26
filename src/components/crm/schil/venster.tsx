@@ -148,3 +148,24 @@ export function Kopieer({ pad, className = "link", children = "Link kopiëren" }
     </button>
   )
 }
+
+/** Een tekst kopiëren, bijvoorbeeld een appje dat Nick zelf verstuurt. */
+export function KopieerTekst({ tekst, wat }: { tekst: string; wat: string }) {
+  return (
+    <button
+      type="button"
+      className="knop"
+      style={{ justifySelf: "start", marginTop: 8 }}
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(tekst)
+          meld("Gekopieerd. Versturen doe je zelf.")
+        } catch {
+          meld("Kopiëren lukte niet. Selecteer de tekst met de hand.")
+        }
+      }}
+    >
+      Kopieer<span className="weg-uit-beeld">: {wat}</span>
+    </button>
+  )
+}

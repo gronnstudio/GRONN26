@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Chips, Deel, Feiten, Kop, hoofd, kort } from "@/components/crm/schil/delen"
+import { NietVergeten } from "@/components/crm/schil/brein"
 import { DossierAanpassen } from "@/components/crm/schil/dossier"
 import { OntwerpBeeld } from "@/components/crm/schil/ontwerpen"
 import { Stukkenlijst } from "@/components/crm/schil/stukken"
@@ -8,6 +9,7 @@ import { Doe, Venster } from "@/components/crm/schil/venster"
 import { leesInkoop } from "@/lib/beheer/inkoop"
 import { geld, leesKlanten } from "@/lib/beheer/klanten"
 import { moodboardVan, zonderMoodboardlink } from "@/lib/crm/klant"
+import { leesSamenwerkingen } from "@/lib/beheer/samenwerkingen"
 import { leesUren } from "@/lib/beheer/uren"
 import { contactKnoppen, plusDagen, vandaagNL, waardeVan } from "@/lib/crm/overzicht"
 import { dienstVan, kmVan, letOp, seizoenVan } from "@/lib/crm/dossier"
@@ -25,7 +27,7 @@ const FILTERS = { Alles: "", Gesprekken: "Gesprek", Geld: "Geld", Uren: "Uren" }
 const EERST = 12
 
 export default async function Overzicht({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ toon?: string; alles?: string; bestond?: string }> }) {
-  const [{ id }, { toon, alles, bestond }, klanten, uren, inkoop] = await Promise.all([params, searchParams, leesKlanten(), leesUren(), leesInkoop()])
+  const [{ id }, { toon, alles, bestond }, klanten, uren, inkoop, samen] = await Promise.all([params, searchParams, leesKlanten(), leesUren(), leesInkoop(), leesSamenwerkingen()])
   const k = klanten.find((x) => x.id === id)
   if (!k) notFound()
   const nu = vandaagNL()
@@ -76,6 +78,8 @@ export default async function Overzicht({ params, searchParams }: { params: Prom
               )}
             </ul>
           </Deel>
+
+          <NietVergeten k={k} partners={samen.map((s) => s.naam)} />
 
           <Deel titel="Alles op een rij" rechts={<Chips label="Wat je ziet" keuzes={Object.keys(FILTERS)} nu={filter} href={(f) => (f === "Alles" ? pad : `${pad}?toon=${f}`)} />}>
             <div className="rij" style={{ marginTop: 10 }}>
