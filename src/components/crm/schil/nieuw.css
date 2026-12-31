@@ -155,7 +155,7 @@
   .twee > :not(section) > section + section { margin-top: 14px; }
 
   /* Elke section is een kaart, en een losse tabel ook. */
-  :is(.twee, .twee > div, .twee > aside, .stapel, .kolommen) > section, > table:not(.klanten), > .lijst { padding: clamp(18px, 2vw, 24px); border-radius: 16px; background: var(--vlak); }
+  :is(.twee, .twee > div, .twee > aside, .stapel, .kolommen, .papier) > section, > table:not(.klanten), > .lijst { padding: clamp(18px, 2vw, 24px); border-radius: 16px; background: var(--vlak); }
   > table:not(.klanten) { border-collapse: separate; border-spacing: 0; padding-block: 10px; }
   > table:not(.klanten) tr:last-child td { border-bottom: 0; }
   .lijst > li:first-child { border-top: 0; }
@@ -311,6 +311,13 @@
   .kruimels { display: flex; flex-wrap: wrap; margin-top: 18px; font-size: 14px; }
   .kruimels > * { padding: 6px 0; overflow-wrap: anywhere; }
   .kruimels > * + *::before { content: "/"; margin: 0 8px; color: var(--gedempt); }
+  .kop + .zoekrij { margin-top: 18px; }
+  .gevonden a { text-decoration: underline; text-underline-offset: 3px; }
+  .papier { columns: 440px 2; column-gap: 14px; margin-top: 28px; }
+  .papier > section { break-inside: avoid; margin: 0 0 14px; }
+  .papier .lijst > li { display: flex; align-items: baseline; gap: 14px; }
+  .papier .linkregel { flex: 1; min-width: 0; text-decoration: none; overflow-wrap: anywhere; }
+  .papier .linkregel:hover b { text-decoration: underline; }
   .drive { margin-top: 10px; }
   .drive li { padding: 0; }
   .drive li > a { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; width: 100%; padding: 13px 0; text-decoration: none; }
