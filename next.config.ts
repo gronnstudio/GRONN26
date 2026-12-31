@@ -24,6 +24,8 @@ const OUD: [string, string][] = [
   ["/projects/terras-geulle-24-m2-betontegels", "/werk/terras-geulle"],
   ["/projects/:slug", "/werk"],
   ["/services", "/werk#vijvers"],
+  ["/diensten", "/prijzen"],
+  ["/diensten/:slug", "/prijzen"],
   ["/studio", "/over"],
   ["/contact", "/kennismaken"],
   ["/stack", "/techniek"],
