@@ -12,3 +12,22 @@ test("Google: elke pagina heeft een titel en omschrijving, Home ook de bedrijfsg
   expect(lees("index")).toContain("<title>Hovenier in Stein")
   expect(lees("index")).toContain('"@type":"ProfessionalService"')
 })
+
+test("oude adressen van diensten gaan naar de prijzen", async ({ request }) => {
+  for (const van of ["/diensten", "/nl/diensten", "/diensten/vijvers"]) {
+    const r = await request.get(van, { maxRedirects: 0 })
+    expect(r.status(), van).toBe(308)
+    expect(r.headers()["location"], van).toMatch(/\/prijzen$/)
+  }
+})
+
+test("voorpagina op de computer: de film laadt pas als je gaat scrollen", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  let film = 0
+  page.on("request", (r) => { if (r.url().includes("/film/")) film++ })
+  await page.goto("/g27/index.html", { waitUntil: "networkidle" })
+  expect(film).toBe(0)
+  await page.mouse.move(640, 400)
+  await page.mouse.wheel(0, 400)
+  await expect.poll(() => film).toBeGreaterThan(5)
+})

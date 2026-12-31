@@ -40,7 +40,10 @@ function maakFilm(cv, map, aantal) {
   // eerst grof over de hele film, daarna de rest
   const volgorde = [...new Set([8, 4, 2, 1].flatMap(n => Array.from({ length: Math.ceil(aantal / n) }, (_, k) => k * n)))]
   const laad = () => { const i = volgorde.shift(); if (i !== undefined) fetch(`${map}${String(i).padStart(3, '0')}.webp`).then(r => r.ok && r.blob()).then(b => { blobs[i] = b; vul() }, () => {}).then(laad) }
-  for (let k = 0; k < 6; k++) laad()
+  // De film is groot, dus pas ophalen zodra iemand echt gaat scrollen. Tot die tijd staat de foto er.
+  const op = ['wheel', 'keydown', 'pointerdown', 'touchstart', 'scroll']
+  const haal = e => { if (e?.type === 'scroll' && scrollY < 2) return; op.forEach(n => removeEventListener(n, haal)); for (let k = 0; k < 6; k++) laad() }
+  if (scrollY > 1) haal(); else op.forEach(n => addEventListener(n, haal, { passive: true }))
   maat(); addEventListener('resize', maat)
   return { naar(p) { doel = p * (aantal - 1); start() } }
 }
