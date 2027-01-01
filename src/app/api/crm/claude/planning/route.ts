@@ -1,6 +1,6 @@
 import { revalidatePath } from "next/cache"
 import { after } from "next/server"
-import { inTePlannen, vulIdeeenAan, zetGepland } from "@/lib/beheer/studio"
+import { gelijkMetMetricool, inTePlannen, vulIdeeenAan, zetGepland } from "@/lib/beheer/studio"
 import { claudeMag } from "@/lib/crm/claude-sleutel"
 
 // Claude haalt hier op wat Nick in de Studio op Inplannen zette, zet het in Metricool en meldt
@@ -29,4 +29,16 @@ export async function POST(req: Request) {
   if (!gelukt) return Response.json({ fout: "Deze post wacht niet (meer) op dit moment" }, { status: 409 })
   revalidatePath("/dashboard", "layout")
   return Response.json({ gelukt: true })
+}
+
+/** Wat er nu in Metricool staat (Nick, 1 jan 2027: "Waarom gaat studio niet automatisch mee?"): de Studio neemt het over. */
+export async function PUT(req: Request) {
+  if (!claudeMag(req)) return nee()
+  const b: unknown = await req.json().catch(() => null)
+  if (!Array.isArray(b) || b.length > 200) return Response.json({ fout: "Geef een lijst met tekst, om en online" }, { status: 400 })
+  const lijst = b.map((x) => ({ tekst: String(x?.tekst ?? ""), om: String(x?.om ?? "").slice(0, 16), online: x?.online === true }))
+  if (!lijst.every((x) => x.tekst && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(x.om))) return Response.json({ fout: "Elke post heeft tekst en om (JJJJ-MM-DDTUU:MM)" }, { status: 400 })
+  const bijgewerkt = await gelijkMetMetricool(lijst)
+  if (bijgewerkt.length) revalidatePath("/dashboard", "layout")
+  return Response.json({ bijgewerkt })
 }

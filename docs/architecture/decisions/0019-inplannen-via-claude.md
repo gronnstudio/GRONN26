@@ -15,3 +15,8 @@ Komt er ooit een duurder abonnement, dan vervangt één aanroep de geplande taak
 
 **Gevolg.** Een post kan niet binnen een paar minuten online: de vroegste tijd is de volgende ronde
 plus 25 minuten. Wordt een ronde gemist, dan zegt het blad van de post dat, met een nieuwe tijdkeuze.
+
+**Aanvulling, 1 jan 2027.** Posts die buiten de Studio om in Metricool komen, bleven op hun oude stap staan.
+Elke ronde stuurt Claude daarom eerst wat er in Metricool staat (`PUT /api/crm/claude/planning`). De Studio
+herkent een post aan het begin van de tekst en zet hem op Ingepland of Geplaatst. Dat gebeurt vóór het
+ophalen, zodat niets dubbel wordt ingepland.
