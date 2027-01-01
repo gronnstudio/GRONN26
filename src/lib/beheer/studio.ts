@@ -193,6 +193,36 @@ export async function zetGepland(id: string, om: string, stand: "klaar" | "fout"
   return gelukt
 }
 
+/** Het begin van een tekst, alleen letters en cijfers: zo herkennen we een post ook met een andere emoji of witregel. */
+const herken = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 60)
+
+/** Een Instagram-post zoals hij in Metricool staat. */
+export type InMetricool = { tekst: string; om: string; online: boolean }
+
+/** Zet de kaarten gelijk met Metricool, ook als een post daar buiten de Studio om is ingepland. Geeft de bijgewerkte id's terug. */
+export async function gelijkMetMetricool(lijst: InMetricool[]) {
+  const ids = new Set<string>()
+  await wijzigStudio((s) => {
+    ids.clear()
+    // Wat online staat als laatste: dat wint als dezelfde tekst er twee keer in staat.
+    for (const m of [...lijst].sort((a, b) => +a.online - +b.online)) {
+      const begin = herken(m.tekst)
+      const zelfde = s.posts.filter((p) => p.fase !== "Geplaatst" && begin.length >= 15 && herken(zonderVragen(p.caption)) === begin)
+      // Twee kaarten met hetzelfde begin: dan weten we niet welke het is.
+      if (zelfde.length !== 1) continue
+      const p = zelfde[0]
+      const fase = m.online ? "Geplaatst" : "Ingepland"
+      if (p.fase === fase && p.plan?.stand === "klaar" && p.plan.om === m.om) continue
+      p.plan = { om: m.om, linkedin: p.plan?.linkedin ?? false, stand: "klaar", link: p.plan?.link }
+      p.datum = m.om.slice(0, 10)
+      p.fase = fase
+      p.archief = undefined
+      ids.add(p.id)
+    }
+  })
+  return [...ids]
+}
+
 /** De dagen waarop Claude een post zet: hooguit vier van de komende zeven, eerst di, do en za (POSTTIJDEN in social.ts). */
 export function vrijeDagen(posts: StudioPost[], nu: string) {
   const VOORKEUR = [2, 4, 6, 3, 5, 0, 1]
